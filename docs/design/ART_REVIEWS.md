@@ -4,6 +4,12 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## drone_designs_v01.png (N5): KEEP
+- Four distinct silhouettes that share one style. Every core is easy to see and recolor.
+- Claude's picks: the first as the basic drone, and the third for later, because its front
+  shield shows players to attack from behind. SpankyMcCracken makes the final choice.
+- Go on to N6.
+
 ## rebound_targets_v01.png (N4): KEEP
 - Six clear, friendly designs that stay readable when small.
 - Claude's pick: top right, the spiral, because it suggests spin and launch. Second choice:
