@@ -1,13 +1,13 @@
 # Bipolar art requests for ChatGPT
-Updated: 2026-12-21
+Updated: 2026-12-22
 
 This is the only list of art to make right now. ART_AND_ANIMATION.md describes the
 long-term direction; if the two differ on what to make next, follow this file.
 
 ## Rules for ChatGPT
 1. Make only the request SpankyMcCracken names, and only if its status is READY.
-2. Make one image per reply, then stop and wait. Do not add variations, extra poses,
-   alternate outfits or bonus assets.
+2. Make one image per reply. Outside the overnight batch, then stop and wait. Do not add
+   variations, extra poses, alternate outfits or bonus assets.
 3. If a request is unclear or a reference image is missing, ask before generating.
 4. When fixing an image, change only what was asked and keep everything else the same.
 
@@ -16,14 +16,67 @@ long-term direction; if the two differ on what to make next, follow this file.
 | ID | Asset | Frames | Status |
 |---|---|---:|---|
 | K1 | Kelvin base pose | 1 | APPROVED: 01_Art/Sprites/Approved/kelvin_balance_base_v01.png |
-| K2 | Idle | 4 | READY, after K3 |
-| K3 | Run | 8 | READY: make this next |
+| K2 | Idle | 4 | READY: in the overnight batch |
+| K3 | Run | 8 | v01 USABLE. Arm fix wanted: in the overnight batch |
 | K4 | Jump, fall and land | 5 | WAITING: K3 approved and movement room tested |
 | K5 | Dash | 4 | WAITING: K3 approved and movement room tested |
 | K6 | Wall slide and wall kick | 4 | WAITING: K3 approved and movement room tested |
 
 These six images cover all of Kelvin's movement in his Balance (purple) form. Claude checks each
 draft, and SpankyMcCracken approves it and updates the status.
+
+## Overnight batch
+Work through these in order, one image per reply, and stop after N8. When
+SpankyMcCracken says "next", go to the next item without asking questions. If one goes
+wrong, note it and move on.
+
+N1-N3 are meant for the game. **N4-N8 are design exploration:** they help us choose a
+direction and will be redrawn, so make one sheet each and no extra versions.
+
+| ID | Asset | File |
+|---|---|---|
+| N1 | Run, arm fix (K3) | Sprites/Drafts/kelvin_balance_run_v02.png |
+| N2 | Idle (K2) | Sprites/Drafts/kelvin_balance_idle_v01.png |
+| N3 | Glowing crystals | Sprites/Drafts/crystals_v01.png |
+| N4 | Rebound target designs | Explorations/rebound_targets_v01.png |
+| N5 | Drone enemy designs | Explorations/drone_designs_v01.png |
+| N6 | Kelvin's rebound poses | Explorations/kelvin_rebound_poses_v01.png |
+| N7 | Luminous Wilds creatures | Explorations/wilds_creatures_v01.png |
+| N8 | Luminous Wilds plants | Explorations/wilds_plants_v01.png |
+
+All paths start in 01_Art.
+
+**For N3-N8:** use the same pixel art style, dark outline and pixel size as K1. Space items
+evenly in the grid given, without overlap. Use a flat, solid background with no scenery,
+shadows, glow, text or labels. The background is green #00FF00, except in N7 and N8, which
+use magenta #FF00FF because plants and creatures may be green. Do not use the background
+color in the art.
+
+- **N1. Run, arm fix.** Attach K1 and kelvin_balance_run_v01.png. Keep every leg pose, the
+  head, scarf, size and layout from v01. Change only the arms: they must swing opposite the
+  legs. In v01 the same arm is forward in all eight frames. In frames 1-2 the far arm is
+  forward and the near arm is back; in frames 3-4 they pass the body and swap; in frames 5-6
+  the near arm is forward and the far arm is back; in frames 7-8 they swap back.
+- **N2. Idle.** Follow request K2 below.
+- **N3. Glowing crystals.** Six crystal clusters in two rows of three. Columns: violet, cyan,
+  pink. Top row: small clusters of three shards. Bottom row: large clusters of five shards.
+  Flat bottoms so they sit on the ground. Bright cores and clear facets.
+- **N4. Rebound target designs.** Six different designs for a small floating object that
+  Kelvin grabs to launch himself, in two rows of three. Round overall, about half
+  Kelvin's height, gold and white with a bright core. It must look inviting to grab, not
+  dangerous, and stay readable when tiny.
+- **N5. Drone enemy designs.** Four different hovering ancient-stone-and-metal drones in
+  one row, each about two thirds of Kelvin's height. Side view, facing left. Each has one
+  round, glowing gold core that is easy to recolor for ice or fire later.
+- **N6. Kelvin's rebound poses.** Attach K1. Four poses in one row, facing right: reaching
+  for a target, hanging while gripping it with one hand, coiled to launch, and shooting
+  up and to the right at full stretch. Do not draw the target.
+- **N7. Luminous Wilds creatures.** Four small original forest creatures in one row, side
+  view, facing left: one that hops, one that flies, one that crawls along walls, and one that
+  floats and drifts. Clear, distinct silhouettes with a few glowing markings.
+- **N8. Luminous Wilds plants.** Eight glowing plants in two rows of four: two ferns, two
+  mushrooms, two flowers and two hanging vines. Cyan, violet and pink highlights. The
+  vines hang from the top; everything else has a flat base.
 
 ## Style for every Kelvin image
 - **Look:** 2D pixel art for a retro side-scroller, matching the small in-game Kelvin
@@ -108,6 +161,7 @@ File: kelvin_balance_wall_v01.png
 - Put every serious candidate in 01_Art/Sprites/Drafts. Use v02, v03 and so on for new
   attempts; never overwrite an old version.
 - Download the original PNG. Do not use a screenshot, crop it or resize it.
+- Design exploration goes in 01_Art/Explorations.
 - Approved images go in 01_Art/Sprites/Approved.
 - If three attempts at a request fail for the same reason, stop and bring them to
   Claude so the method can change.
@@ -122,8 +176,9 @@ These are planned, but making them now risks throwing them away.
 | Ice and Fire special moves | Those moves working in the game |
 | Thermal Nexus ground, walls and platforms | Final tile size and room layout |
 | Thermal Nexus background layers | Final camera size |
-| Crystals, burnable barrier, water, lava and pickups | Their gameplay rules |
-| Drone enemy and projectiles | Rebound working in the game |
+| Burnable barrier, water, lava and pickups | Their gameplay rules |
+| Finished drone, target and projectile sprites | Choosing from N4 and N5, and the rebound's playtest |
+| Finished creatures and plants | Choosing from N7 and N8 |
 | Portraits and temperature marker | HUD layout |
 | Art for the other four levels | Thermal Nexus finished |
 

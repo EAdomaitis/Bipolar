@@ -43,5 +43,5 @@ Use this Drive folder for portable reference material and shared asset delivery.
 - **Movement Lab:** 25 sliders inside the game change movement live, with presets and two setups to compare. Default values are starting points, not decisions.
 - **Music and glow:** crystals, platform edges, particles, the moon and dash trails react to any WAV, MP3 or OGG song. This is visual only and never affects movement.
 - **Game project:** Godot 4.8, in Git, with a private GitHub repository at github.com/EAdomaitis/Bipolar. Kelvin is a code-drawn placeholder.
-- **Art:** K1, Kelvin's base pose, is approved for now. K3, the run, is next. See ART_REQUESTS.md.
+- **Art:** K1, Kelvin's base pose, is approved for now. K3, the run, has a usable first draft. An overnight batch, N1-N8, is ready to make. See ART_REQUESTS.md.
 - **Reference art:** three character sheets and six concept screens. Their temperature meters are outdated; use 01_Art/UI/Kelvin_Thermal_Meter_Master_v01.png.
