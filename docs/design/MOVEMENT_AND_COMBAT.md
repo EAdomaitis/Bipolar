@@ -37,7 +37,10 @@ State index 1..5. Initial state 3. Only indices 2, 3, 4 are playable.
 
 ## Rebound (working name)
 Detect valid targets near Kelvin (enemy/projectile); telegraph target eligibility. On action, aim directional launch using movement inputs. On confirmation, apply launch velocity and one thermal unit in the target's element direction, consuming or redirecting the target based on target type. Give brief controllable momentum recovery and test air-dash refresh. Preserve clear risk: absorption at a near-death state can be dangerous. Time-slow/aim window and projectiles' redirection rules are experiments, not final.
-Test: launch between floating targets and ice pickups above water; chain at least five rebounds without landing.
+**Which targets:** only certain enemies and projectiles work. They need one consistent visual cue, so players never have to guess.
+**Early game:** keep it simple, with one or two launches at a time and neutral targets where a chain is needed. Long elemental chains come after the seven-step meter is unlocked.
+**Level design idea:** mix launches with other actions, such as burning away an obstacle in mid-air to reach the next target.
+Test: launch between floating targets and ice pickups above water; chain five launches off neutral targets without landing.
 
 ## Greybox arena modules
 1. Movement: runway, small gaps, one-way platforms, narrow wall-jump shaft and landing floor.

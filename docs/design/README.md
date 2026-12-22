@@ -24,8 +24,9 @@ Make Kelvin so satisfying to control that moving around an empty room is fun. Ar
 
 ## For any AI joining the project
 1. Read Current status below, then DECISIONS.md and OPEN_ISSUES.md. Read other docs as the task needs.
-2. Do not edit these docs or treat your own suggestions as decided. End your work with a short "Proposed changes" list that SpankyMcCracken can give to Claude.
-3. Claude updates the docs after SpankyMcCracken decides. Git keeps every version, and this Drive folder holds the latest published copy.
+2. Do not edit these docs or treat your own suggestions as decided. Put suggestions in one new file in 00_Design/Inbox, named YYYY-MM-DD_topic.md. If you cannot save to Drive, give SpankyMcCracken the text instead.
+3. Save art drafts directly to 01_Art/Sprites/Drafts if you can. If not, say so clearly; never claim a file was saved without checking.
+4. Claude reads the Inbox and Drafts folders, and updates the docs after SpankyMcCracken decides. Git keeps every version, and this Drive folder holds the latest published copy.
 
 ## Drive organization
 - 00_Design: project specs, design decisions and handoff.

@@ -6,15 +6,6 @@ SpankyMcCracken decides, log it in DECISIONS.md and update the matching doc.
 
 ## Design rules
 
-### D1. Five-rebound chain needs a rule for spending temperature
-MOVEMENT_AND_COMBAT asks for at least five rebounds without landing, and says each
-rebound shifts temperature one unit. Only states 2-4 are playable, so from Purple
-two same-element rebounds in a row are fatal unless Kelvin spends a unit between
-them (for example with an ice or fire air dash). The spec does not say which is meant.
-Suggested: build the test course with alternating elements first, then a harder
-same-element version that requires an air dash between rebounds.
-Needed before: M3, when rebounds start absorbing temperature.
-
 ### D4. Jumping during a held elemental dash is undefined
 The skate, jump, absorb, skate test depends on whether a jump ends the held dash,
 pauses its 2-second timer, or lets it continue.
@@ -24,6 +15,28 @@ Needed before: ice and fire dashes.
 Damage direction and knockback, environmental heat and cold, invulnerability time,
 pits and wrong-form water or lava, pickups near an extreme.
 Needed before: hazards and enemies.
+
+## Naming
+
+### N3. "Rebound" needs a clearer name
+The move grabs a target, absorbs its element and launches Kelvin in a chosen direction.
+Suggested: Thermal Sling, or "sling" for short. Docs keep saying rebound until
+SpankyMcCracken chooses.
+
+## Going public
+
+### L1. No license chosen
+Without one, people can view the code but have no clear right to reuse it.
+Suggested: MIT for code and CC BY 4.0 for art and docs. MinkyBoodle chooses separate
+terms for the music. AI-generated work may have limited copyright protection, so a
+license on it may not be fully enforceable.
+Needed before: making the repository public.
+
+### L2. Commit history contains personal details
+Existing commits carry SpankyMcCracken's real name and email address.
+Suggested: switch to the creator alias and a private GitHub email address, and rewrite
+the existing commits.
+Needed before: the first upload to GitHub.
 
 ## Art
 
@@ -52,6 +65,6 @@ identical files. Suggested: keep the 05_Brand copy.
 
 ## Resolved
 
-- 2026-12-21: D2 milestone scope, D3 holding dash in Balance, D5 holding dash and attack
+- 2026-12-21: D1 rebound chains, D2 milestone scope, D3 holding dash in Balance, D5 holding dash and attack
   together, N1 purple form name, N2 forest level name, and the engine version. See
   DECISIONS.md.

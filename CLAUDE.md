@@ -17,6 +17,7 @@ M1, the movement room, as defined in PRODUCTION_ROADMAP.md. Preserve input consi
 ## Work style
 - Use Godot 4.8 stable (pinned). Do not upgrade the engine without SpankyMcCracken's approval. Use small, reviewable commits in a private Git repository. Never write into Drive's live sync folder as the engine project.
 - Keep movement/controller, temperature rules, abilities, visual state, target/pickup/hazard logic, and level definitions modular.
+- Build for a future level editor: store levels as plain data (tiles, objects and settings) that can never contain or run code. Keep each move, enemy and power-up self-contained so new ones can be added without editing the others.
 - Make tuning values configurable rather than hardcoded. Favor deterministic physics and clear names.
 - Add per-mechanic test scenes and regression tests for temperature transitions and collision behavior.
 - Only use approved reusable sprites and HUD art. Keep game physics independent of animation and VFX. Do not generate different player sprite scales per level.

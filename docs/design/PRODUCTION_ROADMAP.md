@@ -33,9 +33,13 @@ Ember Sanctum, short and fully polished, with final art, sound and HUD. This is 
 source for the music video, using MinkyBoodle's track.
 **Done when:** a new player finishes it and wants to play again.
 
-### M6. The rest of the game
-Frost Citadel, Luminous Wilds and Astral Ruins, then upgrades such as the seven-step meter
-and Overdrive.
+### M6. Level editor
+Build, play and share levels inside the game.
+**Done when:** a new player can make and share a small level without help.
+
+### M7. More levels and community content
+Frost Citadel, Luminous Wilds and Astral Ruins, made with the editor. Then upgrades such as
+the seven-step meter and Overdrive, and community-made enemies, power-ups and art styles.
 
 ## Art alongside the milestones
 ART_REQUESTS.md lists what to make now. Test Kelvin's sprites in the game during M1. Make

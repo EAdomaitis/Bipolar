@@ -14,6 +14,12 @@ Bipolar is a joint project by SpankyMcCracken (PseudoGod) and MinkyBoodle (PawPa
 - Bioluminescent, richly layered pixel art and music-synchronized visual effects. Kelvin has Fire, Ice and Balance (purple) forms.
 - Theme: extremes have real powers and vulnerabilities; adaptive balance is important. This is a metaphor, not a clinical simulation of bipolar disorder.
 
+## Long-term vision
+Bipolar is free and intended to be open source. It should bring the most interesting moves
+in 2D platformers together in one game, each with its own Bipolar twist, name and art. The
+end goal is a level editor that lets the community share maps, then add enemies, power-ups
+and art styles.
+
 ## Base temperature system (agreed)
 Five discrete checkpoints. The two endpoints are terminal death states; no secondary health bar.
 | Checkpoint | State | Play |

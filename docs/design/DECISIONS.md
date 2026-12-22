@@ -8,6 +8,12 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-21 | Bipolar will always be **free**. Optional tip jars may support MinkyBoodle's music and possibly SpankyMcCracken. | The goal is for the game to exist and build a community, not to sell it. | SpankyMcCracken | GAME_DESIGN |
+| 2026-12-21 | The plan is to make the game **open source**. The license and the date of going public are still open. | Lets a community build on it. | SpankyMcCracken | OPEN_ISSUES L1, L2 |
+| 2026-12-21 | The long-term goal is a **level editor** and community-made maps, enemies, power-ups and art styles. | An open 2D platformer that keeps growing. | SpankyMcCracken | GAME_DESIGN |
+| 2026-12-21 | Build the level editor before the remaining levels, and make those levels with it. | Proves the editor on our own levels first. | Claude | PRODUCTION_ROADMAP |
+| 2026-12-21 | Levels are stored as plain data that cannot contain code. | Makes an editor possible and shared levels safe to open. | Claude | CLAUDE.md |
+| 2026-12-21 | Only certain enemies and projectiles can be rebounded. Rebounds stay simple until the extra temperature steps are unlocked. | Keeps early play readable and leaves room to grow. | SpankyMcCracken | MOVEMENT_AND_COMBAT |
 | 2026-12-21 | Kelvin's purple form is called **Balance**, not Speed. | Fits the theme and the character sheet. | SpankyMcCracken | GAME_DESIGN |
 | 2026-12-21 | The forest level is **Luminous Wilds**, not Forgotten Forest. | One name everywhere. | SpankyMcCracken | GAME_DESIGN |
 | 2026-12-21 | Holding dash in Balance is a **sprint**. A short teleport with a cooldown is an idea to test later. | Start simple and judge it by feel. | SpankyMcCracken | MOVEMENT_AND_COMBAT |
