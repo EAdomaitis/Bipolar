@@ -15,10 +15,13 @@ class Target:
 	var rest := 0.0
 	var clock := 0.0
 	var pop := 0.0
+	var spin := 0.0
 
 const AIM_SPEED := 0.08
 const REUSE_DELAY := 0.35
 const SHOT_LIFE := 9.0
+const ART := preload("res://art/sprites/rebound_target.png")
+const ART_SIZE := 28.0
 const GOLD := Color("ffd27a")
 const HOT := Color("fff3d6")
 
@@ -114,11 +117,12 @@ func _draw() -> void:
 		var fade := 1.0 if ready else 0.35
 		var bob := Vector2.ZERO if target.is_shot else Vector2(0, sin(now * 2.2 + target.home.x) * 1.5)
 		var at := target.position + bob
-		draw_circle(at, 13.0, Color(color, 0.12 * fade))
-		draw_circle(at, 5.0 + target.pop * 4.0, Color(color, fade))
-		var spin := now * (4.0 if is_active else 1.2)
-		for i in 3:
-			draw_arc(at, 10.0 + (2.0 if is_active else 0.0), spin + i * TAU / 3.0, spin + i * TAU / 3.0 + 1.3, 8, Color(color, fade), 2.0)
+		draw_circle(at, 20.0, Color(color, 0.10 * fade))
+		target.spin += get_process_delta_time() * (6.0 if is_active else 1.2)
+		var size := ART_SIZE * (1.0 + target.pop * 0.35 + (0.12 if is_active else 0.0))
+		draw_set_transform(at, target.spin)
+		draw_texture_rect(ART, Rect2(-size * 0.5, -size * 0.5, size, size), false, Color(1, 1, 1, fade))
+		draw_set_transform(Vector2.ZERO)
 		if target.pop > 0.0:
 			draw_arc(at, 12.0 + (1.0 - target.pop) * 30.0, 0, TAU, 32, Color(HOT, target.pop * 0.8), 2.0)
 	if active != null and not player.is_aiming_rebound:
