@@ -28,9 +28,53 @@ long-term direction; if the two differ on what to make next, follow this file.
 These six images cover all of Kelvin's movement in his Balance (purple) form. Claude checks each
 draft, and SpankyMcCracken approves it and updates the status.
 
+## Luminous Wilds scenery batch
+**Status: READY, but start only when SpankyMcCracken says so.** Work in order, one image per
+reply, and stop after W5. **Wait for Claude's KEEP in ART_REVIEWS.md before starting the next
+image**, because each one must match the last. If it says REDO, remake it once as the next version.
+
+**Goal:** make the playground look like 01_Art/Concept_Screens/Luminous_Wilds_Balance.png. Open
+that image before every request and match its colors, pixel size and mood. Ignore its
+characters, enemies and meter.
+
+The game stacks these images and moves them at different speeds to create depth. So each
+image holds one layer only, never a finished scene.
+
+| ID | Layer | Background | File in 01_Art/Tilesets |
+|---|---|---|---|
+| W1 | Sky and far ruins | None; fill the image | wilds_sky_v01.png |
+| W2 | Forest and waterfalls | Flat magenta #FF00FF | wilds_forest_v01.png |
+| W3 | Mossy stone building pieces | Flat magenta #FF00FF | wilds_stone_v01.png |
+| W4 | Trees and hanging branches | Flat magenta #FF00FF | wilds_trees_v01.png |
+| W5 | Dark plants close to the camera | Flat magenta #FF00FF | wilds_foreground_v01.png |
+
+**For all five:** landscape image, the same large square pixels as the concept screen, no blur,
+no characters, creatures, text, labels or HUD. Do not use magenta in the art; lean pinks
+toward violet. On W2-W5, magenta must be flat, with no glow or haze over it.
+
+- **W1. Sky and far ruins.** Violet dusk sky fading to pink near the horizon, soft clouds, one
+  large pale sun left of center, and hazy blue-violet ruined arches and towers along the
+  bottom third. Low contrast, so Kelvin stands out in front of it.
+- **W2. Forest and waterfalls.** One wide strip of dark teal treetops and cliffs with one broken
+  stone aqueduct and two thin waterfalls. It fills the bottom half; everything above is
+  magenta. The left and right edges must join up, so the strip can repeat. Darker and
+  clearer than W1, but still quiet.
+- **W3. Mossy stone building pieces.** Separate pieces with clear space around each, seen flat
+  from the side with no perspective. Top row: a ground block with a mossy top and a finished
+  left end, one with a plain middle, and one with a finished right end. Middle row: a square of
+  plain stone wall, a square of carved stone wall, and a tall wall edge. Bottom row: a short
+  thin floating ledge and a long one. Every walking surface is perfectly flat and level. Moss
+  may hang down but must not rise above the surface.
+- **W4. Trees and hanging branches.** Three separate pieces: one huge twisted tree trunk with
+  roots, one leafy branch reaching in from the left, and one curtain of hanging vines.
+- **W5. Dark plants close to the camera.** Four separate clumps of ferns and leaves in one row,
+  almost black-teal with a few cyan edges, all with flat bases.
+
+The N8 plants and N3 crystals will be reused, so do not draw them again.
+
 ## Overnight batch
 **Status: complete on 2026-12-22.** All eight images were made and Claude marked each one KEEP.
-Do not make these again. Wait for SpankyMcCracken's choices.
+Do not make these again.
 
 Work through these in order, one image per reply, and stop after N8. When
 SpankyMcCracken says "next", go to the next item without asking questions. If one goes
@@ -171,7 +215,7 @@ File: kelvin_balance_wall_v01.png
 - Put every serious candidate in 01_Art/Sprites/Drafts. Use v02, v03 and so on for new
   attempts; never overwrite an old version.
 - Download the original PNG. Do not use a screenshot, crop it or resize it.
-- Design exploration goes in 01_Art/Explorations.
+- Design exploration goes in 01_Art/Explorations. Scenery goes in 01_Art/Tilesets.
 - Approved images go in 01_Art/Sprites/Approved.
 - If three attempts at a request fail for the same reason, stop and bring them to
   Claude so the method can change.
@@ -188,7 +232,8 @@ These are planned, but making them now risks throwing them away.
 | Thermal Nexus background layers | Final camera size |
 | Burnable barrier, water, lava and pickups | Their gameplay rules |
 | Finished drone, target and projectile sprites | Choosing from N4 and N5, and the rebound's playtest |
-| Finished creatures and plants | Choosing from N7 and N8 |
+| Finished creatures | Choosing from N7 |
+| More enemy designs | SpankyMcCracken's answers in ENEMY_DESIGN.md |
 | Portraits and temperature marker | HUD layout |
 | Art for the other four levels | Thermal Nexus finished |
 

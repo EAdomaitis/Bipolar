@@ -51,12 +51,12 @@ identical files. Suggested: keep the 05_Brand copy.
 
 ## Setup
 
-- S2. MinkyBoodle's track is not in 02_Audio/MinkySongs. Needed before: music video.
 - S3. Git LFS is not installed. Needed before: committing large art or audio.
 - S4. Godot export templates are not installed. Needed before: shareable builds.
 
 ## Resolved
 
+- 2026-12-22: S2, MinkyBoodle's track is in 02_Audio/MinkySongs.
 - 2026-12-21: D1 rebound chains, D2 milestone scope, D3 holding dash in Balance, D5 holding dash and attack
   together, N1 purple form name, N2 forest level name, and the engine version. See
   DECISIONS.md.
