@@ -113,10 +113,14 @@ func _draw() -> void:
 	for ghost in _ghosts:
 		var alpha: float = trail * (1.0 - ghost.age / GHOST_LIFE)
 		_draw_figure(ghost.at, ghost.facing, ghost.phase, ghost.pose, Vector2.ONE, Color(0.64, 0.36, 1.0, alpha))
-	for i in range(1, SCARF_LINKS):
-		draw_line(_scarf[i - 1], _scarf[i], SCARF, 4.5 - i * 0.35)
+	_draw_scarf()
 	_draw_figure(player.global_position, player.facing, _run_phase, _pose(), _squash, Color.TRANSPARENT)
 	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_scarf() -> void:
+	for i in range(1, SCARF_LINKS):
+		draw_line(_scarf[i - 1], _scarf[i], SCARF, 4.5 - i * 0.35)
 
 
 ## Draws Kelvin with his feet at `at`. A visible `tint` draws a flat silhouette instead.

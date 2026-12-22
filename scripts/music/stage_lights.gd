@@ -133,8 +133,13 @@ func _draw_motes(view: Rect2, strength: float) -> void:
 		_blob(view.position + Vector2(x, y), mote.size, mote.color, shine * twinkle * strength)
 
 
+## 0 violet, 1 cyan, 2 pink. Matches the columns in crystals.png.
+static func crystal_color_index(crystal: Dictionary) -> int:
+	return int(crystal.at.x / 16.0) % 3
+
+
 func _crystal_color(crystal: Dictionary) -> Color:
-	return [VIOLET, CYAN, PINK][int(crystal.at.x / 16.0) % 3]
+	return [VIOLET, CYAN, PINK][crystal_color_index(crystal)]
 
 
 func _draw_crystal(crystal: Dictionary, strength: float) -> void:
@@ -143,15 +148,7 @@ func _draw_crystal(crystal: Dictionary, strength: float) -> void:
 	var size: float = crystal.size
 	var base: Vector2 = crystal.at
 	_blob(base + Vector2(0, -size * 0.45), size * (2.0 + level_now * 0.9), color, (0.28 + level_now * 0.5) * strength)
-	for shard: Array in [[-0.42, 0.55, 0.17], [0.4, 0.68, 0.17], [0.0, 1.0, 0.22]]:
-		var tip := base + Vector2(shard[0] * size, -shard[1] * size * (1.0 + level_now * 0.06))
-		var half := size * float(shard[2])
-		var foot := base + Vector2(shard[0] * size * 0.35, 0)
-		var shoulder := foot.lerp(tip, 0.72)
-		var body := Color(color, minf((0.4 + level_now * 0.35) * strength, 1.0))
-		draw_colored_polygon(PackedVector2Array([foot + Vector2(-half * 0.6, 0), shoulder + Vector2(-half, 0), tip,
-				shoulder + Vector2(half, 0), foot + Vector2(half * 0.6, 0)]), body)
-		draw_line(foot, tip, Color(1, 0.92, 1, minf((0.3 + level_now * 0.5) * strength, 1.0)), 1.0)
+	_blob(base + Vector2(0, -size * 0.6), size * 0.7, Color(1, 0.92, 1), (0.05 + level_now * 0.4) * strength)
 
 
 func _blob(at: Vector2, radius: float, color: Color, alpha: float) -> void:

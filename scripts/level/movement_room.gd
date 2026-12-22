@@ -28,6 +28,7 @@ func _ready() -> void:
 	if load_saved_settings:
 		music.settings.load_saved()
 		music.apply_volume()
+	$Crystals.setup(level)
 	$StageLights.setup(level, music)
 	$KelvinArt.reactor = music
 	_backdrop.reactor = music

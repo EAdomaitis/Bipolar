@@ -44,6 +44,7 @@ func _run() -> void:
 	await _test_collisions()
 	_test_data()
 	_test_keys()
+	_test_sprites()
 	_test_music()
 	await _test_room()
 	print("%d checks, %d failed" % [_checks, _failures])
@@ -337,6 +338,19 @@ func _test_keys() -> void:
 			event.physical_keycode = code
 			event.pressed = true
 			check(event.is_action_pressed(action), "%s key triggers %s" % [OS.get_keycode_string(code), action])
+
+
+func _test_sprites() -> void:
+	var seen := {}
+	for i in 80:
+		var picked := KelvinSprites.frame_for(&"run", i * TAU / 80.0, 0.0)
+		seen[picked[1]] = true
+	check(seen.size() == 8, "a full stride shows all eight run frames")
+	var fits := true
+	for pose: StringName in [&"idle", &"run", &"rise", &"fall", &"dash", &"wall"]:
+		var picked := KelvinSprites.frame_for(pose, 123.4, 56.7)
+		fits = fits and (picked[1] + 1) * KelvinSprites.CELL.x <= picked[0].get_width() and picked[0].get_height() == int(KelvinSprites.CELL.y)
+	check(fits, "every pose uses a frame that exists")
 
 
 func _test_music() -> void:

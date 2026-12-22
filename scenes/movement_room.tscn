@@ -1,13 +1,14 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/level/movement_room.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/level/backdrop.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/level/level_view.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/ui/path_preview.gd" id="4"]
-[ext_resource type="Script" path="res://scripts/player/placeholder_kelvin.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/player/kelvin_sprites.gd" id="5"]
 [ext_resource type="Script" path="res://scripts/ui/movement_lab.gd" id="6"]
 [ext_resource type="Script" path="res://scripts/music/music_reactor.gd" id="8"]
 [ext_resource type="Script" path="res://scripts/music/stage_lights.gd" id="9"]
+[ext_resource type="Script" path="res://scripts/level/crystal_art.gd" id="10"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="7"]
 
 [node name="MovementRoom" type="Node2D"]
@@ -24,6 +25,9 @@ script = ExtResource("3")
 
 [node name="Music" type="Node" parent="."]
 script = ExtResource("8")
+
+[node name="Crystals" type="Node2D" parent="."]
+script = ExtResource("10")
 
 [node name="StageLights" type="Node2D" parent="."]
 script = ExtResource("9")
