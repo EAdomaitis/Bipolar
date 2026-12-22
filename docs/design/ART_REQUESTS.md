@@ -8,7 +8,10 @@ long-term direction; if the two differ on what to make next, follow this file.
 1. Make only the request SpankyMcCracken names, and only if its status is READY.
 2. Make one image per reply. Outside the overnight batch, then stop and wait. Do not add
    variations, extra poses, alternate outfits or bonus assets.
-3. If a request is unclear or a reference image is missing, ask before generating.
+3. Open the reference images yourself from the project's Drive folder. SpankyMcCracken should
+   not have to attach them. K1 is 01_Art/Sprites/Approved/kelvin_balance_base_v01.png and the
+   run (K3) is 01_Art/Sprites/Drafts/kelvin_balance_run_v01.png. If you cannot see an image,
+   say so instead of drawing from memory. If a request is unclear, ask before generating.
 4. When fixing an image, change only what was asked and keep everything else the same.
 
 ## Status
@@ -29,6 +32,10 @@ draft, and SpankyMcCracken approves it and updates the status.
 Work through these in order, one image per reply, and stop after N8. When
 SpankyMcCracken says "next", go to the next item without asking questions. If one goes
 wrong, note it and move on.
+
+**Claude's reviews:** before each new image, read the latest 00_Design/ART_REVIEWS.md. If a
+file is marked REDO, remake it once with only the listed fixes and save it as the next
+version (v02, v03). If there is no review yet, keep going; do not wait for one.
 
 N1-N3 are meant for the game. **N4-N8 are design exploration:** they help us choose a
 direction and will be redrawn, so make one sheet each and no extra versions.
@@ -52,7 +59,7 @@ shadows, glow, text or labels. The background is green #00FF00, except in N7 and
 use magenta #FF00FF because plants and creatures may be green. Do not use the background
 color in the art.
 
-- **N1. Run, arm fix.** Attach K1 and kelvin_balance_run_v01.png. Keep every leg pose, the
+- **N1. Run, arm fix.** References: K1 and kelvin_balance_run_v01.png. Keep every leg pose, the
   head, scarf, size and layout from v01. Change only the arms: they must swing opposite the
   legs. In v01 the same arm is forward in all eight frames. In frames 1-2 the far arm is
   forward and the near arm is back; in frames 3-4 they pass the body and swap; in frames 5-6
@@ -68,7 +75,7 @@ color in the art.
 - **N5. Drone enemy designs.** Four different hovering ancient-stone-and-metal drones in
   one row, each about two thirds of Kelvin's height. Side view, facing left. Each has one
   round, glowing gold core that is easy to recolor for ice or fire later.
-- **N6. Kelvin's rebound poses.** Attach K1. Four poses in one row, facing right: reaching
+- **N6. Kelvin's rebound poses.** Reference: K1. Four poses in one row, facing right: reaching
   for a target, hanging while gripping it with one hand, coiled to launch, and shooting
   up and to the right at full stretch. Do not draw the target.
 - **N7. Luminous Wilds creatures.** Four small original forest creatures in one row, side
@@ -106,21 +113,21 @@ color in the art.
 ## Requests
 
 ### K1. Base pose
-Attach: Kelvin_balance_character_reference.png and Thermal_Nexus_Balance.png.
+References: Kelvin_balance_character_reference.png and Thermal_Nexus_Balance.png.
 One full-body figure, standing relaxed but ready: feet slightly apart and flat, arms
 loose at his sides, scarf hanging behind him with a slight lift.
 Image: portrait, with Kelvin filling about 80% of the height.
 File: kelvin_balance_base_v01.png
 
 ### K2. Idle
-Attach: the approved K1 image.
+References: the approved K1 image.
 Four frames in one row, forming a loop: neutral, breathing in, fullest breath,
 breathing out. Feet do not move. Only the chest, shoulders and scarf move, slightly.
 Image: landscape.
 File: kelvin_balance_idle_v01.png
 
 ### K3. Run
-Attach: the approved K1 image.
+References: the approved K1 image.
 Eight frames in two rows of four, forming one fast, forward-leaning run loop:
 1. Right foot lands in front
 2. Weight drops onto right leg
@@ -136,20 +143,20 @@ Image: landscape.
 File: kelvin_balance_run_v01.png
 
 ### K4. Jump, fall and land
-Attach: the approved K1 and K3 images.
+References: the approved K1 and K3 images.
 Five frames in one row: rising, top of jump, falling, landing crouch, recovering to
 standing.
 Image: landscape.
 File: kelvin_balance_air_v01.png
 
 ### K5. Dash
-Attach: the approved K1 and K3 images.
+References: the approved K1 and K3 images.
 Four frames in one row: launch, full-stretch low dash, holding the dash, braking.
 Image: landscape.
 File: kelvin_balance_dash_v01.png
 
 ### K6. Wall slide and wall kick
-Attach: the approved K1 and K4 images.
+References: the approved K1 and K4 images.
 Four frames in one row. Do not draw the wall.
 - Frames 1-2: sliding down a wall on his right, facing it, one hand and foot against it.
 - Frames 3-4: kicking off a wall behind him on his left, leaping to the right.
