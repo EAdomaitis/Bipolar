@@ -4,6 +4,16 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## astral_middle_v01.png (A2): KEEP
+- Superb. The edges join perfectly, and the dome and golden starfalls give this world its own story.
+- The game will darken the islands so nobody mistakes them for platforms.
+- For A3: match wilds_stone_v01.png piece for piece, exactly as you did for E3 and F3.
+- For A3: bright ivory marble, clearly lighter and creamier than these mauve islands, with gold star-map
+  lines and round moon carvings. Use round arches with dark starry insides.
+- For A3: the walking surface is smooth ivory with a thin gold line just below it, perfectly flat.
+- For A3: the plain wall square stays plain marble blocks with thin seams, because it repeats a lot.
+- Go on to A3.
+
 ## astral_sky_v01.png (A1): KEEP
 - Fantastic planet, and exactly the palette we wanted. Quiet, dark and unmistakable.
 - For A2: floating islands with broken domes, columns and rings, in dusky mauve and rose-grey marble,
