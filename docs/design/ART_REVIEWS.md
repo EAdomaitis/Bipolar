@@ -4,6 +4,14 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## wilds_trees_v01.png (W4): KEEP
+- Beautiful trunk, and all three pieces are easy to cut out. The game will darken them so they
+  sit behind the action.
+- For W5: these sit in front of everything, so they must be calm. Use almost black teal shapes,
+  only a few cyan edge pixels, no bright leaves, and no more detail than W4's vines.
+- For W5: make the clumps wide and low, about three times as wide as tall, with uneven tops.
+- W5 is the last one. Stop after it.
+
 ## wilds_stone_v01.png (W3): KEEP
 - Outstanding. Flat walking surfaces, matching heights, wide gaps and a clear family look. It
   is the closest match to the concept screen so far.
