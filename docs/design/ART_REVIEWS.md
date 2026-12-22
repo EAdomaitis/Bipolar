@@ -4,6 +4,38 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## wilds_plants_v01.png (N8): KEEP
+- Eight distinct plants with clean, flat bases and hanging tops. They set the Luminous Wilds
+  colors well: teal leaves with cyan, violet and pink lights.
+- Claude's picks: the curled fern, both mushrooms and both vines. SpankyMcCracken makes the
+  final choice.
+- The batch is complete. Stop here.
+
+## wilds_creatures_v01.png (N7): KEEP
+- Four distinct silhouettes with clear ways of moving. The leaf markings tie them to the
+  Luminous Wilds.
+- Claude's picks: the gecko, because it can show players which walls to climb, and the
+  floating sprout. SpankyMcCracken makes the final choice.
+- Go on to N8.
+
+## kelvin_rebound_poses_v01.png (N6): KEEP
+- All four poses read clearly and still look like Kelvin. The coil and the launch are the
+  strongest.
+- For the finished version later: match K1's gloves exactly. No redo needed now.
+- Go on to N7.
+
+## drone_designs_v01.png (N5): KEEP
+- Four distinct silhouettes that share one style. Every core is easy to see and recolor.
+- Claude's picks: the first as the basic drone, and the third for later, because its front
+  shield shows players to attack from behind. SpankyMcCracken makes the final choice.
+- Go on to N6.
+
+## rebound_targets_v01.png (N4): KEEP
+- Six clear, friendly designs that stay readable when small.
+- Claude's pick: top right, the spiral, because it suggests spin and launch. Second choice:
+  top left, the ring. SpankyMcCracken makes the final choice.
+- Go on to N5.
+
 ## crystals_v01.png (N3): KEEP
 - Six clean clusters with the right colors, bright cores, flat bases and matching sizes. The
   glow will be added in the game.

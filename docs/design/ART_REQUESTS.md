@@ -19,8 +19,8 @@ long-term direction; if the two differ on what to make next, follow this file.
 | ID | Asset | Frames | Status |
 |---|---|---:|---|
 | K1 | Kelvin base pose | 1 | APPROVED: 01_Art/Sprites/Approved/kelvin_balance_base_v01.png |
-| K2 | Idle | 4 | READY: in the overnight batch |
-| K3 | Run | 8 | v01 USABLE. Arm fix wanted: in the overnight batch |
+| K2 | Idle | 4 | DRAFT DONE: kelvin_balance_idle_v01.png. Needs SpankyMcCracken's approval |
+| K3 | Run | 8 | DRAFT DONE: kelvin_balance_run_v02.png. Needs SpankyMcCracken's approval |
 | K4 | Jump, fall and land | 5 | WAITING: K3 approved and movement room tested |
 | K5 | Dash | 4 | WAITING: K3 approved and movement room tested |
 | K6 | Wall slide and wall kick | 4 | WAITING: K3 approved and movement room tested |
@@ -29,6 +29,9 @@ These six images cover all of Kelvin's movement in his Balance (purple) form. Cl
 draft, and SpankyMcCracken approves it and updates the status.
 
 ## Overnight batch
+**Status: complete on 2026-12-22.** All eight images were made and Claude marked each one KEEP.
+Do not make these again. Wait for SpankyMcCracken's choices.
+
 Work through these in order, one image per reply, and stop after N8. When
 SpankyMcCracken says "next", go to the next item without asking questions. If one goes
 wrong, note it and move on.

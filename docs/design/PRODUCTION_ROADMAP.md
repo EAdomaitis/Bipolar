@@ -41,6 +41,20 @@ Build, play and share levels inside the game.
 Frost Citadel, Luminous Wilds and Astral Ruins, made with the editor. Then upgrades such as
 the seven-step meter and Overdrive, and community-made enemies, power-ups and art styles.
 
+## Checkpoints and updates
+| When | Git | Social post |
+|---|---|---|
+| A change works and its tests pass | Commit and upload | None |
+| A build is ready to playtest | Tag it `playtest-YYYY-MM-DD`, so we can always go back to it | Draft only if there is something new to see |
+| SpankyMcCracken approves a milestone | Merge into main and tag it `m1`, `m2` and so on | Always draft one |
+| A big first: first music video, public repo, first player-made level | Tag it | Always draft one |
+
+- Claude writes drafts in 06_ProgressUpdatesForSocials/Drafts, one dated folder each, with the
+  text and pictures or a clip. SpankyMcCracken reviews and posts them. Claude never posts.
+- Aim for one post a week at most, so each one shows real progress.
+- Use creator names only. Check pictures and clips for private details first. Post
+  MinkyBoodle's music only with his OK.
+
 ## Art alongside the milestones
 ART_REQUESTS.md lists what to make now. Test Kelvin's sprites in the game during M1. Make
 level art only after that level's layout works with plain shapes.
