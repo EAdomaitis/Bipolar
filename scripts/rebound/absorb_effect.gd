@@ -72,7 +72,7 @@ func _process(delta: float) -> void:
 	sparks = sparks.filter(func(s: Dictionary) -> bool: return s.age < 1.6)
 	flash = move_toward(flash, 0.0, delta * 2.4)
 	if _art != null:
-		_art.modulate = Color(1.0 + flash * 0.7, 1.0 + flash * 0.5, 1.0 + flash * 0.25)
+		_art.modulate = Color(1.0 + flash * 0.38, 1.0 + flash * 0.26, 1.0 + flash * 0.10)
 	queue_redraw()
 
 
