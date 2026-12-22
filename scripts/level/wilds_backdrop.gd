@@ -9,6 +9,8 @@ const SKY_DEPTH := 0.05
 const TWILIGHT := Color(0.50, 0.44, 0.66)
 ## Where the sun sits in the sky image, in game pixels.
 const SUN := Vector2(328, 286)
+## Evening haze between the forest and Kelvin, so his dark suit stands out.
+const HAZE := Color(0.50, 0.36, 0.78)
 const SUN_RADIUS := 62.0
 
 ## Repeating strips in front of the sky, far to near:
@@ -59,7 +61,17 @@ func _draw() -> void:
 		var y: float = view.y - tall + strip.base + climb * strip.depth
 		var x := -fposmod(scroll.x * strip.depth, width)
 		while x < view.x:
-			draw_texture_rect(strip.art, Rect2(x, y, width, tall), false, strip.tint)
+			# A mirrored strip lets one picture stand in for two different layers.
+			if strip.get("flip", false):
+				draw_set_transform(Vector2(x + width, y), 0.0, Vector2(-1, 1))
+				draw_texture_rect(strip.art, Rect2(0, 0, width, tall), false, strip.tint)
+				draw_set_transform(Vector2.ZERO)
+			else:
+				draw_texture_rect(strip.art, Rect2(x, y, width, tall), false, strip.tint)
 			x += width
 		if y + tall < view.y:
 			draw_rect(Rect2(0, y + tall - 1.0, view.x, view.y), strip.get("below", Color("0c1626")))
+	var top := Color(HAZE, 0.05)
+	var low := Color(HAZE, 0.30 + bass * 0.08)
+	draw_polygon(PackedVector2Array([Vector2(0, view.y * 0.35), Vector2(view.x, view.y * 0.35), view, Vector2(0, view.y)]),
+			PackedColorArray([top, top, low, low]))

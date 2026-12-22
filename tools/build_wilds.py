@@ -39,5 +39,38 @@ def plants():
     sheet.save("art/sprites/wilds_plants.png")
 
 
+def forest():
+    """Keeps the full width, because the left and right edges join up when it repeats."""
+    art = cut_magenta("art/source/wilds_forest_v01.png")
+    art.crop((0, art.getbbox()[1], art.width, art.height)).save("art/sprites/wilds_forest.png")
+
+
+# Stone parts: name -> (box in the source sheet, position in the game sheet, size there).
+# Sizes and positions match the regions in scripts/level/wilds_stone.gd.
+STONE = {
+    "ground": ((541, 77, 998, 303), (0, 0), (256, 128)),
+    "ground_left": ((53, 77, 137, 303), (256, 0), (48, 128)),
+    "ground_right": ((1400, 77, 1484, 303), (304, 0), (48, 128)),
+    "fill": ((195, 503, 493, 685), (352, 0), (160, 96)),
+    "block_top": ((195, 402, 493, 503), (352, 96), (160, 56)),
+    "pillar_top": ((1167, 402, 1267, 500), (512, 0), (64, 56)),
+    "pillar": ((1172, 504, 1264, 644), (512, 56), (64, 80)),
+    "pillar_base": ((1167, 646, 1270, 688), (512, 136), (64, 24)),
+    "ledge": ((676, 809, 1218, 935), (0, 128), (304, 72)),
+}
+
+
+def stone():
+    art = cut_magenta("art/source/wilds_stone_v01.png")
+    sheet = Image.new("RGBA", (576, 200))
+    for box, at, size in STONE.values():
+        piece = art.crop(box).convert("RGBa").resize(size, Image.BOX).convert("RGBA")
+        piece.putalpha(piece.getchannel("A").point(lambda v: 255 if v > 110 else 0))
+        sheet.paste(piece, at)
+    sheet.save("art/sprites/wilds_stone.png")
+
+
 if __name__ == "__main__":
+    stone()
     plants()
+    forest()

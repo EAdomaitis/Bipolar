@@ -11,6 +11,8 @@ const MOTES := 80
 
 var level: LevelData
 var reactor: MusicReactor
+## How strongly walking edges glow, from 0 to 1.
+var edge_strength := 1.0
 ## Plants that give off light, from WildsPlants. Empty in the plain look.
 var plants: Array[Dictionary] = []
 var _glow_texture: GradientTexture2D
@@ -86,7 +88,7 @@ func _draw() -> void:
 		return
 	var strength := reactor.settings.glow
 	var view := _view()
-	_draw_edges(view, strength)
+	_draw_edges(view, strength * edge_strength)
 	_draw_motes(view, strength)
 	for crystal in level.crystals:
 		if view.grow(80.0).has_point(crystal.at):

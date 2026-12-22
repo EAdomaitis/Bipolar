@@ -8,9 +8,15 @@ const FACE_GRID := Color("32295a")
 const EDGE := Color("b79cff")
 const EDGE_GLOW := Color(0.55, 0.36, 1.0, 0.16)
 const PLATFORM := Color("5fd6e8")
-const SIGN := Color(0.78, 0.74, 0.95, 0.6)
+const SIGN := Color(0.90, 0.87, 1.0, 0.9)
+const SIGN_SHADOW := Color(0.07, 0.05, 0.16, 0.75)
 
 var level: LevelData
+## Off when a theme draws the ground instead.
+var show_blocks := true:
+	set(value):
+		show_blocks = value
+		queue_redraw()
 
 
 func build(data: LevelData) -> void:
@@ -41,6 +47,12 @@ func _add_body(rect: Rect2, layer: int, one_way: bool) -> void:
 func _draw() -> void:
 	if level == null:
 		return
+	if show_blocks:
+		_draw_blocks()
+	_draw_signs()
+
+
+func _draw_blocks() -> void:
 	for rect in level.solids:
 		draw_rect(rect, FACE)
 		var x := ceilf(rect.position.x / TILE) * TILE
@@ -57,10 +69,14 @@ func _draw() -> void:
 	for rect in level.platforms:
 		draw_rect(rect, Color(PLATFORM, 0.18))
 		draw_rect(Rect2(rect.position, Vector2(rect.size.x, 2)), PLATFORM)
+
+
+func _draw_signs() -> void:
 	var font := ThemeDB.fallback_font
 	for sign_data in level.signs:
 		var lines: PackedStringArray = sign_data.text.split("\n")
 		for i in lines.size():
 			var width := font.get_string_size(lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
-			draw_string(font, sign_data.at + Vector2(-width * 0.5, i * 11.0), lines[i],
-					HORIZONTAL_ALIGNMENT_LEFT, -1, 8, SIGN)
+			var at: Vector2 = sign_data.at + Vector2(-width * 0.5, i * 11.0)
+			draw_string_outline(font, at, lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 4, SIGN_SHADOW)
+			draw_string(font, at, lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, SIGN)
