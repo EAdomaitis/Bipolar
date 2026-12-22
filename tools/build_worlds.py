@@ -23,7 +23,7 @@ DECOR_HEIGHT = {
 CRYSTALS = {
     "ember": ("ff7a2e", "ffb84d", "e8452c"),
     "frost": ("5aa8ff", "8ff0ff", "ff9ecb"),
-    "astral": ("ffcf5a", "f08aa8", "fff0d0"),
+    "astral": ("ffcf5a", "f08aa8", "ffa88a"),
 }
 
 
@@ -55,7 +55,10 @@ def build(world):
     save(sheet, world, "stone")
 
     art = cut_out(source(world, "big"))
-    for name, piece in split_big(art).items():
+    pieces = split_big(art)
+    if world == "astral":
+        pieces["reach"] = lengthen_column(pieces["reach"], 720)
+    for name, piece in pieces.items():
         save(piece, world, name)
 
     art = cut_out(source(world, "decor"))
@@ -93,6 +96,20 @@ def crystals(colors):
     return out
 
 
+def lengthen_column(arch, height):
+    """The drawn column stops short. Repeat its plain shaft until it reaches the ground."""
+    top, bottom = arch.height - 56, arch.height - 8
+    shaft = arch.crop((0, top, arch.width, bottom))
+    tall = Image.new("RGBA", (arch.width, height))
+    tall.paste(arch.crop((0, 0, arch.width, bottom)), (0, 0))
+    y = bottom
+    while y < height:
+        shaft = shaft.transpose(Image.FLIP_TOP_BOTTOM)  # mirrored each time, so the joins match
+        tall.paste(shaft, (0, y))
+        y += shaft.height
+    return tall
+
+
 def split_big(art):
     """Finds the three separate pieces: reaching from the left, standing, and hanging."""
     step = 4
@@ -112,7 +129,7 @@ def split_big(art):
                         owner[near] = len(groups)
                         todo.append(near)
             groups.append(spots)
-    columns = {"reach": (0, 0.30), "center": (0.30, 0.68), "hang": (0.68, 1.01)}
+    columns = {"reach": (0, 0.35), "center": (0.35, 0.68), "hang": (0.68, 1.01)}
     pieces = {}
     for name, (low, high) in columns.items():
         mask = Image.new("L", small.size)

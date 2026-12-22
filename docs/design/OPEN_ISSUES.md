@@ -49,6 +49,11 @@ Do not take sprite scale from them. Choose one size from the movement prototype.
 01_Art/Logo/SpankyMcBoodle.png and 05_Brand/SpankyMcBoodle_Mascot_Logo_v01.png are
 identical files. Suggested: keep the 05_Brand copy.
 
+### A5. Decorations must not look like hazards or targets
+Ember Sanctum has harmless braziers and Frost Citadel has harmless icicles. Real fire and spikes must
+look clearly different, for example with a bright outline and motion.
+Needed before: hazards.
+
 ## Setup
 
 - S3. Git LFS is not installed. Needed before: committing large art or audio.

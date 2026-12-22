@@ -27,7 +27,8 @@ const WORLDS := {
 		"edge": Color("ff8a3c"), "platform": Color("ffc266"), "motes": [Color("ff7a2e"), Color("ffb84d"), Color("e8452c")],
 		"lights": [Color("ff7a2e"), Color("ff7a2e"), Color("ff8a3c"), Color("ff8a3c"), Color("5a2418"), Color("c24a20"), Color("7a2020"), Color("ff9a45")],
 		"crystals": [Color("ff7a2e"), Color("ffb84d"), Color("e8452c")], "below": Color("1c1218"), "center_gap": 2.0,
-	},	"frost_citadel": {
+	},
+	"frost_citadel": {
 		"art": "frost", "sky_tint": Color(0.86, 0.84, 0.92), "light_at": Vector2(215, 160), "light_radius": 60.0,
 		"light_color": Color(0.35, 0.80, 0.95), "haze": Color(0.42, 0.50, 0.86),
 		"far_tint": Color(0.70, 0.66, 0.84), "near_tint": Color(0.88, 0.86, 0.96),
@@ -36,7 +37,16 @@ const WORLDS := {
 		"lights": [Color("ff9ecb"), Color("ff9ecb"), Color("6fd8ff"), Color("6fd8ff"), Color("4a7fc0"), Color("ffb3d4"), Color("6fb8e8"), Color("5a90d0")],
 		"crystals": [Color("5aa8ff"), Color("8ff0ff"), Color("ff9ecb")], "below": Color("0a1430"),
 	},
-
+	"astral_ruins": {
+		"art": "astral", "sky_tint": Color(0.88, 0.84, 0.90), "light_at": Vector2(315, 276), "light_radius": 80.0,
+		"light_color": Color(1.0, 0.72, 0.55), "haze": Color(0.62, 0.30, 0.48),
+		"far_tint": Color(0.52, 0.46, 0.60), "near_tint": Color(0.68, 0.60, 0.72),
+		"center_tint": Color(0.50, 0.44, 0.54), "hang_tint": Color(0.55, 0.48, 0.52), "sway": 0.0,
+		"edge": Color("ffd98a"), "platform": Color("ff9fb8"), "motes": [Color("ffe2a0"), Color("ff9fb8"), Color("fff4e0")],
+		"lights": [Color("ffcf7a"), Color("ffcf7a"), Color("ff8aa8"), Color("ff8aa8"), Color("6a4050"), Color("c08a90"), Color("ffe6c0"), Color("ffe0a0")],
+		"crystals": [Color("ffcf5a"), Color("f08aa8"), Color("ffa88a")], "below": Color("1e0f22"), "center_gap": 1.5,
+		"reach_base": 34.0, "reach_x": 150.0, "stone_tint": Color(0.78, 0.74, 0.82),
+	},
 }
 
 
@@ -67,12 +77,14 @@ static func dress(room: MovementRoom, level: LevelData, music: MusicReactor) -> 
 	var stone := SceneryStone.new()
 	stone.sheet = _art(world, "stone")
 	stone.level = level
+	stone.modulate = world.get("stone_tint", Color.WHITE)
 	room.add_child(stone)
 	room.move_child(stone, room.get_node("Level").get_index())
 
 	var plants := SceneryPlants.new()
 	plants.sheet = _art(world, "decor")
 	plants.sway_amount = world.sway
+	plants.modulate = world.get("stone_tint", Color.WHITE)
 	plants.setup(level, music)
 	room.add_child(plants)
 	room.move_child(plants, room.get_node("Crystals").get_index())
@@ -114,7 +126,7 @@ static func _props(level: LevelData, world: Dictionary) -> Array[Dictionary]:
 	rng.seed = 41
 	var center := _art(world, "center")
 	var hang := _art(world, "hang")
-	var props: Array[Dictionary] = [{"art": _art(world, "reach"), "x": -30.0, "depth": HANG_DEPTH, "base": -196.0, "tint": world.hang_tint}]
+	var props: Array[Dictionary] = [{"art": _art(world, "reach"), "x": world.get("reach_x", -30.0), "depth": HANG_DEPTH, "base": world.get("reach_base", -196.0), "tint": world.hang_tint}]
 	var x := rng.randf_range(330.0, 420.0)
 	while x < level.bounds.size.x * CENTER_DEPTH + 640.0:
 		props.append({"art": center, "x": x, "depth": CENTER_DEPTH, "base": 34.0, "tint": world.center_tint,

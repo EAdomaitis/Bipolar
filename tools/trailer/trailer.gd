@@ -82,7 +82,7 @@ func moves() -> void:
 			{"jump_height": 150.0, "rise_time": 0.55, "fall_multiplier": 0.6},
 			{"run_speed": 400.0, "jump_height": 40.0, "rise_time": 0.2},
 			{"dash_speed": 900.0, "dash_time": 0.32},
-			{"jump_height": 110.0, "rise_time": 0.24, "fall_multiplier": 3.0, "max_fall_speed": 900.0, "run_speed": 300.0}]:
+			{"jump_height": 110.0, "rise_time": 0.24, "fall_multiplier": 3.0, "max_fall_speed": 900.0, "run_speed": 380.0}]:
 		open("movement_room", Vector2(560, 304))
 		for key: String in change:
 			room.player.tuning.set(key, change[key])
@@ -94,11 +94,10 @@ func moves() -> void:
 func looks() -> void:
 	var at := Vector2(190, 304)
 	var speed := Vector2.ZERO
-	for look: Array in [["", Color.WHITE], ["luminous_wilds", Color.WHITE], ["luminous_wilds", Color(1.25, 0.72, 0.42)], ["luminous_wilds", Color(0.55, 0.95, 1.25)]]:
-		open("movement_room", at, look[0])
-		tint(look[1])
+	for world: String in ["luminous_wilds", "ember_sanctum", "frost_citadel", "astral_ruins"]:
+		open("movement_room", at, world)
 		room.player.velocity = speed
-		run([], [])
+		run([[622.0, 40]], [])
 		say([["CHANGE THE {LOOK}", 4, 62]], beat > 20)
 		await beats(2)
 		at = room.player.global_position
@@ -108,7 +107,7 @@ func looks() -> void:
 ## Every block is really there from the start; only its picture drops in as Kelvin gets close.
 func build() -> void:
 	var solids := [[-200, 304, 420, 112], [220, 272, 96, 144], [316, 240, 64, 176], [430, 256, 96, 160], [580, 224, 64, 192], [700, 272, 128, 144], [880, 240, 64, 176], [944, 304, 500, 112]]
-	open_data({"name": "Trailer", "theme": "luminous_wilds", "spawn": [60, 304], "bounds": [-200, -200, 1500, 416], "solids": solids})
+	open_data({"name": "Trailer", "theme": "frost_citadel", "spawn": [60, 304], "bounds": [-200, -200, 1500, 416], "solids": solids})
 	for child in room.get_children():
 		if child is SceneryStone or child is SceneryPlants:
 			child.hide()
@@ -120,7 +119,7 @@ func build() -> void:
 		only.solids = [rect]
 		var block := SceneryStone.new()
 		block.level = only
-		block.sheet = load("res://art/sprites/wilds_stone.png")
+		block.sheet = load("res://art/sprites/frost_stone.png")
 		room.add_child(block)
 		room.move_child(block, room.get_node("Level").get_index() + 1)
 		blocks.append(block)
@@ -130,21 +129,26 @@ func build() -> void:
 			blocks[i].position.y = -330.0 * pow(clampf(ahead / 130.0, 0.0, 1.0), 1.6)
 	process_frame.connect(drop)
 	room.player.tuning.run_speed = 270.0
-	run([[190.0, 16], [286.0, 16], [350.0, 26], [496.0, 26], [622.0, 20], [800.0, 26]], [])
+	run([[190.0, 16], [296.0, 20], [356.0, 26], [492.0, 15], [628.0, 20], [800.0, 26]], [])
 	say([["BUILD THE {LEVELS}", 4, 62], ["LEVEL EDITOR COMING", 2, 92]])
-	await beats(8)
+	if OS.is_debug_build() and DisplayServer.get_name() == "headless":
+		for i in 8:
+			await beats(1)
+			print("  build ", room.player.global_position.round())
+	else:
+		await beats(8)
 	process_frame.disconnect(drop)
 
 
 func dare() -> void:
-	open("rebound_room", Vector2(1400, -60))
+	open("rebound_room", Vector2(1400, -60), "astral_ruins")
 	bot()
 	say([["THEN {DARE ME}", 4, 58], ["TO BEAT THEM", 4, 92]])
 	await beats(6)
 
 
 func miss() -> void:
-	open("rebound_room", Vector2(2130, -60))
+	open("rebound_room", Vector2(2130, -60), "ember_sanctum")
 	run([[2216.0, 30]], [])
 	say([["BUILD A LEVEL", 4, 58], ["I {CAN'T BEAT}", 6, 98]])
 	await beats(6)
@@ -158,7 +162,7 @@ func title() -> void:
 
 
 func brother() -> void:
-	open("movement_room", Vector2(1690, 208))
+	open("movement_room", Vector2(1690, 208), "astral_ruins")
 	room.music.settings.reaction = 1.8
 	fade(0.25)
 	say([["MUSIC BY MY LITTLE BROTHER", 3, 56], ["{MINKYBOODLE}", 7, 98], ["LOVE THE SONG?  TIP HIM BELOW", 2, 138]])
@@ -166,7 +170,7 @@ func brother() -> void:
 
 
 func channel() -> void:
-	open("movement_room", Vector2(200, 304))
+	open("movement_room", Vector2(200, 304), "frost_citadel")
 	fade(0.55)
 	say([["{SUBSCRIBE}", 9, 112], ["THE SPANKY BANK", 5, 176], ["I'LL PLAY YOUR LEVELS", 3, 218]])
 	await beats(8)
@@ -229,13 +233,6 @@ func open_data(data: Dictionary) -> void:
 	if room.music.play_file(_song):
 		for player: AudioStreamPlayer in room.music.find_children("*", "AudioStreamPlayer", true, false):
 			player.seek(SONG_START + beat * BEAT)
-
-
-func tint(color: Color) -> void:
-	for place: Node in [room, room.get_node("Sky")]:
-		var filter := CanvasModulate.new()
-		filter.color = color
-		place.add_child(filter)
 
 
 func run(jumps: Array, dashes: Array) -> void:

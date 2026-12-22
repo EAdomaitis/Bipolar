@@ -29,8 +29,10 @@ These six images cover all of Kelvin's movement in his Balance (purple) form. Cl
 draft, and SpankyMcCracken approves it and updates the status.
 
 ## Three worlds batch
-**Status: READY. SpankyMcCracken approved it on 2026-12-22.** Fifteen images: finish one world
-before starting the next, in the order below. One image per reply, saved to its listed file.
+**Status: complete on 2026-12-22.** Claude marked all fifteen KEEP on the first try, and they are in the
+game. SpankyMcCracken still approves the look. Do not make these again.
+
+How it ran: one world at a time, in the order below, one image per reply.
 
 **After each image, wait for Claude's KEEP in ART_REVIEWS.md.** If it says REDO, remake it once with
 only the listed fixes, as the next version. Stop after A5.

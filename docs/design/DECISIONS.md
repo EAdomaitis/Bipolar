@@ -8,6 +8,7 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-22 | A level names its world (`theme`) and any level can wear any world. Worlds change pictures only, never collisions. **T** switches worlds in the test rooms. | It proves "change the look" and gives the level editor a simple setting later. | Claude | README |
 | 2026-12-22 | Make reusable scenery for **Ember Sanctum, Frost Citadel and Astral Ruins** before the trailer. | Real variety shows that players can change the look. | SpankyMcCracken | ART_REQUESTS |
 | 2026-12-22 | The pitch is a **2D platformer playground** the community can reshape: moves, mechanics, looks, songs and levels. The hook is "Build a level I can't beat." | It explains the game in one line and invites people in. | SpankyMcCracken's vision; line by Claude | BRAND |
 | 2026-12-22 | Everything ready to see goes into the **one main folder**, even before approval. Milestone tags mark what is approved. | Separate folders hid new work from SpankyMcCracken. | SpankyMcCracken | PRODUCTION_ROADMAP |
