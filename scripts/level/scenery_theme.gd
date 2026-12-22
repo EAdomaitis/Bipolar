@@ -27,7 +27,16 @@ const WORLDS := {
 		"edge": Color("ff8a3c"), "platform": Color("ffc266"), "motes": [Color("ff7a2e"), Color("ffb84d"), Color("e8452c")],
 		"lights": [Color("ff7a2e"), Color("ff7a2e"), Color("ff8a3c"), Color("ff8a3c"), Color("5a2418"), Color("c24a20"), Color("7a2020"), Color("ff9a45")],
 		"crystals": [Color("ff7a2e"), Color("ffb84d"), Color("e8452c")], "below": Color("1c1218"), "center_gap": 2.0,
+	},	"frost_citadel": {
+		"art": "frost", "sky_tint": Color(0.86, 0.84, 0.92), "light_at": Vector2(215, 160), "light_radius": 60.0,
+		"light_color": Color(0.35, 0.80, 0.95), "haze": Color(0.42, 0.50, 0.86),
+		"far_tint": Color(0.70, 0.66, 0.84), "near_tint": Color(0.88, 0.86, 0.96),
+		"center_tint": Color(0.50, 0.52, 0.68), "hang_tint": Color(0.46, 0.50, 0.68), "sway": 0.0,
+		"edge": Color("8fd8ff"), "platform": Color("ffb3d4"), "motes": [Color("dff4ff"), Color("8ff0ff"), Color("ffb3d4")],
+		"lights": [Color("ff9ecb"), Color("ff9ecb"), Color("6fd8ff"), Color("6fd8ff"), Color("4a7fc0"), Color("ffb3d4"), Color("6fb8e8"), Color("5a90d0")],
+		"crystals": [Color("5aa8ff"), Color("8ff0ff"), Color("ff9ecb")], "below": Color("0a1430"),
 	},
+
 }
 
 
