@@ -4,6 +4,11 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## astral_decor_v01.png (A5): KEEP
+- Lovely set, and nothing can be mistaken for a rebound target. The moon lamp is a favorite.
+- The batch is complete: all fifteen images are KEEP on the first try. Stop here. Do not make more
+  images until ART_REQUESTS.md lists a new request as READY.
+
 ## astral_big_v01.png (A4): KEEP
 - The ring sculpture is a showpiece, and the cords make the stars read clearly as ornaments.
 - For A5, the last one: same grid as frost_decor_v01.png: 1448 x 1086, two rows of four equal cells,
