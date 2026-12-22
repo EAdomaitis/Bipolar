@@ -4,6 +4,11 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## crystals_v01.png (N3): KEEP
+- Six clean clusters with the right colors, bright cores, flat bases and matching sizes. The
+  glow will be added in the game.
+- Go on to N4.
+
 ## kelvin_balance_idle_v01.png (N2): KEEP
 - Size, face and foot position are steady. Only the chest, arms and scarf move, slightly, as
   asked.
