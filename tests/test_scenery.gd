@@ -35,6 +35,9 @@ func _run() -> void:
 		await physics_frame
 		var shapes := room.find_children("*", "CollisionShape2D", true, false).size()
 		var backdrops := room.get_node("Sky").get_children().filter(func(n: Node) -> bool: return n is WildsBackdrop)
+		var lowest: float = room.level.solids.map(func(r: Rect2) -> float: return r.position.y).max()
+		var top := room.level.bounds.end.y - WildsForeground.SHEET.get_height() * WildsForeground.SCALE
+		check(top > lowest, path + " foreground plants stay below the lowest ground")
 		check(backdrops.size() == 1, path + " shows the Wilds backdrop")
 		check(shapes == room.level.solids.size() + room.level.platforms.size() + 1, path + " scenery adds no collisions (%d shapes)" % shapes)
 		room.free()

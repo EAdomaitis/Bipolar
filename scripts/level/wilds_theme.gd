@@ -36,6 +36,11 @@ static func dress(room: MovementRoom, level: LevelData, music: MusicReactor) -> 
 	room.add_child(plants)
 	room.move_child(plants, room.get_node("Crystals").get_index())
 	room.get_node("StageLights").plants = plants.plants
+
+	var front := WildsForeground.new()
+	front.setup(level)
+	room.add_child(front)
+	room.move_child(front, room.get_node("Camera").get_index())
 	return backdrop
 
 

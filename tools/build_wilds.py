@@ -82,7 +82,15 @@ def trees():
         piece.crop(piece.getbbox()).save("art/sprites/wilds_%s.png" % name)
 
 
+def foreground():
+    """Four clumps in equal cells, all standing on the bottom edge."""
+    art = cut_magenta("art/source/wilds_foreground_v01.png")
+    box = art.getbbox()
+    art.crop((0, box[1], art.width, box[3])).save("art/sprites/wilds_foreground.png")
+
+
 if __name__ == "__main__":
+    foreground()
     trees()
     stone()
     plants()
