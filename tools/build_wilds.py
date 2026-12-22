@@ -70,7 +70,20 @@ def stone():
     sheet.save("art/sprites/wilds_stone.png")
 
 
+def trees():
+    """Three separate images: a branch, a trunk and a curtain of vines."""
+    art = cut_magenta("art/source/wilds_trees_v01.png")
+    keep_out = Image.new("RGBA", (70, 330))
+    branch = art.crop((0, 140, 850, 500))
+    branch.paste(keep_out, (775, 220))  # the trunk's root tips reach into this corner
+    trunk = art.crop((776, 0, 1456, 724))
+    trunk.paste(keep_out, (0, 100))  # the branch's leaves reach into this corner
+    for name, piece in {"branch": branch, "trunk": trunk, "vines": art.crop((1630, 0, 2150, 660))}.items():
+        piece.crop(piece.getbbox()).save("art/sprites/wilds_%s.png" % name)
+
+
 if __name__ == "__main__":
+    trees()
     stone()
     plants()
     forest()

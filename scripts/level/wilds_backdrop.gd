@@ -16,6 +16,9 @@ const SUN_RADIUS := 62.0
 ## Repeating strips in front of the sky, far to near:
 ## {"art": Texture2D, "depth": scroll speed, "base": bottom edge below the view, "tint": Color}
 var strips: Array[Dictionary] = []
+## Single pieces between the forest and the haze: {"art", "x": place along its layer, "depth", "tint",
+## "scale", "flip"} plus "base" (bottom edge below the view) or "hang": true for the view's top.
+var props: Array[Dictionary] = []
 var scroll := Vector2.ZERO
 ## Camera height when Kelvin is at the bottom of the level.
 var ground_view := 0.0
@@ -71,7 +74,21 @@ func _draw() -> void:
 			x += width
 		if y + tall < view.y:
 			draw_rect(Rect2(0, y + tall - 1.0, view.x, view.y), strip.get("below", Color("0c1626")))
+	for prop in props:
+		_draw_prop(prop, view, climb)
 	var top := Color(HAZE, 0.05)
 	var low := Color(HAZE, 0.30 + bass * 0.08)
 	draw_polygon(PackedVector2Array([Vector2(0, view.y * 0.35), Vector2(view.x, view.y * 0.35), view, Vector2(0, view.y)]),
 			PackedColorArray([top, top, low, low]))
+
+
+func _draw_prop(prop: Dictionary, view: Vector2, climb: float) -> void:
+	var size: Vector2 = prop.art.get_size() * SCALE * prop.get("scale", 1.0)
+	var x: float = prop.x - scroll.x * prop.depth
+	if x > view.x or x + size.x < 0.0:
+		return
+	var y: float = 0.0 if prop.get("hang", false) else view.y - size.y + prop.base + climb * prop.depth
+	var flip: bool = prop.get("flip", false)
+	draw_set_transform(Vector2(x + (size.x if flip else 0.0), y), 0.0, Vector2(-1.0 if flip else 1.0, 1.0))
+	draw_texture_rect(prop.art, Rect2(Vector2.ZERO, size), false, prop.tint)
+	draw_set_transform(Vector2.ZERO)
