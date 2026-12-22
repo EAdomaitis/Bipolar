@@ -8,6 +8,10 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-22 | Improve the **Luminous Wilds** look next, using the test rooms. | It does not depend on movement tuning. | SpankyMcCracken | ART_REQUESTS |
+| 2026-12-22 | Enemies and fire and ice versions are not built until movement is approved. Their look and behavior can be designed now. | They depend on how movement feels. | SpankyMcCracken | ENEMY_DESIGN |
+| 2026-12-22 | Scenery is made as separate layers and building pieces, never as one finished picture. | Gives depth, and the pieces work in any level and in the later editor. | Claude | ART_REQUESTS |
+| 2026-12-22 | Rebound aim remembers a direction key for a moment, so diagonals work without holding both keys at launch. | Up-left and up-right were too hard to aim. | Claude, from SpankyMcCracken's playtest | MOVEMENT_AND_COMBAT |
 | 2026-12-21 | Music-reactive visuals run inside Godot. TouchDesigner is for the music video and exploring looks. | Players will not have TouchDesigner. | Claude, answering SpankyMcCracken | ART_AND_ANIMATION |
 | 2026-12-21 | Music changes visuals only, never platforms or physics. Pulses stay soft, with no full-screen flashing. | Keeps play fair and more comfortable to watch. | Claude | ART_AND_ANIMATION |
 | 2026-12-21 | K1 is **approved for now** as Kelvin's base design. It can still change; the sooner, the less animation has to be redone. | Strong match, and readable at game size. | SpankyMcCracken | ART_REQUESTS |

@@ -1,5 +1,5 @@
 # Bipolar — Project Hub
-Updated: 2026-12-21
+Updated: 2026-12-22
 
 **Naming:** Bipolar is the game title; Kelvin is the protagonist; SpankyMcBoodle is the creative studio.
 
@@ -19,6 +19,7 @@ Make Kelvin so satisfying to control that moving around an empty room is fun. Ar
 - DECISIONS.md — what has been decided, by whom and why.
 - OPEN_ISSUES.md — known contradictions, gaps and unanswered questions.
 - ART_REQUESTS.md — the only list of art to make right now.
+- ENEMY_DESIGN.md — enemy ideas and open questions; nothing in it is decided.
 - BRAND.md — studio identity, credits, mascot and usage guidance.
 - CLAUDE.md — concise instructions for coding assistants; copy to the actual repository root.
 
@@ -40,8 +41,10 @@ Use this Drive folder for portable reference material and shared asset delivery.
 
 ## Current status
 - **Milestone:** M1, the movement room. Playable. SpankyMcCracken's first playtest was very positive; wall jumps have since been made easier, and more playtesting is under way.
+- **Rebound prototype:** on the sling-prototype branch, with neutral targets only. Waiting for SpankyMcCracken's playtest before it joins the main game.
+- **Art preview:** the art-preview branch shows Kelvin's run and idle art, the crystal sprites and the rebound prototype together. Jump, dash and wall poses borrow run frames until K4-K6 are made. SpankyMcCracken still approves the final art.
 - **Movement Lab:** 25 sliders inside the game change movement live, with presets and two setups to compare. Default values are starting points, not decisions.
 - **Music and glow:** crystals, platform edges, particles, the moon and dash trails react to any WAV, MP3 or OGG song. This is visual only and never affects movement.
 - **Game project:** Godot 4.8, in Git, with a private GitHub repository at github.com/EAdomaitis/Bipolar. Kelvin is a code-drawn placeholder.
-- **Art:** K1, Kelvin's base pose, is approved for now. K3, the run, has a usable first draft. An overnight batch, N1-N8, is ready to make. See ART_REQUESTS.md.
+- **Art:** K1, Kelvin's base pose, is approved for now. The run and idle drafts wait for SpankyMcCracken's approval. The overnight batch, N1-N8, is done. Next is the Luminous Wilds scenery, W1-W5. See ART_REQUESTS.md.
 - **Reference art:** three character sheets and six concept screens. Their temperature meters are outdated; use 01_Art/UI/Kelvin_Thermal_Meter_Master_v01.png.
