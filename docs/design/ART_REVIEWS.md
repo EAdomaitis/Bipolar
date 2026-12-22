@@ -4,6 +4,18 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## astral_stone_v01.png (A3): KEEP
+- Elegant and perfectly lined up. The starry arches and moon carvings make it unmistakable.
+- For A4: keep the three pieces fully separate: a broken marble arch running off the left edge, a huge
+  golden ring sculpture on a pedestal standing on the bottom edge, and strings of gold stars
+  running off the top edge.
+- For A4: these stand behind Kelvin, so use A2's dusky mauve marble and aged, dark gold. Nothing as
+  bright as A3's ivory.
+- For A4: make the rings thick and simple, with large gaps, so the shape reads when darkened. Keep the
+  sculpture no wider than 750 pixels.
+- For A4: the star strings must look like hanging ornaments with visible cords, not pickups.
+- Go on to A4.
+
 ## astral_middle_v01.png (A2): KEEP
 - Superb. The edges join perfectly, and the dome and golden starfalls give this world its own story.
 - The game will darken the islands so nobody mistakes them for platforms.
