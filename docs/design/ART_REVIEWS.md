@@ -4,6 +4,14 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## wilds_forest_v01.png (W2): KEEP
+- Excellent. The left and right edges join with no visible seam, and it separates well from W1.
+- For W3: this is the most important sheet, because Kelvin stands on it. Make the stone
+  lighter than this forest, in cool grey-violet, with bright moss along the top.
+- For W3: keep every piece straight-edged and separate, with wide magenta gaps. The left, middle
+  and right ground blocks must be the same height, with the walking surface at the same level.
+- Go on to W3.
+
 ## wilds_sky_v01.png (W1): KEEP
 - Excellent match for the concept screen: clean pixels, a clear sun and quiet, hazy ruins.
 - The game will darken it to twilight so glowing crystals and Kelvin stand out. No redo needed.
