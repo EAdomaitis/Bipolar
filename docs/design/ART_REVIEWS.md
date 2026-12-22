@@ -4,6 +4,16 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## astral_big_v01.png (A4): KEEP
+- The ring sculpture is a showpiece, and the cords make the stars read clearly as ornaments.
+- For A5, the last one: same grid as frost_decor_v01.png: 1448 x 1086, two rows of four equal cells,
+  one item centered in each, chunky shapes and the same large pixels as F5.
+- For A5: rebound targets in the game are round gold rings with a white core. So nothing here may be a
+  floating gold ring or gold ball. Keep the globe rose and ivory on a clear stand, make the moon
+  lamp a crescent, and make the star mobile's stars ivory on visible cords.
+- For A5: use rose, ivory and mauve as the main colors, with gold only as trim.
+- A5 is the last image. Stop after it.
+
 ## astral_stone_v01.png (A3): KEEP
 - Elegant and perfectly lined up. The starry arches and moon carvings make it unmistakable.
 - For A4: keep the three pieces fully separate: a broken marble arch running off the left edge, a huge
