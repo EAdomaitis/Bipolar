@@ -4,6 +4,14 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## wilds_stone_v01.png (W3): KEEP
+- Outstanding. Flat walking surfaces, matching heights, wide gaps and a clear family look. It
+  is the closest match to the concept screen so far.
+- For W4: keep the trunk dark, near W2's deep teal shadows with violet-brown bark, so the stone
+  stays the brightest thing Kelvin can stand on. Trunk about as tall as the whole image. Leaves in W2's teal.
+- For W4: the branch must run off the left edge of the image, and the vines must run off the top.
+- Go on to W4.
+
 ## wilds_forest_v01.png (W2): KEEP
 - Excellent. The left and right edges join with no visible seam, and it separates well from W1.
 - For W3: this is the most important sheet, because Kelvin stands on it. Make the stone
