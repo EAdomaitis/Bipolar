@@ -1,0 +1,56 @@
+# Movement and Combat — Prototype Specification
+Version 0.1 | 2026-12-21
+All physical tuning values are draft parameters, not locked. Target: 60 physics updates/s, keyboard/controller input abstraction; tune by feel.
+
+## Input actions
+| Logical action | Initial keyboard suggestion | Behavior |
+|---|---|---|
+| move_left / move_right | A/D or arrows | Accelerate, decelerate, turn, air steering |
+| jump | Space | Variable height; wall jump when eligible |
+| dash | Shift | Tap for short dash, hold for sustained elemental movement |
+| attack | J | Tap standard attack, hold to charge/sustain |
+| rebound | K | Target and directional launch / elemental absorption |
+| reset_room | R | Development-only reset |
+
+Map to controller after first keyboard test. Don't lock player-facing key bindings yet.
+
+## Movement foundation
+- Coyote time and jump buffer: initial ~0.10 s each; tunable.
+- Variable jump height: releasing jump early reduces ascent.
+- Responsive ground acceleration/deceleration and responsive air control; very little lag when reversing direction.
+- Wall slide and wall jump; brief directional control on rebound; test spacing and wall-jump cadence.
+- Dash can be ground or air; provisionally one air dash per airborne interval, restored on landing or successful rebound. Test dash-to-jump and attack transitions.
+- Preserve momentum from dash, wall jump and rebound where useful; avoid unsafe clipping through thin walls.
+- Use deterministic fixed physics delta, separate animations from collisions; sprites can change without collision changes.
+
+## Proposed thermal action transaction
+State index 1..5. Initial state 3. Only indices 2, 3, 4 are playable.
+- On press, remember starting form and start move.
+- Elemental tap: cost one checkpoint, applied once at action completion or short release. Fire cost = -1; ice cost = +1.
+- Sustained move: apply first checkpoint shift at ~2 seconds held, repeat every ~2 seconds while active. On release before first tick, charge one; after first tick, do not charge another just for release. Prototype alternate first-press cost if it feels better.
+- Lock the sustained elemental action's type until release even if temperature index changes; indicator advances immediately, actual form presentation needs clear transition feedback. At endpoint terminate action and die.
+- Absorption, pickups and damage can shift the state during a sustained action, allowing skilled replenishment or fatal overcorrection.
+- Purple standard blast and speedy dash do not shift temperature. Fire/ice attacks and dashes shift toward the opposite extreme; ordinary running/jumping do not.
+- Ice dash temporarily creates solid skating footing on water while active; decide grace duration or safe ledge at release. Keep water behavior accessible in tests.
+
+## Rebound (working name)
+Detect valid targets near Kelvin (enemy/projectile); telegraph target eligibility. On action, aim directional launch using movement inputs. On confirmation, apply launch velocity and one thermal unit in the target's element direction, consuming or redirecting the target based on target type. Give brief controllable momentum recovery and test air-dash refresh. Preserve clear risk: absorption at a near-death state can be dangerous. Time-slow/aim window and projectiles' redirection rules are experiments, not final.
+Test: launch between floating targets and ice pickups above water; chain at least five rebounds without landing.
+
+## Greybox arena modules
+1. Movement: runway, small gaps, one-way platforms, narrow wall-jump shaft and landing floor.
+2. Ice: water channel, staggered ledges, icy pickups and target drones.
+3. Fire: destructible wooden barrier, lava gap, fiery drone and pickup.
+4. Rebound: reproducible enemy and projectile spawners with adjustable element and cadence.
+5. Combination: varied transitions and uninterrupted movement.
+
+## Dev utilities
+Room reset, force state, spawn target, play/pause simulation, physics parameter inspector, reset obstacles, show debug collision and speed. No mandatory visible debug UI in shipping game.
+Log completion/time, falls, input responsiveness, temperature transition counts and successful chain count. Keep timers and physics parameters data-driven.
+
+## Test acceptance
+- Can execute moves reliably, even when inputs overlap; no broken collision at high speed.
+- Tap/hold thermal costs occur only once per intended event and death occurs at either endpoint.
+- Ice skate + jump + absorb + skate is feasible and readable.
+- Held fire ability can transition to purple dash without confusing control or animation.
+- Rebound and neutral dash momentum feel enjoyable before adding advanced abilities.

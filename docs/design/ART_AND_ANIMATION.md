@@ -1,0 +1,51 @@
+# Bipolar — Art & Animation Pipeline
+Version 0.1 | 2026-12-21
+
+## Studio brand
+Use SpankyMcBoodle for studio splash screens and shared creative identity; Bipolar remains the game title. Keep the original PawPaw/PseudoGod mascot separate from gameplay assets. See BRAND.md.
+
+## Visual identity
+Original high-detail retro side-scroller pixel art, charcoal armor and elemental hair/scarf/gauntlets/boots. Same silhouette, collision footprint and scale in all three forms. Bioluminescent cyan/violet plants, crystal blooms, layered parallax backgrounds, appropriate colored trails. Original characters/enemies/levels only. Concept screens are visual targets, not baked playable art.
+
+## HUD (single source of truth)
+The old five dots on a line are replaced by a visually designed, horizontal thermometer-like track with five spaced checkpoints. Ice crystal/frost effects at left endpoint and flame effects at right endpoint, purple center. Outer endpoints visually indicate lethal extremes. Active node gets a bright ring or marker. Unframed Kelvin portrait, matching preferred Fire screen; name and current form label. Use one reusable transparent master meter PNG across every scene. Portraits, dynamic labels, active marker and effects are independently layered. Do not ask AI to redraw the full HUD for every screenshot. 5 and future 7 checkpoints are separate master artwork layouts rather than arbitrarily stretching current art. UI art in 01_Art/UI.
+
+## Asset convention (proposed)
+For the first animation tests, choose one logical sprite resolution after viewing a small pilot. Proposed initial cell: 96x96 or 128x128 logical px (not total enlarged dimensions), transparent BG, consistent baseline/foot anchor and pivot center, same silhouette extents at idle and same scale for Ice/Purple/Fire. Anchor at feet; allow generous padding for scarf, hair or poses without injecting arbitrary offsets. Use nearest-neighbor scaling for pixel art. Capture one approved side-facing neutral base pose, not a crowded concept screenshot.
+- Package: PNG spritesheet or individual transparent PNG frames, frame count, fps, cell width/height, pivot, frame order and loop flag.
+- A 4x4 grid can be useful for generating pose ideas, but use animation-specific strips or separate frames for import so frames are sequential and have explicit timing.
+- Each frame must be manually inspected for height drift, weapon/limb continuity, pixel density, silhouette, baseline, accidental duplicates and clipping. Remove baked backgrounds.
+- Name: kelvin_<form>_<action>_<version>.png, e.g. kelvin_speed_run_v01.png. Store approved canonical masters separately from experiments.
+- Use a single master sprite set across levels. Recolor or overlay FX where possible, rather than regenerating independent character art per level.
+
+## Pilot sheets (start with speed / purple)
+| Clip | Frames (draft) | Loop |
+|---|---:|---|
+| Idle | 4 | yes |
+| Run | 8 | yes |
+| Jump up / apex / fall | 1–2 each pose | no or fall hold |
+| Landing | 2–3 | no |
+| Dash | 4–6 | no |
+| Wall slide / wall kick | 2–4 each | optional |
+| Standard blast | 4 | no |
+| Charge / charged blast | 4–6 | charge loop |
+| Rebound windup / launch | 4–6 | no |
+Only generate the first two or three clips before evaluating the scale and fit, then iterate. Next: produce ice and fire variants from same approved motion geometry. Keep big elemental trails and effects separate.
+
+## Environment assets
+- Tilesets: solid ground, corners/ledges, walls, one-way floating platforms.
+- Separate backgrounds: distant scenery, midground, foreground particles and plants.
+- Interactive assets: crystals, barriers (intact/burning/destroyed), water and lava overlays, pickups, checkpoints.
+- Enemies: reusable drone base with ice/fire cores and projectile variants; idle/motion, shoot, absorb/rebound, defeat.
+- FX: emissive maps, flame jets, ice track, purple afterimages, projectile glow, transformations and impact effects. Prefer separate alpha and/or grayscale masks for programmable glow.
+
+## From concept animation to playable assets
+1. Generate or hand-refine a canonical side-profile Purple Kelvin reference and idle/run/jump strip. Approve before generating dozens of poses.
+2. Use ComfyUI image-to-video to explore motion and timing, constrain camera/scale, and extract candidate frames if useful. I2V outputs often distort the silhouette or introduce baked background; do not treat raw video frames as production sprites automatically.
+3. Normalize each frame to exact cell alignment, consistent pivot and alpha; trim only if sprite metadata preserves origin. Test loop at intended game speed.
+4. Import pilot frames into engine AnimatedSprite2D / equivalent; test while visualizing plain collision shape.
+5. Once movement is good, create clean tiling environment, enemies and separate visual effects; use reusable HUD overlay.
+6. Render music video from composited scene layers or deterministic engine gameplay; synchronize glow, particles, transitions and environment pulses to MinkyBoodle's music in TouchDesigner. Avoid changing actual physics or collision geometry on beat until specifically designed.
+
+## Software roles
+ChatGPT: design, concept visuals, reference sheets and asset planning. ComfyUI: candidate animation loops and visual exploration, with manual cleanup/validation. Godot: game runtime, animation state, tilemaps, collisions, UI. Claude Code: implementation, scripts, tests and iteration in the local Git project. TouchDesigner: music-reactive visual effects, real-time compositing and cinematic layer exports.
