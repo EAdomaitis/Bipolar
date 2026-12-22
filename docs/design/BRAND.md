@@ -19,19 +19,24 @@ Studio splash screen, development updates, music videos, credits, avatars, merch
 **What we are advertising:** a free 2D platformer playground. Anyone will be able to change the
 moves, mechanics, looks, songs and levels, and build their own version of the game.
 
-**Hook:** Build a level I can't beat.
+**The point, in one line:** Make something I can't beat. Everything else sets up that dare or pays it off.
 
-**Story:** SpankyMcCracken is making it to show off his little brother MinkyBoodle's music. It is also
-for the challenge: his girlfriend said she'd love to see a game he can't fly through. He will play
-community levels on his YouTube channel, The Spanky Bank.
+**Story:** SpankyMcCracken beats a hard boss without a struggle. His girlfriend wishes someone would make a
+game he couldn't beat easily. So he is making the tool, and the players make the challenge. It is free
+and open source, with guides coming for making levels, art and music with AI. He plays the results on
+The Spanky Bank. The music is by his brother MinkyBoodle, with a tip jar.
 
 **Every trailer**
 - 30 seconds or less, set to MinkyBoodle's music. "Rebalance 2" is exactly 150 beats per minute, so
-  cut every 2, 4 or 8 beats (0.8, 1.6 or 3.2 seconds).
+  cut on its beats (0.4 seconds each).
+- Words and action take turns: read a line over something still or dark, then watch with no words. One
+  idea per card, about seven words at most, held at least 1.6 seconds, longer for longer lines.
 - Real footage of the game. Label anything unfinished as coming; never show a fake feature.
 - Our own pixel lettering: short capital lines, white fading to violet, key words in gold.
 - End in this order: BIPOLAR, then MinkyBoodle's credit and tip jar, then "Subscribe: The Spanky Bank".
-- Do not name or show other companies' games.
+- Real play footage of another game may appear briefly to tell the story, credited in the post. Never use
+  its art, name or logo as if it were ours.
+- Private recordings never go in Git. Trailer clips are read from Godot's user folder.
 
 **Reuse it:** the trailer is code in tools/trailer, so new footage keeps the same style.
 
