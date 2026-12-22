@@ -23,6 +23,10 @@ flash as they arrive. That also explains why his temperature changed.
 5. **A shared body for each element.** The core and markings change color and shape, so
    Ice and Fire can be told apart without relying on color.
 
+## When enemies come back (decided)
+An enemy needed to cross a gap comes back after a short time, so a missed jump never leaves
+players stuck. Other enemies stay gone until the level restarts.
+
 ## First ideas
 | Enemy | Art so far | What it does | How it helps movement |
 |---|---|---|---|
@@ -42,10 +46,7 @@ There are two groups for now: **regular enemies** and **bosses**. Mini-bosses ar
 Super Metroid's bosses are the reference for structure, not for characters or arenas.
 - Each boss has its own arena, designed together with the fight.
 - The layout gives players interesting ways to move, dodge and set up attacks.
-- Claude's suggestion: each boss tests the moves its level taught, and the arena changes
-  partway through the fight.
+- Each boss tests the moves its level taught, and the arena changes partway through the fight.
 
 ## Open questions
 - Do drones appear in every level, with one or two local enemies added in each?
-- Claude's suggestion: an enemy needed to cross a gap comes back after a short time, so a
-  missed jump never leaves players stuck. Other enemies stay gone until the level restarts.
