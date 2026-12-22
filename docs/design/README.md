@@ -19,7 +19,7 @@ Make Kelvin so satisfying to control that moving around an empty room is fun. Ar
 - DECISIONS.md — what has been decided, by whom and why.
 - OPEN_ISSUES.md — known contradictions, gaps and unanswered questions.
 - ART_REQUESTS.md — the only list of art to make right now.
-- ENEMY_DESIGN.md — enemy ideas and open questions; nothing in it is decided.
+- ENEMY_DESIGN.md — enemy and boss rules, ideas and open questions.
 - BRAND.md — studio identity, credits, mascot and usage guidance.
 - CLAUDE.md — concise instructions for coding assistants; copy to the actual repository root.
 
