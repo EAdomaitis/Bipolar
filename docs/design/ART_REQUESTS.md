@@ -10,7 +10,7 @@ long-term direction; if the two differ on what to make next, follow this file.
    variations, extra poses, alternate outfits or bonus assets.
 3. Open the reference images yourself from the project's Drive folder. SpankyMcCracken should
    not have to attach them. K1 is 01_Art/Sprites/Approved/kelvin_balance_base_v01.png and the
-   run (K3) is 01_Art/Sprites/Drafts/kelvin_balance_run_v01.png. If you cannot see an image,
+   run (K3) is 01_Art/Sprites/Approved/kelvin_balance_run_v02.png. If you cannot see an image,
    say so instead of drawing from memory. If a request is unclear, ask before generating.
 4. When fixing an image, change only what was asked and keep everything else the same.
 
@@ -19,11 +19,11 @@ long-term direction; if the two differ on what to make next, follow this file.
 | ID | Asset | Frames | Status |
 |---|---|---:|---|
 | K1 | Kelvin base pose | 1 | APPROVED: 01_Art/Sprites/Approved/kelvin_balance_base_v01.png |
-| K2 | Idle | 4 | DRAFT DONE: kelvin_balance_idle_v01.png. Needs SpankyMcCracken's approval |
-| K3 | Run | 8 | DRAFT DONE: kelvin_balance_run_v02.png. Needs SpankyMcCracken's approval |
-| K4 | Jump, fall and land | 5 | WAITING: K3 approved and movement room tested |
-| K5 | Dash | 4 | WAITING: K3 approved and movement room tested |
-| K6 | Wall slide and wall kick | 4 | WAITING: K3 approved and movement room tested |
+| K2 | Idle | 4 | APPROVED: 01_Art/Sprites/Approved/kelvin_balance_idle_v01.png |
+| K3 | Run | 8 | APPROVED: 01_Art/Sprites/Approved/kelvin_balance_run_v02.png |
+| K4 | Jump, fall and land | 5 | WAITING: movement room approved |
+| K5 | Dash | 4 | WAITING: movement room approved |
+| K6 | Wall slide and wall kick | 4 | WAITING: movement room approved |
 
 These six images cover all of Kelvin's movement in his Balance (purple) form. Claude checks each
 draft, and SpankyMcCracken approves it and updates the status.

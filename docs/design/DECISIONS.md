@@ -8,6 +8,9 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-22 | Kelvin's **run (K3, v02) and idle (K2, v01) are approved**. | They look good in the game. | SpankyMcCracken | ART_REQUESTS |
+| 2026-12-22 | Art waiting for approval is collected in **one numbered picture**, ART_TO_APPROVE.png, at the top of the Drive folder. SpankyMcCracken answers in chat, and Claude files the results. | There were too many folders to search. | Claude, from SpankyMcCracken's feedback | tools/approval_sheet.py |
+| 2026-12-22 | The YouTube channel is **The Spank Bank**. Standard trailers are horizontal and as long as the message needs. Shorts are cut separately afterwards. | Corrects the name and the earlier 30-second limit. | SpankyMcCracken | BRAND |
 | 2026-12-22 | The trailer has one point: **"Make something I can't beat."** This replaces "Build a level I can't beat" as the hook. | The first cut said too much, too fast to read. | SpankyMcCracken | BRAND |
 | 2026-12-22 | Trailers may briefly show SpankyMcCracken's own play footage of another game, credited in the post. | The story starts with a boss kill in Silksong. | SpankyMcCracken | BRAND |
 | 2026-12-22 | In trailers, words and action take turns, one idea per card. | People could not read and watch at the same time. | Claude, from SpankyMcCracken's feedback | BRAND |

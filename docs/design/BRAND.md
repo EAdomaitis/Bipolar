@@ -24,16 +24,17 @@ moves, mechanics, looks, songs and levels, and build their own version of the ga
 **Story:** SpankyMcCracken beats a hard boss without a struggle. His girlfriend wishes someone would make a
 game he couldn't beat easily. So he is making the tool, and the players make the challenge. It is free
 and open source, with guides coming for making levels, art and music with AI. He plays the results on
-The Spanky Bank. The music is by his brother MinkyBoodle, with a tip jar.
+The Spank Bank. The music is by his brother MinkyBoodle, with a tip jar.
 
 **Every trailer**
-- 30 seconds or less, set to MinkyBoodle's music. "Rebalance 2" is exactly 150 beats per minute, so
+- Horizontal, and as long as the message needs (currently about 77 seconds). Shorts come later as their
+  own cut. Set to MinkyBoodle's music. "Rebalance 2" is exactly 150 beats per minute, so
   cut on its beats (0.4 seconds each).
 - Words and action take turns: read a line over something still or dark, then watch with no words. One
   idea per card, about seven words at most, held at least 1.6 seconds, longer for longer lines.
 - Real footage of the game. Label anything unfinished as coming; never show a fake feature.
 - Our own pixel lettering: short capital lines, white fading to violet, key words in gold.
-- End in this order: BIPOLAR, then MinkyBoodle's credit and tip jar, then "Subscribe: The Spanky Bank".
+- End in this order: BIPOLAR, then MinkyBoodle's credit and tip jar, then "Subscribe: The Spank Bank".
 - Real play footage of another game may appear briefly to tell the story, credited in the post. Never use
   its art, name or logo as if it were ours.
 - Private recordings never go in Git. Trailer clips are read from Godot's user folder.
