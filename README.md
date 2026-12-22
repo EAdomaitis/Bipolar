@@ -16,9 +16,9 @@ power and his way through each puzzle: too cold or too hot, and he's gone.
 | Key | Action |
 |---|---|
 | A / D or arrows | Move |
-| Space | Jump, or wall jump |
+| W, Up or Space | Jump, or wall jump |
 | Shift | Tap to dash, hold to sprint |
-| Down + Space | Drop through blue platforms |
+| Down + jump | Drop through blue platforms |
 | R | Restart |
 | Tab | Show or hide the movement sliders |
 

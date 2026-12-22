@@ -6,7 +6,7 @@ All physical tuning values are draft parameters, not locked. Target: 60 physics 
 | Logical action | Initial keyboard suggestion | Behavior |
 |---|---|---|
 | move_left / move_right | A/D or arrows | Accelerate, decelerate, turn, air steering |
-| jump | Space | Variable height; wall jump when eligible |
+| jump | Space, W or Up | Variable height; wall jump when eligible. While aiming a rebound, Up and W aim instead of jumping |
 | dash | Shift | Tap for short dash. Hold to sprint in Balance, or for sustained elemental movement in Ice and Fire |
 | attack | J | Tap standard attack, hold to charge/sustain |
 | rebound | K | Target and directional launch / elemental absorption |

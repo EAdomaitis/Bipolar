@@ -43,6 +43,7 @@ func _run() -> void:
 	await _test_wall_climbing_styles()
 	await _test_collisions()
 	_test_data()
+	_test_keys()
 	await _test_room()
 	print("%d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -324,6 +325,17 @@ func _test_data() -> void:
 	DirAccess.remove_absolute(path)
 	var messy := LevelData.from_dict({"spawn": [0, 0], "bounds": [0, 0, 100, 100], "solids": [[0, 0, 10, 10], "x", [1, 2], [0, 0, -5, 5]]})
 	check(messy.solids.size() == 1, "broken level pieces are skipped")
+
+
+func _test_keys() -> void:
+	var expected := {"jump": [KEY_SPACE, KEY_W, KEY_UP], "dash": [KEY_SHIFT],
+			"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT], "move_down": [KEY_S, KEY_DOWN]}
+	for action: String in expected:
+		for code: Key in expected[action]:
+			var event := InputEventKey.new()
+			event.physical_keycode = code
+			event.pressed = true
+			check(event.is_action_pressed(action), "%s key triggers %s" % [OS.get_keycode_string(code), action])
 
 
 func _test_room() -> void:
