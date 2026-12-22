@@ -4,6 +4,10 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## wilds_foreground_v01.png (W5): KEEP
+- Calm, dark and low, exactly as asked. It frames the ground without competing with Kelvin.
+- All five scenery images are KEEP on the first try. The batch is complete. Stop here.
+
 ## wilds_trees_v01.png (W4): KEEP
 - Beautiful trunk, and all three pieces are easy to cut out. The game will darken them so they
   sit behind the action.
