@@ -42,9 +42,9 @@ Use this Drive folder for portable reference material and shared asset delivery.
 ## Current status
 - **Milestone:** M1, the movement room. Playable. SpankyMcCracken's first playtest was very positive; wall jumps have since been made easier, and more playtesting is under way.
 - **Rebound prototype:** on the sling-prototype branch, with neutral targets only. Waiting for SpankyMcCracken's playtest before it joins the main game.
-- **Art preview:** the art-preview branch shows Kelvin's run and idle art, the crystal sprites and the rebound prototype together. Jump, dash and wall poses borrow run frames until K4-K6 are made. SpankyMcCracken still approves the final art.
+- **Art preview:** the art-preview branch shows Kelvin's run and idle art, the Luminous Wilds scenery, and the rebound prototype with its absorption effect together. Jump, dash and wall poses borrow run frames until K4-K6 are made. SpankyMcCracken still approves the final art.
 - **Movement Lab:** 25 sliders inside the game change movement live, with presets and two setups to compare. Default values are starting points, not decisions.
 - **Music and glow:** crystals, platform edges, particles, the moon and dash trails react to any WAV, MP3 or OGG song. This is visual only and never affects movement.
 - **Game project:** Godot 4.8, in Git, with a private GitHub repository at github.com/EAdomaitis/Bipolar. Kelvin is a code-drawn placeholder.
-- **Art:** K1, Kelvin's base pose, is approved for now. The run and idle drafts wait for SpankyMcCracken's approval. The overnight batch, N1-N8, is done. Next is the Luminous Wilds scenery, W1-W5. See ART_REQUESTS.md.
+- **Art:** K1, Kelvin's base pose, is approved for now. The run and idle drafts wait for SpankyMcCracken's approval. The overnight batch, N1-N8, is done. The Luminous Wilds scenery, W1-W5, is done and waits for their approval. See ART_REQUESTS.md.
 - **Reference art:** three character sheets and six concept screens. Their temperature meters are outdated; use 01_Art/UI/Kelvin_Thermal_Meter_Master_v01.png.

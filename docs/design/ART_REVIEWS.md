@@ -4,6 +4,41 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## wilds_foreground_v01.png (W5): KEEP
+- Calm, dark and low, exactly as asked. It frames the ground without competing with Kelvin.
+- All five scenery images are KEEP on the first try. The batch is complete. Stop here.
+
+## wilds_trees_v01.png (W4): KEEP
+- Beautiful trunk, and all three pieces are easy to cut out. The game will darken them so they
+  sit behind the action.
+- For W5: these sit in front of everything, so they must be calm. Use almost black teal shapes,
+  only a few cyan edge pixels, no bright leaves, and no more detail than W4's vines.
+- For W5: make the clumps wide and low, about three times as wide as tall, with uneven tops.
+- W5 is the last one. Stop after it.
+
+## wilds_stone_v01.png (W3): KEEP
+- Outstanding. Flat walking surfaces, matching heights, wide gaps and a clear family look. It
+  is the closest match to the concept screen so far.
+- For W4: keep the trunk dark, near W2's deep teal shadows with violet-brown bark, so the stone
+  stays the brightest thing Kelvin can stand on. Trunk about as tall as the whole image. Leaves in W2's teal.
+- For W4: the branch must run off the left edge of the image, and the vines must run off the top.
+- Go on to W4.
+
+## wilds_forest_v01.png (W2): KEEP
+- Excellent. The left and right edges join with no visible seam, and it separates well from W1.
+- For W3: this is the most important sheet, because Kelvin stands on it. Make the stone
+  lighter than this forest, in cool grey-violet, with bright moss along the top.
+- For W3: keep every piece straight-edged and separate, with wide magenta gaps. The left, middle
+  and right ground blocks must be the same height, with the walking surface at the same level.
+- Go on to W3.
+
+## wilds_sky_v01.png (W1): KEEP
+- Excellent match for the concept screen: clean pixels, a clear sun and quiet, hazy ruins.
+- The game will darken it to twilight so glowing crystals and Kelvin stand out. No redo needed.
+- For W2: make the forest clearly darker than the ruins here, mostly deep teal, so the layers
+  separate. Keep the top edge of the treetops crisp against the magenta.
+- Go on to W2.
+
 ## wilds_plants_v01.png (N8): KEEP
 - Eight distinct plants with clean, flat bases and hanging tops. They set the Luminous Wilds
   colors well: teal leaves with cyan, violet and pink lights.

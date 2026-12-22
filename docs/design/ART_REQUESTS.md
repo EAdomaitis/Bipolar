@@ -29,8 +29,10 @@ These six images cover all of Kelvin's movement in his Balance (purple) form. Cl
 draft, and SpankyMcCracken approves it and updates the status.
 
 ## Luminous Wilds scenery batch
-**Status: READY, but start only when SpankyMcCracken says so.** Work in order, one image per
-reply, and stop after W5. **Wait for Claude's KEEP in ART_REVIEWS.md before starting the next
+**Status: complete on 2026-12-22.** Claude marked all five KEEP on the first try, and they are in the
+art preview. SpankyMcCracken still approves the look. Do not make these again.
+
+How it ran: in order, one image per reply. **Wait for Claude's KEEP in ART_REVIEWS.md before starting the next
 image**, because each one must match the last. If it says REDO, remake it once as the next version.
 
 **Goal:** make the playground look like 01_Art/Concept_Screens/Luminous_Wilds_Balance.png. Open
