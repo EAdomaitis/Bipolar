@@ -4,6 +4,13 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## wilds_sky_v01.png (W1): KEEP
+- Excellent match for the concept screen: clean pixels, a clear sun and quiet, hazy ruins.
+- The game will darken it to twilight so glowing crystals and Kelvin stand out. No redo needed.
+- For W2: make the forest clearly darker than the ruins here, mostly deep teal, so the layers
+  separate. Keep the top edge of the treetops crisp against the magenta.
+- Go on to W2.
+
 ## wilds_plants_v01.png (N8): KEEP
 - Eight distinct plants with clean, flat bases and hanging tops. They set the Luminous Wilds
   colors well: teal leaves with cyan, violet and pink lights.
