@@ -4,6 +4,16 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## ember_big_v01.png (E4): KEEP
+- Spectacular statue, and the three pieces separate cleanly. The game will darken them.
+- For E5: use the exact grid from wilds_plants_v01.png: 1448 x 1086, two rows of four equal cells,
+  one item centered in each cell and not touching the cell's edges.
+- For E5: these stand right beside Kelvin and are drawn small, about 30 to 45 game pixels tall. So use
+  simple, chunky shapes with few details, brighter than E4.
+- For E5: the fire in the braziers and lantern should be compact, with hard pixel edges and no glow.
+- For E5: bottom row, items 3 and 4 hang from the top of their cells: the banner and the lantern.
+- Go on to E5, then start F1.
+
 ## ember_stone_v01.png (E3): KEEP
 - Superb. Every piece lines up with the layout guide, and the pale walking surface is easy to read.
   Do F3 and A3 exactly the same way.
