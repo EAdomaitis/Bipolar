@@ -4,6 +4,16 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## frost_middle_v01.png (F2): KEEP
+- Beautiful layers, and the small pink windows are a perfect accent. Use that soft pink sparingly
+  in F3 and F5 too.
+- For F3: match wilds_stone_v01.png piece for piece, exactly as you did for E3.
+- For F3: the blocks must be clearly lighter than these cliffs: medium steel-blue ice bricks, silver
+  trim, pointed arches in place of Ember's round ones, and small snowflake carvings.
+- For F3: the walking surface is packed snow, pale blue-white and perfectly flat, the brightest part.
+  Short icicles may hang below the ledges, but nothing may point upward, because spikes look deadly.
+- Go on to F3.
+
 ## frost_sky_v01.png (F1): KEEP
 - Gorgeous northern lights, and the pointed palace is nothing like Ember's square temples.
 - For F2: the sky already has a detailed bridge and palace, so keep F2 simpler: big icy cliffs with
