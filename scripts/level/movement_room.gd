@@ -9,6 +9,7 @@ const FALL_MARGIN := 60.0
 
 var level: LevelData
 var _respawn_at := Vector2.ZERO
+var _wilds: WildsBackdrop
 
 @onready var player: Player = $Player
 @onready var lab: MovementLab = $MovementLab
@@ -35,6 +36,8 @@ func _ready() -> void:
 	$StageLights.setup(level, music)
 	$KelvinArt.reactor = music
 	_backdrop.reactor = music
+	if level.theme == "luminous_wilds":
+		_wilds = WildsTheme.dress(self, level, music)
 	if music.settings.song_path.is_empty() or not music.play_file(music.settings.song_path):
 		music.play_demo()
 	lab.setup(player, music, load_saved_settings)
@@ -84,6 +87,8 @@ func _physics_process(_delta: float) -> void:
 func _process(delta: float) -> void:
 	_camera.global_position = _camera.global_position.lerp(_camera_target(), 1.0 - exp(-7.0 * delta))
 	_backdrop.scroll = _camera.global_position
+	if _wilds != null:
+		_wilds.scroll = _camera.global_position
 
 
 func _camera_target() -> Vector2:

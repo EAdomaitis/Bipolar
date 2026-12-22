@@ -1,5 +1,6 @@
 {
 	"name": "Movement Room",
+	"theme": "luminous_wilds",
 	"spawn": [80, 304],
 	"bounds": [0, -96, 2048, 416],
 	"solids": [

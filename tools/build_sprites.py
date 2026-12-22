@@ -76,4 +76,5 @@ def main():
     shrink(spiral, 56 / 344).save("art/sprites/rebound_target.png")
 
 
-main()
+if __name__ == "__main__":
+    main()

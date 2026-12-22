@@ -6,7 +6,11 @@ extends RefCounted
 const MAX_ITEMS := 5000
 const MAX_COORDINATE := 100000.0
 
+## Looks a level can ask for. "" is the plain night look.
+const THEMES := ["", "luminous_wilds"]
+
 var display_name := ""
+var theme := ""
 var spawn := Vector2.ZERO
 var bounds := Rect2()
 var solids: Array[Rect2] = []
@@ -31,6 +35,8 @@ static func load_file(path: String) -> LevelData:
 static func from_dict(data: Dictionary) -> LevelData:
 	var level := LevelData.new()
 	level.display_name = str(data.get("name", "Untitled"))
+	var wanted := str(data.get("theme", ""))
+	level.theme = wanted if wanted in THEMES else ""
 	var spawn_values := _numbers(data.get("spawn"), 2)
 	var bounds_values := _numbers(data.get("bounds"), 4)
 	if spawn_values.is_empty() or bounds_values.is_empty():

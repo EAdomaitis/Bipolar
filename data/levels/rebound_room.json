@@ -1,5 +1,6 @@
 {
 	"name": "Rebound Room",
+	"theme": "luminous_wilds",
 	"spawn": [80, 304],
 	"bounds": [0, -360, 2960, 416],
 	"solids": [

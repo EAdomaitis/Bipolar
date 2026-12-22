@@ -1,0 +1,42 @@
+extends SceneTree
+## Scenery tests: the Luminous Wilds look must never change how a level plays.
+##   Godot --headless --audio-driver Dummy --fixed-fps 60 --path . -s tests/test_scenery.gd
+
+var _failures := 0
+var _checks := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func check(passed: bool, what: String) -> void:
+	_checks += 1
+	_failures += int(not passed)
+	print(("ok    " if passed else "FAIL  ") + what)
+
+
+func _run() -> void:
+	var level := LevelData.load_file("res://data/levels/movement_room.json")
+	check(level.theme == "luminous_wilds", "the movement room asks for the Luminous Wilds")
+	check(LevelData.from_dict({"spawn": [0, 0], "bounds": [0, 0, 9, 9], "theme": "res://x.gd"}).theme == "", "an unknown theme falls back to the plain look")
+
+	var plants := WildsPlants.grow(level)
+	check(plants.size() > 10, "plants grow on the level (%d)" % plants.size())
+	check(str(plants) == str(WildsPlants.grow(level)), "the same level always grows the same plants")
+	var buried := plants.filter(func(p: Dictionary) -> bool:
+		return p.kind < WildsPlants.STANDING and level.solids.any(func(r: Rect2) -> bool: return r.has_point(p.at - Vector2(0, 8))))
+	check(buried.is_empty(), "no plant grows inside a wall")
+
+	for path: String in ["movement_room", "rebound_room"]:
+		var room: MovementRoom = load("res://scenes/%s.tscn" % path).instantiate()
+		room.load_saved_settings = false
+		root.add_child(room)
+		await physics_frame
+		var shapes := room.find_children("*", "CollisionShape2D", true, false).size()
+		var backdrops := room.get_node("Sky").get_children().filter(func(n: Node) -> bool: return n is WildsBackdrop)
+		check(backdrops.size() == 1, path + " shows the Wilds backdrop")
+		check(shapes == room.level.solids.size() + room.level.platforms.size() + 1, path + " scenery adds no collisions (%d shapes)" % shapes)
+		room.free()
+	print("%d checks, %d failed" % [_checks, _failures])
+	quit(1 if _failures else 0)

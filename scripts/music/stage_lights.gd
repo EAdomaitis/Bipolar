@@ -11,6 +11,8 @@ const MOTES := 80
 
 var level: LevelData
 var reactor: MusicReactor
+## Plants that give off light, from WildsPlants. Empty in the plain look.
+var plants: Array[Dictionary] = []
 var _glow_texture: GradientTexture2D
 var _motes: Array[Dictionary] = []
 var _sparks: Array[Dictionary] = []
@@ -89,6 +91,10 @@ func _draw() -> void:
 	for crystal in level.crystals:
 		if view.grow(80.0).has_point(crystal.at):
 			_draw_crystal(crystal, strength)
+	for plant in plants:
+		if view.grow(60.0).has_point(plant.at):
+			var up := 20.0 if plant.kind >= WildsPlants.STANDING else -18.0
+			_blob(plant.at + Vector2(0, up), 30.0 + pulse(reactor.mid) * 14.0, WildsPlants.LIGHT[plant.kind], (0.10 + pulse(reactor.mid) * 0.30) * strength)
 	for spark in _sparks:
 		var fade: float = 1.0 - spark.age / spark.life
 		_blob(spark.at, 7.0, spark.color, fade * 0.7 * strength)
