@@ -4,6 +4,11 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## kelvin_balance_run_v02.png (N1): KEEP
+- The arms now swap correctly between the two halves of the run. Size, face, scarf, legs and
+  layout match v01.
+- Go on to N2.
+
 ## kelvin_balance_run_v01.png: REDO (this is N1)
 - **Keep:** size, face, hair, scarf, outfit, leg poses and layout. All are consistent.
 - **Fix:** the same arm is forward in all eight frames. Swing the arms opposite the legs, as
