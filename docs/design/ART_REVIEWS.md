@@ -4,6 +4,16 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## frost_decor_v01.png (F5): KEEP
+- Clean grid, chunky shapes and clear silhouettes. Frost Citadel is complete, five for five, and looks
+  wonderful in the game.
+- For A1: we now have violet (Wilds), orange (Ember) and blue (Frost). So the Astral Ruins must read as
+  dusty rose, ivory and gold on near-black. Avoid large areas of blue or bright violet.
+- For A1: the ringed planet is the landmark. Place it left of center, in dusty rose and gold, about
+  one fifth of the image's width. Keep stars small and sparse so they never look like pickups.
+- For A1: no buildings or ground. Let the lower third fade into rose star mist.
+- Go on to A1.
+
 ## frost_big_v01.png (F4): KEEP
 - Beautiful frozen tree with a clear silhouette. The game will darken all three pieces.
 - For F5: use the same grid as ember_decor_v01.png: 1448 x 1086, two rows of four equal cells, one item
