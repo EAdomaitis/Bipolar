@@ -4,6 +4,12 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## kelvin_rebound_poses_v01.png (N6): KEEP
+- All four poses read clearly and still look like Kelvin. The coil and the launch are the
+  strongest.
+- For the finished version later: match K1's gloves exactly. No redo needed now.
+- Go on to N7.
+
 ## drone_designs_v01.png (N5): KEEP
 - Four distinct silhouettes that share one style. Every core is easy to see and recolor.
 - Claude's picks: the first as the basic drone, and the third for later, because its front
