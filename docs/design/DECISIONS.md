@@ -8,6 +8,8 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-22 | Enemies needed to cross a gap **come back** after a short time. Others stay gone until the level restarts. | A missed jump should never leave players stuck. | SpankyMcCracken, from Claude's suggestion | ENEMY_DESIGN |
+| 2026-12-22 | Each boss tests the moves its level taught, and its arena changes partway through. | Makes the fight feel like the level's final exam. | SpankyMcCracken, from Claude's suggestion | ENEMY_DESIGN |
 | 2026-12-22 | Rebounding off a regular enemy **destroys** it, and particles stream from it into Kelvin. | Shows players how the move works without explaining it. | SpankyMcCracken | ENEMY_DESIGN |
 | 2026-12-22 | Enemies are either **regular enemies or bosses** for now. Each boss gets an arena built for its fight. The moss golem is a regular enemy. | The arena should create interesting movement, dodging and attack setups, as in Super Metroid. | SpankyMcCracken | ENEMY_DESIGN |
 | 2026-12-22 | Improve the **Luminous Wilds** look next, using the test rooms. | It does not depend on movement tuning. | SpankyMcCracken | ART_REQUESTS |
