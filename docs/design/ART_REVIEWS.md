@@ -4,6 +4,15 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## frost_stone_v01.png (F3): KEEP
+- Stunning, and lined up perfectly. The snow reads as safe ground, and the pink windows are lovely.
+- For F4: keep the three pieces fully separate: a snowy pine branch running off the left edge, one huge
+  leafless frozen tree standing on the bottom edge, and long icicles running off the top edge.
+- For F4: make the tree tall and slender with upward-reaching branches, unlike the thick twisted
+  Wilds trunk. A few cyan glints of ice in the bark. Keep it no wider than 700 pixels.
+- For F4: these stand behind Kelvin, so use F2's mid-dark blues. Keep the snow and icicles muted, not white.
+- Go on to F4.
+
 ## frost_middle_v01.png (F2): KEEP
 - Beautiful layers, and the small pink windows are a perfect accent. Use that soft pink sparingly
   in F3 and F5 too.
