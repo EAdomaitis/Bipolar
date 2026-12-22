@@ -4,6 +4,15 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## ember_sky_v01.png (E1): KEEP
+- Excellent. The volcano is a clear landmark, the sky is quiet, and it looks nothing like the Wilds.
+- For E2: the temple arches here are already detailed, so make E2 simpler and bolder: big black
+  cliff shapes, a few square towers, two lava falls. Few windows and no banners.
+- For E2: make the cliffs a lighter, dusty maroon-grey than the black foreground here. Kelvin is
+  dark charcoal and must stand out in front of them.
+- For E2: the left and right edges must join up. Nothing green, and flat #00FF00 above the scenery.
+- Go on to E2.
+
 ## wilds_foreground_v01.png (W5): KEEP
 - Calm, dark and low, exactly as asked. It frames the ground without competing with Kelvin.
 - All five scenery images are KEEP on the first try. The batch is complete. Stop here.
