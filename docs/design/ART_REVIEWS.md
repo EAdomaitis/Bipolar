@@ -4,6 +4,17 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## astral_sky_v01.png (A1): KEEP
+- Fantastic planet, and exactly the palette we wanted. Quiet, dark and unmistakable.
+- For A2: floating islands with broken domes, columns and rings, in dusky mauve and rose-grey marble,
+  darker than the planet, with thin gold details. They must not be ivory: A3 needs to be the
+  brightest thing on screen.
+- For A2: only the islands float. Along the bottom, one unbroken band of rose star mist runs the full
+  width and joins at the left and right edges. No island may touch those edges.
+- For A2: everything stays in the lower 60% of the image, flat #00FF00 above, and no green glow
+  where the mist meets the background: give the mist hard, stepped pixel edges.
+- Go on to A2.
+
 ## frost_decor_v01.png (F5): KEEP
 - Clean grid, chunky shapes and clear silhouettes. Frost Citadel is complete, five for five, and looks
   wonderful in the game.
