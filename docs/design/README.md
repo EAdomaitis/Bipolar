@@ -39,7 +39,8 @@ Make Kelvin so satisfying to control that moving around an empty room is fun. Ar
 Use this Drive folder for portable reference material and shared asset delivery. Keep the live game-engine project and source code in a version-controlled Git repository (recommended: private), not a simultaneously edited Drive-synced engine workspace. Store test builds here. The engine is Godot 4.8 stable (pinned); the local project exists. No MCP server has been configured yet.
 
 ## Current status
-- **Milestone:** M1, the movement room. Not started.
-- **Game project:** blank Godot 4.8 project, in a local Git repository.
-- **Art:** K1, Kelvin's base pose, is ready to make. See ART_REQUESTS.md.
+- **Milestone:** M1, the movement room. Built and passing its automated tests; waiting for SpankyMcCracken to play it and tune the feel.
+- **Movement Lab:** 22 sliders inside the game change movement live, with presets and two setups to compare. Default values are starting points, not decisions.
+- **Game project:** Godot 4.8, in a local Git repository. Kelvin is a code-drawn placeholder.
+- **Art:** K1, Kelvin's base pose, has a draft that Claude recommends approving. See ART_REQUESTS.md.
 - **Reference art:** three character sheets and six concept screens. Their temperature meters are outdated; use 01_Art/UI/Kelvin_Thermal_Meter_Master_v01.png.

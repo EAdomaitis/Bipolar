@@ -15,7 +15,7 @@ long-term direction; if the two differ on what to make next, follow this file.
 
 | ID | Asset | Frames | Status |
 |---|---|---:|---|
-| K1 | Kelvin base pose | 1 | READY |
+| K1 | Kelvin base pose | 1 | DRAFT v01 DONE: Claude recommends it, SpankyMcCracken to approve |
 | K2 | Idle | 4 | WAITING: K1 approved |
 | K3 | Run | 8 | WAITING: K1 approved |
 | K4 | Jump, fall and land | 5 | WAITING: K3 approved and movement room tested |
@@ -42,6 +42,7 @@ draft, and SpankyMcCracken approves it and updates the status.
 
 ## Extra rules for animation sheets
 - Use the approved K1 image as the reference for his design, proportions and size.
+- Match K1's level of detail: large, even, square pixels and the same dark outline.
 - Space the frames evenly, in order from left to right, then top to bottom.
 - Show his whole body in every frame, including scarf and hair, with clear green
   space around it. Frames must not touch or overlap.

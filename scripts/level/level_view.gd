@@ -1,0 +1,66 @@
+class_name LevelView
+extends Node2D
+## Builds collisions for a LevelData and draws it as a clean greybox.
+
+const TILE := 16.0
+const FACE := Color("241d3f")
+const FACE_GRID := Color("32295a")
+const EDGE := Color("b79cff")
+const EDGE_GLOW := Color(0.55, 0.36, 1.0, 0.16)
+const PLATFORM := Color("5fd6e8")
+const SIGN := Color(0.78, 0.74, 0.95, 0.6)
+
+var level: LevelData
+
+
+func build(data: LevelData) -> void:
+	level = data
+	for child in get_children():
+		child.free()
+	for rect in level.solids:
+		_add_body(rect, Player.SOLID_LAYER, false)
+	for rect in level.platforms:
+		_add_body(rect, Player.ONE_WAY_LAYER, true)
+	queue_redraw()
+
+
+func _add_body(rect: Rect2, layer: int, one_way: bool) -> void:
+	var shape := RectangleShape2D.new()
+	shape.size = rect.size
+	var collider := CollisionShape2D.new()
+	collider.shape = shape
+	collider.one_way_collision = one_way
+	var body := StaticBody2D.new()
+	body.position = rect.get_center()
+	body.collision_layer = 0
+	body.set_collision_layer_value(layer, true)
+	body.add_child(collider)
+	add_child(body)
+
+
+func _draw() -> void:
+	if level == null:
+		return
+	for rect in level.solids:
+		draw_rect(rect, FACE)
+		var x := ceilf(rect.position.x / TILE) * TILE
+		while x < rect.end.x:
+			draw_line(Vector2(x, rect.position.y), Vector2(x, rect.end.y), FACE_GRID, 1.0)
+			x += TILE
+		var y := ceilf(rect.position.y / TILE) * TILE
+		while y < rect.end.y:
+			draw_line(Vector2(rect.position.x, y), Vector2(rect.end.x, y), FACE_GRID, 1.0)
+			y += TILE
+		for i in 3:
+			draw_rect(Rect2(rect.position + Vector2(0, 2), Vector2(rect.size.x, 4.0 * (i + 1))), EDGE_GLOW)
+		draw_rect(Rect2(rect.position, Vector2(rect.size.x, 2)), EDGE)
+	for rect in level.platforms:
+		draw_rect(rect, Color(PLATFORM, 0.18))
+		draw_rect(Rect2(rect.position, Vector2(rect.size.x, 2)), PLATFORM)
+	var font := ThemeDB.fallback_font
+	for sign_data in level.signs:
+		var lines: PackedStringArray = sign_data.text.split("\n")
+		for i in lines.size():
+			var width := font.get_string_size(lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+			draw_string(font, sign_data.at + Vector2(-width * 0.5, i * 11.0), lines[i],
+					HORIZONTAL_ALIGNMENT_LEFT, -1, 8, SIGN)

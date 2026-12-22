@@ -1,0 +1,301 @@
+class_name Player
+extends CharacterBody2D
+## Kelvin's Balance-form movement. The origin is at his feet.
+## This script never draws: visuals read its state, so art cannot change the physics.
+
+signal jumped
+signal wall_jumped(wall_side: int)
+signal dashed(direction: int)
+signal landed(air_time: float)
+signal respawned
+
+const SOLID_LAYER := 1
+const ONE_WAY_LAYER := 2
+const DROP_THROUGH_TIME := 0.18
+
+var tuning := MovementTuning.new()
+var controls := PlayerControls.new()
+
+var facing := 1
+var wall_side := 0
+var is_dashing := false
+var is_sprinting := false
+var is_wall_sliding := false
+
+var last_jump_height := 0.0
+var last_jump_distance := 0.0
+var last_air_time := 0.0
+var takeoff_position := Vector2.ZERO
+
+var _was_on_floor := false
+var _coyote_left := 0.0
+var _wall_coyote_left := 0.0
+var _last_wall_side := 0
+var _jump_buffer_left := 0.0
+var _dash_buffer_left := 0.0
+var _dash_left := 0.0
+var _dash_cooldown_left := 0.0
+var _wall_lock_left := 0.0
+var _drop_left := 0.0
+var _air_dash_ready := true
+var _can_cut_jump := false
+var _sprint_ready := false
+var _air_time := 0.0
+var _peak_y := 0.0
+
+
+func _physics_process(delta: float) -> void:
+	controls.poll()
+	_update_timers(delta)
+	_try_dash()
+	_try_jump()
+	if is_dashing:
+		_move_dashing(delta)
+	else:
+		_move_normally(delta)
+	_track_landing(delta)
+
+
+func respawn(at: Vector2) -> void:
+	global_position = at
+	velocity = Vector2.ZERO
+	facing = 1
+	wall_side = 0
+	is_dashing = false
+	is_sprinting = false
+	is_wall_sliding = false
+	_was_on_floor = false
+	_coyote_left = 0.0
+	_wall_coyote_left = 0.0
+	_jump_buffer_left = 0.0
+	_dash_buffer_left = 0.0
+	_dash_left = 0.0
+	_dash_cooldown_left = 0.0
+	_wall_lock_left = 0.0
+	_drop_left = 0.0
+	_air_dash_ready = true
+	_can_cut_jump = false
+	_sprint_ready = false
+	_air_time = 0.0
+	takeoff_position = at
+	_peak_y = at.y
+	set_collision_mask_value(ONE_WAY_LAYER, true)
+	respawned.emit()
+
+
+func _update_timers(delta: float) -> void:
+	_jump_buffer_left = tuning.jump_buffer if controls.jump_pressed else _jump_buffer_left - delta
+	_dash_buffer_left = tuning.jump_buffer if controls.dash_pressed else _dash_buffer_left - delta
+	_dash_cooldown_left -= delta
+	_wall_lock_left -= delta
+
+	if _drop_left > 0.0:
+		_drop_left -= delta
+		if _drop_left <= 0.0:
+			set_collision_mask_value(ONE_WAY_LAYER, true)
+
+	wall_side = _find_wall()
+	if is_on_floor():
+		_coyote_left = tuning.coyote_time
+		_wall_coyote_left = 0.0
+		_air_dash_ready = true
+	else:
+		_coyote_left -= delta
+		if wall_side != 0:
+			_wall_coyote_left = tuning.coyote_time
+			_last_wall_side = wall_side
+		else:
+			_wall_coyote_left -= delta
+
+
+func _find_wall() -> int:
+	for side: int in [facing, -facing]:
+		if test_move(global_transform, Vector2(side * 2.0, 0.0)):
+			return side
+	return 0
+
+
+func _try_dash() -> void:
+	var wants_dash := controls.dash_pressed or _dash_buffer_left > 0.0
+	if not wants_dash or is_dashing or _dash_cooldown_left > 0.0:
+		return
+	var grounded := is_on_floor() or _coyote_left > 0.0
+	if not grounded and not _air_dash_ready:
+		return
+	if is_wall_sliding:
+		facing = -wall_side
+	elif controls.move != 0.0:
+		facing = int(controls.move)
+	if not grounded:
+		_air_dash_ready = false
+	_dash_buffer_left = 0.0
+	_dash_left = tuning.dash_time
+	_wall_lock_left = 0.0
+	_can_cut_jump = false
+	is_dashing = true
+	is_sprinting = false
+	_sprint_ready = true
+	dashed.emit(facing)
+
+
+func _end_dash() -> void:
+	is_dashing = false
+	_dash_left = 0.0
+	_dash_cooldown_left = tuning.dash_cooldown
+
+
+func _try_jump() -> void:
+	if not controls.jump_pressed and _jump_buffer_left <= 0.0:
+		return
+	if is_on_floor() and controls.down and _drop_through_platform():
+		_jump_buffer_left = 0.0
+		return
+	if is_on_floor() or _coyote_left > 0.0:
+		if is_dashing:
+			_end_dash()
+		is_sprinting = is_sprinting or (controls.dash_held and absf(velocity.x) > tuning.run_speed)
+		_launch(tuning.jump_height)
+		jumped.emit()
+	elif wall_side != 0 or _wall_coyote_left > 0.0:
+		var side := wall_side if wall_side != 0 else _last_wall_side
+		if is_dashing:
+			_end_dash()
+		is_sprinting = false
+		_launch(tuning.wall_jump_height)
+		velocity.x = -side * tuning.wall_jump_push
+		facing = -side
+		_wall_lock_left = tuning.wall_jump_lock
+		_last_wall_side = side
+		_air_dash_ready = true
+		wall_jumped.emit(side)
+
+
+func _launch(height: float) -> void:
+	velocity.y = -tuning.launch_speed(height)
+	_jump_buffer_left = 0.0
+	_coyote_left = 0.0
+	_wall_coyote_left = 0.0
+	_can_cut_jump = true
+	is_wall_sliding = false
+
+
+## Returns false when standing on solid ground, so the press becomes a normal jump.
+func _drop_through_platform() -> bool:
+	set_collision_mask_value(ONE_WAY_LAYER, false)
+	if test_move(global_transform, Vector2(0.0, 2.0)):
+		set_collision_mask_value(ONE_WAY_LAYER, true)
+		return false
+	_drop_left = DROP_THROUGH_TIME
+	_coyote_left = 0.0
+	global_position.y += 1.0
+	return true
+
+
+func _move_dashing(delta: float) -> void:
+	is_wall_sliding = false
+	# The last step may be shorter, so the dash covers exactly its set distance.
+	var step_share := clampf(_dash_left / delta, 0.0, 1.0)
+	velocity = Vector2(facing * tuning.dash_speed * step_share, 0.0)
+	move_and_slide()
+	_dash_left -= delta
+	if is_on_wall():
+		_end_dash()
+		velocity.x = 0.0
+	elif _dash_left <= 0.0001:
+		_end_dash()
+		var exit_speed := tuning.dash_speed
+		if is_on_floor():
+			exit_speed = minf(exit_speed, tuning.sprint_speed if controls.dash_held else tuning.run_speed)
+		velocity.x = facing * exit_speed
+
+
+func _move_normally(delta: float) -> void:
+	_update_sprint()
+	_steer(delta)
+
+	if _can_cut_jump and not controls.jump_held and velocity.y < 0.0:
+		velocity.y *= tuning.short_hop
+		_can_cut_jump = false
+
+	# Half of gravity before the move and half after gives exact jump heights.
+	var gravity := tuning.rise_gravity() if velocity.y < 0.0 else tuning.fall_gravity()
+	velocity.y = minf(velocity.y + gravity * delta * 0.5, tuning.max_fall_speed)
+	is_wall_sliding = not is_on_floor() and velocity.y > 0.0 \
+			and wall_side != 0 and int(controls.move) == wall_side
+	if is_wall_sliding:
+		velocity.y = minf(velocity.y, tuning.wall_slide_speed)
+		facing = wall_side
+	if velocity.y < 0.0:
+		_nudge_around_corner(velocity.y * delta)
+	move_and_slide()
+	if not is_on_floor() and not is_wall_sliding:
+		velocity.y = minf(velocity.y + gravity * delta * 0.5, tuning.max_fall_speed)
+
+
+func _update_sprint() -> void:
+	if not controls.dash_held:
+		_sprint_ready = false
+	if not controls.dash_held or controls.move == 0.0:
+		is_sprinting = false
+	elif is_on_floor() and _sprint_ready:
+		is_sprinting = true
+
+
+func _steer(delta: float) -> void:
+	var move := controls.move
+	if _wall_lock_left > 0.0 and int(move) == _last_wall_side:
+		return
+	if move != 0.0:
+		facing = int(move)
+
+	var top_speed := tuning.sprint_speed if is_sprinting else tuning.run_speed
+	var target := move * top_speed
+	var rate: float
+	if move == 0.0:
+		rate = _rate(tuning.run_speed, tuning.stop_time)
+	elif velocity.x != 0.0 and signf(velocity.x) != move:
+		rate = _rate(tuning.run_speed, tuning.turn_time)
+	elif absf(velocity.x) > top_speed:
+		rate = _rate(tuning.run_speed, tuning.stop_time)
+		if not is_on_floor():
+			rate = tuning.momentum_loss
+	else:
+		rate = _rate(tuning.run_speed, tuning.accel_time)
+	var keeps_momentum := move != 0.0 and absf(velocity.x) > top_speed and signf(velocity.x) == move
+	if not is_on_floor() and not keeps_momentum:
+		rate *= tuning.air_control
+	velocity.x = move_toward(velocity.x, target, rate * delta)
+
+
+func _rate(speed: float, time: float) -> float:
+	return speed / maxf(time, 0.001)
+
+
+func _nudge_around_corner(rise: float) -> void:
+	var up := Vector2(0.0, rise)
+	if not test_move(global_transform, up):
+		return
+	for distance in range(1, int(tuning.corner_nudge) + 1):
+		for side: int in [facing, -facing]:
+			var shift := Vector2(side * distance, 0.0)
+			if not test_move(global_transform, shift) \
+					and not test_move(global_transform.translated(shift), up):
+				global_position += shift
+				return
+
+
+func _track_landing(delta: float) -> void:
+	var on_floor := is_on_floor()
+	if on_floor:
+		if not _was_on_floor and _air_time > 0.0:
+			last_jump_height = maxf(takeoff_position.y - _peak_y, 0.0)
+			last_jump_distance = absf(global_position.x - takeoff_position.x)
+			last_air_time = _air_time
+			landed.emit(_air_time)
+		takeoff_position = global_position
+		_peak_y = global_position.y
+		_air_time = 0.0
+	else:
+		_air_time += delta
+		_peak_y = minf(_peak_y, global_position.y)
+	_was_on_floor = on_floor
