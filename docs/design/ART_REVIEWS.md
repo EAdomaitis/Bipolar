@@ -4,6 +4,13 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## wilds_creatures_v01.png (N7): KEEP
+- Four distinct silhouettes with clear ways of moving. The leaf markings tie them to the
+  Luminous Wilds.
+- Claude's picks: the gecko, because it can show players which walls to climb, and the
+  floating sprout. SpankyMcCracken makes the final choice.
+- Go on to N8.
+
 ## kelvin_rebound_poses_v01.png (N6): KEEP
 - All four poses read clearly and still look like Kelvin. The coil and the launch are the
   strongest.
