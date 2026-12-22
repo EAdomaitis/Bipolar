@@ -40,6 +40,7 @@ Use this Drive folder for portable reference material and shared asset delivery.
 
 ## Current status
 - **Milestone:** M1, the movement room. Playable. SpankyMcCracken's first playtest was very positive; wall jumps have since been made easier, and more playtesting is under way.
+- **Rebound prototype:** on the sling-prototype branch, with neutral targets only. Waiting for SpankyMcCracken's playtest before it joins the main game.
 - **Movement Lab:** 25 sliders inside the game change movement live, with presets and two setups to compare. Default values are starting points, not decisions.
 - **Music and glow:** crystals, platform edges, particles, the moon and dash trails react to any WAV, MP3 or OGG song. This is visual only and never affects movement.
 - **Game project:** Godot 4.8, in Git, with a private GitHub repository at github.com/EAdomaitis/Bipolar. Kelvin is a code-drawn placeholder.

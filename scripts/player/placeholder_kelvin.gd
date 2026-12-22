@@ -33,6 +33,7 @@ func setup(target: Player) -> void:
 	player.landed.connect(func(air_time: float) -> void:
 		if air_time > 0.12:
 			_hop(Vector2(1.22, 0.8), 7))
+	player.rebounded.connect(func(_direction: Vector2) -> void: _hop(Vector2(0.72, 1.3), 10))
 	player.respawned.connect(_reset_trails)
 	_reset_trails()
 
@@ -69,7 +70,8 @@ func _update_ghosts(delta: float) -> void:
 		ghost.age += delta
 	_ghosts = _ghosts.filter(func(g: Dictionary) -> bool: return g.age < GHOST_LIFE)
 	_ghost_wait -= delta
-	if (player.is_dashing or player.is_sprinting) and _ghost_wait <= 0.0:
+	var is_fast := player.is_dashing or player.is_sprinting or (not player.is_on_floor() and player.velocity.length() > 400.0)
+	if is_fast and not player.is_aiming_rebound and _ghost_wait <= 0.0:
 		_ghost_wait = 0.028 if player.is_dashing else 0.06
 		_ghosts.append({"at": player.global_position, "facing": player.facing,
 				"phase": _run_phase, "pose": _pose(), "age": 0.0})
@@ -93,6 +95,8 @@ func _update_scarf(delta: float) -> void:
 
 
 func _pose() -> StringName:
+	if player.is_aiming_rebound:
+		return &"rise"
 	if player.is_dashing:
 		return &"dash"
 	if player.is_wall_sliding:

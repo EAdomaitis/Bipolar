@@ -14,6 +14,9 @@ var platforms: Array[Rect2] = []
 var signs: Array[Dictionary] = []
 ## Decoration only: {"at": base position, "size": height}.
 var crystals: Array[Dictionary] = []
+## Rebound targets: floating, moving, or a shooter that fires them.
+var targets: Array[Dictionary] = []
+var checkpoints: Array[Vector2] = []
 
 
 ## Returns null and reports an error when the file is missing or malformed.
@@ -51,12 +54,44 @@ static func from_dict(data: Dictionary) -> LevelData:
 		var n := _numbers(item, 3)
 		if not n.is_empty() and n[2] > 0.0:
 			level.crystals.append({"at": Vector2(n[0], n[1]), "size": minf(n[2], 200.0)})
+	for item: Variant in _items(data, "checkpoints"):
+		var n := _numbers(item, 2)
+		if not n.is_empty():
+			level.checkpoints.append(Vector2(n[0], n[1]))
+	for item: Variant in _items(data, "targets"):
+		var target := _target(item)
+		if not target.is_empty():
+			level.targets.append(target)
 	for item: Variant in _items(data, "signs"):
 		if item is Array and item.size() == 3:
 			var n := _numbers(item.slice(0, 2), 2)
 			if not n.is_empty():
 				level.signs.append({"at": Vector2(n[0], n[1]), "text": str(item[2]).left(120)})
 	return level
+
+
+static func _target(item: Variant) -> Dictionary:
+	if not item is Dictionary:
+		return {}
+	var at := _numbers(item.get("at"), 2)
+	if at.is_empty():
+		return {}
+	var target := {"type": "float", "at": Vector2(at[0], at[1])}
+	if item.get("type") == "shooter":
+		var velocity := _numbers(item.get("velocity"), 2)
+		var every := _numbers([item.get("every")], 1)
+		if velocity.is_empty() or every.is_empty():
+			return {}
+		target.type = "shooter"
+		target.velocity = Vector2(velocity[0], velocity[1]).limit_length(2000.0)
+		target.every = maxf(every[0], 0.2)
+		return target
+	var to := _numbers(item.get("to"), 2)
+	var time := _numbers([item.get("time")], 1)
+	if not to.is_empty() and not time.is_empty():
+		target.to = Vector2(to[0], to[1])
+		target.time = maxf(time[0], 0.1)
+	return target
 
 
 static func _items(data: Dictionary, key: String) -> Array:

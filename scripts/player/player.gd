@@ -8,11 +8,14 @@ signal wall_jumped(wall_side: int)
 signal dashed(direction: int)
 signal landed(air_time: float)
 signal respawned
+signal rebound_started
+signal rebounded(direction: Vector2)
 
 const SOLID_LAYER := 1
 const ONE_WAY_LAYER := 2
 const DROP_THROUGH_TIME := 0.18
 const EARLY_SWITCH_TIME := 0.1
+const AIM_MEMORY := 0.1
 
 var tuning := MovementTuning.new()
 var controls := PlayerControls.new()
@@ -22,6 +25,12 @@ var wall_side := 0
 var is_dashing := false
 var is_sprinting := false
 var is_wall_sliding := false
+var is_aiming_rebound := false
+
+## Set by the room. Without one, there is simply nothing to rebound off.
+var rebound_field: ReboundField
+var rebound_target: ReboundField.Target
+var rebound_direction := Vector2.UP
 
 var last_jump_height := 0.0
 var last_jump_distance := 0.0
@@ -40,6 +49,12 @@ var _wall_push_left := 0.0
 var _shaft_assist_left := 0.0
 var _wall_stick_left := 0.0
 var _previous_move := 0.0
+var _rebound_buffer_left := 0.0
+var _aim_left := 0.0
+var _aim_keys := Vector2.ZERO
+var _aim_memory_left := 0.0
+var _glide_left := 0.0
+var _from_rebound := false
 var _touching_side := 0
 var _from_wall_jump := false
 var _drop_left := 0.0
@@ -52,11 +67,18 @@ var _peak_y := 0.0
 
 func _physics_process(delta: float) -> void:
 	controls.poll()
+	if is_aiming_rebound:
+		_aim_rebound(delta)
+		return
 	_update_timers(delta)
+	if _try_rebound():
+		return
 	_try_dash()
 	_try_jump()
 	if is_dashing:
 		_move_dashing(delta)
+	elif _glide_left > 0.0:
+		_move_gliding(delta)
 	else:
 		_move_normally(delta)
 	_track_landing(delta)
@@ -70,6 +92,11 @@ func respawn(at: Vector2) -> void:
 	is_dashing = false
 	is_sprinting = false
 	is_wall_sliding = false
+	is_aiming_rebound = false
+	rebound_target = null
+	_rebound_buffer_left = 0.0
+	_glide_left = 0.0
+	_from_rebound = false
 	_was_on_floor = false
 	_coyote_left = 0.0
 	_wall_coyote_left = 0.0
@@ -94,9 +121,84 @@ func respawn(at: Vector2) -> void:
 	respawned.emit()
 
 
+func chest() -> Vector2:
+	return global_position + Vector2(0, -20)
+
+
+func rebound_time_left() -> float:
+	return _aim_left
+
+
+func _try_rebound() -> bool:
+	if _rebound_buffer_left <= 0.0 or rebound_field == null:
+		return false
+	var target := rebound_field.nearest(chest(), tuning.rebound_reach)
+	if target == null:
+		return false
+	rebound_target = target
+	is_aiming_rebound = true
+	is_dashing = false
+	is_wall_sliding = false
+	_rebound_buffer_left = 0.0
+	_aim_left = tuning.rebound_aim_time
+	_aim_keys = Vector2.ZERO
+	rebound_direction = _read_aim(0.0)
+	velocity = Vector2.ZERO
+	rebound_started.emit()
+	return true
+
+
+## Eight directions from the movement keys. With none held, launches straight up.
+## Fingers rarely lift together, so letting go of a key only counts after a moment.
+func _read_aim(delta: float) -> Vector2:
+	var keys := Vector2(controls.move, float(controls.down) - float(controls.up))
+	var let_go := (keys.x == 0.0 and _aim_keys.x != 0.0 and (keys.y == _aim_keys.y or keys.y == 0.0)) \
+			or (keys.y == 0.0 and _aim_keys.y != 0.0 and (keys.x == _aim_keys.x or keys.x == 0.0))
+	_aim_memory_left = _aim_memory_left - delta if let_go else AIM_MEMORY
+	if not let_go or _aim_memory_left <= 0.0:
+		_aim_keys = keys
+	return _aim_keys.normalized() if _aim_keys != Vector2.ZERO else Vector2.UP
+
+
+func _aim_rebound(delta: float) -> void:
+	_aim_left -= delta
+	rebound_direction = _read_aim(delta)
+	if rebound_direction.x != 0.0:
+		facing = int(signf(rebound_direction.x))
+	# Drift to the target so every launch starts from the same place.
+	var pull := (rebound_target.position - chest()) * (1.0 - exp(-22.0 * delta))
+	move_and_collide(pull)
+	if controls.rebound_held and _aim_left > 0.0:
+		return
+	is_aiming_rebound = false
+	velocity = rebound_direction * tuning.rebound_speed
+	_glide_left = tuning.rebound_glide
+	_from_rebound = true
+	_from_wall_jump = false
+	_can_cut_jump = false
+	_coyote_left = 0.0
+	_jump_buffer_left = 0.0
+	_wall_push_left = 0.0
+	_shaft_assist_left = 0.0
+	_air_dash_ready = true
+	_dash_cooldown_left = 0.0
+	is_sprinting = false
+	rebound_field.launch_from(rebound_target, rebound_direction)
+	rebound_target = null
+	rebounded.emit(rebound_direction)
+
+
+## The first moment of a launch flies straight, ignoring gravity and steering.
+func _move_gliding(delta: float) -> void:
+	_glide_left -= delta
+	is_wall_sliding = false
+	move_and_slide()
+
+
 func _update_timers(delta: float) -> void:
 	_jump_buffer_left = tuning.jump_buffer if controls.jump_pressed else _jump_buffer_left - delta
 	_dash_buffer_left = tuning.jump_buffer if controls.dash_pressed else _dash_buffer_left - delta
+	_rebound_buffer_left = tuning.jump_buffer if controls.rebound_pressed else _rebound_buffer_left - delta
 	_dash_cooldown_left -= delta
 	_wall_push_left -= delta
 	_shaft_assist_left -= delta
@@ -118,6 +220,7 @@ func _update_timers(delta: float) -> void:
 		_wall_coyote_left = 0.0
 		_air_dash_ready = true
 		_from_wall_jump = false
+		_from_rebound = false
 	else:
 		_coyote_left -= delta
 		if wall_side != 0:
@@ -170,6 +273,8 @@ func _try_dash() -> void:
 	_can_cut_jump = false
 	is_dashing = true
 	is_sprinting = false
+	_glide_left = 0.0
+	_from_rebound = false
 	_sprint_ready = true
 	dashed.emit(facing)
 
@@ -205,6 +310,7 @@ func _try_jump() -> void:
 		_from_wall_jump = true
 		_last_wall_side = side
 		_air_dash_ready = true
+		_from_rebound = false
 		wall_jumped.emit(side)
 
 
@@ -224,6 +330,7 @@ func _launch(height: float) -> void:
 	_wall_coyote_left = 0.0
 	_can_cut_jump = true
 	is_wall_sliding = false
+	_glide_left = 0.0
 
 
 ## Returns false when standing on solid ground, so the press becomes a normal jump.
@@ -295,7 +402,7 @@ func _steer(delta: float) -> void:
 	if _is_gripping_wall():
 		return
 	# With no direction held, a wall jump keeps carrying Kelvin across.
-	if move == 0.0 and _from_wall_jump and not is_on_floor():
+	if move == 0.0 and (_from_wall_jump or _from_rebound) and not is_on_floor():
 		return
 	if move != 0.0:
 		facing = int(move)

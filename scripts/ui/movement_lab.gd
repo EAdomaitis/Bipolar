@@ -61,7 +61,9 @@ func _process(_delta: float) -> void:
 	if player == null:
 		return
 	var state := "Running" if absf(player.velocity.x) > 12.0 else "Standing"
-	if player.is_dashing:
+	if player.is_aiming_rebound:
+		state = "Aiming"
+	elif player.is_dashing:
 		state = "Dashing"
 	elif player.is_wall_sliding:
 		state = "Wall sliding"
@@ -80,7 +82,7 @@ func _build_stats() -> void:
 	_stats.add_theme_color_override("font_outline_color", Color("0b0a1d"))
 	_stats.add_theme_constant_override("outline_size", 3)
 	add_child(_stats)
-	var hint := _label("TAB  sliders      R  restart      M  music on/off", 8, MUTED)
+	var hint := _label("TAB  sliders      R  restart      M  music      1 / 2  change room", 8, MUTED)
 	hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	hint.position += Vector2(10, -8)
 	add_child(hint)
