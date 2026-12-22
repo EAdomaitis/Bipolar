@@ -171,6 +171,27 @@ func _test_move() -> void:
 	check(sloppy[0].x > 0.5 and sloppy[0].y < -0.5, "a diagonal survives lifting keys one at a time")
 	clear()
 
+	# Each plan lists when keys are down: [first step, last step, keys].
+	var ways := {
+		"up then right, tapped in turn": [[[3, 24, "k"], [5, 9, "u"], [12, 16, "r"]], Vector2(1, -1)],
+		"left held while up is tapped": [[[0, 24, "l"], [3, 19, "k"], [5, 9, "u"]], Vector2(-1, -1)],
+		"both let go before launching": [[[3, 24, "k"], [5, 12, "ur"]], Vector2(1, -1)],
+		"changing from up-right to right": [[[3, 34, "k"], [5, 10, "u"], [5, 34, "r"]], Vector2(1, 0)],
+	}
+	for way: String in ways:
+		var went := [Vector2.ZERO]
+		var keys: Array = ways[way][0]
+		var aimer := world([orb], func(s: int) -> String:
+			var now := ""
+			for part: Array in keys:
+				if s >= part[0] and s < part[1]:
+					now += part[2]
+			return now)
+		aimer.rebounded.connect(func(d: Vector2) -> void: went[0] = d)
+		await steps(40)
+		check(went[0].is_equal_approx((ways[way][1] as Vector2).normalized()), "aim: %s" % way)
+		clear()
+
 	var held := world([orb], func(s: int) -> String: return "k" if s >= 3 else "")
 	await steps(30)
 	check(held.is_aiming_rebound and held.velocity == Vector2.ZERO, "holding hangs in the air")
