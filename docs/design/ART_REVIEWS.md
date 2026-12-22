@@ -4,6 +4,12 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## rebound_targets_v01.png (N4): KEEP
+- Six clear, friendly designs that stay readable when small.
+- Claude's pick: top right, the spiral, because it suggests spin and launch. Second choice:
+  top left, the ring. SpankyMcCracken makes the final choice.
+- Go on to N5.
+
 ## crystals_v01.png (N3): KEEP
 - Six clean clusters with the right colors, bright cores, flat bases and matching sizes. The
   glow will be added in the game.
