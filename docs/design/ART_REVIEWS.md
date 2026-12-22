@@ -4,6 +4,15 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## frost_sky_v01.png (F1): KEEP
+- Gorgeous northern lights, and the pointed palace is nothing like Ember's square temples.
+- For F2: the sky already has a detailed bridge and palace, so keep F2 simpler: big icy cliffs with
+  pointed tops, snowy pines, two frozen waterfalls and only one or two thin spires.
+- For F2: use mid-dark steel blue, a little lighter than the mountains here, so dark Kelvin stands
+  out. Snow only as thin caps, in pale blue rather than white.
+- For F2: the left and right edges must join up. No teal that leans green; flat #00FF00 above.
+- Go on to F2.
+
 ## ember_decor_v01.png (E5): KEEP
 - Perfect size, clean grid, and very readable when small. Ember Sanctum is complete: five for five.
 - For F1: the Frost Citadel must feel completely different: tall, thin, pointed shapes, no square
