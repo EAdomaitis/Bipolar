@@ -4,6 +4,16 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## ember_stone_v01.png (E3): KEEP
+- Superb. Every piece lines up with the layout guide, and the pale walking surface is easy to read.
+  Do F3 and A3 exactly the same way.
+- For E4: keep the three pieces fully separate, with green between them, so nothing overlaps.
+- For E4: the beam must run off the left edge, the statue must stand on the bottom edge, and the
+  chains must run off the top edge. The statue is about as tall as the whole image.
+- For E4: these stand behind Kelvin, so use the dusty maroon-grey of E2's cliffs with a little bronze.
+  A few small ember glows on the statue are enough.
+- Go on to E4.
+
 ## ember_middle_v01.png (E2): KEEP
 - Great depth and bold shapes. The edges join, and the lava falls will glow well with the music.
 - For E3: this is the most important sheet, because the game cuts it up by position. Every piece
