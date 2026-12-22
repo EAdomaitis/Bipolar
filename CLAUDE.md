@@ -23,9 +23,10 @@ M1, the movement room, as defined in PRODUCTION_ROADMAP.md. Preserve input consi
 - Only use approved reusable sprites and HUD art. Keep game physics independent of animation and VFX. Do not generate different player sprite scales per level.
 - If MCP is configured, scope it to project/editor tasks; verify capabilities before use. No MCP server has been set up yet.
 - Docs: Git holds the history and Drive's 00_Design folder is the published copy. Before editing, compare the two and bring in any changes made in Drive. Then edit in Git, log decisions in DECISIONS.md, copy the changed docs to Drive and confirm they match. CLAUDE.md lives at the repository root.
+- SpankyMcCracken opens only the main folder. Put anything ready to see on main, and say which room or key shows it.
 - Follow "Checkpoints and updates" in PRODUCTION_ROADMAP.md for Git tags and social post drafts. Never post or publish a draft.
 - Record test results, bugs, design decisions and changed files after each milestone. Never claim tests passed if they were not run.
-- Run the movement tests after any movement change: `/Applications/Godot.app/Contents/MacOS/Godot --headless --fixed-fps 60 --path . --audio-driver Dummy -s tests/test_movement.gd`, and the same with `tests/test_rebound.gd`
+- Run the movement tests after any movement change: `/Applications/Godot.app/Contents/MacOS/Godot --headless --fixed-fps 60 --path . --audio-driver Dummy -s tests/test_movement.gd`, and the same with `tests/test_rebound.gd`. Run `tests/test_scenery.gd` after any level or art change
 
 ## First implementation request
 Create a blank playable side-scrolling test room with runway, jump gap, stair-step platforms, wall-jump shaft and reset. Implement only Balance (purple) movement initially. Expose tunable parameters and concise controls. Run it, report verification, and wait for SpankyMcCracken's feel feedback before expanding the scope.

@@ -45,10 +45,13 @@ the seven-step meter and Overdrive, and community-made enemies, power-ups and ar
 | When | Git | Social post |
 |---|---|---|
 | A change works and its tests pass | Commit and upload | None |
-| A build is ready to playtest | Tag it `playtest-YYYY-MM-DD`, so we can always go back to it | Draft only if there is something new to see |
-| SpankyMcCracken approves a milestone | Merge into main and tag it `m1`, `m2` and so on | Always draft one |
+| A build is ready to playtest | Put it on main and tag it `playtest-YYYY-MM-DD`, so we can always go back to it | Draft only if there is something new to see |
+| SpankyMcCracken approves a milestone | Tag it `m1`, `m2` and so on | Always draft one |
 | A big first: first music video, public repo, first player-made level | Tag it | Always draft one |
 
+- SpankyMcCracken opens one folder, the main one. Anything ready to see goes there, even if it
+  is not approved yet; only the `m1`, `m2` tags mean approved. Claude tries unfinished
+  experiments elsewhere first.
 - Claude writes drafts in 06_ProgressUpdatesForSocials/Drafts, one dated folder each, with the
   text and pictures or a clip. SpankyMcCracken reviews and posts them. Claude never posts.
 - Aim for one post a week at most, so each one shows real progress.

@@ -30,7 +30,7 @@ draft, and SpankyMcCracken approves it and updates the status.
 
 ## Luminous Wilds scenery batch
 **Status: complete on 2026-12-22.** Claude marked all five KEEP on the first try, and they are in the
-art preview. SpankyMcCracken still approves the look. Do not make these again.
+game. SpankyMcCracken still approves the look. Do not make these again.
 
 How it ran: in order, one image per reply. **Wait for Claude's KEEP in ART_REVIEWS.md before starting the next
 image**, because each one must match the last. If it says REDO, remake it once as the next version.

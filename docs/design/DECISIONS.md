@@ -8,6 +8,7 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-22 | Everything ready to see goes into the **one main folder**, even before approval. Milestone tags mark what is approved. | Separate folders hid new work from SpankyMcCracken. | SpankyMcCracken | PRODUCTION_ROADMAP |
 | 2026-12-22 | A level file names its look with a `theme`, and the game dresses its blocks automatically. | Levels stay simple data, and anything made in the later editor gets finished art. | Claude | ART_REQUESTS |
 | 2026-12-22 | Claude runs long work without check-ins, then gives SpankyMcCracken one short review, such as a video in Drafts. | One review is easier than many small approvals. | SpankyMcCracken | PRODUCTION_ROADMAP |
 | 2026-12-22 | Enemies needed to cross a gap **come back** after a short time. Others stay gone until the level restarts. | A missed jump should never leave players stuck. | SpankyMcCracken, from Claude's suggestion | ENEMY_DESIGN |
