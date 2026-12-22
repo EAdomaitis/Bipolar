@@ -19,6 +19,8 @@ power and his way through each puzzle: too cold or too hot, and he's gone.
 | W, Up or Space | Jump, or wall jump |
 | Shift | Tap to dash, hold to sprint |
 | Down + jump | Drop through blue platforms |
+| K or E | Rebound (prototype): hold near a gold target to aim with the movement keys, release to launch |
+| 1 / 2 | Movement room / rebound room |
 | R | Restart |
 | M | Music on or off |
 | Tab | Show or hide the movement and glow sliders |

@@ -8,6 +8,7 @@ extends Node2D
 const FALL_MARGIN := 60.0
 
 var level: LevelData
+var _respawn_at := Vector2.ZERO
 
 @onready var player: Player = $Player
 @onready var lab: MovementLab = $MovementLab
@@ -23,6 +24,7 @@ func _ready() -> void:
 		set_process(false)
 		return
 	$Level.build(level)
+	$ReboundField.build(level, player)
 	$KelvinArt.setup(player)
 	$PathPreview.setup(player)
 	if load_saved_settings:
@@ -44,6 +46,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		restart()
 	elif event.is_action_pressed("toggle_music"):
 		music.toggle_pause()
+	elif event.is_action_pressed("room_1"):
+		get_tree().change_scene_to_file("res://scenes/movement_room.tscn")
+	elif event.is_action_pressed("room_2"):
+		get_tree().change_scene_to_file("res://scenes/rebound_room.tscn")
 	elif event.is_action_pressed("toggle_lab"):
 		lab.toggle()
 		$PathPreview.show_prediction = lab.is_open()
@@ -55,13 +61,23 @@ func _on_files_dropped(files: PackedStringArray) -> void:
 
 
 func restart() -> void:
-	player.respawn(level.spawn)
+	_respawn_at = level.spawn
+	_send_back()
+
+
+func _send_back() -> void:
+	player.respawn(_respawn_at)
 	_camera.global_position = _camera_target()
 
 
 func _physics_process(_delta: float) -> void:
 	if player.global_position.y > level.bounds.end.y + FALL_MARGIN:
-		restart()
+		_send_back()
+	elif player.is_on_floor():
+		for point in level.checkpoints:
+			var offset := player.global_position - point
+			if absf(offset.x) < 190.0 and absf(offset.y) < 4.0:
+				_respawn_at = point
 
 
 func _process(delta: float) -> void:

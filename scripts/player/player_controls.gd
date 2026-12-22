@@ -4,16 +4,22 @@ extends RefCounted
 
 var move := 0.0
 var down := false
+var up := false
 var jump_pressed := false
 var jump_held := false
 var dash_pressed := false
 var dash_held := false
+var rebound_pressed := false
+var rebound_held := false
 
 
 func poll() -> void:
 	move = signf(Input.get_axis("move_left", "move_right"))
 	down = Input.is_action_pressed("move_down")
+	up = Input.is_action_pressed("aim_up")
 	jump_pressed = Input.is_action_just_pressed("jump")
 	jump_held = Input.is_action_pressed("jump")
 	dash_pressed = Input.is_action_just_pressed("dash")
 	dash_held = Input.is_action_pressed("dash")
+	rebound_pressed = Input.is_action_just_pressed("rebound")
+	rebound_held = Input.is_action_pressed("rebound")

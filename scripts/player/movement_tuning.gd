@@ -32,6 +32,11 @@ const SPECS: Array[Dictionary] = [
 	{"key": "wall_stick", "group": "Walls", "label": "Wall grip", "min": 0.0, "max": 0.4, "step": 0.01, "unit": "s", "help": "How long Kelvin clings to a wall while you steer away, giving you time to jump."},
 	{"key": "wall_grace", "group": "Walls", "label": "Late wall jump", "min": 0.0, "max": 0.4, "step": 0.01, "unit": "s", "help": "How late you can wall jump after leaving a wall."},
 
+	{"key": "rebound_reach", "group": "Rebound", "label": "Reach", "min": 20.0, "max": 200.0, "step": 4.0, "unit": "px", "help": "How close a target must be."},
+	{"key": "rebound_speed", "group": "Rebound", "label": "Launch speed", "min": 150.0, "max": 900.0, "step": 10.0, "unit": "px/s", "help": "Speed of the launch."},
+	{"key": "rebound_glide", "group": "Rebound", "label": "Straight time", "min": 0.0, "max": 0.4, "step": 0.01, "unit": "s", "help": "How long the launch flies straight before gravity and steering return."},
+	{"key": "rebound_aim_time", "group": "Rebound", "label": "Aim time", "min": 0.0, "max": 2.0, "step": 0.05, "unit": "s", "help": "Longest time you can hold to aim. 0 launches instantly."},
+
 	{"key": "coyote_time", "group": "Forgiveness", "label": "Coyote time", "min": 0.0, "max": 0.3, "step": 0.01, "unit": "s", "help": "How late you can jump after leaving a ledge."},
 	{"key": "jump_buffer", "group": "Forgiveness", "label": "Jump buffer", "min": 0.0, "max": 0.3, "step": 0.01, "unit": "s", "help": "How early you can press jump or dash and still have it count."},
 	{"key": "corner_nudge", "group": "Forgiveness", "label": "Corner nudge", "min": 0.0, "max": 12.0, "step": 1.0, "unit": "px", "help": "Slides Kelvin around a corner his head clips when jumping."},
@@ -62,6 +67,11 @@ var wall_push_time := 0.12
 var shaft_assist := 96.0
 var wall_stick := 0.12
 var wall_grace := 0.14
+
+var rebound_reach := 72.0
+var rebound_speed := 440.0
+var rebound_glide := 0.1
+var rebound_aim_time := 0.8
 
 var coyote_time := 0.1
 var jump_buffer := 0.12
@@ -99,6 +109,20 @@ func jump_arc(horizontal_speed: float) -> PackedVector2Array:
 		points.append(Vector2(horizontal_speed * dt * i, minf(y, 0.0)))
 		if y >= 0.0:
 			break
+	return points
+
+
+## Rough path of a rebound with no steering, relative to Kelvin.
+func rebound_path(direction: Vector2) -> PackedVector2Array:
+	var points := PackedVector2Array([Vector2.ZERO])
+	var dt := 1.0 / 60.0
+	var at := Vector2.ZERO
+	var velocity := direction * rebound_speed
+	for i in 42:
+		if i * dt >= rebound_glide:
+			velocity.y = minf(velocity.y + (rise_gravity() if velocity.y < 0.0 else fall_gravity()) * dt, max_fall_speed)
+		at += velocity * dt
+		points.append(at)
 	return points
 
 
