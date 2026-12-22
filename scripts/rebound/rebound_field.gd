@@ -119,7 +119,7 @@ func _draw() -> void:
 		var at := target.position + bob
 		draw_circle(at, 20.0, Color(color, 0.10 * fade))
 		target.spin += get_process_delta_time() * (6.0 if is_active else 1.2)
-		var size := ART_SIZE * (1.0 + target.pop * 0.35 + (0.12 if is_active else 0.0))
+		var size := ART_SIZE * (1.0 + target.pop * 0.35 + (0.12 if is_active else 0.0)) * _energy_left(target)
 		draw_set_transform(at, target.spin)
 		draw_texture_rect(ART, Rect2(-size * 0.5, -size * 0.5, size, size), false, Color(1, 1, 1, fade))
 		draw_set_transform(Vector2.ZERO)
@@ -129,6 +129,16 @@ func _draw() -> void:
 		draw_arc(active.position, 18.0, 0, TAU, 32, Color(HOT, 0.8), 1.0)
 	if player.is_aiming_rebound:
 		_draw_aim()
+
+
+## Size of a target from 0 to 1: it drains while Kelvin aims, vanishes on launch, then regrows.
+## A fired target keeps its size because it is thrown away instead.
+func _energy_left(target: Target) -> float:
+	if player.is_aiming_rebound and target == player.rebound_target:
+		return lerpf(0.4, 1.0, clampf(player.rebound_time_left() / maxf(player.tuning.rebound_aim_time, 0.01), 0.0, 1.0))
+	if target.rest > 0.0 and not target.is_shot:
+		return 1.0 - target.rest / REUSE_DELAY
+	return 1.0
 
 
 func _draw_aim() -> void:

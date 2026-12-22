@@ -259,16 +259,24 @@ func _test_room() -> void:
 	var launches := [0]
 	room.player.respawned.connect(func() -> void: falls[0] += 1)
 	room.player.rebounded.connect(func(_d: Vector2) -> void: launches[0] += 1)
+	var effect: AbsorbEffect = room.get_node("AbsorbEffect")
+	var brightest := 0.0
+	var most_sparks := 0
 	var time := 0
 	var reached := -1
 	while time < 60 * 60 and room.player.global_position.x < 2850.0:
 		await physics_frame
 		time += 1
+		brightest = maxf(brightest, effect.flash)
+		most_sparks = maxi(most_sparks, effect.sparks.size())
 		if room.player.is_on_floor():
 			for i in room.level.checkpoints.size():
 				if i > reached and room._respawn_at == room.level.checkpoints[i]:
 					reached = i
 					print("      checkpoint %d after %.1f s, %d falls" % [i + 1, time / 60.0, falls[0]])
+	check(most_sparks > 20 and brightest > 0.5, "rebounds pull energy into Kelvin (%d sparks, flash %.2f)" % [most_sparks, brightest])
+	await steps(120)
+	check(effect.sparks.is_empty(), "absorbed sparks all clear away")
 	check(room.player.global_position.x >= 2850.0, "a bot finishes the practice room (%.1f s, %d falls, %d launches)" % [time / 60.0, falls[0], launches[0]])
 	room.player.controls = PlayerControls.new()
 	room.player.global_position = Vector2(2600, 500)

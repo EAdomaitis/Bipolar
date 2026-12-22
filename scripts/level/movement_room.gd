@@ -26,6 +26,7 @@ func _ready() -> void:
 	$Level.build(level)
 	$ReboundField.build(level, player)
 	$KelvinArt.setup(player)
+	$AbsorbEffect.setup(player, $KelvinArt)
 	$PathPreview.setup(player)
 	if load_saved_settings:
 		music.settings.load_saved()
