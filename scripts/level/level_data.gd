@@ -12,6 +12,8 @@ var bounds := Rect2()
 var solids: Array[Rect2] = []
 var platforms: Array[Rect2] = []
 var signs: Array[Dictionary] = []
+## Decoration only: {"at": base position, "size": height}.
+var crystals: Array[Dictionary] = []
 
 
 ## Returns null and reports an error when the file is missing or malformed.
@@ -45,6 +47,10 @@ static func from_dict(data: Dictionary) -> LevelData:
 		var n := _numbers(item, 3)
 		if not n.is_empty() and n[2] > 0.0:
 			level.platforms.append(Rect2(n[0], n[1], n[2], 8.0))
+	for item: Variant in _items(data, "crystals"):
+		var n := _numbers(item, 3)
+		if not n.is_empty() and n[2] > 0.0:
+			level.crystals.append({"at": Vector2(n[0], n[1]), "size": minf(n[2], 200.0)})
 	for item: Variant in _items(data, "signs"):
 		if item is Array and item.size() == 3:
 			var n := _numbers(item.slice(0, 2), 2)

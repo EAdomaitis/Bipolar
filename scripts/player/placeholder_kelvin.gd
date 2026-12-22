@@ -14,6 +14,7 @@ const GHOST_LIFE := 0.24
 const SCARF_LINKS := 9
 
 var player: Player
+var reactor: MusicReactor
 
 var _squash := Vector2.ONE
 var _run_phase := 0.0
@@ -106,8 +107,11 @@ func _draw() -> void:
 		return
 	for bit in _dust:
 		draw_rect(Rect2(bit.at, Vector2(2, 2)), Color(0.8, 0.7, 1.0, 0.7 * (1.0 - bit.age / 0.35)))
+	var trail := 0.42
+	if reactor != null:
+		trail = minf(0.42 + reactor.bass * reactor.settings.reaction * 0.3, 0.9)
 	for ghost in _ghosts:
-		var alpha: float = 0.42 * (1.0 - ghost.age / GHOST_LIFE)
+		var alpha: float = trail * (1.0 - ghost.age / GHOST_LIFE)
 		_draw_figure(ghost.at, ghost.facing, ghost.phase, ghost.pose, Vector2.ONE, Color(0.64, 0.36, 1.0, alpha))
 	for i in range(1, SCARF_LINKS):
 		draw_line(_scarf[i - 1], _scarf[i], SCARF, 4.5 - i * 0.35)

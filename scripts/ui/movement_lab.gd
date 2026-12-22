@@ -11,18 +11,21 @@ const MUTED := Color("948bb5")
 var player: Player
 var store := TuningStore.new()
 var persist := true
+var reactor: MusicReactor
 
 var _panel: PanelContainer
 var _stats: Label
 var _status: Label
+var _song: Label
 var _rows := {}
 var _slot_buttons: Array[Button] = []
 var _loading := false
 var _save_timer: Timer
 
 
-func setup(target: Player, load_settings := true) -> void:
+func setup(target: Player, music: MusicReactor, load_settings := true) -> void:
 	player = target
+	reactor = music
 	persist = load_settings
 	if persist:
 		store.load_saved()
@@ -31,7 +34,7 @@ func setup(target: Player, load_settings := true) -> void:
 	_save_timer = Timer.new()
 	_save_timer.one_shot = true
 	_save_timer.wait_time = 0.5
-	_save_timer.timeout.connect(store.save)
+	_save_timer.timeout.connect(_save)
 	add_child(_save_timer)
 	_show_slot(store.active)
 
@@ -46,7 +49,12 @@ func toggle() -> void:
 
 func _exit_tree() -> void:
 	if persist and _save_timer != null and not _save_timer.is_stopped():
-		store.save()
+		_save()
+
+
+func _save() -> void:
+	store.save()
+	reactor.settings.save()
 
 
 func _process(_delta: float) -> void:
@@ -72,7 +80,7 @@ func _build_stats() -> void:
 	_stats.add_theme_color_override("font_outline_color", Color("0b0a1d"))
 	_stats.add_theme_constant_override("outline_size", 3)
 	add_child(_stats)
-	var hint := _label("TAB  sliders      R  restart", 8, MUTED)
+	var hint := _label("TAB  sliders      R  restart      M  music on/off", 8, MUTED)
 	hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	hint.position += Vector2(10, -8)
 	add_child(hint)
@@ -125,6 +133,7 @@ func _build_panel() -> void:
 	margin.add_theme_constant_override("margin_right", 5)
 	margin.add_child(list)
 	scroll.add_child(margin)
+	_build_music(list)
 	var group := ""
 	for spec in MovementTuning.SPECS:
 		if spec.group != group:
@@ -133,7 +142,7 @@ func _build_panel() -> void:
 			heading.custom_minimum_size.y = 17
 			heading.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 			list.add_child(heading)
-		list.add_child(_slider_row(spec))
+		list.add_child(_slider_row(spec, _on_slider))
 
 	var bottom := HBoxContainer.new()
 	bottom.add_theme_constant_override("separation", 4)
@@ -144,7 +153,54 @@ func _build_panel() -> void:
 	bottom.add_child(_status)
 
 
-func _slider_row(spec: Dictionary) -> Control:
+func _build_music(list: VBoxContainer) -> void:
+	list.add_child(_label("MUSIC AND GLOW", 8, ACCENT))
+	_song = _label("", 8, MUTED)
+	_song.clip_text = true
+	_song.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	list.add_child(_song)
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 4)
+	list.add_child(buttons)
+	buttons.add_child(_button("Choose song", choose_song))
+	buttons.add_child(_button("Demo beat", func() -> void:
+		reactor.play_demo()
+		_queue_save()))
+	for spec in MusicSettings.SPECS:
+		list.add_child(_slider_row(spec, _on_music_slider))
+		_rows[spec.key].slider.set_value_no_signal(reactor.settings.get(spec.key))
+		_update_value(spec.key)
+	reactor.song_changed.connect(_show_song)
+	_show_song(reactor.title)
+
+
+func _show_song(song_title: String) -> void:
+	_song.text = song_title
+
+
+func choose_song() -> void:
+	DisplayServer.file_dialog_show("Choose a song", "", "", false, DisplayServer.FILE_DIALOG_MODE_OPEN_FILE,
+			PackedStringArray(["*.wav,*.mp3,*.ogg;Songs"]),
+			func(accepted: bool, paths: PackedStringArray, _filter: int) -> void:
+				if accepted and not paths.is_empty():
+					use_song.call_deferred(paths[0]))
+
+
+func use_song(path: String) -> void:
+	if reactor.play_file(path):
+		_queue_save()
+	else:
+		_say("Can't play that")
+
+
+func _on_music_slider(value: float, key: String) -> void:
+	reactor.settings.set(key, value)
+	reactor.apply_volume()
+	_update_value(key)
+	_queue_save()
+
+
+func _slider_row(spec: Dictionary, on_change: Callable) -> Control:
 	var row := VBoxContainer.new()
 	row.add_theme_constant_override("separation", -2)
 	row.tooltip_text = spec.help
@@ -169,7 +225,7 @@ func _slider_row(spec: Dictionary) -> Control:
 	slider.add_theme_stylebox_override("grabber_area_highlight", _box(ACCENT, 2, 2))
 	for icon: String in ["grabber", "grabber_highlight"]:
 		slider.add_theme_icon_override(icon, _knob())
-	slider.value_changed.connect(_on_slider.bind(spec.key))
+	slider.value_changed.connect(on_change.bind(spec.key))
 	row.add_child(slider)
 	_rows[spec.key] = {"slider": slider, "value": value, "spec": spec}
 	return row
@@ -187,9 +243,9 @@ func _show_slot(index: int) -> void:
 		_slot_buttons[i].set_pressed_no_signal(i == index)
 	player.tuning.apply_dict(store.slots[index])
 	_loading = true
-	for key: String in _rows:
-		_rows[key].slider.value = player.tuning.get(key)
-		_update_value(key)
+	for spec in MovementTuning.SPECS:
+		_rows[spec.key].slider.value = player.tuning.get(spec.key)
+		_update_value(spec.key)
 	_loading = false
 	_queue_save()
 
@@ -205,7 +261,8 @@ func _on_slider(value: float, key: String) -> void:
 
 func _update_value(key: String) -> void:
 	var row: Dictionary = _rows[key]
-	var number: float = player.tuning.get(key)
+	var is_music := MusicSettings.SPECS.has(row.spec)
+	var number: float = reactor.settings.get(key) if is_music else player.tuning.get(key)
 	var pattern := "%.2f %s" if row.spec.step < 1.0 else "%d %s"
 	row.value.text = pattern % [number, row.spec.unit]
 

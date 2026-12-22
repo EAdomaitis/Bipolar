@@ -6,6 +6,7 @@ const TOP := Color("0b0a1d")
 const BOTTOM := Color("33205c")
 
 var scroll := Vector2.ZERO
+var reactor: MusicReactor
 var _stars: Array[Vector3] = []
 
 
@@ -29,9 +30,14 @@ func _draw() -> void:
 		var x := fposmod(star.x * size.x - scroll.x * 0.03, size.x)
 		draw_rect(Rect2(x, star.y * size.y, 1, 1), Color(0.85, 0.8, 1.0, star.z))
 	var moon := Vector2(size.x * 0.3 - scroll.x * 0.02, 82)
-	for i in 5:
-		draw_circle(moon, 30.0 + i * 11.0, Color(0.68, 0.5, 1.0, 0.05))
-	draw_circle(moon, 24.0, Color("cbb8ff"))
+	var swell := 0.0
+	var shine := 1.0
+	if reactor != null:
+		swell = reactor.bass * reactor.settings.reaction
+		shine = reactor.settings.glow
+	for i in 7:
+		draw_circle(moon, 28.0 + i * (9.0 + swell * 4.0), Color(0.68, 0.5, 1.0, minf((0.04 + swell * 0.03) * shine, 0.2)))
+	draw_circle(moon, 24.0 + swell * 2.0, Color("cbb8ff"))
 	_draw_arches(size, 0.10, 178.0, 128.0, Color("241a4a"))
 	_draw_arches(size, 0.24, 236.0, 192.0, Color("1b143a"))
 

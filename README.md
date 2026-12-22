@@ -20,7 +20,11 @@ power and his way through each puzzle: too cold or too hot, and he's gone.
 | Shift | Tap to dash, hold to sprint |
 | Down + jump | Drop through blue platforms |
 | R | Restart |
-| Tab | Show or hide the movement sliders |
+| M | Music on or off |
+| Tab | Show or hide the movement and glow sliders |
+
+To use your own music, choose **Choose song** in the panel or drop a WAV, MP3 or OGG file onto
+the window.
 
 ## Where we're headed
 A handful of polished levels first, then a level editor so anyone can build and share their

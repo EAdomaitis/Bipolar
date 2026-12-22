@@ -44,6 +44,7 @@ func _run() -> void:
 	await _test_collisions()
 	_test_data()
 	_test_keys()
+	_test_music()
 	await _test_room()
 	print("%d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -336,6 +337,25 @@ func _test_keys() -> void:
 			event.physical_keycode = code
 			event.pressed = true
 			check(event.is_action_pressed(action), "%s key triggers %s" % [OS.get_keycode_string(code), action])
+
+
+func _test_music() -> void:
+	var reactor := MusicReactor.new()
+	var beats := [0]
+	reactor.beat.connect(func(_s: float) -> void: beats[0] += 1)
+	var peak := 0.0
+	for i in 240:
+		reactor.feed(0.08 if i % 30 < 4 else 0.004, 0.02, 0.01, 1.0 / 60.0)
+		peak = maxf(peak, reactor.bass)
+	check(beats[0] == 8, "eight kicks give eight beats (got %d)" % beats[0])
+	check(peak > 0.7 and peak <= 1.0, "bass pulses stay between 0 and 1 (peak %.2f)" % peak)
+	for i in 120:
+		reactor.feed(0.0, 0.0, 0.0, 1.0 / 60.0)
+	check(reactor.bass < 0.02 and beats[0] == 8, "silence fades out with no beats")
+	check(not reactor.play_file("/no/such/song.mp3"), "a missing song is refused")
+	reactor.free()
+	var demo := DemoBeat.create()
+	near(demo.get_length(), 4.0, 0.01, "demo beat length in seconds")
 
 
 func _test_room() -> void:

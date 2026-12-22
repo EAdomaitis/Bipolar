@@ -11,6 +11,7 @@ var level: LevelData
 
 @onready var player: Player = $Player
 @onready var lab: MovementLab = $MovementLab
+@onready var music: MusicReactor = $Music
 @onready var _camera: Camera2D = $Camera
 @onready var _backdrop: Backdrop = $Sky/Backdrop
 
@@ -24,17 +25,32 @@ func _ready() -> void:
 	$Level.build(level)
 	$KelvinArt.setup(player)
 	$PathPreview.setup(player)
-	lab.setup(player, load_saved_settings)
+	if load_saved_settings:
+		music.settings.load_saved()
+		music.apply_volume()
+	$StageLights.setup(level, music)
+	$KelvinArt.reactor = music
+	_backdrop.reactor = music
+	if music.settings.song_path.is_empty() or not music.play_file(music.settings.song_path):
+		music.play_demo()
+	lab.setup(player, music, load_saved_settings)
+	get_window().files_dropped.connect(_on_files_dropped)
 	restart()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("reset_room"):
 		restart()
+	elif event.is_action_pressed("toggle_music"):
+		music.toggle_pause()
 	elif event.is_action_pressed("toggle_lab"):
 		lab.toggle()
 		$PathPreview.show_prediction = lab.is_open()
 		$PathPreview.queue_redraw()
+
+
+func _on_files_dropped(files: PackedStringArray) -> void:
+	lab.use_song(files[0])
 
 
 func restart() -> void:

@@ -8,6 +8,8 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-21 | Music-reactive visuals run inside Godot. TouchDesigner is for the music video and exploring looks. | Players will not have TouchDesigner. | Claude, answering SpankyMcCracken | ART_AND_ANIMATION |
+| 2026-12-21 | Music changes visuals only, never platforms or physics. Pulses stay soft, with no full-screen flashing. | Keeps play fair and more comfortable to watch. | Claude | ART_AND_ANIMATION |
 | 2026-12-21 | K1 is **approved for now** as Kelvin's base design. It can still change; the sooner, the less animation has to be redone. | Strong match, and readable at game size. | SpankyMcCracken | ART_REQUESTS |
 | 2026-12-21 | Wall jumps carry Kelvin across to a nearby opposite wall, even with the old direction still held. Climbing one straight wall stays quick. | Left-right wall jumps were awkward on a keyboard. | Claude, from SpankyMcCracken's playtest | MOVEMENT_AND_COMBAT |
 | 2026-12-21 | Code is under the MIT License. | Simple and open, and the same license Godot uses. | SpankyMcCracken | LICENSE |
