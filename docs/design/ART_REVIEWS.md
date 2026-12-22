@@ -4,6 +4,13 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## wilds_plants_v01.png (N8): KEEP
+- Eight distinct plants with clean, flat bases and hanging tops. They set the Luminous Wilds
+  colors well: teal leaves with cyan, violet and pink lights.
+- Claude's picks: the curled fern, both mushrooms and both vines. SpankyMcCracken makes the
+  final choice.
+- The batch is complete. Stop here.
+
 ## wilds_creatures_v01.png (N7): KEEP
 - Four distinct silhouettes with clear ways of moving. The leaf markings tie them to the
   Luminous Wilds.
