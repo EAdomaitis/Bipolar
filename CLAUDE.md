@@ -23,6 +23,7 @@ M1, the movement room, as defined in PRODUCTION_ROADMAP.md. Preserve input consi
 - Only use approved reusable sprites and HUD art. Keep game physics independent of animation and VFX. Do not generate different player sprite scales per level.
 - If MCP is configured, scope it to project/editor tasks; verify capabilities before use. No MCP server has been set up yet.
 - Docs: Git holds the history and Drive's 00_Design folder is the published copy. Before editing, compare the two and bring in any changes made in Drive. Then edit in Git, log decisions in DECISIONS.md, copy the changed docs to Drive and confirm they match. CLAUDE.md lives at the repository root.
+- Follow "Checkpoints and updates" in PRODUCTION_ROADMAP.md for Git tags and social post drafts. Never post or publish a draft.
 - Record test results, bugs, design decisions and changed files after each milestone. Never claim tests passed if they were not run.
 - Run the movement tests after any movement change: `/Applications/Godot.app/Contents/MacOS/Godot --headless --fixed-fps 60 --path . --audio-driver Dummy -s tests/test_movement.gd`
 
