@@ -14,6 +14,11 @@ teach the move without text: energy leaves the target, enters Kelvin, and he lau
 Claude's suggestion: the particles take the element's color, and Kelvin's scarf and gauntlets
 flash as they arrive. That also explains why his temperature changed.
 
+## Flying enemies carry the rebound (decided)
+The Luminous Wilds enemy is the **moth** (design B in 01_Art/Explorations/wilds_creatures_v01.png). Flying
+enemies are natural rebound targets. Working idea from Claude: a blue moth carries ice and an orange one carries
+fire, so launching off it moves Kelvin's temperature one step. The trailer shows this; the game does not have it yet.
+
 ## What every enemy needs
 1. **A use for movement.** It gives Kelvin a launch, a path or a reason to move.
 2. **One clear job.** Players can tell what it does from its outline.

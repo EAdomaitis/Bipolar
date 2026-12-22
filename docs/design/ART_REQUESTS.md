@@ -25,12 +25,24 @@ long-term direction; if the two differ on what to make next, follow this file.
 | K5 | Dash | 4 | WAITING: movement room approved |
 | K6 | Wall slide and wall kick | 4 | WAITING: movement room approved |
 
-These six images cover all of Kelvin's movement in his Balance (purple) form. Claude checks each
+These six images cover all of Kelvin's movement in his Flow State (purple). Files named "balance" are Flow State. Claude checks each
 draft, and SpankyMcCracken approves it and updates the status.
+
+## Variety batch
+**Status: DRAFT. Do not start until SpankyMcCracken says yes.** One image per reply, in this order, waiting for
+Claude's KEEP each time, with the same rules as the three worlds batch below.
+
+| ID | What to draw | Layout guide | File in 01_Art/Tilesets |
+|---|---|---|---|
+| V1 | Frost Citadel big pieces, with **no trees or branches**: from the left, a broken ice bridge with icicles; in the center, a huge frozen throne-like spire of clear ice; from the top, long icicles | frost_big_v01.png | frost_big_v02.png |
+| V2 | Eight new Luminous Wilds decorations: glowing puffballs, a curled fern, a fallen mossy column, a stone lantern, a berry bush, tall reeds; hanging: a seed pod lamp and a flowering vine | ../Explorations/wilds_plants_v01.png | wilds_decor_v02.png |
+| V3 | Eight new Ember Sanctum decorations: a lava-cracked boulder, a broken sword in a stone, a bronze bell on a post, a pile of coal, an ash fern, a small idol; hanging: a cage lamp and a torn chain | ember_decor_v01.png | ember_decor_v02.png |
+| V4 | Eight new Frost Citadel decorations, with no plants: a snow-capped urn, an ice statue of a fox, a frozen fountain, a snowdrift, a broken ice column, a frosted sundial; hanging: a glass lantern and a crystal chandelier | frost_decor_v01.png | frost_decor_v02.png |
+| V5 | Eight new Astral Ruins decorations: a tilted telescope, a floating stone cube on a plinth, a cracked moon disk, an hourglass, a star-shaped crystal, a coil of gold wire; hanging: a small planet model and a comet banner | astral_decor_v01.png | astral_decor_v02.png |
 
 ## Three worlds batch
 **Status: complete on 2026-12-22.** Claude marked all fifteen KEEP on the first try, and they are in the
-game. SpankyMcCracken still approves the look. Do not make these again.
+game. SpankyMcCracken approved the look. Do not make these again.
 
 How it ran: one world at a time, in the order below, one image per reply.
 
@@ -103,7 +115,7 @@ rose, ivory marble and bright gold. It must not look like the violet Luminous Wi
 
 ## Luminous Wilds scenery batch
 **Status: complete on 2026-12-22.** Claude marked all five KEEP on the first try, and they are in the
-game. SpankyMcCracken still approves the look. Do not make these again.
+game. SpankyMcCracken approved the look. Do not make these again.
 
 How it ran: in order, one image per reply. **Wait for Claude's KEEP in ART_REVIEWS.md before starting the next
 image**, because each one must match the last. If it says REDO, remake it once as the next version.
@@ -301,13 +313,13 @@ These are planned, but making them now risks throwing them away.
 | Later asset | What it is waiting for |
 |---|---|
 | Purple blast, charged blast and rebound poses | Those moves working in the game |
-| Ice and Fire Kelvin | Approved purple set; recoloring it comes first |
+| Hand-drawn Ice and Fire Kelvin | The recolored sheets are in the game (tools/build_states.py); redraw only if they fall short |
 | Ice and Fire special moves | Those moves working in the game |
 | Thermal Nexus ground, walls and platforms | Final tile size and room layout |
 | Thermal Nexus background layers | Final camera size |
 | Burnable barrier, water, lava and pickups | Their gameplay rules |
-| Finished drone, target and projectile sprites | Choosing from N4 and N5, and the rebound's playtest |
-| Finished creatures | Choosing from N7 |
+| Finished drone, target and projectile sprites | The rebound's playtest. Target E and the Wilds moth are chosen |
+| Finished creatures | The moth (N7, second design) is chosen; its animation waits for movement approval |
 | More enemy designs | SpankyMcCracken's answers in ENEMY_DESIGN.md |
 | Portraits and temperature marker | HUD layout |
 | Other art for the campaign levels | That level's layout working with plain shapes |

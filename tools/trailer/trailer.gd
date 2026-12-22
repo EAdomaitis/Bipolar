@@ -2,31 +2,39 @@ extends SceneTree
 ## Bipolar's trailer, built from the real game. Every cut lands on the song's beat.
 ## Record a range of beats (24 frames each at 60 frames per second):
 ##   Godot --audio-driver Dummy --disable-vsync --fixed-fps 60 --write-movie out/f.png --path . \
-##     -s tools/trailer/trailer.gd -- 0 192
+##     -s tools/trailer/trailer.gd -- 0 138
 ## The song is the one chosen in the game's music settings. It is added to the video afterwards.
+## Ice and Fire State scenes use state_stage.gd, which shows the plan before the rules are built.
 
 const Text := preload("res://tools/trailer/pixel_text.gd")
-const Runner := preload("res://tools/trailer/runner.gd")
+const Stunt := preload("res://tools/trailer/stunt.gd")
+const Stage := preload("res://tools/trailer/state_stage.gd")
 const Footage := preload("res://tools/trailer/footage.gd")
-const Climber := preload("res://tools/trailer/climber.gd")
 const BEAT := 0.4
-## Beat 202 of the song, so its final hit lands on "SUBSCRIBE".
-const SONG_START := 80.808
+const LENGTH := 138
+## Chosen so the song's final hit (its beat 384) lands on "SUBSCRIBE", 10 beats before the end.
+const SONG_START := (384 - (LENGTH - 10)) * BEAT + 0.008
+
+const ICE := Color("7fd6ff")
+const FIRE := Color("ff9a3c")
+const FLOW := Color("d3a2ff")
+const GOLD := Color("ffd27a")
 
 ## Real recorded footage: [clip, start ms, speed, part of the video, place on screen, border].
 const GAME := Rect2(190, 408, 804, 452)
 const FACES := Rect2(0, 864, 1080, 800)
 const FULL := Rect2(0, 0, 640, 360)
-const INSET := Rect2(14, 14, 200, 148)
-const WIDE := Rect2(0, 1045, 1080, 456)
-const ABOVE_WORDS := Rect2(0, 0, 640, 270)
+const CORNER := Rect2(522, 8, 110, 81)
+const COUCH := Rect2(0, 1000, 1080, 607)
 
 var room: MovementRoom
+var stage: Stage
 var beat := 0
 var falls := 0
 var _layer: CanvasLayer
 var _text: Node2D
 var _dim: ColorRect
+var _shade: TextureRect
 var _song := ""
 var _film: Control
 
@@ -48,14 +56,17 @@ func _run() -> void:
 	_dim = ColorRect.new()
 	_dim.size = Vector2(640, 360)
 	_layer.add_child(_dim)
+	_shade = _bottom_shade()
+	_layer.add_child(_shade)
 	# Each shot and its length in beats.
 	var shots := [
-		[fight, 8], [finish, 8], [boss, 12], [wish, 12], [promise, 6], [title, 7], [climb, 5],
-		[rebounds, 11], [build_card, 6], [build, 10], [rules_card, 6], [rules, 12], [looks_card, 4], [looks, 16],
-		[songs, 8], [guides, 12], [falls_short, 12], [dare, 9], [free_card, 8], [brother, 10], [channel, 10]]
+		[wish, 8], [kill, 7], [promise, 5], [title, 7],
+		[flow, 9], [ice, 13], [fire, 11], [too_far, 6],
+		[build, 9], [looks, 12], [songs, 7], [chain, 12], [dare, 8],
+		[free_game, 6], [brother, 8], [channel, 10]]
 	var asked := OS.get_cmdline_user_args()
 	var from := int(asked[0]) if asked.size() > 1 else 0
-	var to := int(asked[1]) if asked.size() > 1 else 192
+	var to := int(asked[1]) if asked.size() > 1 else LENGTH
 	var start := 0
 	for shot: Array in shots:
 		var end: int = start + shot[1]
@@ -64,7 +75,7 @@ func _run() -> void:
 			continue
 		beat = start
 		falls = 0
-		_dim.color = Color(0, 0, 0, 0)
+		fade(0.0)
 		if _film != null:
 			_film.queue_free()
 			_film = null
@@ -74,71 +85,111 @@ func _run() -> void:
 		print("shot %s  beats %d-%d  Kelvin at %s  falls %d" % [shot[0].get_method(), start, beat, room.player.global_position.round() if room != null else Vector2.ZERO, falls])
 		say([])
 		start = end
+	if start != LENGTH:
+		push_error("LENGTH should be %d" % start)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://trailer_level_%d.json" % OS.get_process_id()))
 	quit()
 
 
 # --- Shots ---
-# Words and action take turns: read a line over something still, then watch with no words.
+# The action never stops for words. Captions stay small, along the bottom.
 
-# Act one: why this exists.
-
-func fight() -> void:
-	footage([["win", 5386400, 1.0, GAME, FULL, false], ["win", 5386400, 1.0, FACES, INSET, true]])
-	say([["ME, PLAYING SILKSONG", 3, 318], ["SEA OF SORROW", 2, 342]])
-	await beats(8)
-
-
-func finish() -> void:
-	footage([["win", 5402100, 1.0, GAME, FULL, false], ["win", 5402100, 1.0, FACES, INSET, true]])
-	await beats(8)
-
-
-func boss() -> void:
-	footage([["jelly", 7882900, 1.0, GAME, FULL, false], ["jelly", 7882900, 1.0, FACES, INSET, true]])
-	await beats(7)
-	say([["{FIRST TRY.}", 8, 312]])
-	await beats(5)
-
+# Why this exists: her line is on screen from the very first frame.
 
 func wish() -> void:
-	footage([["win", 5383480, 0.25, WIDE, ABOVE_WORDS, false]])
-	say([["\"I WISH SOMEONE WOULD MAKE", 2.5, 293], ["A GAME YOU {COULDN'T BEAT} EASILY\"", 2.5, 318], ["- MY GIRLFRIEND", 1.5, 343]])
-	await beats(12)
+	footage([["win", 5402100, 1.0, GAME, FULL, false], ["win", 5402100, 1.0, FACES, CORNER, true]])
+	caption("MY GIRLFRIEND: \"I WISH SOMEONE WOULD MAKE", "A GAME YOU {COULDN'T BEAT} EASILY\"")
+	await beats(8)
+
+
+func kill() -> void:
+	footage([["jelly", 7883300, 1.0, GAME, FULL, false], ["jelly", 7883300, 1.0, FACES, CORNER, true]])
+	await beats(4)
+	caption("{FIRST TRY}")
+	await beats(3)
 
 
 func promise() -> void:
-	footage([["hug", 5194300, 0.7, WIDE, ABOVE_WORDS, false]])
-	say([["SO I'M {MAKING ONE.}", 5, 315]])
-	await beats(6)
-
-
-func title() -> void:
-	still(Vector2(300, 304), "luminous_wilds", 0.45)
-	say([["BIPOLAR", 12, 140], ["A 2D PLATFORMER ANYONE CAN BUILD", 3, 214]])
-	await beats(7)
-
-
-# Act two: what you can do with it.
-
-func climb() -> void:
-	open("movement_room", Vector2(1136, 304))
-	var climber := Climber.new()
-	climber.room = room
-	room.player.controls = climber
+	footage([["hug", 5194300, 1.0, COUCH, FULL, false]])
+	caption("SO I'M {MAKING ONE}")
 	await beats(5)
 
 
-func rebounds() -> void:
-	open("rebound_room", Vector2(400, 304), "astral_ruins")
-	bot()
+func title() -> void:
+	open("movement_room", Vector2(180, 304))
+	stage_on(3)
+	zoom(1.7)
+	run([[606.0, 40]], [])
+	say([["BIPOLAR", 9, 128]])
+	await beats(2)
+	stage.go_to(2)
+	await beats(2)
+	stage.go_to(4)
+	await beats(2)
+	stage.go_to(3)
+	await beats(1)
+
+
+# What the game is: the temperature bar.
+
+func flow() -> void:
+	open_data({"name": "Flow", "theme": "luminous_wilds", "spawn": [60, 304], "bounds": [-200, -300, 1700, 416],
+		"solids": [[-200, 304, 500, 112], [560, 260, 1140, 156]],
+		"targets": [{"type": "float", "at": [390, 215]}]})
+	stage_on(3)
+	zoom(1.4)
+	stage.carriers = [[&"flow", false]]
+	run([[280.0, 26]], [[110.0, 250.0], [640.0, 1000.0]], [Vector2(1, -1)])
+	caption("YOUR {TEMPERATURE} IS YOUR HEALTH AND YOUR POWER")
+	await beats(9)
+
+
+## A moth's ice carries him into Ice State, and the lake freezes under his feet.
+func ice() -> void:
+	open_data({"name": "Ice", "theme": "luminous_wilds", "spawn": [160, 304], "bounds": [-200, -200, 1900, 416],
+		"solids": [[-200, 304, 480, 112], [280, 314, 860, 102], [1140, 304, 760, 112]],
+		"targets": [{"type": "float", "at": [360, 222]}]})
+	hide_scenery_under(280, 1140)
+	stage_on(3)
+	stage.water = [Rect2(280, 314, 860, 102)] as Array[Rect2]
+	zoom(1.5)
+	stage.carriers = [[&"ice", true]]
+	stage.changes = [[1190.0, 3]]
+	run([[255.0, 22], [820.0, 18], [1105.0, 14]], [[520.0, 700.0], [930.0, 1080.0]], [Vector2(1, 0)])
+	await beats(2)
+	caption("{ICE STATE}  FREEZE THE WATER UNDER YOU", "", ICE)
 	await beats(11)
 
 
-func build_card() -> void:
-	card("{BUILD} YOUR OWN LEVELS", "LEVEL EDITOR COMING", "frost_citadel")
+## A fire moth lights him up, and he burns straight through the ice.
+func fire() -> void:
+	open_data({"name": "Fire", "theme": "frost_citadel", "spawn": [150, 304], "bounds": [-200, -200, 1900, 416],
+		"solids": [[-200, 304, 460, 112], [470, 304, 1430, 112]],
+		"targets": [{"type": "float", "at": [345, 222]}]})
+	stage_on(3)
+	zoom(1.5)
+	stage.carriers = [[&"fire", true]]
+	for x: float in [700.0, 880.0, 1060.0]:
+		stage.add_wall(x, 304.0)
+	stage.changes = [[1230.0, 3]]
+	run([[235.0, 22]], [[600.0, 1180.0]], [Vector2(1, 0)])
+	await beats(2)
+	caption("{FIRE STATE}  BURN THROUGH WHAT'S IN YOUR WAY", "", FIRE)
+	await beats(9)
+
+
+func too_far() -> void:
+	open_data({"name": "Too far", "theme": "ember_sanctum", "spawn": [60, 304], "bounds": [-200, -200, 1500, 416],
+		"solids": [[-200, 304, 1700, 112]], "targets": [{"type": "float", "at": [400, 222]}]})
+	stage_on(4)
+	zoom(1.5)
+	stage.carriers = [[&"fire", true]]
+	run([[290.0, 22]], [[120.0, 280.0]], [Vector2(1, -1)])
+	caption("TOO {HOT} OR TOO COLD AND YOU'RE DEAD", "", FIRE)
 	await beats(6)
 
+
+# What players can do with it.
 
 ## Every block is really there from the start; only its picture drops in as Kelvin gets close.
 func build() -> void:
@@ -165,102 +216,81 @@ func build() -> void:
 			blocks[i].position.y = -330.0 * pow(clampf(ahead / 130.0, 0.0, 1.0), 1.6)
 	process_frame.connect(drop)
 	room.player.tuning.run_speed = 270.0
+	caption("BUILD YOUR OWN {LEVELS}", "WITH AI GUIDES TO HELP YOU")
 	run([[190.0, 16], [296.0, 20], [356.0, 26], [492.0, 15], [628.0, 20], [878.0, 26]], [])
 	if OS.is_debug_build() and DisplayServer.get_name() == "headless":
-		for i in 10:
+		for i in 9:
 			await beats(1)
 			print("  build ", room.player.global_position.round())
 	else:
-		await beats(10)
+		await beats(9)
 	process_frame.disconnect(drop)
-
-
-func rules_card() -> void:
-	card("CHANGE THE {RULES}", "REAL SETTINGS, IN THE GAME NOW", "luminous_wilds")
-	await beats(6)
-
-
-## One gap, four very different Kelvins. All four are settings the game already has.
-func rules() -> void:
-	for change: Array in [
-			["FLOAT", {"jump_height": 150.0, "rise_time": 0.55, "fall_multiplier": 0.6}],
-			["SPRINT", {"run_speed": 400.0, "jump_height": 40.0, "rise_time": 0.2}],
-			["BLINK", {"dash_speed": 900.0, "dash_time": 0.32}],
-			["SLAM", {"jump_height": 110.0, "rise_time": 0.24, "fall_multiplier": 3.0, "max_fall_speed": 900.0, "run_speed": 380.0}]]:
-		open("movement_room", Vector2(530, 304))
-		for key: String in change[1]:
-			room.player.tuning.set(key, change[1][key])
-		run([[600.0, 40]], [[604.0, 1000.0]] if change[1].has("dash_speed") else [])
-		say([["{%s}" % change[0], 5, 50]])
-		await beats(3)
-
-
-func looks_card() -> void:
-	card("CHANGE THE {LOOK}", "", "ember_sanctum")
-	await beats(4)
 
 
 func looks() -> void:
 	for stop: Array in [
-			["luminous_wilds", "movement_room", Vector2(190, 304), []],
-			["ember_sanctum", "movement_room", Vector2(1420, 304), [[1508.0, 18], [1572.0, 18], [1636.0, 18]]],
-			["frost_citadel", "movement_room", Vector2(430, 304), [[616.0, 40]]]]:
+			["luminous_wilds", "movement_room", Vector2(190, 304)],
+			["ember_sanctum", "movement_room", Vector2(480, 304)],
+			["astral_ruins", "rebound_room", Vector2(400, 304)]]:
 		open(stop[1], stop[2], stop[0])
-		run(stop[3], [])
+		if stop[1] == "rebound_room":
+			bot()
+		else:
+			run([[616.0, 40]], [])
+		caption("CHANGE THE {WHOLE WORLD}")
+		if stop[0] != "luminous_wilds":
+			_text.age = 1.0
 		await beats(4)
-	open("rebound_room", Vector2(1400, -60), "astral_ruins")
-	bot()
-	await beats(4)
 
 
 func songs() -> void:
-	open("movement_room", Vector2(1690, 208), "astral_ruins")
+	open("movement_room", Vector2(100, 304), "frost_citadel")
 	room.music.settings.reaction = 1.8
-	fade(0.3)
-	say([["USE {YOUR} MUSIC", 5, 90], ["LEVELS LIGHT UP TO THE SONG", 3, 136]])
-	await beats(8)
-
-
-func guides() -> void:
-	still(Vector2(300, 304), "luminous_wilds", 0.7)
-	say([["NEVER MADE A GAME?", 5, 150]])
-	await beats(5)
-	say([["{AI GUIDES} ARE COMING", 4, 130], ["FOR LEVELS, ART AND MUSIC", 3, 176]])
+	run([[616.0, 40]], [])
+	caption("PLAY IT TO {YOUR MUSIC}")
 	await beats(7)
 
 
-# Act three: the dare.
+# The dare: a run that keeps switching states, and still ends badly.
 
-func falls_short() -> void:
-	for stop: Array in [["luminous_wilds", Vector2(345, 304), 450.0], ["frost_citadel", Vector2(1400, -60), 1478.0], ["ember_sanctum", Vector2(2130, -60), 2216.0]]:
-		open("rebound_room", stop[1], stop[0])
-		run([[stop[2], 30]], [])
-		await beats(4)
+func chain() -> void:
+	var spots := [[230, 215], [350, 140], [470, 65], [620, 60], [745, -10], [870, -85], [1020, -85], [1150, -150]]
+	var targets := []
+	for spot: Array in spots:
+		targets.append({"type": "float", "at": spot})
+	open_data({"name": "Chain", "theme": "astral_ruins", "spawn": [40, 304], "bounds": [-200, -560, 1700, 416],
+		"solids": [[-200, 304, 380, 112]], "targets": targets})
+	stage_on(3)
+	stage.carriers = [[&"ice", true], [&"fire", true], [&"fire", true], [&"ice", true], [&"ice", true], [&"fire", true], [&"fire", true], [&"fire", true]]
+	zoom(1.25)
+	var up := Vector2(1, -1)
+	run([[130.0, 26]], [], [up, up, Vector2(1, 0), up, up, Vector2(1, 0), up, up])
+	await beats(12)
 
 
 func dare() -> void:
-	still(Vector2(300, 304), "ember_sanctum", 0.75)
-	say([["MAKE SOMETHING", 6, 130], ["{I CAN'T BEAT}", 8, 200]])
-	await beats(9)
-
-
-func free_card() -> void:
-	still(Vector2(300, 304), "luminous_wilds", 0.45)
-	say([["BIPOLAR", 12, 140], ["ALWAYS FREE.  GOING OPEN SOURCE.", 3, 214]])
+	still(Vector2(300, 304), "ember_sanctum", 0.8)
+	say([["MAKE SOMETHING", 3.5, 160], ["{I CAN'T BEAT}", 3.5, 196]])
 	await beats(8)
+
+
+func free_game() -> void:
+	still(Vector2(300, 304), "luminous_wilds", 0.4)
+	say([["BIPOLAR", 9, 160], ["FREE.  GOING OPEN SOURCE.", 2, 214]])
+	await beats(6)
 
 
 func brother() -> void:
 	open("movement_room", Vector2(1690, 208), "astral_ruins")
 	room.music.settings.reaction = 1.8
-	fade(0.4)
-	say([["MUSIC BY MY BROTHER", 3, 100], ["{MINKYBOODLE}", 8, 150], ["LIKE IT?  LEAVE HIM A TIP", 3, 206]])
-	await beats(10)
+	fade(0.25)
+	caption("MUSIC BY MY BROTHER, {MINKYBOODLE}", "LIKE IT?  LEAVE HIM A TIP")
+	await beats(8)
 
 
 func channel() -> void:
-	still(Vector2(200, 304), "frost_citadel", 0.55)
-	say([["{SUBSCRIBE}", 9, 116], ["THE SPANK BANK", 5, 180], ["I'LL PLAY YOUR LEVELS THERE", 3, 222]])
+	still(Vector2(200, 304), "frost_citadel", 0.45)
+	say([["{SUBSCRIBE}", 6, 150], ["THE SPANK BANK", 3, 196], ["GAME IN DEVELOPMENT", 1.5, 338]])
 	await beats(10)
 
 
@@ -269,34 +299,53 @@ func channel() -> void:
 func beats(count: int) -> void:
 	for i in count * 24:
 		await process_frame
+		if OS.get_cmdline_user_args().has("trace") and i % 12 == 0 and room != null:
+			var p := room.player
+			print("   %.1f  %s  v %s  floor %s  step %s%s" % [beat + i / 24.0, p.global_position.round(), p.velocity.round(), p.is_on_floor(), stage.step if stage != null else 0, "  FLIP" if room.get_node("KelvinArt").is_flipping() else ""])
 	beat += count
 
 
-## Lines are [text, size, height]. `steady` keeps the words still through a quick cut.
-func say(lines: Array, steady := false) -> void:
+## One or two small lines at the bottom, over a soft shade so they read on any picture.
+func caption(line: String, second := "", accent := GOLD) -> void:
+	say([[line, 2, 336]] if second == "" else [[line, 2, 318], [second, 2, 338]], accent)
+	_shade.show()
+
+
+## Lines are [text, size, height].
+func say(lines: Array, accent := GOLD) -> void:
+	_shade.hide()
 	if _text != null:
 		_text.queue_free()
 		_text = null
 	if lines.is_empty():
 		return
 	_text = Text.new()
-	_text.beat = BEAT
+	_text.accent = accent
 	for line: Array in lines:
 		_text.lines.append({"text": line[0], "size": line[1], "y": line[2]})
-	if steady:
-		_text.age = BEAT * 2.0
 	_layer.add_child(_text)
+
+
+func _bottom_shade() -> TextureRect:
+	var colors := Gradient.new()
+	colors.set_color(0, Color(0.03, 0.01, 0.08, 0.0))
+	colors.set_color(1, Color(0.03, 0.01, 0.08, 0.78))
+	var art := GradientTexture2D.new()
+	art.gradient = colors
+	art.fill_to = Vector2(0, 1)
+	art.width = 4
+	var shade := TextureRect.new()
+	shade.texture = art
+	shade.position = Vector2(0, 286)
+	shade.size = Vector2(640, 74)
+	shade.hide()
+	return shade
 
 
 ## A quiet, darkened view of the game to read words over.
 func still(at: Vector2, theme := "luminous_wilds", dark := 0.65) -> void:
 	open("movement_room", at, theme)
 	fade(dark)
-
-
-func card(line: String, note: String, theme: String) -> void:
-	still(Vector2(300, 304), theme)
-	say([[line, 4, 130], [note, 2.5, 174]] if note != "" else [[line, 5, 140]])
 
 
 ## Each view is the arguments for Footage.add().
@@ -322,6 +371,7 @@ func open(scene: String, at: Vector2, theme := "luminous_wilds") -> void:
 func open_data(data: Dictionary) -> void:
 	if room != null:
 		room.free()
+		stage = null
 	var path := "user://trailer_level_%d.json" % OS.get_process_id()
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_string(JSON.stringify(data))
@@ -343,12 +393,40 @@ func open_data(data: Dictionary) -> void:
 			player.seek(SONG_START + beat * BEAT)
 
 
-func run(jumps: Array, dashes: Array) -> void:
-	var runner := Runner.new()
-	runner.room = room
-	runner.jumps = jumps
-	runner.dashes = dashes
-	room.player.controls = runner
+## Adds the temperature bar and everything that goes with it, starting at `step`.
+func stage_on(step: int) -> void:
+	stage = Stage.new()
+	room.add_child(stage)
+	room.move_child(stage, room.get_node("KelvinArt").get_index())
+	stage.setup(room, _layer, step)
+
+
+## Moves the view closer, so Kelvin's changes are easy to see.
+func zoom(amount: float) -> void:
+	room.get_node("Camera").zoom = Vector2(amount, amount)
+
+
+## Clears plants and stone pictures between two places, for water.
+func hide_scenery_under(from: float, to: float) -> void:
+	for child in room.get_children():
+		if child is SceneryStone:
+			var level := LevelData.new()
+			level.bounds = room.level.bounds
+			for rect in room.level.solids:
+				if rect.position.x < from or rect.position.x >= to:
+					level.solids.append(rect)
+			child.level = level
+		if child is SceneryPlants:
+			child.plants.assign(child.plants.filter(func(p: Dictionary) -> bool: return p.at.x < from - 10.0 or p.at.x > to + 10.0))
+
+
+func run(jumps: Array, dashes: Array, aims := []) -> void:
+	var stunt := Stunt.new()
+	stunt.room = room
+	stunt.jumps = jumps
+	stunt.dashes = dashes
+	stunt.aims = aims
+	room.player.controls = stunt
 
 
 func bot() -> void:

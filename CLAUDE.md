@@ -26,7 +26,8 @@ M1, the movement room, as defined in PRODUCTION_ROADMAP.md. Preserve input consi
 - SpankyMcCracken opens only the main folder. Put anything ready to see on main, and say which room or key shows it.
 - Follow "Checkpoints and updates" in PRODUCTION_ROADMAP.md for Git tags and social post drafts. Never post or publish a draft.
 - Record test results, bugs, design decisions and changed files after each milestone. Never claim tests passed if they were not run.
-- Run the movement tests after any movement change: `/Applications/Godot.app/Contents/MacOS/Godot --headless --fixed-fps 60 --path . --audio-driver Dummy -s tests/test_movement.gd`, and the same with `tests/test_rebound.gd`. Run `tests/test_scenery.gd` after any level or art change
+- Run the movement tests after any movement change: `/Applications/Godot.app/Contents/MacOS/Godot --headless --fixed-fps 60 --path . --audio-driver Dummy -s tests/test_movement.gd`, and the same with `tests/test_rebound.gd`. Run `tests/test_scenery.gd` after any level or art change, and `tests/test_states.gd` after any change to Kelvin's art or states.
+- Kelvin has states, not forms or modes: Ice State, Flow State (purple) and Fire State
 
 ## First implementation request
-Create a blank playable side-scrolling test room with runway, jump gap, stair-step platforms, wall-jump shaft and reset. Implement only Balance (purple) movement initially. Expose tunable parameters and concise controls. Run it, report verification, and wait for SpankyMcCracken's feel feedback before expanding the scope.
+Create a blank playable side-scrolling test room with runway, jump gap, stair-step platforms, wall-jump shaft and reset. Implement only Flow State (purple) movement initially. Expose tunable parameters and concise controls. Run it, report verification, and wait for SpankyMcCracken's feel feedback before expanding the scope.

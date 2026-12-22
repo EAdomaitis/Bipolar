@@ -58,6 +58,9 @@ def build(world):
     pieces = split_big(art)
     if world == "astral":
         pieces["reach"] = lengthen_column(pieces["reach"], 720)
+    if world == "frost":
+        # SpankyMcCracken wanted ice here, not trees. tools/build_states.py draws those two pieces.
+        pieces = {"hang": pieces["hang"]}
     for name, piece in pieces.items():
         save(piece, world, name)
 

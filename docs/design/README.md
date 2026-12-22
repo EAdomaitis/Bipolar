@@ -12,7 +12,7 @@ Bipolar is a joint project by SpankyMcCracken (PseudoGod) and MinkyBoodle (PawPa
 Make Kelvin so satisfying to control that moving around an empty room is fun. Art and content build upon a foundation of responsive platforming.
 
 ## Read first
-- GAME_DESIGN.md — agreed concept, forms, temperature rules, level roadmap, unresolved decisions.
+- GAME_DESIGN.md — agreed concept, states, temperature rules, level roadmap, unresolved decisions.
 - MOVEMENT_AND_COMBAT.md — controls, ability behavior, prototype implementation and playtest criteria.
 - ART_AND_ANIMATION.md — visual direction, sprite-sheet specifications, HUD, effects and music-video workflow.
 - PRODUCTION_ROADMAP.md — phased development and modular level strategy.

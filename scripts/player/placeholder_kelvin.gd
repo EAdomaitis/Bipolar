@@ -15,6 +15,7 @@ const SCARF_LINKS := 9
 
 var player: Player
 var reactor: MusicReactor
+var trail_color := Color(0.64, 0.36, 1.0)
 
 var _squash := Vector2.ONE
 var _run_phase := 0.0
@@ -116,7 +117,7 @@ func _draw() -> void:
 		trail = minf(0.42 + reactor.bass * reactor.settings.reaction * 0.3, 0.9)
 	for ghost in _ghosts:
 		var alpha: float = trail * (1.0 - ghost.age / GHOST_LIFE)
-		_draw_figure(ghost.at, ghost.facing, ghost.phase, ghost.pose, Vector2.ONE, Color(0.64, 0.36, 1.0, alpha))
+		_draw_figure(ghost.at, ghost.facing, ghost.phase, ghost.pose, Vector2.ONE, Color(trail_color, alpha))
 	_draw_scarf()
 	_draw_figure(player.global_position, player.facing, _run_phase, _pose(), _squash, Color.TRANSPARENT)
 	draw_set_transform(Vector2.ZERO)

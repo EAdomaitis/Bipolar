@@ -1,6 +1,6 @@
 class_name Player
 extends CharacterBody2D
-## Kelvin's Balance-form movement. The origin is at his feet.
+## Kelvin's Flow State movement. The origin is at his feet.
 ## This script never draws: visuals read its state, so art cannot change the physics.
 
 signal jumped

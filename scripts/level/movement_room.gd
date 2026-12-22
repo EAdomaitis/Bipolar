@@ -16,6 +16,7 @@ static var _carried := {}
 var level: LevelData
 var _respawn_at := Vector2.ZERO
 var scenery: SceneryBackdrop
+var meter: TemperatureMeter
 
 @onready var player: Player = $Player
 @onready var lab: MovementLab = $MovementLab
@@ -65,6 +66,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		music.toggle_pause()
 	elif event.is_action_pressed("next_world"):
 		next_world()
+	elif event.is_action_pressed("next_state"):
+		next_state()
 	elif event.is_action_pressed("room_1"):
 		get_tree().change_scene_to_file("res://scenes/movement_room.tscn")
 	elif event.is_action_pressed("room_2"):
@@ -81,6 +84,19 @@ func next_world() -> void:
 	picked_world = worlds[(worlds.find(level.theme) + 1) % worlds.size()]
 	_carried = {"room": level_path, "at": player.global_position, "velocity": player.velocity, "song": music.position()}
 	get_tree().reload_current_scene()
+
+
+## Previews Kelvin's next look and shows the temperature bar. It does not change how he moves.
+func next_state() -> void:
+	if meter == null:
+		var layer := CanvasLayer.new()
+		meter = TemperatureMeter.new()
+		meter.position = Vector2(get_viewport_rect().size.x * 0.5, 4.0)
+		layer.add_child(meter)
+		add_child(layer)
+	var art: KelvinSprites = $KelvinArt
+	art.change_state(KelvinState.ALL[(KelvinState.ALL.find(art.state) + 1) % KelvinState.ALL.size()])
+	meter.set_step(KelvinState.step_of(art.state))
 
 
 func _on_files_dropped(files: PackedStringArray) -> void:

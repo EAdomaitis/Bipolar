@@ -8,6 +8,14 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-22 | Kelvin's purple state is **Flow State**, not Balance. Say **state**, never form or mode. | It fits how he moves. Replaces the earlier "Balance" name. | SpankyMcCracken | GAME_DESIGN |
+| 2026-12-22 | The **looks of all four worlds are approved**. Frost Citadel swaps its tree and pine branch for giant ice. All worlds need more varied decorations. | The frost tree was too close to the Wilds. | SpankyMcCracken | ART_REQUESTS |
+| 2026-12-22 | Rebound target is **design E**. Other kinds can change its color or the shape inside. | A clear, simple base. | SpankyMcCracken | ART_REQUESTS |
+| 2026-12-22 | Kelvin's **rebound poses are approved**. After an upward rebound he does a somersault as he starts to fall. | It looks good and shows the top of the launch. | SpankyMcCracken | MOVEMENT_AND_COMBAT |
+| 2026-12-22 | The Luminous Wilds enemy is the **moth (B)**. Flying enemies can carry the rebound. | They are already in the air where a launch is needed. | SpankyMcCracken | ENEMY_DESIGN |
+| 2026-12-22 | **Ice and Fire art and the change animation can be made now** and shown in demos. The states' rules and moves still wait for movement approval. | The temperature bar is the point of the game, so people need to see it. | SpankyMcCracken | BRAND |
+| 2026-12-22 | Trailers lead with the hook and the temperature bar, with small captions, real speed and a small camera in the upper right. Replaces "words and action take turns". | The text covered the game, and the hook came 14 seconds in. | SpankyMcCracken | BRAND |
+| 2026-12-22 | The trailer's Float, Sprint, Blink and Slam scene is gone. They were labels Claude put on slider settings, never planned moves. | It confused what the game is. | SpankyMcCracken | BRAND |
 | 2026-12-22 | Kelvin's **run (K3, v02) and idle (K2, v01) are approved**. | They look good in the game. | SpankyMcCracken | ART_REQUESTS |
 | 2026-12-22 | Art waiting for approval is collected in **one numbered picture**, ART_TO_APPROVE.png, at the top of the Drive folder. SpankyMcCracken answers in chat, and Claude files the results. | There were too many folders to search. | Claude, from SpankyMcCracken's feedback | tools/approval_sheet.py |
 | 2026-12-22 | The YouTube channel is **The Spank Bank**. Standard trailers are horizontal and as long as the message needs. Shorts are cut separately afterwards. | Corrects the name and the earlier 30-second limit. | SpankyMcCracken | BRAND |

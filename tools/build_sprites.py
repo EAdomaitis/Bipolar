@@ -71,9 +71,10 @@ def main():
             piece = shrink(cell.crop(cell.getbbox()), height / (bottom - top))
             sheet.alpha_composite(piece, (column * 88 + 44 - piece.width // 2, row * 80 + 80 - piece.height))
     sheet.save("art/sprites/crystals.png")
-    # Rebound target: the spiral design, standing in until the final choice is made.
-    spiral = cut_out("art/source/rebound_targets_v01.png").crop((1052, 96, 1396, 440))
-    shrink(spiral, 56 / 344).save("art/sprites/rebound_target.png")
+    # Rebound target: design E, chosen by SpankyMcCracken.
+    ring = cut_out("art/source/rebound_targets_v01.png").crop((576, 540, 976, 960))
+    ring = ring.crop(ring.getbbox())
+    shrink(ring, 56 / max(ring.size)).resize((56, 56), Image.NEAREST).save("art/sprites/rebound_target.png")
 
 
 if __name__ == "__main__":

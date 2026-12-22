@@ -24,7 +24,7 @@ absorb an element.
 **Done when:** players understand why their temperature changed, and why they died.
 
 ### M4. Combat
-Balance blast and charged blast, Ice and Fire attacks, and one drone enemy with Ice and
+Flow State blast and charged blast, Ice and Fire attacks, and one drone enemy with Ice and
 Fire versions.
 **Done when:** enemies are useful for movement as well as worth fighting.
 

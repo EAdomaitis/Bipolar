@@ -3,7 +3,7 @@
 A free 2D action platformer about speed, momentum and temperature, by **SpankyMcBoodle**
 (SpankyMcCracken and MinkyBoodle).
 
-You play Kelvin, who shifts between Ice, Balance and Fire. Temperature is his health, his
+You play Kelvin, who shifts between Ice State, Flow State and Fire State. Temperature is his health, his
 power and his way through each puzzle: too cold or too hot, and he's gone.
 
 **Status:** early prototype. The movement room is playable; everything else is still ahead.
@@ -22,6 +22,7 @@ power and his way through each puzzle: too cold or too hot, and he's gone.
 | K or E | Rebound (prototype): hold near a gold target to aim with the movement keys, release to launch |
 | 1 / 2 | Movement room / rebound room |
 | T | Change world: same room, different look |
+| C | Preview Kelvin in Ice, Fire and Flow State with the temperature bar (looks only for now) |
 | R | Restart |
 | M | Music on or off |
 | Tab | Show or hide the movement and glow sliders |

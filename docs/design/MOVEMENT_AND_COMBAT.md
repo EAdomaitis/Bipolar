@@ -7,7 +7,7 @@ All physical tuning values are draft parameters, not locked. Target: 60 physics 
 |---|---|---|
 | move_left / move_right | A/D or arrows | Accelerate, decelerate, turn, air steering |
 | jump | Space, W or Up | Variable height; wall jump when eligible. While aiming a rebound, Up and W aim instead of jumping |
-| dash | Shift | Tap for short dash. Hold to sprint in Balance, or for sustained elemental movement in Ice and Fire |
+| dash | Shift | Tap for short dash. Hold to sprint in Flow State, or for sustained elemental movement in Ice and Fire |
 | attack | J | Tap standard attack, hold to charge/sustain |
 | rebound | K | Target and directional launch / elemental absorption |
 | reset_room | R | Development-only reset |
@@ -21,19 +21,19 @@ Map to controller after first keyboard test. Don't lock player-facing key bindin
 - Wall slide and wall jump; brief directional control on rebound; test spacing and wall-jump cadence.
 - Shaft assist: when another wall is close, a wall jump carries Kelvin to it even if the old direction is still held. He also grips a wall briefly while steering away. A lone wall can still be climbed by jumping repeatedly.
 - Dash can be ground or air; provisionally one air dash per airborne interval, restored on landing or successful rebound. Test dash-to-jump and attack transitions.
-- Balance sprint: keep holding dash after the initial burst to run faster until release. It costs no temperature, and jumping from a sprint keeps its speed. Starting assumption: a sprint starts only on the ground. Later experiment: replace it with a short teleport on a brief cooldown.
+- Flow State sprint: keep holding dash after the initial burst to run faster until release. It costs no temperature, and jumping from a sprint keeps its speed. Starting assumption: a sprint starts only on the ground. Later experiment: replace it with a short teleport on a brief cooldown.
 - Preserve momentum from dash, wall jump and rebound where useful; avoid unsafe clipping through thin walls.
 - Use deterministic fixed physics delta, separate animations from collisions; sprites can change without collision changes.
 
 ## Proposed thermal action transaction
 State index 1..5. Initial state 3. Only indices 2, 3, 4 are playable.
-- On press, remember starting form and start move.
+- On press, remember starting state and start move.
 - Elemental tap: cost one checkpoint, applied once at action completion or short release. Fire cost = -1; ice cost = +1.
 - Sustained move: apply first checkpoint shift at ~2 seconds held, repeat every ~2 seconds while active. On release before first tick, charge one; after first tick, do not charge another just for release. Prototype alternate first-press cost if it feels better.
-- Lock the sustained elemental action's type until release even if temperature index changes; indicator advances immediately, actual form presentation needs clear transition feedback. At endpoint terminate action and die.
+- Lock the sustained elemental action's type until release even if temperature index changes; indicator advances immediately, actual state presentation needs clear transition feedback. At endpoint terminate action and die.
 - Absorption, pickups and damage can shift the state during a sustained action, allowing skilled replenishment or fatal overcorrection.
 - Only one held elemental move can run at a time; the first one held wins until release.
-- Balance's standard blast, dash and sprint do not shift temperature. Fire/ice attacks and dashes shift toward the opposite extreme; ordinary running/jumping do not.
+- Flow State's standard blast, dash and sprint do not shift temperature. Fire/ice attacks and dashes shift toward the opposite extreme; ordinary running/jumping do not.
 - Ice dash temporarily creates solid skating footing on water while active; decide grace duration or safe ledge at release. Keep water behavior accessible in tests.
 
 ## Rebound (working name)
@@ -42,6 +42,7 @@ Detect valid targets near Kelvin (enemy/projectile); telegraph target eligibilit
 **Feedback:** a regular enemy is destroyed, and its energy visibly streams into Kelvin. See ENEMY_DESIGN.md.
 **Early game:** keep it simple, with one or two launches at a time and neutral targets where a chain is needed. Long elemental chains come after the seven-step meter is unlocked.
 **Level design idea:** mix launches with other actions, such as burning away an obstacle in mid-air to reach the next target.
+**After an upward launch:** once Kelvin passes the top and starts to fall, he does one forward somersault. It is animation only.
 Test: launch between floating targets and ice pickups above water; chain five launches off neutral targets without landing.
 
 ## Greybox arena modules

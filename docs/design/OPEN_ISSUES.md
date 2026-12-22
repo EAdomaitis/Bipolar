@@ -13,7 +13,7 @@ Needed before: ice and fire dashes.
 
 ### D6. Already listed as open in GAME_DESIGN
 Damage direction and knockback, environmental heat and cold, invulnerability time,
-pits and wrong-form water or lava, pickups near an extreme.
+pits and wrong-state water or lava, pickups near an extreme.
 Needed before: hazards and enemies.
 
 ## Naming
@@ -22,6 +22,10 @@ Needed before: hazards and enemies.
 The move grabs a target, absorbs its element and launches Kelvin in a chosen direction.
 Suggested: Thermal Sling, or "sling" for short. Docs keep saying rebound until
 SpankyMcCracken chooses.
+
+### N4. Drone enemy choice
+SpankyMcCracken chose the moth (B) for the Luminous Wilds and wants flying enemies to carry the rebound.
+Still open: whether the drone (item 7) is also wanted, or the moth replaces it as the first enemy.
 
 ## Going public
 
@@ -37,10 +41,9 @@ Needed before: making the repository public.
 Thermal Nexus screens use the old dots; Luminous Wilds screens use a continuous
 bar. Neither matches Kelvin_Thermal_Meter_Master_v01.png. Do not copy HUD from them.
 
-### A2. Meter master needs cleanup before import
-About 11% of its pixels are a nearly invisible haze reaching the image edges, so
-automatic trimming will not work. The end nodes also read as strong ice and fire
-rather than clearly lethal, which ART_AND_ANIMATION asks for.
+### A2. Meter ends do not look lethal
+The end nodes also read as strong ice and fire
+rather than clearly deadly, which ART_AND_ANIMATION asks for. The bar itself is now in the game (press C).
 
 ### A3. Kelvin's size varies between concept screens
 Do not take sprite scale from them. Choose one size from the movement prototype.
