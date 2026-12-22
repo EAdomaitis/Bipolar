@@ -7,6 +7,12 @@ extends Node2D
 
 const FALL_MARGIN := 60.0
 
+## The world picked with T, kept while changing rooms. NO_PICK uses the level's own.
+const NO_PICK := "-"
+static var picked_world := NO_PICK
+## Where Kelvin and the song were when the world changed: {"room", "at", "velocity", "song"}.
+static var _carried := {}
+
 var level: LevelData
 var _respawn_at := Vector2.ZERO
 var scenery: SceneryBackdrop
@@ -24,6 +30,8 @@ func _ready() -> void:
 		set_physics_process(false)
 		set_process(false)
 		return
+	if picked_world != NO_PICK:
+		level.theme = picked_world
 	$Level.build(level)
 	$ReboundField.build(level, player)
 	$KelvinArt.setup(player)
@@ -42,6 +50,12 @@ func _ready() -> void:
 	lab.setup(player, music, load_saved_settings)
 	get_window().files_dropped.connect(_on_files_dropped)
 	restart()
+	if _carried.get("room", "") == level_path:
+		player.respawn(_carried.at)
+		player.velocity = _carried.velocity
+		_camera.global_position = _camera_target()
+		music.seek(_carried.song)
+	_carried = {}
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -49,6 +63,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		restart()
 	elif event.is_action_pressed("toggle_music"):
 		music.toggle_pause()
+	elif event.is_action_pressed("next_world"):
+		next_world()
 	elif event.is_action_pressed("room_1"):
 		get_tree().change_scene_to_file("res://scenes/movement_room.tscn")
 	elif event.is_action_pressed("room_2"):
@@ -57,6 +73,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		lab.toggle()
 		$PathPreview.show_prediction = lab.is_open()
 		$PathPreview.queue_redraw()
+
+
+## Same room, same place, next look. Skips worlds whose art is not made yet.
+func next_world() -> void:
+	var worlds := LevelData.THEMES.filter(func(world: String) -> bool: return world == "" or SceneryTheme.has_art(world))
+	picked_world = worlds[(worlds.find(level.theme) + 1) % worlds.size()]
+	_carried = {"room": level_path, "at": player.global_position, "velocity": player.velocity, "song": music.position()}
+	get_tree().reload_current_scene()
 
 
 func _on_files_dropped(files: PackedStringArray) -> void:

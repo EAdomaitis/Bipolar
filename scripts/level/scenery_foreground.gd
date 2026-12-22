@@ -7,10 +7,9 @@ const SCALE := 0.5
 const DEPTH := 1.3
 
 var sheet: Texture2D
-## How many equal pictures the sheet holds, and how much of each cell to use.
+## How many equal pictures the sheet holds.
 var clumps := 4
 var tint := Color(0.80, 0.80, 0.95)
-var size_factor := 1.0
 var ground_view := 0.0
 var _clumps: Array[Dictionary] = []
 
@@ -34,7 +33,7 @@ func _draw() -> void:
 	var corner := get_canvas_transform().affine_inverse().origin
 	var center := corner + view * 0.5
 	var cell := Vector2(sheet.get_width() / float(clumps), sheet.get_height())
-	var size := cell * SCALE * size_factor
+	var size := cell * SCALE
 	for clump in _clumps:
 		var at := Vector2(clump.x - center.x * DEPTH, view.y - size.y + clump.sink + maxf(ground_view - center.y, 0.0) * DEPTH)
 		if at.x > view.x or at.x + size.x < 0.0 or at.y > view.y:

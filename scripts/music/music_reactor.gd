@@ -63,6 +63,15 @@ func play_file(path: String) -> bool:
 	return true
 
 
+## Seconds into the song.
+func position() -> float:
+	return _player.get_playback_position()
+
+
+func seek(seconds: float) -> void:
+	_player.seek(seconds)
+
+
 func play_demo() -> void:
 	settings.song_path = ""
 	_play(DemoBeat.create(), "Demo beat")

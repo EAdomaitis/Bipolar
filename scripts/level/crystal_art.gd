@@ -2,7 +2,7 @@ class_name CrystalArt
 extends Node2D
 ## Draws the crystal sprites. StageLights adds the glow on top.
 
-const SHEET := preload("res://art/sprites/crystals.png")
+var sheet: Texture2D = preload("res://art/sprites/crystals.png")
 const CELL := Vector2(88, 80)
 const LARGE_FROM := 30.0
 
@@ -20,5 +20,5 @@ func _draw() -> void:
 	for crystal in level.crystals:
 		var large: bool = crystal.size >= LARGE_FROM
 		var size := CELL * 0.5
-		draw_texture_rect_region(SHEET, Rect2(crystal.at - Vector2(size.x * 0.5, size.y), size),
+		draw_texture_rect_region(sheet, Rect2(crystal.at - Vector2(size.x * 0.5, size.y), size),
 				Rect2(Vector2(StageLights.crystal_color_index(crystal), int(large)) * CELL, CELL))

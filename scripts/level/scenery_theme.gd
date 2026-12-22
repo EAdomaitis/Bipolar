@@ -17,6 +17,16 @@ const WORLDS := {
 		"center_tint": Color(0.44, 0.42, 0.62), "hang_tint": Color(0.52, 0.52, 0.72), "sway": 1.0,
 		"edge": Color("9a5cff"), "platform": Color("4fd8f0"), "motes": [Color("9a5cff"), Color("4fd8f0"), Color("ff6fd8")],
 		"lights": [Color("2f8f8a"), Color("3f9fb0"), Color("a86bff"), Color("4fd8f0"), Color("b07cff"), Color("6fe6f5"), Color("9a5cff"), Color("e89cf0")],
+		"below": Color("0c1626"),
+	},
+	"ember_sanctum": {
+		"art": "ember", "sky_tint": Color(0.92, 0.86, 0.92), "light_at": Vector2(300, 294), "light_radius": 46.0,
+		"light_color": Color(1.0, 0.45, 0.18), "haze": Color(0.62, 0.25, 0.20),
+		"far_tint": Color(0.62, 0.52, 0.60), "near_tint": Color(0.80, 0.74, 0.80),
+		"center_tint": Color(0.62, 0.54, 0.60), "hang_tint": Color(0.62, 0.55, 0.60), "sway": 0.0,
+		"edge": Color("ff8a3c"), "platform": Color("ffc266"), "motes": [Color("ff7a2e"), Color("ffb84d"), Color("e8452c")],
+		"lights": [Color("ff7a2e"), Color("ff7a2e"), Color("ff8a3c"), Color("ff8a3c"), Color("5a2418"), Color("c24a20"), Color("7a2020"), Color("ff9a45")],
+		"crystals": [Color("ff7a2e"), Color("ffb84d"), Color("e8452c")], "below": Color("1c1218"), "center_gap": 2.0,
 	},
 }
 
@@ -37,8 +47,8 @@ static func dress(room: MovementRoom, level: LevelData, music: MusicReactor) -> 
 	backdrop.haze = world.haze
 	var middle := _art(world, "middle")
 	backdrop.strips = [
-		{"art": middle, "depth": 0.14, "base": 6.0, "tint": world.far_tint, "flip": true},
-		{"art": middle, "depth": 0.28, "base": 58.0, "tint": world.near_tint},
+		{"art": middle, "depth": 0.14, "base": 6.0, "tint": world.far_tint, "flip": true, "below": world.below},
+		{"art": middle, "depth": 0.28, "base": 58.0, "tint": world.near_tint, "below": world.below},
 	]
 	backdrop.props = _props(level, world)
 	room.get_node("Sky/Backdrop").hide()
@@ -64,19 +74,16 @@ static func dress(room: MovementRoom, level: LevelData, music: MusicReactor) -> 
 	lights.edge_color = world.edge
 	lights.platform_color = world.platform
 	lights.mote_colors = world.motes
+	if world.has("crystals"):
+		lights.crystal_colors = world.crystals
+		room.get_node("Crystals").sheet = _art(world, "crystals")
 
-	var front := SceneryForeground.new()
 	if ResourceLoader.exists(_path(world, "front")):
+		var front := SceneryForeground.new()
 		front.sheet = _art(world, "front")
-	else:
-		# No foreground art: reuse the decorations as large, dark shapes.
-		front.sheet = _art(world, "decor")
-		front.clumps = 8
-		front.tint = world.front_tint
-		front.size_factor = 1.5
-	front.setup(level)
-	room.add_child(front)
-	room.move_child(front, room.get_node("Camera").get_index())
+		front.setup(level)
+		room.add_child(front)
+		room.move_child(front, room.get_node("Camera").get_index())
 	return backdrop
 
 
@@ -103,7 +110,7 @@ static func _props(level: LevelData, world: Dictionary) -> Array[Dictionary]:
 	while x < level.bounds.size.x * CENTER_DEPTH + 640.0:
 		props.append({"art": center, "x": x, "depth": CENTER_DEPTH, "base": 34.0, "tint": world.center_tint,
 				"scale": rng.randf_range(1.0, 1.15), "flip": rng.randi() % 2 == 0})
-		x += rng.randf_range(520.0, 860.0)
+		x += rng.randf_range(520.0, 860.0) * world.get("center_gap", 1.0)
 	x = rng.randf_range(420.0, 520.0)
 	while x < level.bounds.size.x * HANG_DEPTH + 640.0:
 		props.append({"art": hang, "x": x, "depth": HANG_DEPTH, "hang": true, "tint": world.hang_tint,

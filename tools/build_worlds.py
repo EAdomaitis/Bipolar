@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Turns the art for Ember Sanctum, Frost Citadel and Astral Ruins into game images. Needs Pillow.
+
+The art copies the Luminous Wilds layout on a green background, so the same boxes cut it up.
+Run from the project folder: python3 tools/build_worlds.py ember
+"""
+import os
+import sys
+
+from PIL import Image
+
+from build_sprites import cut_out, shrink
+from build_wilds import PLANT_CELL, STONE
+
+# How tall each decoration is in the sheet, at 2 pixels per game pixel. The last two hang.
+DECOR_HEIGHT = {
+    "ember": (72, 72, 68, 68, 56, 60, 96, 88),
+    "frost": (64, 64, 68, 68, 60, 96, 88, 96),
+    "astral": (72, 72, 68, 68, 88, 64, 96, 88),
+}
+
+# The music crystals reuse one drawing in each world's own three colors.
+CRYSTALS = {
+    "ember": ("ff7a2e", "ffb84d", "e8452c"),
+    "frost": ("5aa8ff", "8ff0ff", "ff9ecb"),
+    "astral": ("ffcf5a", "f08aa8", "fff0d0"),
+}
+
+
+def source(world, part):
+    return "art/source/%s_%s_v01.png" % (world, part)
+
+
+def save(image, world, part):
+    image.save("art/sprites/%s_%s.png" % (world, part))
+
+
+def tidy(image):
+    return image.crop(image.getbbox())
+
+
+def build(world):
+    sky = Image.open(source(world, "sky")).convert("RGB")
+    save(sky, world, "sky")
+
+    middle = cut_out(source(world, "middle"))
+    save(middle.crop((0, middle.getbbox()[1], middle.width, middle.height)), world, "middle")
+
+    art = cut_out(source(world, "stone"))
+    sheet = Image.new("RGBA", (576, 200))
+    for box, at, size in STONE.values():
+        piece = art.crop(box).convert("RGBa").resize(size, Image.BOX).convert("RGBA")
+        piece.putalpha(piece.getchannel("A").point(lambda v: 255 if v > 110 else 0))
+        sheet.paste(piece, at)
+    save(sheet, world, "stone")
+
+    art = cut_out(source(world, "big"))
+    for name, piece in split_big(art).items():
+        save(piece, world, name)
+
+    art = cut_out(source(world, "decor"))
+    sheet = Image.new("RGBA", (PLANT_CELL[0] * 8, PLANT_CELL[1]))
+    for i, tall in enumerate(DECOR_HEIGHT[world]):
+        left, top = (i % 4) * art.width // 4, (i // 4) * art.height // 2
+        piece = tidy(art.crop((left, top, left + art.width // 4, top + art.height // 2)))
+        piece = shrink(piece, min(tall / piece.height, PLANT_CELL[0] / piece.width))
+        y = 0 if i >= 6 else PLANT_CELL[1] - piece.height
+        sheet.alpha_composite(piece, (i * PLANT_CELL[0] + (PLANT_CELL[0] - piece.width) // 2, y))
+    save(sheet, world, "decor")
+
+    save(crystals(CRYSTALS[world]), world, "crystals")
+
+
+def crystals(colors):
+    """Dark parts stay dark, middle tones take the new color, and highlights go pale."""
+    art = Image.open("art/sprites/crystals.png").convert("RGBA")
+    column = art.width // 3
+    out = Image.new("RGBA", art.size)
+    for i, code in enumerate(colors):
+        color = tuple(int(code[j:j + 2], 16) for j in (0, 2, 4))
+        piece = art.crop((i * column, 0, (i + 1) * column, art.height))
+        light = piece.convert("RGB").convert("L")
+        low, high = 20, 255
+        pixels = []
+        for value, alpha in zip(light.getdata(), piece.getchannel("A").getdata()):
+            t = min(max((value - low) / (high - low), 0), 1)
+            if t < 0.7:
+                pixels.append(tuple(round(c * (0.2 + 1.14 * t)) for c in color) + (alpha,))
+            else:
+                pixels.append(tuple(round(c + (255 - c) * (t - 0.7) * 2.2) for c in color) + (alpha,))
+        piece.putdata(pixels)
+        out.paste(piece, (i * column, 0))
+    return out
+
+
+def split_big(art):
+    """Finds the three separate pieces: reaching from the left, standing, and hanging."""
+    step = 4
+    small = art.getchannel("A").resize((art.width // step, art.height // step), Image.BOX)
+    solid, owner, groups = small.load(), {}, []
+    for y in range(small.height):
+        for x in range(small.width):
+            if solid[x, y] < 60 or (x, y) in owner:
+                continue
+            spots, todo = [], [(x, y)]
+            owner[x, y] = len(groups)
+            while todo:
+                a, b = todo.pop()
+                spots.append((a, b))
+                for near in ((a + 1, b), (a - 1, b), (a, b + 1), (a, b - 1)):
+                    if 0 <= near[0] < small.width and 0 <= near[1] < small.height and near not in owner and solid[near] >= 60:
+                        owner[near] = len(groups)
+                        todo.append(near)
+            groups.append(spots)
+    columns = {"reach": (0, 0.30), "center": (0.30, 0.68), "hang": (0.68, 1.01)}
+    pieces = {}
+    for name, (low, high) in columns.items():
+        mask = Image.new("L", small.size)
+        for spots in groups:
+            middle = (min(s[0] for s in spots) + max(s[0] for s in spots)) / 2 / small.width
+            if low <= middle < high:
+                for spot in spots:
+                    mask.putpixel(spot, 255)
+        piece = Image.new("RGBA", art.size)
+        piece.paste(art, (0, 0), mask.resize(art.size, Image.NEAREST))
+        pieces[name] = tidy(piece)
+    return pieces
+
+
+if __name__ == "__main__":
+    for name in sys.argv[1:] or [w for w in DECOR_HEIGHT if os.path.exists(source(w, "decor"))]:
+        build(name)
+        print("built", name)

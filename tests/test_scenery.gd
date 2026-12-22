@@ -41,5 +41,19 @@ func _run() -> void:
 		check(backdrops.size() == 1, path + " shows the Wilds backdrop")
 		check(shapes == room.level.solids.size() + room.level.platforms.size() + 1, path + " scenery adds no collisions (%d shapes)" % shapes)
 		room.free()
+	# Every finished world must dress a room without touching its collisions.
+	for world: String in SceneryTheme.WORLDS:
+		if not SceneryTheme.has_art(world):
+			continue
+		MovementRoom.picked_world = world
+		var room: MovementRoom = load("res://scenes/movement_room.tscn").instantiate()
+		room.load_saved_settings = false
+		root.add_child(room)
+		await physics_frame
+		var shapes := room.find_children("*", "CollisionShape2D", true, false).size()
+		check(room.scenery != null, world + " dresses the room")
+		check(shapes == room.level.solids.size() + room.level.platforms.size() + 1, world + " adds no collisions")
+		room.free()
+	MovementRoom.picked_world = MovementRoom.NO_PICK
 	print("%d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures else 0)

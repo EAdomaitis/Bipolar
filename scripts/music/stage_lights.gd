@@ -20,6 +20,7 @@ var plant_lights: Array = []
 var edge_color := VIOLET
 var platform_color := CYAN
 var mote_colors: Array = [VIOLET, CYAN, PINK]
+var crystal_colors: Array = [VIOLET, CYAN, PINK]
 var _glow_texture: GradientTexture2D
 var _motes: Array[Dictionary] = []
 var _sparks: Array[Dictionary] = []
@@ -146,13 +147,13 @@ func _draw_motes(view: Rect2, strength: float) -> void:
 		_blob(view.position + Vector2(x, y), mote.size, mote_colors[mote.color], shine * twinkle * strength)
 
 
-## 0 violet, 1 cyan, 2 pink. Matches the columns in crystals.png.
+## Which of the three crystal colors to use. Matches the columns in the crystal art.
 static func crystal_color_index(crystal: Dictionary) -> int:
 	return int(crystal.at.x / 16.0) % 3
 
 
 func _crystal_color(crystal: Dictionary) -> Color:
-	return [VIOLET, CYAN, PINK][crystal_color_index(crystal)]
+	return crystal_colors[crystal_color_index(crystal)]
 
 
 func _draw_crystal(crystal: Dictionary, strength: float) -> void:
