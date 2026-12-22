@@ -46,5 +46,5 @@ Use this Drive folder for portable reference material and shared asset delivery.
 - **Movement Lab:** 25 sliders inside the game change movement live, with presets and two setups to compare. Default values are starting points, not decisions.
 - **Music and glow:** crystals, platform edges, particles, the moon and dash trails react to any WAV, MP3 or OGG song. This is visual only and never affects movement.
 - **Game project:** Godot 4.8, in Git, with a private GitHub repository at github.com/EAdomaitis/Bipolar. SpankyMcCracken opens only the main folder.
-- **Art:** K1, Kelvin's base pose, is approved for now. The run and idle drafts wait for SpankyMcCracken's approval. The overnight batch, N1-N8, is done. The Luminous Wilds scenery, W1-W5, is done and waits for their approval. See ART_REQUESTS.md.
+- **Art:** K1, Kelvin's base pose, is approved for now. The run and idle drafts wait for SpankyMcCracken's approval. The overnight batch, N1-N8, is done. The Luminous Wilds scenery, W1-W5, is done. Three more worlds are being made. See ART_REQUESTS.md.
 - **Reference art:** three character sheets and six concept screens. Their temperature meters are outdated; use 01_Art/UI/Kelvin_Thermal_Meter_Master_v01.png.

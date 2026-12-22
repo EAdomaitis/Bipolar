@@ -60,9 +60,9 @@ the seven-step meter and Overdrive, and community-made enemies, power-ups and ar
 
 ## Art alongside the milestones
 ART_REQUESTS.md lists what to make now. Test Kelvin's sprites in the game during M1. Make
-level art only after that level's layout works with plain shapes. The exception is the
-Luminous Wilds scenery, which dresses the test rooms so we can settle the game's look early.
-Its pieces fit any layout, and it does not change the order of the levels.
+level art only after that level's layout works with plain shapes. The exception is reusable
+scenery for the four worlds, which can dress any room. It settles the game's look early and does
+not change the order of the levels.
 
 ## Tools
 Engine: Godot 4.8 stable (pinned). An MCP bridge to Godot is optional and none is

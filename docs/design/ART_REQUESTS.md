@@ -28,6 +28,77 @@ long-term direction; if the two differ on what to make next, follow this file.
 These six images cover all of Kelvin's movement in his Balance (purple) form. Claude checks each
 draft, and SpankyMcCracken approves it and updates the status.
 
+## Three worlds batch
+**Status: READY. SpankyMcCracken approved it on 2026-12-22.** Fifteen images: finish one world
+before starting the next, in the order below. One image per reply, saved to its listed file.
+
+**After each image, wait for Claude's KEEP in ART_REVIEWS.md.** If it says REDO, remake it once with
+only the listed fixes, as the next version. Stop after A5.
+
+**Goal:** three worlds that look nothing like each other or the Luminous Wilds, but clearly belong
+to the same game. Each needs its own shapes and materials, not a recolor.
+
+**Layout guides:** the game cuts these images up automatically, so the layout matters as much as the
+art. Before each image, open the guide listed below from 01_Art/Tilesets. Copy its **image size,
+pixel size, and the position and size of every piece**. Do not copy its subject or colors.
+
+| Image | Layout guide | Background |
+|---|---|---|
+| 1. Sky | wilds_sky_v01.png | None; fill the image |
+| 2. Middle distance | wilds_forest_v01.png | Flat green #00FF00 above the scenery |
+| 3. Building pieces | wilds_stone_v01.png | Flat green #00FF00 |
+| 4. Big pieces | wilds_trees_v01.png | Flat green #00FF00 |
+| 5. Decorations | ../Explorations/wilds_plants_v01.png | Flat green #00FF00 |
+
+**Rules for every image**
+- Pixel art with the same large square pixels and dark outlines as the guide. No blur, characters,
+  creatures, text, labels or HUD.
+- Do not use green anywhere in the art. The background must be flat, with no glow or haze on it.
+- Kelvin is dark charcoal with white-violet hair. Keep skies and middle distances fairly quiet and
+  mid-dark so he stands out.
+- **Image 2:** the left and right edges must join up so it can repeat.
+- **Image 3:** walking surfaces are perfectly flat, level and brighter than the stone below. They
+  must look safe: no lava, spikes or cracks on top. The three ground blocks have equal heights.
+- **Image 4:** one piece reaching in from the left edge, one huge centerpiece standing on the ground,
+  and one group hanging from the top edge.
+- **Image 5:** two rows of four. The first six stand on flat bases; the last two hang from the top.
+
+### Ember Sanctum (E1-E5): a volcano temple
+Black volcanic rock, dark bronze and worn red banners, lit by orange lava far below. Heavy,
+square shapes. Colors: charcoal, deep maroon, ember orange, gold.
+
+| ID | What to draw | File in 01_Art/Tilesets |
+|---|---|---|
+| E1 | Smoky maroon sky, a distant volcano with thin lava streams, low orange horizon | ember_sky_v01.png |
+| E2 | Black cliffs and temple towers with glowing windows and two lava falls | ember_middle_v01.png |
+| E3 | Basalt blocks with bronze trim and square flame carvings; a pale ash-colored walking surface | ember_stone_v01.png |
+| E4 | From the left, a broken bronze beam; in the center, a giant stone forge statue without a face; from the top, heavy chains | ember_big_v01.png |
+| E5 | Two braziers, two ember crystals, a cracked urn and a scorched bush; hanging: a banner and a lantern | ember_decor_v01.png |
+
+### Frost Citadel (F1-F5): a frozen palace
+Tall, thin, pointed shapes: spires, arches and icicles, under a night sky with northern lights.
+Colors: deep navy, steel blue, pale cyan, a little soft pink. Keep large areas mid-dark, not white.
+
+| ID | What to draw | File in 01_Art/Tilesets |
+|---|---|---|
+| F1 | Navy night sky, stars, cyan and pink northern lights, a small cold moon, far mountains | frost_sky_v01.png |
+| F2 | Frozen palace spires, snowy pines and two frozen waterfalls | frost_middle_v01.png |
+| F3 | Blue ice bricks with silver trim and snowflake carvings; a packed-snow walking surface | frost_stone_v01.png |
+| F4 | From the left, a snowy pine branch; in the center, a huge leafless frozen tree; from the top, long icicles | frost_big_v01.png |
+| F5 | Two ice flowers, two ice crystal clusters, a snowy shrub and a frozen lamp post; hanging: icicles and frosted ivy | frost_decor_v01.png |
+
+### Astral Ruins (A1-A5): broken marble floating in space
+Round and curved shapes: rings, domes, orbits and star maps. Colors: near-black indigo, dusty
+rose, ivory marble and bright gold. It must not look like the violet Luminous Wilds.
+
+| ID | What to draw | File in 01_Art/Tilesets |
+|---|---|---|
+| A1 | Near-black indigo space, a dusty rose nebula, small stars, one large ringed planet | astral_sky_v01.png |
+| A2 | Floating marble islands with broken domes and columns, joined at the bottom by a band of star mist | astral_middle_v01.png |
+| A3 | Ivory marble blocks with gold star-map inlays and round moon carvings; a smooth ivory walking surface | astral_stone_v01.png |
+| A4 | From the left, a broken marble arch; in the center, a huge golden ring sculpture on a pedestal; from the top, strings of gold stars | astral_big_v01.png |
+| A5 | Two gold star flowers, two rose crystals, a broken column and a small globe on a stand; hanging: a star mobile and a moon lamp | astral_decor_v01.png |
+
 ## Luminous Wilds scenery batch
 **Status: complete on 2026-12-22.** Claude marked all five KEEP on the first try, and they are in the
 game. SpankyMcCracken still approves the look. Do not make these again.
@@ -237,7 +308,7 @@ These are planned, but making them now risks throwing them away.
 | Finished creatures | Choosing from N7 |
 | More enemy designs | SpankyMcCracken's answers in ENEMY_DESIGN.md |
 | Portraits and temperature marker | HUD layout |
-| Art for the other four levels | Thermal Nexus finished |
+| Other art for the campaign levels | That level's layout working with plain shapes |
 
 Never needed from ChatGPT: left-facing sprites, dash afterimages, screen glow, or a new
 temperature meter. The game handles the first three, and the meter already exists.
