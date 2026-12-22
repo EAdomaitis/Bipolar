@@ -347,7 +347,7 @@ func _test_sprites() -> void:
 		seen[picked[1]] = true
 	check(seen.size() == 8, "a full stride shows all eight run frames")
 	var fits := true
-	for pose: StringName in [&"idle", &"run", &"rise", &"fall", &"dash", &"wall"]:
+	for pose: StringName in [&"idle", &"run", &"rise", &"fall", &"dash", &"wall", &"coil", &"launch"]:
 		var picked := KelvinSprites.frame_for(pose, 123.4, 56.7)
 		fits = fits and (picked[1] + 1) * KelvinSprites.CELL.x <= picked[0].get_width() and picked[0].get_height() == int(KelvinSprites.CELL.y)
 	check(fits, "every pose uses a frame that exists")

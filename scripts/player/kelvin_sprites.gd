@@ -9,6 +9,16 @@ const SCALE := 0.5
 const IDLE_FPS := 4.0
 const RUN := preload("res://art/sprites/kelvin_run.png")
 const IDLE := preload("res://art/sprites/kelvin_idle.png")
+const REBOUND := preload("res://art/sprites/kelvin_rebound.png")
+
+
+## Holds the launch pose while a rebound is still rising or moving fast.
+func _pose() -> StringName:
+	if player.is_aiming_rebound:
+		return &"coil"
+	if player.is_launched():
+		return &"launch"
+	return super()
 
 
 ## Which sheet and frame to show for a pose.
@@ -18,6 +28,10 @@ static func frame_for(pose: StringName, phase: float, time: float) -> Array:
 			return [IDLE, int(time * IDLE_FPS) % 4]
 		&"run":
 			return [RUN, int(phase / TAU * 8.0) % 8]
+		&"coil":
+			return [REBOUND, 0]
+		&"launch":
+			return [REBOUND, 1]
 		&"wall":
 			return [RUN, 2]
 		&"fall":

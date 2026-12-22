@@ -58,6 +58,10 @@ def main():
     strip("kelvin_balance_run_v02.png", "kelvin_run.png", run, 80 / 396)
     idle = [((i * 543, 0, i * 543 + 543, 724), i * 543 + x, 688) for i, x in enumerate((300, 302, 302, 300))]
     strip("kelvin_balance_idle_v01.png", "kelvin_idle.png", idle, 96 / 660)
+    # Rebound: coil, then launch. Exploration art standing in until final poses are made.
+    # Each is placed so its middle sits where Kelvin's body is in the game.
+    poses = [((1040, 100, 1510, 600), 1275, 640), ((1570, 20, 2150, 650), 1850, 610)]
+    strip("kelvin_rebound_poses_v01.png", "kelvin_rebound.png", poses, 96 / 588)
     # Crystals: columns violet, cyan, pink; rows small, large. Base touches the cell's bottom.
     art = cut_out("art/source/crystals_v01.png")
     sheet = Image.new("RGBA", (3 * 88, 2 * 80))

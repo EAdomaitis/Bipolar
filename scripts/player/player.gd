@@ -125,6 +125,11 @@ func chest() -> Vector2:
 	return global_position + Vector2(0, -20)
 
 
+## True just after a rebound, while Kelvin is still flying from it.
+func is_launched() -> bool:
+	return _from_rebound and not is_on_floor() and velocity.y < 60.0 and velocity.length() > 160.0
+
+
 func rebound_time_left() -> float:
 	return _aim_left
 
