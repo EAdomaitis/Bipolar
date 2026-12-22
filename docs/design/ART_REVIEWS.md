@@ -4,6 +4,14 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## ember_decor_v01.png (E5): KEEP
+- Perfect size, clean grid, and very readable when small. Ember Sanctum is complete: five for five.
+- For F1: the Frost Citadel must feel completely different: tall, thin, pointed shapes, no square
+  temples. The northern lights are the landmark. Put the brightest band left of center.
+- For F1: navy night sky, mid-dark overall. No white areas larger than the moon.
+- For F1: the northern lights may be cyan, teal-blue and pink, but not green.
+- Go on to F1.
+
 ## ember_big_v01.png (E4): KEEP
 - Spectacular statue, and the three pieces separate cleanly. The game will darken them.
 - For E5: use the exact grid from wilds_plants_v01.png: 1448 x 1086, two rows of four equal cells,
