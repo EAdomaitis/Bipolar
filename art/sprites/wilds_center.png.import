@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ddfe7p8kwivm7"
-path="res://.godot/imported/wilds_trunk.png-d91dbe7b7d245b690a96a269786754fa.ctex"
+uid="uid://yv4m03pw4tkb"
+path="res://.godot/imported/wilds_center.png-a6197fe16f68cb846185867d6f3bc95b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/sprites/wilds_trunk.png"
-dest_files=["res://.godot/imported/wilds_trunk.png-d91dbe7b7d245b690a96a269786754fa.ctex"]
+source_file="res://art/sprites/wilds_center.png"
+dest_files=["res://.godot/imported/wilds_center.png-a6197fe16f68cb846185867d6f3bc95b.ctex"]
 
 [params]
 

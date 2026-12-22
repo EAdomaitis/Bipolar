@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://3k6k112hp5og"
-path="res://.godot/imported/wilds_forest.png-e3a8a73b14fa1558cb284412763bafc8.ctex"
+uid="uid://eoosy6lirey2"
+path="res://.godot/imported/wilds_reach.png-c7705630638c93e8ebaf4b99627afede.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/sprites/wilds_forest.png"
-dest_files=["res://.godot/imported/wilds_forest.png-e3a8a73b14fa1558cb284412763bafc8.ctex"]
+source_file="res://art/sprites/wilds_reach.png"
+dest_files=["res://.godot/imported/wilds_reach.png-c7705630638c93e8ebaf4b99627afede.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c1cu08bhws2ol"
-path="res://.godot/imported/wilds_plants.png-8ad44d480db3535739d501bee8c04d03.ctex"
+uid="uid://cl3gp5k2cjbtj"
+path="res://.godot/imported/wilds_front.png-026c9cd3af9a4483fc5fb5e3d5598fcf.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/sprites/wilds_plants.png"
-dest_files=["res://.godot/imported/wilds_plants.png-8ad44d480db3535739d501bee8c04d03.ctex"]
+source_file="res://art/sprites/wilds_front.png"
+dest_files=["res://.godot/imported/wilds_front.png-026c9cd3af9a4483fc5fb5e3d5598fcf.ctex"]
 
 [params]
 

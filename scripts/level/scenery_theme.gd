@@ -1,0 +1,112 @@
+class_name SceneryTheme
+extends RefCounted
+## Dresses a room as one of the worlds. Adds pictures only; collisions stay the same.
+## To add a world: put its images in art/sprites, describe it in WORLDS, and list its name in
+## LevelData.THEMES. A world whose art is missing falls back to the plain look.
+
+const CENTER_DEPTH := 0.55
+const HANG_DEPTH := 0.7
+
+## `art` starts each image's name: <art>_sky, _middle, _stone, _center, _reach, _hang, _decor and,
+## if it has one, _front. Colors darken the art so Kelvin and anything glowing stand out.
+const WORLDS := {
+	"luminous_wilds": {
+		"art": "wilds", "sky_tint": Color(0.50, 0.44, 0.66), "light_at": Vector2(328, 286), "light_radius": 62.0,
+		"light_color": Color(1.0, 0.70, 0.66), "haze": Color(0.50, 0.36, 0.78),
+		"far_tint": Color(0.52, 0.50, 0.78), "near_tint": Color(0.66, 0.70, 0.86),
+		"center_tint": Color(0.44, 0.42, 0.62), "hang_tint": Color(0.52, 0.52, 0.72), "sway": 1.0,
+		"edge": Color("9a5cff"), "platform": Color("4fd8f0"), "motes": [Color("9a5cff"), Color("4fd8f0"), Color("ff6fd8")],
+		"lights": [Color("2f8f8a"), Color("3f9fb0"), Color("a86bff"), Color("4fd8f0"), Color("b07cff"), Color("6fe6f5"), Color("9a5cff"), Color("e89cf0")],
+	},
+}
+
+
+## Returns null for the plain look.
+static func dress(room: MovementRoom, level: LevelData, music: MusicReactor) -> SceneryBackdrop:
+	if not has_art(level.theme):
+		return null
+	var world: Dictionary = WORLDS[level.theme]
+	var backdrop := SceneryBackdrop.new()
+	backdrop.reactor = music
+	backdrop.ground_view = level.bounds.end.y - 180.0
+	backdrop.sky = _art(world, "sky")
+	backdrop.sky_tint = world.sky_tint
+	backdrop.light_at = world.light_at
+	backdrop.light_radius = world.light_radius
+	backdrop.light_color = world.light_color
+	backdrop.haze = world.haze
+	var middle := _art(world, "middle")
+	backdrop.strips = [
+		{"art": middle, "depth": 0.14, "base": 6.0, "tint": world.far_tint, "flip": true},
+		{"art": middle, "depth": 0.28, "base": 58.0, "tint": world.near_tint},
+	]
+	backdrop.props = _props(level, world)
+	room.get_node("Sky/Backdrop").hide()
+	room.get_node("Sky").add_child(backdrop)
+
+	room.get_node("Level").show_blocks = false
+	var stone := SceneryStone.new()
+	stone.sheet = _art(world, "stone")
+	stone.level = level
+	room.add_child(stone)
+	room.move_child(stone, room.get_node("Level").get_index())
+
+	var plants := SceneryPlants.new()
+	plants.sheet = _art(world, "decor")
+	plants.sway_amount = world.sway
+	plants.setup(level, music)
+	room.add_child(plants)
+	room.move_child(plants, room.get_node("Crystals").get_index())
+	var lights: StageLights = room.get_node("StageLights")
+	lights.edge_strength = 0.4
+	lights.plants = plants.plants
+	lights.plant_lights = world.lights
+	lights.edge_color = world.edge
+	lights.platform_color = world.platform
+	lights.mote_colors = world.motes
+
+	var front := SceneryForeground.new()
+	if ResourceLoader.exists(_path(world, "front")):
+		front.sheet = _art(world, "front")
+	else:
+		# No foreground art: reuse the decorations as large, dark shapes.
+		front.sheet = _art(world, "decor")
+		front.clumps = 8
+		front.tint = world.front_tint
+		front.size_factor = 1.5
+	front.setup(level)
+	room.add_child(front)
+	room.move_child(front, room.get_node("Camera").get_index())
+	return backdrop
+
+
+static func has_art(theme: String) -> bool:
+	return WORLDS.has(theme) and ResourceLoader.exists(_path(WORLDS[theme], "stone"))
+
+
+static func _path(world: Dictionary, part: String) -> String:
+	return "res://art/sprites/%s_%s.png" % [world.art, part]
+
+
+static func _art(world: Dictionary, part: String) -> Texture2D:
+	return load(_path(world, part))
+
+
+## Big scenery pieces, spread along the whole level. Same level, same places.
+static func _props(level: LevelData, world: Dictionary) -> Array[Dictionary]:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 41
+	var center := _art(world, "center")
+	var hang := _art(world, "hang")
+	var props: Array[Dictionary] = [{"art": _art(world, "reach"), "x": -30.0, "depth": HANG_DEPTH, "base": -196.0, "tint": world.hang_tint}]
+	var x := rng.randf_range(330.0, 420.0)
+	while x < level.bounds.size.x * CENTER_DEPTH + 640.0:
+		props.append({"art": center, "x": x, "depth": CENTER_DEPTH, "base": 34.0, "tint": world.center_tint,
+				"scale": rng.randf_range(1.0, 1.15), "flip": rng.randi() % 2 == 0})
+		x += rng.randf_range(520.0, 860.0)
+	x = rng.randf_range(420.0, 520.0)
+	while x < level.bounds.size.x * HANG_DEPTH + 640.0:
+		props.append({"art": hang, "x": x, "depth": HANG_DEPTH, "hang": true, "tint": world.hang_tint,
+				"scale": rng.randf_range(0.5, 0.75), "flip": rng.randi() % 2 == 0})
+		x += rng.randf_range(300.0, 620.0)
+	return props

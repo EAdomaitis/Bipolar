@@ -110,16 +110,17 @@ func build() -> void:
 	var solids := [[-200, 304, 420, 112], [220, 272, 96, 144], [316, 240, 64, 176], [430, 256, 96, 160], [580, 224, 64, 192], [700, 272, 128, 144], [880, 240, 64, 176], [944, 304, 500, 112]]
 	open_data({"name": "Trailer", "theme": "luminous_wilds", "spawn": [60, 304], "bounds": [-200, -200, 1500, 416], "solids": solids})
 	for child in room.get_children():
-		if child is WildsStone or child is WildsPlants:
+		if child is SceneryStone or child is SceneryPlants:
 			child.hide()
 	room.get_node("StageLights").hide()
-	var blocks: Array[WildsStone] = []
+	var blocks: Array[SceneryStone] = []
 	for rect in room.level.solids:
 		var only := LevelData.new()
 		only.bounds = room.level.bounds
 		only.solids = [rect]
-		var block := WildsStone.new()
+		var block := SceneryStone.new()
 		block.level = only
+		block.sheet = load("res://art/sprites/wilds_stone.png")
 		room.add_child(block)
 		room.move_child(block, room.get_node("Level").get_index() + 1)
 		blocks.append(block)

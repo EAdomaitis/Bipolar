@@ -7,7 +7,7 @@ const MAX_ITEMS := 5000
 const MAX_COORDINATE := 100000.0
 
 ## Looks a level can ask for. "" is the plain night look.
-const THEMES := ["", "luminous_wilds"]
+const THEMES := ["", "luminous_wilds", "ember_sanctum", "frost_citadel", "astral_ruins"]
 
 var display_name := ""
 var theme := ""

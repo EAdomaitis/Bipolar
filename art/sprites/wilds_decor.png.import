@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cx7cfpelecub2"
-path="res://.godot/imported/wilds_branch.png-455b0c0e886c585205b285117a2d9968.ctex"
+uid="uid://dreamtyk6o0vu"
+path="res://.godot/imported/wilds_decor.png-79621d6f1f2fd2e59a0f8dc82385cf77.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/sprites/wilds_branch.png"
-dest_files=["res://.godot/imported/wilds_branch.png-455b0c0e886c585205b285117a2d9968.ctex"]
+source_file="res://art/sprites/wilds_decor.png"
+dest_files=["res://.godot/imported/wilds_decor.png-79621d6f1f2fd2e59a0f8dc82385cf77.ctex"]
 
 [params]
 

@@ -21,11 +21,11 @@ func _run() -> void:
 	check(level.theme == "luminous_wilds", "the movement room asks for the Luminous Wilds")
 	check(LevelData.from_dict({"spawn": [0, 0], "bounds": [0, 0, 9, 9], "theme": "res://x.gd"}).theme == "", "an unknown theme falls back to the plain look")
 
-	var plants := WildsPlants.grow(level)
+	var plants := SceneryPlants.grow(level)
 	check(plants.size() > 10, "plants grow on the level (%d)" % plants.size())
-	check(str(plants) == str(WildsPlants.grow(level)), "the same level always grows the same plants")
+	check(str(plants) == str(SceneryPlants.grow(level)), "the same level always grows the same plants")
 	var buried := plants.filter(func(p: Dictionary) -> bool:
-		return p.kind < WildsPlants.STANDING and level.solids.any(func(r: Rect2) -> bool: return r.has_point(p.at - Vector2(0, 8))))
+		return p.kind < SceneryPlants.STANDING and level.solids.any(func(r: Rect2) -> bool: return r.has_point(p.at - Vector2(0, 8))))
 	check(buried.is_empty(), "no plant grows inside a wall")
 
 	for path: String in ["movement_room", "rebound_room"]:
@@ -34,9 +34,9 @@ func _run() -> void:
 		root.add_child(room)
 		await physics_frame
 		var shapes := room.find_children("*", "CollisionShape2D", true, false).size()
-		var backdrops := room.get_node("Sky").get_children().filter(func(n: Node) -> bool: return n is WildsBackdrop)
+		var backdrops := room.get_node("Sky").get_children().filter(func(n: Node) -> bool: return n is SceneryBackdrop)
 		var lowest: float = room.level.solids.map(func(r: Rect2) -> float: return r.position.y).max()
-		var top := room.level.bounds.end.y - WildsForeground.SHEET.get_height() * WildsForeground.SCALE
+		var top: float = room.level.bounds.end.y - load("res://art/sprites/wilds_front.png").get_height() * SceneryForeground.SCALE
 		check(top > lowest, path + " foreground plants stay below the lowest ground")
 		check(backdrops.size() == 1, path + " shows the Wilds backdrop")
 		check(shapes == room.level.solids.size() + room.level.platforms.size() + 1, path + " scenery adds no collisions (%d shapes)" % shapes)

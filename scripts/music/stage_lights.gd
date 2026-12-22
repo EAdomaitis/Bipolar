@@ -13,8 +13,13 @@ var level: LevelData
 var reactor: MusicReactor
 ## How strongly walking edges glow, from 0 to 1.
 var edge_strength := 1.0
-## Plants that give off light, from WildsPlants. Empty in the plain look.
+## Plants that give off light, from SceneryPlants. Empty in the plain look.
 var plants: Array[Dictionary] = []
+var plant_lights: Array = []
+## Edge glow and floating lights. A world can use its own colors.
+var edge_color := VIOLET
+var platform_color := CYAN
+var mote_colors: Array = [VIOLET, CYAN, PINK]
 var _glow_texture: GradientTexture2D
 var _motes: Array[Dictionary] = []
 var _sparks: Array[Dictionary] = []
@@ -45,7 +50,7 @@ func setup(data: LevelData, music: MusicReactor) -> void:
 	for i in MOTES * 2:
 		_motes.append({"seed": Vector2(rng.randf(), rng.randf()), "speed": rng.randf_range(5.0, 16.0),
 				"size": rng.randf_range(3.0, 9.0), "depth": rng.randf_range(0.5, 1.0),
-				"color": [VIOLET, CYAN, PINK][rng.randi() % 3]})
+				"color": rng.randi() % 3})
 
 
 func pulse(value: float) -> float:
@@ -95,8 +100,8 @@ func _draw() -> void:
 			_draw_crystal(crystal, strength)
 	for plant in plants:
 		if view.grow(60.0).has_point(plant.at):
-			var up := 20.0 if plant.kind >= WildsPlants.STANDING else -18.0
-			_blob(plant.at + Vector2(0, up), 30.0 + pulse(reactor.mid) * 14.0, WildsPlants.LIGHT[plant.kind], (0.10 + pulse(reactor.mid) * 0.30) * strength)
+			var up := 20.0 if plant.kind >= SceneryPlants.STANDING else -18.0
+			_blob(plant.at + Vector2(0, up), 30.0 + pulse(reactor.mid) * 14.0, plant_lights[plant.kind], (0.10 + pulse(reactor.mid) * 0.30) * strength)
 	for spark in _sparks:
 		var fade: float = 1.0 - spark.age / spark.life
 		_blob(spark.at, 7.0, spark.color, fade * 0.7 * strength)
@@ -107,11 +112,11 @@ func _draw_edges(view: Rect2, strength: float) -> void:
 	var level_glow := (0.10 + pulse(bass_level()) * 0.38) * strength
 	for rect in level.solids:
 		if rect.intersects(view):
-			_edge(rect, VIOLET, level_glow)
+			_edge(rect, edge_color, level_glow)
 	var platform_glow := (0.12 + pulse(reactor.mid) * 0.42) * strength
 	for rect in level.platforms:
 		if rect.intersects(view):
-			_edge(rect, CYAN, platform_glow)
+			_edge(rect, platform_color, platform_glow)
 
 
 func bass_level() -> float:
@@ -138,7 +143,7 @@ func _draw_motes(view: Rect2, strength: float) -> void:
 		var x := fposmod(mote.seed.x * view.size.x - view.position.x * mote.depth + sin(_time * 0.6 + i) * 9.0, view.size.x)
 		var y := fposmod(mote.seed.y * view.size.y - view.position.y * mote.depth - _time * mote.speed, view.size.y)
 		var twinkle := 0.65 + 0.35 * sin(_time * 1.7 + i * 2.1)
-		_blob(view.position + Vector2(x, y), mote.size, mote.color, shine * twinkle * strength)
+		_blob(view.position + Vector2(x, y), mote.size, mote_colors[mote.color], shine * twinkle * strength)
 
 
 ## 0 violet, 1 cyan, 2 pink. Matches the columns in crystals.png.

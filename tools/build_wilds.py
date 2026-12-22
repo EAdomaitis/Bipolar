@@ -36,17 +36,17 @@ def plants():
         piece = shrink(piece, tall[i] / piece.height)
         y = 0 if i >= 6 else PLANT_CELL[1] - piece.height
         sheet.alpha_composite(piece, (i * PLANT_CELL[0] + (PLANT_CELL[0] - piece.width) // 2, y))
-    sheet.save("art/sprites/wilds_plants.png")
+    sheet.save("art/sprites/wilds_decor.png")
 
 
 def forest():
     """Keeps the full width, because the left and right edges join up when it repeats."""
     art = cut_magenta("art/source/wilds_forest_v01.png")
-    art.crop((0, art.getbbox()[1], art.width, art.height)).save("art/sprites/wilds_forest.png")
+    art.crop((0, art.getbbox()[1], art.width, art.height)).save("art/sprites/wilds_middle.png")
 
 
 # Stone parts: name -> (box in the source sheet, position in the game sheet, size there).
-# Sizes and positions match the regions in scripts/level/wilds_stone.gd.
+# Sizes and positions match the regions in scripts/level/scenery_stone.gd.
 STONE = {
     "ground": ((541, 77, 998, 303), (0, 0), (256, 128)),
     "ground_left": ((53, 77, 137, 303), (256, 0), (48, 128)),
@@ -78,7 +78,7 @@ def trees():
     branch.paste(keep_out, (775, 220))  # the trunk's root tips reach into this corner
     trunk = art.crop((776, 0, 1456, 724))
     trunk.paste(keep_out, (0, 100))  # the branch's leaves reach into this corner
-    for name, piece in {"branch": branch, "trunk": trunk, "vines": art.crop((1630, 0, 2150, 660))}.items():
+    for name, piece in {"reach": branch, "center": trunk, "hang": art.crop((1630, 0, 2150, 660))}.items():
         piece.crop(piece.getbbox()).save("art/sprites/wilds_%s.png" % name)
 
 
@@ -86,7 +86,7 @@ def foreground():
     """Four clumps in equal cells, all standing on the bottom edge."""
     art = cut_magenta("art/source/wilds_foreground_v01.png")
     box = art.getbbox()
-    art.crop((0, box[1], art.width, box[3])).save("art/sprites/wilds_foreground.png")
+    art.crop((0, box[1], art.width, box[3])).save("art/sprites/wilds_front.png")
 
 
 if __name__ == "__main__":

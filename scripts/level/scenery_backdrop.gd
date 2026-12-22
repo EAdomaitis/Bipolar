@@ -1,17 +1,10 @@
-class_name WildsBackdrop
+class_name SceneryBackdrop
 extends Node2D
-## Luminous Wilds scenery behind the level: sky, then forest, each scrolling at its own speed.
-## Darkened to twilight so Kelvin and anything glowing stand out.
+## Scenery behind the level: sky, then the middle distance, each scrolling at its own speed.
+## Skies are darkened so Kelvin and anything glowing stand out.
 
-const SKY := preload("res://art/sprites/wilds_sky.png")
 const SCALE := 0.5
 const SKY_DEPTH := 0.05
-const TWILIGHT := Color(0.50, 0.44, 0.66)
-## Where the sun sits in the sky image, in game pixels.
-const SUN := Vector2(328, 286)
-## Evening haze between the forest and Kelvin, so his dark suit stands out.
-const HAZE := Color(0.50, 0.36, 0.78)
-const SUN_RADIUS := 62.0
 
 ## Repeating strips in front of the sky, far to near:
 ## {"art": Texture2D, "depth": scroll speed, "base": bottom edge below the view, "tint": Color}
@@ -19,6 +12,14 @@ var strips: Array[Dictionary] = []
 ## Single pieces between the forest and the haze: {"art", "x": place along its layer, "depth", "tint",
 ## "scale", "flip"} plus "base" (bottom edge below the view) or "hang": true for the view's top.
 var props: Array[Dictionary] = []
+var sky: Texture2D
+var sky_tint := Color.WHITE
+## The sky's light: where it sits in the image, its size in game pixels, and its glow color.
+var light_at := Vector2.ZERO
+var light_radius := 60.0
+var light_color := Color.WHITE
+## Haze between the scenery and Kelvin, so his dark suit stands out.
+var haze := Color.WHITE
 var scroll := Vector2.ZERO
 ## Camera height when Kelvin is at the bottom of the level.
 var ground_view := 0.0
@@ -47,17 +48,17 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	var view := get_viewport_rect().size
 	var climb := maxf(ground_view - scroll.y, 0.0)
-	var size := SKY.get_size() * SCALE
+	var size := sky.get_size() * SCALE
 	var bass := 0.0
 	var glow := 1.0
 	if reactor != null:
 		bass = reactor.bass * reactor.settings.reaction
 		glow = reactor.settings.glow
 	var at := Vector2(-minf(scroll.x * SKY_DEPTH, size.x - view.x), minf(view.y - size.y + climb * 0.12, 0.0))
-	draw_texture_rect(SKY, Rect2(at, size), false, TWILIGHT)
-	var reach := SUN_RADIUS * (2.7 + bass * 0.8)
-	draw_texture_rect(_halo, Rect2(at + SUN - Vector2(reach, reach), Vector2(reach, reach) * 2.0), false,
-			Color(1.0, 0.70, 0.66, minf((0.42 + bass * 0.45) * glow, 1.0)))
+	draw_texture_rect(sky, Rect2(at, size), false, sky_tint)
+	var reach := light_radius * (2.7 + bass * 0.8)
+	draw_texture_rect(_halo, Rect2(at + light_at - Vector2(reach, reach), Vector2(reach, reach) * 2.0), false,
+			Color(light_color, minf((0.42 + bass * 0.45) * glow, 1.0)))
 	for strip in strips:
 		var width: float = strip.art.get_width() * SCALE
 		var tall: float = strip.art.get_height() * SCALE
@@ -76,8 +77,8 @@ func _draw() -> void:
 			draw_rect(Rect2(0, y + tall - 1.0, view.x, view.y), strip.get("below", Color("0c1626")))
 	for prop in props:
 		_draw_prop(prop, view, climb)
-	var top := Color(HAZE, 0.05)
-	var low := Color(HAZE, 0.30 + bass * 0.08)
+	var top := Color(haze, 0.05)
+	var low := Color(haze, 0.30 + bass * 0.08)
 	draw_polygon(PackedVector2Array([Vector2(0, view.y * 0.35), Vector2(view.x, view.y * 0.35), view, Vector2(0, view.y)]),
 			PackedColorArray([top, top, low, low]))
 

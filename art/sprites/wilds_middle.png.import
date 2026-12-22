@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://34b44td7buu4"
-path="res://.godot/imported/wilds_foreground.png-7952735d53eac4cd82ad6857aef1823b.ctex"
+uid="uid://cjjmnyfg6hxa5"
+path="res://.godot/imported/wilds_middle.png-ab3550e212cb405576ea8b426a6a7b5d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/sprites/wilds_foreground.png"
-dest_files=["res://.godot/imported/wilds_foreground.png-7952735d53eac4cd82ad6857aef1823b.ctex"]
+source_file="res://art/sprites/wilds_middle.png"
+dest_files=["res://.godot/imported/wilds_middle.png-ab3550e212cb405576ea8b426a6a7b5d.ctex"]
 
 [params]
 

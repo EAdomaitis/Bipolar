@@ -1,9 +1,8 @@
-class_name WildsStone
+class_name SceneryStone
 extends Node2D
-## Draws any level's blocks and platforms as mossy ruins, exactly the size of their collisions.
+## Draws any level's blocks and platforms in a world's stone, exactly the size of their collisions.
 ## Pieces are cut to fit, so a level never needs its own stone art.
 
-const SHEET := preload("res://art/sprites/wilds_stone.png")
 const SCALE := 0.5
 const GROUND := Rect2(0, 0, 256, 128)
 const GROUND_LEFT := Rect2(256, 0, 48, 128)
@@ -17,6 +16,7 @@ const LEDGE := Rect2(0, 128, 304, 72)
 const LINE := Color("1d1838")
 const DEEP := Color(0.42, 0.40, 0.58)
 
+var sheet: Texture2D
 var level: LevelData
 
 
@@ -45,7 +45,7 @@ func _tile(piece: Rect2, area: Rect2, tint := Color.WHITE) -> void:
 		var x := area.position.x
 		while x < area.end.x - 0.01:
 			var wide := minf(step.x, area.end.x - x)
-			draw_texture_rect_region(SHEET, Rect2(x, y, wide, tall), Rect2(piece.position, Vector2(wide, tall) / SCALE), tint)
+			draw_texture_rect_region(sheet, Rect2(x, y, wide, tall), Rect2(piece.position, Vector2(wide, tall) / SCALE), tint)
 			x += step.x
 		y += step.y
 
@@ -82,10 +82,10 @@ func _pillar(rect: Rect2) -> void:
 	var y := rect.position.y + top
 	while y < rect.end.y - base:
 		var tall := minf(PILLAR.size.y * SCALE, rect.end.y - base - y)
-		draw_texture_rect_region(SHEET, Rect2(rect.position.x, y, rect.size.x, tall), Rect2(PILLAR.position, Vector2(PILLAR.size.x, tall / SCALE)))
+		draw_texture_rect_region(sheet, Rect2(rect.position.x, y, rect.size.x, tall), Rect2(PILLAR.position, Vector2(PILLAR.size.x, tall / SCALE)))
 		y += tall
-	draw_texture_rect_region(SHEET, Rect2(rect.position.x, rect.end.y - base, rect.size.x, base), PILLAR_BASE)
-	draw_texture_rect_region(SHEET, Rect2(rect.position, Vector2(rect.size.x, top)), PILLAR_TOP)
+	draw_texture_rect_region(sheet, Rect2(rect.position.x, rect.end.y - base, rect.size.x, base), PILLAR_BASE)
+	draw_texture_rect_region(sheet, Rect2(rect.position, Vector2(rect.size.x, top)), PILLAR_TOP)
 	_outline(rect)
 
 
@@ -96,11 +96,11 @@ func _ledge(rect: Rect2) -> void:
 	var middle := rect.position.x + end
 	while middle < rect.end.x - end - 0.01:
 		var wide := minf(size.x * 0.5, rect.end.x - end - middle)
-		draw_texture_rect_region(SHEET, Rect2(middle, rect.position.y, wide, size.y),
+		draw_texture_rect_region(sheet, Rect2(middle, rect.position.y, wide, size.y),
 				Rect2(LEDGE.position + Vector2(LEDGE.size.x * 0.25, 0), Vector2(wide / SCALE, LEDGE.size.y)))
 		middle += wide
-	draw_texture_rect_region(SHEET, Rect2(rect.position, Vector2(end, size.y)), Rect2(LEDGE.position, Vector2(end / SCALE, LEDGE.size.y)))
-	draw_texture_rect_region(SHEET, Rect2(rect.end.x - end, rect.position.y, end, size.y),
+	draw_texture_rect_region(sheet, Rect2(rect.position, Vector2(end, size.y)), Rect2(LEDGE.position, Vector2(end / SCALE, LEDGE.size.y)))
+	draw_texture_rect_region(sheet, Rect2(rect.end.x - end, rect.position.y, end, size.y),
 			Rect2(LEDGE.end.x - end / SCALE, LEDGE.position.y, end / SCALE, LEDGE.size.y))
 
 
