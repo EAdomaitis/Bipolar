@@ -4,6 +4,17 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## ember_middle_v01.png (E2): KEEP
+- Great depth and bold shapes. The edges join, and the lava falls will glow well with the music.
+- For E3: this is the most important sheet, because the game cuts it up by position. Every piece
+  must start and end at the same pixels as in wilds_stone_v01.png, with nothing outside its box
+  except the hanging bits under the ledges.
+- For E3: make the stone clearly lighter than these cliffs: warm ash-grey blocks, dark bronze trim,
+  and a pale ash walking surface as bright as the Wilds' moss.
+- For E3: small orange glows inside the flame carvings are welcome. No orange on or near the walking
+  surface, because orange there would look like lava.
+- Go on to E3.
+
 ## ember_sky_v01.png (E1): KEEP
 - Excellent. The volcano is a clear landmark, the sky is quiet, and it looks nothing like the Wilds.
 - For E2: the temple arches here are already detailed, so make E2 simpler and bolder: big black
