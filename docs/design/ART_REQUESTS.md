@@ -15,9 +15,9 @@ long-term direction; if the two differ on what to make next, follow this file.
 
 | ID | Asset | Frames | Status |
 |---|---|---:|---|
-| K1 | Kelvin base pose | 1 | DRAFT v01 DONE: Claude recommends it, SpankyMcCracken to approve |
-| K2 | Idle | 4 | WAITING: K1 approved |
-| K3 | Run | 8 | WAITING: K1 approved |
+| K1 | Kelvin base pose | 1 | APPROVED: 01_Art/Sprites/Approved/kelvin_balance_base_v01.png |
+| K2 | Idle | 4 | READY, after K3 |
+| K3 | Run | 8 | READY: make this next |
 | K4 | Jump, fall and land | 5 | WAITING: K3 approved and movement room tested |
 | K5 | Dash | 4 | WAITING: K3 approved and movement room tested |
 | K6 | Wall slide and wall kick | 4 | WAITING: K3 approved and movement room tested |

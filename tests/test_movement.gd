@@ -40,6 +40,7 @@ func _run() -> void:
 	await _test_forgiveness()
 	await _test_dash_and_sprint()
 	await _test_walls()
+	await _test_wall_climbing_styles()
 	await _test_collisions()
 	_test_data()
 	await _test_room()
@@ -215,6 +216,60 @@ func _test_walls() -> void:
 	var shaft := await world([[-20, -2000, 20, 2000], [56, -2000, 20, 2000]], climb, Vector2(28, -800), [], false)
 	await steps(110)
 	check(shaft.global_position.y < -900.0, "wall jumps climb the shaft (rose %.0f px)" % (-800.0 - shaft.global_position.y))
+	clear()
+
+
+## The room's 56 px shaft should be climbable however the player holds the arrow keys.
+func _test_wall_climbing_styles() -> void:
+	for style: String in ["no direction", "right held", "left held", "keys switched late", "keys switched early"]:
+		var input := ScriptedControls.new()
+		for i in 7:
+			# Start on the left wall; jumps land every 14 steps.
+			input.hold("jump", 2 + i * 14, 2 + i * 14 + 11)
+			var outward := "right" if i % 2 == 0 else "left"
+			if style == "keys switched late":
+				input.hold(outward, 2 + i * 14 + 6, 2 + i * 14 + 20)
+			elif style == "keys switched early":
+				input.hold(outward, 2 + i * 14 - 5, 2 + i * 14 + 9)
+		if style == "right held":
+			input.hold("right", 0)
+		elif style == "left held":
+			input.hold("left", 0)
+		var p := await world([[-20, -2000, 20, 2000], [56, -2000, 20, 2000]], input, Vector2(8.2, -800), [], false)
+		var sides: Array[int] = []
+		p.wall_jumped.connect(func(side: int) -> void: sides.append(side))
+		await steps(102)
+		var alternates := true
+		for i in range(1, sides.size()):
+			alternates = alternates and sides[i] == -sides[i - 1]
+		check(alternates and sides.size() >= 6 and p.global_position.y < -950.0,
+				"shaft climb with %s (%d jumps, rose %.0f px)" % [style, sides.size(), -800.0 - p.global_position.y])
+		clear()
+
+	var solo := ScriptedControls.new().hold("right", 0)
+	for i in 5:
+		solo.hold("jump", 10 + i * 34, 10 + i * 34 + 24)
+	var one := await world([[20, -2000, 20, 2000]], solo, Vector2(11, -800), [], false)
+	var count := [0]
+	one.wall_jumped.connect(func(_side: int) -> void: count[0] += 1)
+	await steps(170)
+	check(count[0] == 5 and one.global_position.y < -850.0, "one straight wall is still climbable (rose %.0f px)" % (-800.0 - one.global_position.y))
+	clear()
+
+	var wide := await world([[-20, -2000, 20, 2000], [96, -2000, 20, 2000]],
+			ScriptedControls.new().hold("left", 0).hold("jump", 10, 30), Vector2(8.2, -800), [], false)
+	await steps(35)
+	check(wide.wall_side == 1, "a wall jump reaches an 80 px gap with the old key held")
+	clear()
+	var back := await world([[-20, -2000, 20, 2000], [96, -2000, 20, 2000]],
+			ScriptedControls.new().hold("left", 0, 12).hold("left", 20).hold("jump", 10, 30), Vector2(8.2, -800), [], false)
+	await steps(45)
+	check(back.wall_side == -1, "pressing back again returns to the first wall")
+	clear()
+
+	var leave := await world([[20, -2000, 20, 2000]], ScriptedControls.new().hold("right", 0, 30).hold("left", 30), Vector2(11, -800), [], false)
+	await steps(55)
+	check(leave.global_position.x < 0.0, "steering away still leaves the wall")
 	clear()
 
 

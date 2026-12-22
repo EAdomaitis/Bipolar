@@ -27,9 +27,12 @@ const SPECS: Array[Dictionary] = [
 	{"key": "wall_slide_speed", "group": "Walls", "label": "Slide speed", "min": 0.0, "max": 300.0, "step": 5.0, "unit": "px/s", "help": "Fall speed while pushing into a wall."},
 	{"key": "wall_jump_height", "group": "Walls", "label": "Wall jump height", "min": 16.0, "max": 160.0, "step": 2.0, "unit": "px", "help": "Height gained from a wall jump."},
 	{"key": "wall_jump_push", "group": "Walls", "label": "Wall jump push", "min": 60.0, "max": 500.0, "step": 10.0, "unit": "px/s", "help": "Sideways speed away from the wall."},
-	{"key": "wall_jump_lock", "group": "Walls", "label": "Push time", "min": 0.0, "max": 0.4, "step": 0.01, "unit": "s", "help": "How long steering back to the wall is ignored after a wall jump."},
+	{"key": "wall_push_time", "group": "Walls", "label": "Push time", "min": 0.0, "max": 0.5, "step": 0.01, "unit": "s", "help": "How long steering back to the wall is ignored after a wall jump. Lower climbs a single wall faster."},
+	{"key": "shaft_assist", "group": "Walls", "label": "Shaft assist", "min": 0.0, "max": 240.0, "step": 8.0, "unit": "px", "help": "If another wall is this close, a wall jump carries Kelvin across to it even if you hold the old direction. 0 turns it off."},
+	{"key": "wall_stick", "group": "Walls", "label": "Wall grip", "min": 0.0, "max": 0.4, "step": 0.01, "unit": "s", "help": "How long Kelvin clings to a wall while you steer away, giving you time to jump."},
+	{"key": "wall_grace", "group": "Walls", "label": "Late wall jump", "min": 0.0, "max": 0.4, "step": 0.01, "unit": "s", "help": "How late you can wall jump after leaving a wall."},
 
-	{"key": "coyote_time", "group": "Forgiveness", "label": "Coyote time", "min": 0.0, "max": 0.3, "step": 0.01, "unit": "s", "help": "How late you can jump after leaving a ledge or wall."},
+	{"key": "coyote_time", "group": "Forgiveness", "label": "Coyote time", "min": 0.0, "max": 0.3, "step": 0.01, "unit": "s", "help": "How late you can jump after leaving a ledge."},
 	{"key": "jump_buffer", "group": "Forgiveness", "label": "Jump buffer", "min": 0.0, "max": 0.3, "step": 0.01, "unit": "s", "help": "How early you can press jump or dash and still have it count."},
 	{"key": "corner_nudge", "group": "Forgiveness", "label": "Corner nudge", "min": 0.0, "max": 12.0, "step": 1.0, "unit": "px", "help": "Slides Kelvin around a corner his head clips when jumping."},
 ]
@@ -55,7 +58,10 @@ var momentum_loss := 300.0
 var wall_slide_speed := 70.0
 var wall_jump_height := 60.0
 var wall_jump_push := 210.0
-var wall_jump_lock := 0.12
+var wall_push_time := 0.12
+var shaft_assist := 96.0
+var wall_stick := 0.12
+var wall_grace := 0.14
 
 var coyote_time := 0.1
 var jump_buffer := 0.12

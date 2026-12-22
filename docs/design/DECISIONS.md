@@ -8,6 +8,10 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-21 | K1 is **approved for now** as Kelvin's base design. It can still change; the sooner, the less animation has to be redone. | Strong match, and readable at game size. | SpankyMcCracken | ART_REQUESTS |
+| 2026-12-21 | Wall jumps carry Kelvin across to a nearby opposite wall, even with the old direction still held. Climbing one straight wall stays quick. | Left-right wall jumps were awkward on a keyboard. | Claude, from SpankyMcCracken's playtest | MOVEMENT_AND_COMBAT |
+| 2026-12-21 | Code is under the MIT License. | Simple and open, and the same license Godot uses. | SpankyMcCracken | LICENSE |
+| 2026-12-21 | Art and docs are under CC BY 4.0, and music stays all rights reserved. To be confirmed by both creators before the repository goes public. | Keeps art reusable with credit, and leaves the music terms to MinkyBoodle. | Claude | LICENSE-ASSETS.md |
 | 2026-12-21 | Bipolar will always be **free**. Optional tip jars may support MinkyBoodle's music and possibly SpankyMcCracken. | The goal is for the game to exist and build a community, not to sell it. | SpankyMcCracken | GAME_DESIGN |
 | 2026-12-21 | The plan is to make the game **open source**. The license and the date of going public are still open. | Lets a community build on it. | SpankyMcCracken | OPEN_ISSUES L1, L2 |
 | 2026-12-21 | The long-term goal is a **level editor** and community-made maps, enemies, power-ups and art styles. | An open 2D platformer that keeps growing. | SpankyMcCracken | GAME_DESIGN |

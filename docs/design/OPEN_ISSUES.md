@@ -25,18 +25,11 @@ SpankyMcCracken chooses.
 
 ## Going public
 
-### L1. No license chosen
-Without one, people can view the code but have no clear right to reuse it.
-Suggested: MIT for code and CC BY 4.0 for art and docs. MinkyBoodle chooses separate
-terms for the music. AI-generated work may have limited copyright protection, so a
-license on it may not be fully enforceable.
+### L3. Confirm the art and music terms
+LICENSE-ASSETS.md is a starting point. SpankyMcCracken and MinkyBoodle should both agree to
+it. AI-generated work may have limited copyright protection, so a license on it may not be
+fully enforceable.
 Needed before: making the repository public.
-
-### L2. Commit history contains personal details
-Existing commits carry SpankyMcCracken's real name and email address.
-Suggested: switch to the creator alias and a private GitHub email address, and rewrite
-the existing commits.
-Needed before: the first upload to GitHub.
 
 ## Art
 
@@ -58,7 +51,6 @@ identical files. Suggested: keep the 05_Brand copy.
 
 ## Setup
 
-- S1. No private Git remote yet, so the repository exists only on this Mac.
 - S2. MinkyBoodle's track is not in 02_Audio/MinkySongs. Needed before: music video.
 - S3. Git LFS is not installed. Needed before: committing large art or audio.
 - S4. Godot export templates are not installed. Needed before: shareable builds.

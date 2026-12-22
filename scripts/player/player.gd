@@ -12,6 +12,7 @@ signal respawned
 const SOLID_LAYER := 1
 const ONE_WAY_LAYER := 2
 const DROP_THROUGH_TIME := 0.18
+const EARLY_SWITCH_TIME := 0.1
 
 var tuning := MovementTuning.new()
 var controls := PlayerControls.new()
@@ -35,7 +36,12 @@ var _jump_buffer_left := 0.0
 var _dash_buffer_left := 0.0
 var _dash_left := 0.0
 var _dash_cooldown_left := 0.0
-var _wall_lock_left := 0.0
+var _wall_push_left := 0.0
+var _shaft_assist_left := 0.0
+var _wall_stick_left := 0.0
+var _previous_move := 0.0
+var _touching_side := 0
+var _from_wall_jump := false
 var _drop_left := 0.0
 var _air_dash_ready := true
 var _can_cut_jump := false
@@ -71,7 +77,12 @@ func respawn(at: Vector2) -> void:
 	_dash_buffer_left = 0.0
 	_dash_left = 0.0
 	_dash_cooldown_left = 0.0
-	_wall_lock_left = 0.0
+	_wall_push_left = 0.0
+	_shaft_assist_left = 0.0
+	_wall_stick_left = 0.0
+	_previous_move = 0.0
+	_touching_side = 0
+	_from_wall_jump = false
 	_drop_left = 0.0
 	_air_dash_ready = true
 	_can_cut_jump = false
@@ -87,7 +98,14 @@ func _update_timers(delta: float) -> void:
 	_jump_buffer_left = tuning.jump_buffer if controls.jump_pressed else _jump_buffer_left - delta
 	_dash_buffer_left = tuning.jump_buffer if controls.dash_pressed else _dash_buffer_left - delta
 	_dash_cooldown_left -= delta
-	_wall_lock_left -= delta
+	_wall_push_left -= delta
+	_shaft_assist_left -= delta
+	# Freshly pressing back toward the old wall is deliberate, so the assist lets go.
+	# Near the far wall it more likely means getting ready for the next jump.
+	var pressed_back := int(controls.move) == _last_wall_side and controls.move != _previous_move
+	if pressed_back and _wall_push_left <= 0.0 and _shaft_assist_left > EARLY_SWITCH_TIME:
+		_shaft_assist_left = 0.0
+	_previous_move = controls.move
 
 	if _drop_left > 0.0:
 		_drop_left -= delta
@@ -99,13 +117,29 @@ func _update_timers(delta: float) -> void:
 		_coyote_left = tuning.coyote_time
 		_wall_coyote_left = 0.0
 		_air_dash_ready = true
+		_from_wall_jump = false
 	else:
 		_coyote_left -= delta
 		if wall_side != 0:
-			_wall_coyote_left = tuning.coyote_time
+			_wall_coyote_left = tuning.wall_grace
 			_last_wall_side = wall_side
 		else:
 			_wall_coyote_left -= delta
+
+
+	# Grip starts fresh on contact and only runs out while steering away.
+	if wall_side != _touching_side or int(controls.move) != -wall_side:
+		_wall_stick_left = tuning.wall_stick
+	else:
+		_wall_stick_left -= delta
+	_touching_side = wall_side
+
+
+## True while Kelvin clings to a wall even though the player is steering away from it.
+func _is_gripping_wall() -> bool:
+	return not is_on_floor() and wall_side != 0 and _wall_stick_left > 0.0 \
+			and int(controls.move) == -wall_side and velocity.x * wall_side >= 0.0 \
+			and (_from_wall_jump or velocity.y > 0.0)
 
 
 func _find_wall() -> int:
@@ -130,7 +164,9 @@ func _try_dash() -> void:
 		_air_dash_ready = false
 	_dash_buffer_left = 0.0
 	_dash_left = tuning.dash_time
-	_wall_lock_left = 0.0
+	_wall_push_left = 0.0
+	_shaft_assist_left = 0.0
+	_from_wall_jump = false
 	_can_cut_jump = false
 	is_dashing = true
 	is_sprinting = false
@@ -164,10 +200,21 @@ func _try_jump() -> void:
 		_launch(tuning.wall_jump_height)
 		velocity.x = -side * tuning.wall_jump_push
 		facing = -side
-		_wall_lock_left = tuning.wall_jump_lock
+		_wall_push_left = tuning.wall_push_time
+		_shaft_assist_left = _time_to_opposite_wall(side)
+		_from_wall_jump = true
 		_last_wall_side = side
 		_air_dash_ready = true
 		wall_jumped.emit(side)
+
+
+## Seconds needed to cross to a wall within shaft_assist, or 0 when there is none.
+func _time_to_opposite_wall(from_side: int) -> float:
+	var hit := KinematicCollision2D.new()
+	var reach := Vector2(-from_side * tuning.shaft_assist, 0.0)
+	if reach.x == 0.0 or not test_move(global_transform, reach, hit):
+		return 0.0
+	return absf(hit.get_travel().x) / tuning.wall_jump_push + 0.05
 
 
 func _launch(height: float) -> void:
@@ -221,7 +268,7 @@ func _move_normally(delta: float) -> void:
 	var gravity := tuning.rise_gravity() if velocity.y < 0.0 else tuning.fall_gravity()
 	velocity.y = minf(velocity.y + gravity * delta * 0.5, tuning.max_fall_speed)
 	is_wall_sliding = not is_on_floor() and velocity.y > 0.0 \
-			and wall_side != 0 and int(controls.move) == wall_side
+			and wall_side != 0 and (int(controls.move) == wall_side or _is_gripping_wall())
 	if is_wall_sliding:
 		velocity.y = minf(velocity.y, tuning.wall_slide_speed)
 		facing = wall_side
@@ -243,7 +290,12 @@ func _update_sprint() -> void:
 
 func _steer(delta: float) -> void:
 	var move := controls.move
-	if _wall_lock_left > 0.0 and int(move) == _last_wall_side:
+	if maxf(_wall_push_left, _shaft_assist_left) > 0.0 and int(move) == _last_wall_side:
+		return
+	if _is_gripping_wall():
+		return
+	# With no direction held, a wall jump keeps carrying Kelvin across.
+	if move == 0.0 and _from_wall_jump and not is_on_floor():
 		return
 	if move != 0.0:
 		facing = int(move)
