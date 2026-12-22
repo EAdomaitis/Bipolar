@@ -8,6 +8,8 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-22 | Rebounding off a regular enemy **destroys** it, and particles stream from it into Kelvin. | Shows players how the move works without explaining it. | SpankyMcCracken | ENEMY_DESIGN |
+| 2026-12-22 | Enemies are either **regular enemies or bosses** for now. Each boss gets an arena built for its fight. The moss golem is a regular enemy. | The arena should create interesting movement, dodging and attack setups, as in Super Metroid. | SpankyMcCracken | ENEMY_DESIGN |
 | 2026-12-22 | Improve the **Luminous Wilds** look next, using the test rooms. | It does not depend on movement tuning. | SpankyMcCracken | ART_REQUESTS |
 | 2026-12-22 | Enemies and fire and ice versions are not built until movement is approved. Their look and behavior can be designed now. | They depend on how movement feels. | SpankyMcCracken | ENEMY_DESIGN |
 | 2026-12-22 | Scenery is made as separate layers and building pieces, never as one finished picture. | Gives depth, and the pieces work in any level and in the later editor. | Claude | ART_REQUESTS |
