@@ -15,10 +15,10 @@ For the first animation tests, choose one logical sprite resolution after viewin
 - Package: PNG spritesheet or individual transparent PNG frames, frame count, fps, cell width/height, pivot, frame order and loop flag.
 - A 4x4 grid can be useful for generating pose ideas, but use animation-specific strips or separate frames for import so frames are sequential and have explicit timing.
 - Each frame must be manually inspected for height drift, weapon/limb continuity, pixel density, silhouette, baseline, accidental duplicates and clipping. Remove baked backgrounds.
-- Name: kelvin_<form>_<action>_<version>.png, e.g. kelvin_speed_run_v01.png. Store approved canonical masters separately from experiments.
+- Name: kelvin_<form>_<action>_<version>.png, e.g. kelvin_balance_run_v01.png. Store approved canonical masters separately from experiments.
 - Use a single master sprite set across levels. Recolor or overlay FX where possible, rather than regenerating independent character art per level.
 
-## Pilot sheets (start with speed / purple)
+## Pilot sheets (start with Balance / purple)
 | Clip | Frames (draft) | Loop |
 |---|---:|---|
 | Idle | 4 | yes |
