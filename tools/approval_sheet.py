@@ -24,7 +24,7 @@ draw = ImageDraw.Draw(sheet)
 draw.text((40, 28), "ART WAITING FOR YOUR OK", font=font(52), fill="#fbf6ff")
 draw.text((40, 94), "Reply in chat, for example:  " + EXAMPLE, font=font(30), fill="#ffd36b")
 y = 160
-for i, (question, picture) in enumerate(zip(ITEMS, pictures, strict=True)):
+for i, (question, picture) in enumerate(zip(ITEMS, pictures)):
     draw.text((40, y), str(i + 1), font=font(38), fill="#ffd36b")
     draw.text((84, y + 5), question, font=font(32), fill="#fbf6ff")
     sheet.paste(picture, (40, y + 56))
