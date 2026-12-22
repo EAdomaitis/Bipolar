@@ -15,7 +15,7 @@ const SOLID_LAYER := 1
 const ONE_WAY_LAYER := 2
 const DROP_THROUGH_TIME := 0.18
 const EARLY_SWITCH_TIME := 0.1
-const AIM_MEMORY := 0.1
+const AIM_MEMORY := 0.25
 
 var tuning := MovementTuning.new()
 var controls := PlayerControls.new()
@@ -52,7 +52,7 @@ var _previous_move := 0.0
 var _rebound_buffer_left := 0.0
 var _aim_left := 0.0
 var _aim_keys := Vector2.ZERO
-var _aim_memory_left := 0.0
+var _aim_age := Vector2.ZERO
 var _glide_left := 0.0
 var _from_rebound := false
 var _touching_side := 0
@@ -148,15 +148,18 @@ func _try_rebound() -> bool:
 	return true
 
 
-## Eight directions from the movement keys. With none held, launches straight up.
-## Fingers rarely lift together, so letting go of a key only counts after a moment.
+## Eight directions from the movement keys. With none chosen, launches straight up.
+## Keys can be held together or tapped one after the other. Letting go of every key
+## keeps the aim; letting go of one keeps a diagonal for a moment.
 func _read_aim(delta: float) -> Vector2:
 	var keys := Vector2(controls.move, float(controls.down) - float(controls.up))
-	var let_go := (keys.x == 0.0 and _aim_keys.x != 0.0 and (keys.y == _aim_keys.y or keys.y == 0.0)) \
-			or (keys.y == 0.0 and _aim_keys.y != 0.0 and (keys.x == _aim_keys.x or keys.x == 0.0))
-	_aim_memory_left = _aim_memory_left - delta if let_go else AIM_MEMORY
-	if not let_go or _aim_memory_left <= 0.0:
-		_aim_keys = keys
+	for axis in 2:
+		_aim_age[axis] += delta
+		if keys[axis] != 0.0:
+			_aim_keys[axis] = keys[axis]
+			_aim_age[axis] = 0.0
+		elif keys != Vector2.ZERO and _aim_age[axis] > AIM_MEMORY:
+			_aim_keys[axis] = 0.0
 	return _aim_keys.normalized() if _aim_keys != Vector2.ZERO else Vector2.UP
 
 
