@@ -4,6 +4,16 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## frost_big_v01.png (F4): KEEP
+- Beautiful frozen tree with a clear silhouette. The game will darken all three pieces.
+- For F5: use the same grid as ember_decor_v01.png: 1448 x 1086, two rows of four equal cells, one item
+  centered in each, simple chunky shapes, and the same large pixels.
+- For F5: go bigger with the pixels than here in F4; that fine detail disappears at small sizes.
+- For F5: crystals need rounded or stubby tips, not needle spikes, so they do not look dangerous.
+- For F5: put soft pink in the ice flowers and the lamp's light, to stand out from all the blue.
+- For F5: no green in the shrub or ivy; use frosted blue leaves.
+- Go on to F5, then start A1.
+
 ## frost_stone_v01.png (F3): KEEP
 - Stunning, and lined up perfectly. The snow reads as safe ground, and the pink windows are lovely.
 - For F4: keep the three pieces fully separate: a snowy pine branch running off the left edge, one huge
