@@ -4,6 +4,18 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## frost_big_v02.png (V1): KEEP
+- The throne spire is a real landmark, and the broken bridge and icicles could only be the Frost Citadel.
+- For V2: background is flat magenta #FF00FF, because these plants may be green and teal. No magenta or hot
+  pink in the art; lean pinks toward violet.
+- For V2: match the image size and the two rows of four equal cells in wilds_plants_v01.png, one item centered
+  in each. The first six have flat bases. The seed pod lamp and flowering vine hang from the top of their cells.
+- For V2: every outline must be different from the ferns, mushrooms and flowers we already have. Make the
+  puffballs a low cluster, the column lie on its side, and the reeds tall and thin.
+- For V2: chunky shapes and large pixels. The glow colors are cyan, violet and soft pink. The lantern's light is
+  soft violet, not gold.
+- Go on to V2.
+
 ## Variety batch: notes before V1
 - V1 replaces the frozen tree, which looked too much like the Luminous Wilds. No trees, branches, roots or
   leaves anywhere: only ice, snow and carved palace shapes.
