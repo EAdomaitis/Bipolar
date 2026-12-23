@@ -5,13 +5,9 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 
 FONT = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
-EXAMPLE = '"all yes" or "1 yes, 3 no, make the moth bigger"'
+EXAMPLE = '"yes" or "make the core bigger"'
 ITEMS = [
-    "NEW: Kelvin's jump, dash, wall and shooting poses: OK?",
-    "NEW: Ice State and Fire State, with snowflakes and real flames: OK?",
-    "NEW: the flame drone (warming, firing, damaged, dead) and the moth's wingbeat: OK?",
-    "Frost Citadel with a frozen throne and broken bridge instead of trees: OK?",
-    "New decorations in all four worlds: OK?",
+    "NEW: the drone's core: resting, four warning steps, firing, cooling twice: OK?",
 ]
 
 

@@ -39,12 +39,12 @@ Make Kelvin so satisfying to control that moving around an empty room is fun. Ar
 
 Use this Drive folder for portable reference material and shared asset delivery. Keep the live game-engine project and source code in a version-controlled Git repository (recommended: private), not a simultaneously edited Drive-synced engine workspace. Store test builds here. The engine is Godot 4.8 stable (pinned); the local project exists. No MCP server has been configured yet.
 
-## Current status
-- **Milestone:** M1, the movement room. Playable. SpankyMcCracken's first playtest was very positive; wall jumps have since been made easier, and more playtesting is under way.
-- **Rebound prototype:** playable in the rebound room, with neutral targets only and an absorption effect. Not approved yet.
-- **Art in the game:** Kelvin's run and idle, and the Luminous Wilds scenery. Jump, dash and wall poses borrow run frames until K4-K6 are made. SpankyMcCracken still approves the final art.
-- **Movement Lab:** 25 sliders inside the game change movement live, with presets and two setups to compare. Default values are starting points, not decisions.
-- **Music and glow:** crystals, platform edges, particles, the moon and dash trails react to any WAV, MP3 or OGG song. This is visual only and never affects movement.
+## Current status (2026-12-23)
+- **Playable:** title screen, world map, Tutorial Island with six timed levels, and the Experimental Arena with every slider. Settings and About the Creator work.
+- **Kelvin:** run, jump, wall jump, dash, sprint, rebound and quick shots, in Ice, Flow and Fire State. SpankyMcCracken likes how the movement feels; the newest levels and shots still need their playtest.
+- **Temperature:** the bar, both deaths, both dashes, water, ice walls, thorns, moths, and hot and cold rooms.
+- **Enemies:** one, the flame drone, which is also a puzzle tool.
+- **Time trials:** every level is timed, with ghosts and route lines. No creator times are published yet.
+- **Art:** all four worlds, Kelvin's moves, his three states and the moth are approved. The drone's new core waits for approval.
+- **Not started:** sound effects, pickups, lava, bosses, a finished full-length level, and the level editor.
 - **Game project:** Godot 4.8, in Git, with a private GitHub repository at github.com/EAdomaitis/Bipolar. SpankyMcCracken opens only the main folder.
-- **Art:** K1, Kelvin's base pose, is approved for now. The run and idle drafts wait for SpankyMcCracken's approval. The overnight batch, N1-N8, is done. The Luminous Wilds scenery, W1-W5, is done, and so are Ember Sanctum, Frost Citadel and Astral Ruins. See ART_REQUESTS.md.
-- **Reference art:** three character sheets and six concept screens. Their temperature meters are outdated; use 01_Art/UI/Kelvin_Thermal_Meter_Master_v01.png.

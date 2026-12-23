@@ -24,7 +24,8 @@ launch point cannot be shot away by accident.
 ## The flame drone (decided 2026-12-23, built)
 Design D in drone_designs_v01.png, with a heat vent in front. It drifts left and right. When it sees Kelvin it stops, glows for
 0.6 seconds with a "!" above it, then breathes fire for 0.9 seconds the way it was facing. The flame heats him one step.
-It takes four shots. A Fire dash destroys it. It cannot be rebounded (Claude's choice).
+Its round core shows what comes next: a dim ember at rest, then red, orange, gold and white as it fills, a blaze while
+it fires, and back down as it cools. It takes four shots. A Fire dash destroys it. It cannot be rebounded (Claude's choice).
 
 **It is also a tool.** Its flame burns ice walls and thorns:
 - Let it heat you when you need Fire State.

@@ -8,7 +8,13 @@ const WARN := Color("fff3d6")
 const DRONE := preload("res://art/sprites/drone.png")
 const DRONE_CELL := Vector2(112, 96)
 ## Where the glowing core sits in the drone picture, from its center.
-const CORE := Vector2(1.5, 1.5)
+const CORE := Vector2(1.75, 1.75)
+const CORES := preload("res://art/sprites/drone_core.png")
+const CORE_CELL := 24.0
+## Pictures in the core sheet: resting 0 and 1, filling 2 to 5, firing 6 and 7.
+const CORE_FILL := 2
+const CORE_STEPS := 4
+const CORE_FIRE := 6
 const WRECK_LIFE := 0.7
 
 var _field: CombatField
@@ -119,14 +125,26 @@ func _draw() -> void:
 		draw_circle(_field.hand(), 8.0 * _muzzle, Color(KelvinState.BRIGHT[KelvinState.FLOW], _muzzle))
 
 
+## Which core picture shows what the drone is about to do. It fills in steps before a flame and empties after.
+static func core_frame(enemy: Enemy, time: float) -> int:
+	if enemy.flame.size.x > 0.0:
+		return CORE_FIRE + int(time * 20.0) % 2
+	if enemy.warning > 0.0:
+		return CORE_FILL + mini(int(enemy.warning * CORE_STEPS), CORE_STEPS - 1)
+	if enemy.cooling > 0.0:
+		return CORE_FILL + mini(int(enemy.cooling * (CORE_STEPS - 1)), CORE_STEPS - 2)
+	return int(time * 1.5) % 2
+
+
 func _draw_drone(enemy: Enemy) -> void:
 	var at := enemy.position
 	var heat := enemy.warning
 	if heat > 0.0:
 		at += Vector2(sin(_time * 90.0), cos(_time * 71.0)) * 1.5 * heat
-	var glow := 0.18 + 0.05 * sin(_time * 5.0) + heat * 0.5
+	var core := core_frame(enemy, _time)
+	var lit := clampf((core - 1) / float(CORE_STEPS), 0.0, 1.0)
 	for i in 3:
-		draw_circle(at, 16.0 + i * 7.0 + heat * 6.0, Color(1.0, 0.55, 0.15, glow * 0.22))
+		draw_circle(at, 16.0 + i * 7.0 + lit * 8.0, Color(1.0, 0.35 + 0.35 * lit, 0.15, 0.02 + lit * 0.09))
 	# The art faces left. It turns by flipping.
 	draw_set_transform(at, enemy.side * 0.05, Vector2(-enemy.side, 1))
 	var hot := Color.WHITE.lerp(Color(1.5, 0.95, 0.75), heat).lerp(Color(4, 4, 4), enemy.flash)
@@ -139,8 +157,10 @@ func _draw_drone(enemy: Enemy) -> void:
 	elif enemy.health <= enemy.max_health * 0.5:
 		frame = 6
 	_draw_frame(frame, hot)
-	if heat > 0.0:
-		draw_circle(CORE, 5.0 + heat * 2.0, Color(1.0, 0.95, 0.7, heat * 0.6))
+	var wide := CORE_CELL * 0.5
+	draw_texture_rect_region(CORES, Rect2(CORE - Vector2.ONE * wide * 0.5, Vector2.ONE * wide), Rect2(CORE_CELL * core, 0, CORE_CELL, CORE_CELL), Color.WHITE.lerp(Color(4, 4, 4), enemy.flash))
+	if lit > 0.0:
+		draw_circle(CORE, 4.0 + lit * 5.0, Color(1.0, 0.5 + 0.4 * lit, 0.3, lit * 0.25))
 	draw_set_transform(Vector2.ZERO)
 	if heat > 0.0 and enemy.flame.size.x <= 0.0:
 		draw_rect(Rect2(at + Vector2(-1.5, -36), Vector2(3, 9)), WARN)

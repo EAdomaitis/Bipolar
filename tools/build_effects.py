@@ -83,6 +83,36 @@ def puff(rng):
     return image.filter(ImageFilter.GaussianBlur(0.8))
 
 
+# How far the drone's core has filled, and its colors from the middle out. Resting 2, filling 4, firing 2.
+CORES = [
+    (3.2, ("8a3220", "5c2220")),
+    (3.8, ("a63c1e", "6a2620")),
+    (5.4, ("ff6a30", "d8341c", "8c2018")),
+    (7.4, ("ffb040", "f4701c", "b83a18")),
+    (9.2, ("fff0a0", "ffc030", "f08018")),
+    (10.8, ("ffffff", "fff4b8", "ffc838")),
+    (10.8, ("ffffff", "ffffff", "ffe070")),
+    (10.8, ("ffffff", "ffe890", "ff9c28")),
+]
+CORE_CELL = 24
+
+
+def drone_core(fill, colors):
+    """The round core on its own, drawn over the bright one in the drone picture."""
+    image = Image.new("RGBA", (CORE_CELL, CORE_CELL))
+    middle = CORE_CELL / 2
+    for y in range(CORE_CELL):
+        for x in range(CORE_CELL):
+            far = math.hypot(x + 0.5 - middle, y + 0.5 - middle)
+            if far > 10.9:
+                continue
+            color = "2b1c33" if far < 9.2 else "1b1224"
+            if far <= fill:
+                color = colors[min(int(far / fill * len(colors)), len(colors) - 1)]
+            image.putpixel((x, y), (*bytes.fromhex(color), 255))
+    return image
+
+
 def white(mask):
     image = Image.new("RGBA", mask.size, (255, 255, 255, 0))
     image.putalpha(mask)
@@ -109,6 +139,10 @@ def main():
         cell = shrink(art.crop((left, top, left + 384, top + 340)), scale)
         sheet.alpha_composite(cell, (i * 112 + 56 - round(196 * scale), 0))
     sheet.save("art/sprites/drone.png")
+    cores = Image.new("RGBA", (CORE_CELL * len(CORES), CORE_CELL))
+    for i, (fill, colors) in enumerate(CORES):
+        cores.paste(drone_core(fill, colors), (i * CORE_CELL, 0))
+    cores.save("art/sprites/drone_core.png")
 
 
 if __name__ == "__main__":

@@ -161,12 +161,19 @@ func _test_drone() -> void:
 	room.player.was_hurt.connect(func(_e: StringName) -> void: hits[0] += 1)
 	var time := 0
 	var warned := 0
+	var resting := CombatEffects.core_frame(room.combat.enemies[0], 0.0)
+	var core: Array[int] = []
 	while hits[0] == 0 and time < 300:
 		await physics_frame
 		time += 1
 		warned += int(room.combat.enemies[0].warning > 0.0 and room.combat.enemies[0].flame.size.x <= 0.0)
+		if room.combat.enemies[0].warning > 0.0:
+			var frame := CombatEffects.core_frame(room.combat.enemies[0], 0.0)
+			if core.is_empty() or core[-1] != frame:
+				core.append(frame)
 	check(hits[0] == 1 and room.player.temperature.step == 4, "a drone's flame heats him one step")
 	check(warned >= 34, "it warned him for %d steps first" % warned)
+	check(resting < 2 and core == [2, 3, 4, 5, 6], "its core is dim at rest, fills in four steps, then blazes %s" % [core])
 	check(room.player.velocity.x < 0.0 and room.player.velocity.y < 0.0, "and knocked him away")
 	check(not room.player.hurt(Vector2.ZERO, &"ice"), "he cannot be hit again right away")
 	await steps(12)

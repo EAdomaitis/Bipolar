@@ -18,6 +18,8 @@ var return_time := INF
 var rest := 0.0
 ## 0 to 1 while it warns that it is about to attack.
 var warning := 0.0
+## 1 right after an attack, falling to 0 when it can attack again.
+var cooling := 0.0
 ## The heat it is breathing out right now, or an empty area.
 var flame := Rect2()
 var flash := 0.0
@@ -28,6 +30,7 @@ func reset() -> void:
 	is_gone = false
 	rest = 0.0
 	warning = 0.0
+	cooling = 0.0
 	flash = 0.0
 	flame = Rect2()
 	position = home

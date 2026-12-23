@@ -34,6 +34,7 @@ func reset() -> void:
 func update(step: float, player: Player, field: CombatField) -> void:
 	_clock += step
 	_wait -= step
+	cooling = maxf(cooling - step / PAUSE, 0.0)
 	position.y = home.y + sin(_clock * 2.6) * 3.0
 	flame = Rect2()
 	match doing:
@@ -63,4 +64,5 @@ func update(step: float, player: Player, field: CombatField) -> void:
 				flame = Rect2()
 				doing = Doing.PATROL
 				_wait = PAUSE
+				cooling = 1.0
 				_way = side

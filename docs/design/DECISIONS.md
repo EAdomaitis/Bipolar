@@ -8,6 +8,8 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-23 | **Approved:** Kelvin's jump, dash, wall and shooting art, the Ice and Fire State effects, the moth's wingbeat, the Frost Citadel throne and bridge, and the new decorations. | They look good. | SpankyMcCracken | ART_REQUESTS |
+| 2026-12-23 | The drone's **core shows when it will attack**: dim at rest, filling in four steps, blazing while it fires, then cooling. | The core was equally bright all the time, so it warned of nothing. | SpankyMcCracken asked for phases; the steps are Claude's | ENEMY_DESIGN |
 | 2026-12-23 | Kelvin has his own jump, dash, wall and shooting art, and the drone and moth are animated. All are in the game before approval. | Shots and jumps borrowed running frames, which looked unfinished. | SpankyMcCracken asked for better visuals; Claude chose what to make | ART_REQUESTS |
 | 2026-12-23 | Attacks are **small, quick shots, straight ahead, three on screen at a time**, free in every state. Replaces the charged blast, freezing breath, flamethrower and aim help. | Fast tapping up close should be rewarded, as in Mega Man X. Temperature is spent on dashing only. | SpankyMcCracken | MOVEMENT_AND_COMBAT |
 | 2026-12-23 | **Moths never attack.** They are only for rebounding and absorbing, and shots pass through them. | A launch point should not also be a threat. | SpankyMcCracken; shots passing through is Claude's | ENEMY_DESIGN |
