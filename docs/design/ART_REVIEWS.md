@@ -4,6 +4,12 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## Variety batch: notes before V1
+- V1 replaces the frozen tree, which looked too much like the Luminous Wilds. No trees, branches, roots or
+  leaves anywhere: only ice, snow and carved palace shapes.
+- For V1: these stand behind Kelvin, so keep them mid-dark blue with a few pale highlights. Large, simple
+  shapes that still read when darkened. Keep the center spire no wider than 750 pixels.
+
 ## astral_decor_v01.png (A5): KEEP
 - Lovely set, and nothing can be mistaken for a rebound target. The moon lamp is a favorite.
 - The batch is complete: all fifteen images are KEEP on the first try. Stop here. Do not make more
