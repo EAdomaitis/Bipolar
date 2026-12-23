@@ -323,7 +323,7 @@ These are planned, but making them now risks throwing them away.
 | Thermal Nexus ground, walls and platforms | Final tile size and room layout |
 | Thermal Nexus background layers | Final camera size |
 | Burnable barrier, water, lava and pickups | Their gameplay rules |
-| Finished drone, target and projectile sprites | The rebound's playtest. Target E and the Wilds moth are chosen |
+| Finished drone, target and projectile sprites | The rebound's playtest. Target E, the Wilds moth and drone D are chosen |
 | Finished creatures | The moth (N7, second design) is chosen; its animation waits for movement approval |
 | More enemy designs | SpankyMcCracken's answers in ENEMY_DESIGN.md |
 | Portraits and temperature marker | HUD layout |

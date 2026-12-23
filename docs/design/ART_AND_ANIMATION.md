@@ -36,6 +36,8 @@ Only generate the first two or three clips before evaluating the scale and fit, 
 - Tilesets: solid ground, corners/ledges, walls, one-way floating platforms.
 - Separate backgrounds: distant scenery, midground, foreground particles and plants.
 - Interactive assets: crystals, barriers (intact/burning/destroyed), water and lava overlays, pickups, checkpoints.
+- Fire is ragged, always-moving flame with no hard edges. Ice is snowflakes in twelve different designs. Both are made by tools/build_effects.py.
+- The first drone is design D from drone_designs_v01.png (decided 2026-12-23).
 - Enemies: reusable drone base with ice/fire cores and projectile variants; idle/motion, shoot, absorb/rebound, defeat.
 - FX: emissive maps, flame jets, ice track, purple afterimages, projectile glow, transformations and impact effects. Prefer separate alpha and/or grayscale masks for programmable glow.
 

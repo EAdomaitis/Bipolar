@@ -12,7 +12,7 @@ Create an original 2D elemental platformer that feels great to move in. Do not r
 Read GAME_DESIGN.md, MOVEMENT_AND_COMBAT.md, ART_AND_ANIMATION.md, PRODUCTION_ROADMAP.md, DECISIONS.md, OPEN_ISSUES.md and BRAND.md. In the Git repository they are in docs/design/. Those specs are version 0.1: agreed direction vs proposed mechanics are identified. Ask SpankyMcCracken about unresolved design choices only when they block an implementation; otherwise make tunable reversible assumptions and document them. Do not treat speculative upgrades as committed.
 
 ## Current milestone
-M1, the movement room, as defined in PRODUCTION_ROADMAP.md. Preserve input consistency, momentum, jump buffering and coyote time. Test movement and collisions before integrating final art. SpankyMcCracken also asked for the trailer's movement and abilities, so the temperature part of M3 is built in room 3 (`scenes/temperature_room.tscn`). It still needs their feel feedback. They then asked for attacks, so a first version of attacks and hostile moths is in room 4 (`scenes/combat_room.tscn`). Pickups, lava and other enemies are not started.
+M1, the movement room, as defined in PRODUCTION_ROADMAP.md. Preserve input consistency, momentum, jump buffering and coyote time. Test movement and collisions before integrating final art. SpankyMcCracken also asked for the trailer's movement and abilities, then attacks, a drone enemy, hot and cold rooms, a title screen, a world map, and time trials with ghosts. All are built and need their feel feedback. The game opens on the title; levels are listed in `data/worlds.json`. Pickups, lava and other enemies are not started.
 
 ## Work style
 - Use Godot 4.8 stable (pinned). Do not upgrade the engine without SpankyMcCracken's approval. Use small, reviewable commits in a private Git repository. Never write into Drive's live sync folder as the engine project.
@@ -23,10 +23,12 @@ M1, the movement room, as defined in PRODUCTION_ROADMAP.md. Preserve input consi
 - Only use approved reusable sprites and HUD art. Keep game physics independent of animation and VFX. Do not generate different player sprite scales per level.
 - If MCP is configured, scope it to project/editor tasks; verify capabilities before use. No MCP server has been set up yet.
 - Docs: Git holds the history and Drive's 00_Design folder is the published copy. Before editing, compare the two and bring in any changes made in Drive. Then edit in Git, log decisions in DECISIONS.md, copy the changed docs to Drive and confirm they match. CLAUDE.md lives at the repository root.
-- SpankyMcCracken opens only the main folder. Put anything ready to see on main, and say which room or key shows it.
+- SpankyMcCracken opens only the main folder. Put anything ready to see on main, and say which menu, level or key shows it.
 - Follow "Checkpoints and updates" in PRODUCTION_ROADMAP.md for Git tags and social post drafts. Never post or publish a draft.
 - Record test results, bugs, design decisions and changed files after each milestone. Never claim tests passed if they were not run.
-- Run the movement tests after any movement change: `/Applications/Godot.app/Contents/MacOS/Godot --headless --fixed-fps 60 --path . --audio-driver Dummy -s tests/test_movement.gd`, and the same with `tests/test_rebound.gd`. Run `tests/test_scenery.gd` after any level or art change, `tests/test_states.gd` after any change to Kelvin's art or states, and `tests/test_temperature.gd` after any change to temperature, dashes, water, ice walls or moths, and `tests/test_combat.gd` after any change to attacks, enemies or damage.
+- Run the movement tests after any movement change: `/Applications/Godot.app/Contents/MacOS/Godot --headless --fixed-fps 60 --path . --audio-driver Dummy -s tests/test_movement.gd`, and the same with `tests/test_rebound.gd`. Run `tests/test_scenery.gd` after any level or art change, `tests/test_states.gd` after any change to Kelvin's art or states, and `tests/test_temperature.gd` after any change to temperature, dashes, water, ice walls or moths, `tests/test_combat.gd` after any change to attacks, enemies or damage, `tests/test_game.gd` after any change to menus, maps, the timer or ghosts, and `tests/test_levels.gd` (a bot finishes every timed level) after any change to levels or movement.
+- Tests and tools must never write to the player's own files in `user://`; point the save paths somewhere else, as `tests/test_game.gd` does.
+- Changing a level file or the Blazing preset clears every record for it, so say so when it happens.
 - Kelvin has states, not forms or modes: Ice State, Flow State (purple) and Fire State
 
 ## First implementation request

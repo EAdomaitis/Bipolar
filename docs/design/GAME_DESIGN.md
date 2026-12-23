@@ -25,23 +25,39 @@ Five discrete checkpoints. The two endpoints are terminal death states; no secon
 | Checkpoint | State | Play |
 |---|---|---|
 | 1 | Frozen solid | Death |
-| 2 | Ice | Freezing, ice skating, water traversal |
-| 3 | Flow (purple) | Default movement, quick dash, sprint, standard energy blasts |
-| 4 | Fire | Flamethrower, burn obstacles, heat propulsion |
+| 2 | Ice | Ice skating, water traversal |
+| 3 | Flow (purple) | Default movement, quick dash, sprint |
+| 4 | Fire | Burn obstacles, heat propulsion |
 | 5 | Overheated | Death |
 
-Normal running and jumping do not consume temperature. Fire powers shift the index left; ice powers shift it right. Purple's default attacks and dashes do not shift it. Fire sources move right; ice sources move left. **Flow State is the goal:** using ice or fire brings Kelvin back to Flow, at once for a tap or after ~2 seconds of holding, and stops there. The power ends with its state, and Flow is the fastest. Death occurs immediately on an endpoint. See movement spec for provisional timing.
+Running, jumping and shooting do not consume temperature. Fire powers shift the index left; ice powers shift it right. Purple dashes do not shift it. Fire sources move right; ice sources move left. **Flow State is the goal:** using ice or fire brings Kelvin back to Flow, at once for a tap or after ~2 seconds of holding, and stops there. The power ends with its state, and Flow is the fastest. Death occurs immediately on an endpoint. See movement spec for provisional timing.
 
-Open decisions: physical damage direction and knockback rules, whether hot/cold environments shift temperature over time or only on clearly marked hazard contacts, invulnerability duration, hazards outside the meter (fall pits, wrong-state water/lava contact), and rules at pickup/absorption when at a nearby extreme. Keep damage predictable and clearly telegraphed.
+Hot and cold rooms shift temperature over time. Open decisions: lava, and rules at pickup/absorption when at a nearby extreme. Keep damage predictable and clearly telegraphed.
 
 ## State abilities
-- Flow State (purple, default): quicker run/dash, sprint while dash is held, ground/air dash, standard ranged blast, charged blast.
-- Ice: ice-skating dash on ground/water, freezing attack and later sustained freeze; temporary ice stepping surfaces.
-- Fire: fire propulsion dash, brief fire burst and continuous flamethrower, burn organic barriers / melt ice.
+- Flow State (purple, default): quicker run/dash, sprint while dash is held, ground/air dash.
+- Ice: ice-skating dash on ground/water; temporary ice stepping surfaces later.
+- Fire: fire propulsion dash that burns thorns and melts ice.
+- Every state shoots the same small, free shots.
 - Elemental Rebound (working name): a mid-air launch off an enemy or projectile. Kelvin grabs a nearby target, the player picks a direction, and he shoots off that way. The player aims and launches off a compatible enemy or projectile, absorbing one unit of the target's element and potentially redirecting it. An original move inspired by directional rebound mechanics. Combat encounters can be traversal puzzles.
 
 ## Progression
 Later thermal capacity upgrade: seven points, with two additional playable states (deep ice / inferno) inside the new terminal extremes. Reuse existing inputs. Potential Thermal Overdrive threshold: reach three consecutive safe temperature increments using a continuous elemental dash after the upgrade, then trigger enhanced velocity. Treat this as a future experiment rather than current milestone. Additional moves (double jumps, stronger abilities, etc.) are deferred until movement feels excellent.
+
+## Screens and maps
+Title screen: Start, Settings, About the Creator, Quit. Start opens the **world map**, where Kelvin walks between worlds. Each
+world opens its own smaller map of levels. The worlds so far are **Tutorial Island** (six levels that teach every move), four "coming
+soon" worlds, and the **Experimental Arena**, which has every slider and practice key and no timer.
+Maps and levels are plain data (`data/worlds.json` and `data/levels/`), ready for the later editor.
+
+## Time trials and ghosts
+Every level is timed from the first move to the gate at the end. The player's best run is saved on their computer. It can be:
+- **raced:** a see-through Kelvin runs it beside you
+- **watched:** at normal, slower or faster speed
+
+Both draw the line he took, in the color of his state, thicker where dash was held, with jumps, dashes and rebounds marked.
+SpankyMcCracken's and MinkyBoodle's best runs ship with the game once they have set them (`tools/publish_times.py`).
+All timed levels use the Blazing speed.
 
 ## Levels
 - 00 Thermal Nexus: reusable test arena (movement, ice, fire, rebound, combination modules).
@@ -49,7 +65,7 @@ Later thermal capacity upgrade: seven points, with two additional playable state
 - 02 Frost Citadel: ice palace, freezing, skating, timed pickups.
 - 03 Luminous Wilds: glowing forest, shifting states, fire/ice environmental puzzles.
 - 04 Astral Ruins: purple crystal ruins, fast traversal and advanced rebound chains.
-Stage selection should support independent loading and restarting. Aim for short playable stages at first; replayable challenge/time-trial variants can follow.
+Stage selection should support independent loading and restarting. Aim for short playable stages at first; every level is also a time trial.
 
 ## Milestones
 See PRODUCTION_ROADMAP.md, which is the only place milestones are defined.

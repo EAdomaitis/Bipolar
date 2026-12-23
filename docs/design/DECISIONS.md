@@ -8,6 +8,18 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-23 | Attacks are **small, quick shots, straight ahead, three on screen at a time**, free in every state. Replaces the charged blast, freezing breath, flamethrower and aim help. | Fast tapping up close should be rewarded, as in Mega Man X. Temperature is spent on dashing only. | SpankyMcCracken | MOVEMENT_AND_COMBAT |
+| 2026-12-23 | **Moths never attack.** They are only for rebounding and absorbing, and shots pass through them. | A launch point should not also be a threat. | SpankyMcCracken; shots passing through is Claude's | ENEMY_DESIGN |
+| 2026-12-23 | **Drone D** (heat vent in front) is the first attacking enemy. It moves left and right and breathes fire. | Its flame hurts, but it can also heat Kelvin on purpose or burn something he cannot reach. | SpankyMcCracken | ENEMY_DESIGN |
+| 2026-12-23 | Drones cannot be rebounded. Drones a puzzle needs come back after 6 seconds. | Moths launch and drones burn, so each has one job. Shooting the drone first is the tempting mistake, and it must not end the run. | Claude | ENEMY_DESIGN |
+| 2026-12-23 | Luminous Wilds puzzles use **thorns**: they block the way, and fire spreads along them. | It gives the drone's flame something to do, such as lighting a long line from far away. | Claude, from SpankyMcCracken's idea | ENEMY_DESIGN |
+| 2026-12-23 | Some rooms are **hot or cold** and move Kelvin one step every 3.5 seconds. | Magma chambers and blizzards should press on the temperature bar. | SpankyMcCracken; timing is Claude's | MOVEMENT_AND_COMBAT |
+| 2026-12-23 | Fire is ragged moving flame, and ice is twelve different snowflakes. | Squares and diamonds looked too basic. | SpankyMcCracken | ART_AND_ANIMATION |
+| 2026-12-23 | The game opens on a **title screen**, then a world map Kelvin walks around, then a smaller map inside each world. | The Baba Is You style of map suits short levels. | SpankyMcCracken | GAME_DESIGN |
+| 2026-12-23 | Sliders and practice keys live only in the **Experimental Arena**. | Levels stay clean and fair to time. | SpankyMcCracken | GAME_DESIGN |
+| 2026-12-23 | **Every level is a time trial.** The best run can be raced as a ghost or watched, and it draws the line Kelvin took. | People can learn from each other's movement. | SpankyMcCracken | GAME_DESIGN |
+| 2026-12-23 | Timed levels always use the **Blazing** speed. A changed level or speed starts new records. | Times are only fair if everyone plays the same thing. It is what SpankyMcCracken plays on. | Claude | GAME_DESIGN |
+| 2026-12-23 | About the Creator tells the "make something I can't beat" story and has the tip jar. The tip link is still to come. | It is why the game exists. | SpankyMcCracken | BRAND |
 | 2026-12-22 | Attacks and hostile moths are built now, before the remaining M3 work. | Movement feels right, so it is time for something to fight. | SpankyMcCracken | PRODUCTION_ROADMAP |
 | 2026-12-22 | Ice and Fire dash and attack can run together on one shared timer. Replaces "only one held elemental move at a time". | Dash is meant to be held all the time, so attack would never have worked. The cost is still charged once. | Claude | MOVEMENT_AND_COMBAT |
 | 2026-12-22 | Enemy hits change temperature by one step instead of taking health. | The bar is already his health, so nothing new to learn. | Claude, from GAME_DESIGN | MOVEMENT_AND_COMBAT |

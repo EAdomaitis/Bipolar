@@ -6,10 +6,10 @@ SpankyMcCracken decides, log it in DECISIONS.md and update the matching doc.
 
 ## Design rules
 
-### D6. Already listed as open in GAME_DESIGN
-Environmental heat and cold, lava, pickups near an extreme. Damage, knockback and safe time have a first version
-in room 4 to judge by feel. Water and falling are settled for now: back to the last checkpoint.
-Needed before: hazards and enemies.
+### D6. Hazards still open
+Lava, and pickups near an extreme. Hot and cold rooms, damage and knockback have a first version to judge by feel. Water and
+falling are settled for now: back to the last checkpoint.
+Needed before: lava and pickups.
 
 ### D7. Thermal Overdrive no longer fits
 The idea was to chain three temperature steps with one long elemental dash. Held dashes now stop at
@@ -24,11 +24,11 @@ The move grabs a target, absorbs its element and launches Kelvin in a chosen dir
 Suggested: Thermal Sling, or "sling" for short. Docs keep saying rebound until
 SpankyMcCracken chooses.
 
-### N4. Drone enemy choice
-SpankyMcCracken chose the moth (B) for the Luminous Wilds and wants flying enemies to carry the rebound.
-Still open: whether the drone (item 7) is also wanted, or the moth replaces it as the first enemy.
-
 ## Going public
+
+### L4. Tip jar link
+About the Creator says "coming soon". It needs a page, and MinkyBoodle's OK on how tips are shared.
+Needed before: a public build.
 
 ### L3. Confirm the art and music terms
 LICENSE-ASSETS.md is a starting point. SpankyMcCracken and MinkyBoodle should both agree to
@@ -65,6 +65,7 @@ Needed before: hazards.
 
 ## Resolved
 
+- 2026-12-23: N4, drone D is the attacking enemy and moths are only for rebounds. Part of D6, hot and cold rooms.
 - 2026-12-22: S2, MinkyBoodle's track is in 02_Audio/MinkySongs.
 - 2026-12-21: D1 rebound chains, D2 milestone scope, D3 holding dash in Balance, D5 holding dash and attack
   together, N1 purple form name, N2 forest level name, and the engine version. See

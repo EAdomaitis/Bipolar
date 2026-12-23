@@ -22,14 +22,13 @@ launch feels right before temperature is involved.
 The five-step meter, both death states, Ice and Fire dashes, pickups, and rebounds that
 absorb an element.
 **Started early** on 2026-12-22 at SpankyMcCracken's request. Built: the bar, both deaths, both dashes, water,
-ice walls and moths, in room 3. Still to do: pickups.
+ice walls, moths, and hot and cold rooms. Still to do: pickups.
 **Done when:** players understand why their temperature changed, and why they died.
 
 ### M4. Combat
-Flow State blast and charged blast, Ice and Fire attacks, and one drone enemy with Ice and
-Fire versions.
-**Started early** on 2026-12-22 at SpankyMcCracken's request. Built: all the attacks, and moths that hurt, in room 4.
-Still to do: attack poses for Kelvin, sounds, and more enemies.
+Quick shots, and one drone enemy that is also a puzzle tool.
+**Started early** on 2026-12-22 at SpankyMcCracken's request. Built: shots, the flame drone and
+thorn puzzles. Still to do: attack poses for Kelvin, sounds, and more enemies.
 **Done when:** enemies are useful for movement as well as worth fighting.
 
 ### M5. One finished level
@@ -44,6 +43,9 @@ Build, play and share levels inside the game.
 ### M7. More levels and community content
 Frost Citadel, Luminous Wilds and Astral Ruins, made with the editor. Then upgrades such as
 the seven-step meter and Overdrive, and community-made enemies, power-ups and art styles.
+
+### Built early at SpankyMcCracken's request (2026-12-23)
+Title screen, world map, Tutorial Island, settings, About the Creator, and time trials with ghosts.
 
 ## Checkpoints and updates
 | When | Git | Social post |

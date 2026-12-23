@@ -8,7 +8,7 @@ All physical tuning values are draft parameters, not locked. Target: 60 physics 
 | move_left / move_right | A/D or arrows | Accelerate, decelerate, turn, air steering |
 | jump | Space, W or Up | Variable height; wall jump when eligible. While aiming a rebound, Up and W aim instead of jumping |
 | dash | Shift | Tap for short dash. Hold to sprint in Flow State, or for sustained elemental movement in Ice and Fire |
-| attack | J or F | Tap standard attack, hold to charge/sustain |
+| attack | J or F | Tap to shoot. Up to three shots at once |
 | rebound | K | Target and directional launch / elemental absorption |
 | reset_room | R | Development-only reset |
 
@@ -33,8 +33,7 @@ State index 1..5. Initial state 3. Only 2, 3 and 4 are playable. **Flow State (3
 - Dash can be held through jumps, rebounds and state changes, and uses whatever state he is in.
 - Flow is the fastest: a held Ice or Fire dash runs at 90% of sprint speed.
 - Rebounds, pickups and damage can shift the state mid-dash, for a skilled refill or a fatal overcorrection. He counts as being at the step his marker is nearest to.
-- Dash and attack can be used together in Ice and Fire. They share one timer, so both together still cost one step.
-- Flow State's standard blast, dash and sprint do not shift temperature. Fire/ice attacks and dashes shift toward Flow State; ordinary running/jumping do not.
+- Only Ice and Fire dashes use temperature. Shooting, sprinting, running and jumping are free.
 - Ice dash temporarily creates solid skating footing on water while active. Keep water behavior accessible in tests.
 
 **Built so far (room 3), all adjustable in the "Ice and Fire" sliders:**
@@ -44,14 +43,18 @@ State index 1..5. Initial state 3. Only 2, 3 and 4 are playable. **Flow State (3
 - Not built yet: pickups and lava.
 
 ## Attacks and damage
-**Built (room 4), all adjustable in the "Attacks" sliders. Numbers and details are Claude's starting choices:**
-- **Flow State:** a tap fires a blast. Holding charges, and letting go fires a big blast that goes through everything in a row. Both are free.
-- **Ice State:** freezing breath. A frozen enemy becomes a block of ice that Kelvin can stand on for 4 s. Any hit shatters it.
-- **Fire State:** a flamethrower. It burns enemies and ice walls.
-- A tap of ice or fire gives a short burst and costs one step. Holding lasts about 2 seconds, then he is in Flow State.
-- Attacks never slow him down. They aim forward, and bend toward an enemy that is almost straight ahead.
-- **Damage is temperature.** An ice enemy's hit cools him one step and a fire enemy's hit heats him one step. He is knocked back and cannot be hit again for 1 s. Two hits of the same kind from Flow State are deadly.
-- After a rebound nothing can hit him for 0.35 s. A Fire dash burns enemies it touches.
+**Built (Thorns and Drones level), adjustable in the arena's "Attacks" sliders:**
+- Every state fires the same small shot straight ahead. Up to three can be on screen, and a shot that hits frees the next one,
+  so fast tapping up close does the most damage.
+- Shots are free. Only dashing uses temperature. There are no charged shots for now.
+- **Damage is temperature.** A flame heats him one step and knocks him back, and he cannot be hit again for 1 s. Touching a
+  drone only knocks him back.
+- After a rebound nothing can hit him for 0.35 s. A Fire dash burns drones it touches.
+
+## Hot and cold rooms
+**Built (Magma Chamber and Whiteout levels).** A hot room moves Kelvin one step hotter every 3.5 s, and a cold room one step
+colder. The bar's marker slides so players can see it coming. Two steps from Flow State is deadly. Ways to fight it: dash with
+the element, absorb the opposite one, or in the cold, let a drone heat you.
 
 ## Rebound (working name)
 Detect valid targets near Kelvin (enemy/projectile); telegraph target eligibility. On action, aim directional launch using movement inputs. On confirmation, apply launch velocity and one thermal unit in the target's element direction, consuming or redirecting the target based on target type. Give brief controllable momentum recovery and test air-dash refresh. Preserve clear risk: absorption at a near-death state can be dangerous. Diagonal aim is forgiving: direction keys can be pressed one after the other, and a key released just before launch still counts. Time-slow/aim window and projectiles' redirection rules are experiments, not final.

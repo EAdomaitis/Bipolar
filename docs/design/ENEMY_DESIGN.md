@@ -1,7 +1,7 @@
 # Enemy design ideas
-Updated: 2026-12-22
+Updated: 2026-12-23
 
-**Status: mostly design.** The moth is built. In room 3 it only floats, and in room 4 it attacks. The table holds Claude's ideas; the sections marked
+**Status:** the moth and the first drone are built. The table holds Claude's ideas; the sections marked
 decided come from SpankyMcCracken.
 
 **Drone** means a small hovering robot made of ancient stone and metal, with a glowing core.
@@ -18,10 +18,19 @@ The Luminous Wilds enemy is the **moth** (design B in 01_Art/Explorations/wilds_
 enemies are natural rebound targets. Working idea from Claude: a blue moth carries ice and an orange one carries
 fire, so launching off it moves Kelvin's temperature one step.
 
-**How the moth fights (built, Claude's starting version):** it flutters in place until it sees Kelvin. Then it shakes
-for about half a second with a closing ring and a "!" above it, swoops at where he was, and flies home. Two blasts, one
-charged blast, any fire or a rebound destroys it. Ice freezes it into a step. Only a rebound gives Kelvin its element, so
-shooting is the safe choice and rebounding is the powerful one.
+**Moths never attack (decided 2026-12-23).** They are only for rebounding and absorbing. Shots pass through them, so a
+launch point cannot be shot away by accident.
+
+## The flame drone (decided 2026-12-23, built)
+Design D in drone_designs_v01.png, with a heat vent in front. It drifts left and right. When it sees Kelvin it stops, glows for
+0.6 seconds with a "!" above it, then breathes fire for 0.9 seconds the way it was facing. The flame heats him one step.
+It takes four shots. A Fire dash destroys it. It cannot be rebounded (Claude's choice).
+
+**It is also a tool.** Its flame burns ice walls and thorns:
+- Let it heat you when you need Fire State.
+- Stand so that its flame hits what you want burned.
+- Light one end of a long line of thorns, and the fire travels to a place you cannot reach.
+- The tempting mistake is shooting it first. A drone that a puzzle needs comes back after 6 seconds.
 
 ## What every enemy needs
 1. **A use for movement.** It gives Kelvin a launch, a path or a reason to move.
@@ -59,3 +68,4 @@ Super Metroid's bosses are the reference for structure, not for characters or ar
 
 ## Open questions
 - Do drones appear in every level, with one or two local enemies added in each?
+- Should a frozen or cold drone exist, as the ice partner to this one?
