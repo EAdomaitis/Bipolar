@@ -4,6 +4,17 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## ember_decor_v02.png (V3): KEEP
+- Everything sits neatly inside its cell. The broken sword, bell and idol tell a story, and nothing reads as fire
+  you could touch.
+- For V4: background is flat green #00FF00, with no green in the art. No plants, leaves or trees at all.
+- For V4: pale ice blue and snow white with navy shadows, and soft pink only for lights.
+- For V4: the ice statue is a sitting fox, seen from the side, on a small base. The sundial must read as a
+  tilted stone dial with a pointer, never as a gold ring.
+- For V4: blunt the icicles on the fountain and column, so nothing looks like spikes that would hurt.
+- For V4: the glass lantern and chandelier hang from the top of their cells. The other six have flat bases.
+- Go on to V4.
+
 ## wilds_decor_v02.png (V2): KEEP
 - Every outline is new, the pixels are chunky, and the lantern and seed pod lamp are favorites.
 - For V3: keep each item at least 25 pixels inside its cell. The fallen column crossed into the next cell.
