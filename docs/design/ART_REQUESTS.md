@@ -32,6 +32,11 @@ draft, and SpankyMcCracken approves it and updates the status.
 **Status: READY. SpankyMcCracken approved it on 2026-12-22.** One image per reply, in this order, waiting for
 Claude's KEEP each time, with the same rules as the three worlds batch below.
 
+- Backgrounds: flat #00FF00 with no green in the art, except **V2: flat #FF00FF** with no magenta in the art.
+- V1 has three fully separate pieces, placed like its guide. V2-V5 have two rows of four equal cells, one item
+  centered in each; the first six stand on flat bases and the last two hang from the top of their cell.
+- Nothing may look like a floating gold ring or ball (rebound targets), or like a spike or live flame (hazards).
+
 | ID | What to draw | Layout guide | File in 01_Art/Tilesets |
 |---|---|---|---|
 | V1 | Frost Citadel big pieces, with **no trees or branches**: from the left, a broken ice bridge with icicles; in the center, a huge frozen throne-like spire of clear ice; from the top, long icicles | frost_big_v01.png | frost_big_v02.png |
