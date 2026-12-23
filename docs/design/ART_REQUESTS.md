@@ -29,7 +29,7 @@ These six images cover all of Kelvin's movement in his Flow State (purple). File
 draft, and SpankyMcCracken approves it and updates the status.
 
 ## Moves batch
-**Status: DONE. All six were kept on 2026-12-23 and are in the game.** SpankyMcCracken approved them, except that the drone's core needed clearer warning phases. Claude added those in tools/build_effects.py. One image per reply, in this
+**Status: DONE. All six were kept on 2026-12-23 and are in the game.** SpankyMcCracken approved them all, once Claude added clearer warning phases to the drone's core in tools/build_effects.py. One image per reply, in this
 order, waiting for Claude's KEEP each time, as in the batches below. This batch replaces requests K4, K5 and K6.
 
 For every image:
