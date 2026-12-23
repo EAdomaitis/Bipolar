@@ -4,6 +4,13 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## Moves batch: notes before P1
+- The guide for P1-P4 is the approved run sheet. The most important thing is that Kelvin is the **same size** and the same
+  person in every cell, so the game can switch between sheets without him changing.
+- Chunky, even, square pixels with a dark outline, exactly like the guide.
+- For P1: frames 1, 7 and 8 stand on the guide's ground line. The others float at about the same height, without
+  drifting up or down the cell. The game does the moving.
+
 ## astral_decor_v02.png (V5): KEEP
 - The telescope, moon and comet banner give the Astral Ruins their own story, and nothing looks like a target.
 - The Variety batch is complete: five images, all kept on the first try.

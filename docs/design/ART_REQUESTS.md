@@ -1,5 +1,5 @@
 # Bipolar art requests for ChatGPT
-Updated: 2026-12-22
+Updated: 2026-12-23
 
 This is the only list of art to make right now. ART_AND_ANIMATION.md describes the
 long-term direction; if the two differ on what to make next, follow this file.
@@ -21,12 +21,33 @@ long-term direction; if the two differ on what to make next, follow this file.
 | K1 | Kelvin base pose | 1 | APPROVED: 01_Art/Sprites/Approved/kelvin_balance_base_v01.png |
 | K2 | Idle | 4 | APPROVED: 01_Art/Sprites/Approved/kelvin_balance_idle_v01.png |
 | K3 | Run | 8 | APPROVED: 01_Art/Sprites/Approved/kelvin_balance_run_v02.png |
-| K4 | Jump, fall and land | 5 | WAITING: movement room approved |
-| K5 | Dash | 4 | WAITING: movement room approved |
-| K6 | Wall slide and wall kick | 4 | WAITING: movement room approved |
+| K4 | Jump, fall and land | 5 | READY as part of the Moves batch |
+| K5 | Dash | 4 | READY as part of the Moves batch |
+| K6 | Wall slide and wall kick | 4 | READY as part of the Moves batch |
 
 These six images cover all of Kelvin's movement in his Flow State (purple). Files named "balance" are Flow State. Claude checks each
 draft, and SpankyMcCracken approves it and updates the status.
+
+## Moves batch
+**Status: READY on 2026-12-23.** SpankyMcCracken asked for better visuals and animations. One image per reply, in this
+order, waiting for Claude's KEEP each time, as in the batches below. This batch replaces requests K4, K5 and K6.
+
+For every image:
+- Canvas **1536 x 1024**, two rows of four equal cells, one pose centered in each. Nothing crosses into another cell.
+- Flat #00FF00 background, no green in the art. No scenery, shadow, glow, speed lines, shots, flames, text or grid lines.
+- **P1-P4 are Kelvin.** The guide is 01_Art/Sprites/Approved/kelvin_balance_run_v02.png. Match its Kelvin exactly: same
+  drawn size, pixel size, outline, face, hair, scarf, outfit and colors, facing right in side view. Feet that touch the
+  ground sit at the same height in the cell as in the guide. Follow "Style for every Kelvin image" below.
+- Hands are empty. The game draws his shots.
+
+| ID | What to draw, left to right, top row then bottom row | File |
+|---|---|---|
+| P1 | **Jump and land:** 1 push-off crouch, 2 springing up with one knee raised, 3 rising with the body stretched, 4 top of the jump with knees tucked a little; 5 starting to fall, 6 falling fast with the scarf streaming up, 7 landing in a deep crouch, 8 rising to stand | 01_Art/Sprites/Drafts/kelvin_flow_air_v01.png |
+| P2 | **Dash and wall:** 1 dash launch, leaning far forward, 2 low full-stretch dash, 3 the same dash with the scarf and trailing leg moved a little, 4 braking on his heels; 5 and 6 sliding down a wall that touches his right side, one hand and one foot on it, with only the scarf different, 7 kicking off a wall on his left, 8 leaping right from it. Do not draw the wall | 01_Art/Sprites/Drafts/kelvin_flow_dash_wall_v01.png |
+| P3 | **Shooting:** in every pose his front arm points straight right at chest height, palm open. 1 standing, 2 standing with the arm pushed back a little by the shot, 3 rising in a jump, 4 falling; 5 and 6 low full-stretch dash as in P2, with only the scarf different, 7 sliding down a wall behind him on his left, shooting right, 8 crouched landing | 01_Art/Sprites/Drafts/kelvin_flow_shoot_v01.png |
+| P4 | **Run and shoot:** the guide's eight running frames in the same order, with the same legs, head and scarf. Only the arms change: the front arm points straight right at chest height, palm open, at the same height in all eight; the other stays bent behind him | 01_Art/Sprites/Drafts/kelvin_flow_run_shoot_v01.png |
+| P5 | **Flame drone:** the fourth drone in 01_Art/Explorations/drone_designs_v01.png, the one with the heat vent in front, about 300 pixels wide in every cell, facing left as in that picture. 1 and 2 hovering, with small loose parts shifted a little, 3 and 4 heating up: vent opening, then wide open and glowing orange, 5 and 6 firing, vent wide open and yellow-hot, body pushed back a little (do not draw the flame), 7 knocked back and dented, 8 cracked open and dark | 01_Art/Sprites/Drafts/drone_flame_v01.png |
+| P6 | **Moth wingbeat:** the second creature in 01_Art/Explorations/wilds_creatures_v01.png, about 260 pixels wide, the same size and facing the same way in every cell. Eight frames of one smooth loop: wings fully up, lowering, level, below, fully down, rising, level, almost up. The body rises slightly as the wings go down. Its bright round core stays clear | 01_Art/Sprites/Drafts/moth_fly_v01.png |
 
 ## Variety batch
 **Status: DONE. All five were kept on 2026-12-22.** One image per reply, in this order, waiting for
