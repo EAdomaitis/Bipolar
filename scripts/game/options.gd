@@ -11,8 +11,10 @@ const ACTIONS := {
 }
 
 ## Things that are either on or off.
-static var switches := {"fullscreen": false, "show_timer": true, "show_trace": true}
+static var switches := {"fullscreen": false, "show_timer": true, "show_trace": true, "effects": true}
 static var shake := 100.0
+## Volume of the sound effects. Music has its own.
+static var sounds := 70.0
 ## Action name to key code. Only the main key changes. Any others keep working.
 static var keys := {}
 static var _is_loaded := false
@@ -33,6 +35,9 @@ static func load_saved(path := save_path) -> void:
 		var value: Variant = data.get("shake")
 		if value is float and is_finite(value):
 			shake = clampf(value, 0.0, 100.0)
+		value = data.get("sounds")
+		if value is float and is_finite(value):
+			sounds = clampf(value, 0.0, 100.0)
 		if data.get("keys") is Dictionary:
 			for action: Variant in data.keys:
 				if action in ACTIONS and data.keys[action] is float:
@@ -45,7 +50,7 @@ static func load_saved(path := save_path) -> void:
 static func save(path := save_path) -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file != null:
-		file.store_string(JSON.stringify(switches.merged({"shake": shake, "keys": keys}), "\t"))
+		file.store_string(JSON.stringify(switches.merged({"shake": shake, "sounds": sounds, "keys": keys}), "\t"))
 
 
 static func apply_window() -> void:

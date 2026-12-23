@@ -13,11 +13,18 @@ const PILLAR_TOP := Rect2(512, 0, 64, 56)
 const PILLAR := Rect2(512, 56, 64, 80)
 const PILLAR_BASE := Rect2(512, 136, 64, 24)
 const LEDGE := Rect2(0, 128, 304, 72)
+const SHADE := 0.72
+## Walls and blocks stay lighter, because they are often seen without their tops.
+const WALL_SHADE := 0.34
+const SHADE_FROM := 14.0
+const SHADE_OVER := 110.0
 const LINE := Color("1d1838")
 const DEEP := Color(0.42, 0.40, 0.58)
 
 var sheet: Texture2D
 var level: LevelData
+## Stone fades into this color lower down, so the lit surface stands out.
+var shade := Color("0c1626")
 
 
 func _draw() -> void:
@@ -66,7 +73,7 @@ func _ground(rect: Rect2) -> void:
 		_tile(GROUND_LEFT, Rect2(rect.position, Vector2(cap, top)))
 	if _is_open(Vector2(rect.end.x + 4.0, rect.position.y + 8.0)):
 		_tile(GROUND_RIGHT, Rect2(rect.end.x - cap, rect.position.y, cap, top))
-	_outline(rect)
+	_outline(rect, SHADE if rect.position.y > level.bounds.position.y + 1.0 else WALL_SHADE)
 
 
 func _block(rect: Rect2) -> void:
@@ -104,7 +111,15 @@ func _ledge(rect: Rect2) -> void:
 			Rect2(LEDGE.end.x - end / SCALE, LEDGE.position.y, end / SCALE, LEDGE.size.y))
 
 
-func _outline(rect: Rect2) -> void:
+func _outline(rect: Rect2, dark := WALL_SHADE) -> void:
+	var top := rect.position.y + SHADE_FROM
+	if rect.end.y > top:
+		var middle := minf(top + SHADE_OVER, rect.end.y)
+		var low := Color(shade, dark * (middle - top) / SHADE_OVER)
+		draw_polygon(PackedVector2Array([Vector2(rect.position.x, top), Vector2(rect.end.x, top), Vector2(rect.end.x, middle), Vector2(rect.position.x, middle)]),
+				PackedColorArray([Color(shade, 0), Color(shade, 0), low, low]))
+		if rect.end.y > middle:
+			draw_rect(Rect2(rect.position.x, middle, rect.size.x, rect.end.y - middle), low)
 	draw_rect(Rect2(rect.position.x, rect.position.y + 3.0, 1, rect.size.y - 3.0), LINE)
 	draw_rect(Rect2(rect.end.x - 1.0, rect.position.y + 3.0, 1, rect.size.y - 3.0), LINE)
 

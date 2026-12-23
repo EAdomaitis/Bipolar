@@ -8,6 +8,8 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-23 | **Richer visuals:** ground and water reflect, light shafts and mist drift behind the level, bright things glow, and Kelvin lights what is near him. Settings can turn most of it off. | The scenes looked basic because the light was flat. | SpankyMcCracken asked, with reflections; the rest is Claude's | ART_AND_ANIMATION |
+| 2026-12-23 | **First sound effects**, all made in code by tools/build_sounds.py, with their own volume. The drone's charge rises for exactly as long as its core fills. | Attacks can be heard coming, and nothing needs a license. | SpankyMcCracken asked; the sounds are Claude's | MOVEMENT_AND_COMBAT |
 | 2026-12-23 | **Approved:** Kelvin's jump, dash, wall and shooting art, the Ice and Fire State effects, the moth's wingbeat, the Frost Citadel throne and bridge, and the new decorations. | They look good. | SpankyMcCracken | ART_REQUESTS |
 | 2026-12-23 | The drone's **core shows when it will attack**: dim at rest, filling in four steps, blazing while it fires, then cooling. The drone's art is **approved**. | The core was equally bright all the time, so it warned of nothing. | SpankyMcCracken asked for phases; the steps are Claude's | ENEMY_DESIGN |
 | 2026-12-23 | Kelvin has his own jump, dash, wall and shooting art, and the drone and moth are animated. All are in the game before approval. | Shots and jumps borrowed running frames, which looked unfinished. | SpankyMcCracken asked for better visuals; Claude chose what to make | ART_REQUESTS |

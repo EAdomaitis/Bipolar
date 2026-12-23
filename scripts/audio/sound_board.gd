@@ -1,0 +1,153 @@
+class_name SoundBoard
+extends Node
+## Plays the sound effects. It only listens to what happens in the game, and never changes it.
+## Made by tools/build_sounds.py. To add one, build it there, list it in NAMES and call play().
+
+const NAMES: Array[StringName] = [
+	&"jump", &"wall_jump", &"land", &"dash", &"dash_ice", &"dash_fire", &"shot", &"hit", &"aim", &"rebound",
+	&"to_ice", &"to_fire", &"to_flow", &"hurt", &"overheat", &"freeze", &"splash", &"ice_break", &"thorn",
+	&"drone_charge", &"drone_flame", &"drone_break", &"finish", &"menu_move", &"menu_pick",
+]
+const CHANGES := {KelvinState.ICE: &"to_ice", KelvinState.FIRE: &"to_fire", KelvinState.FLOW: &"to_flow"}
+const BUS := &"Sounds"
+const VOICES := 14
+## Farther than this from Kelvin, a sound cannot be heard.
+const HEARING := 620.0
+## The same sound never restarts sooner than this, so many at once do not add up to a roar.
+const GAP := 0.045
+const LAND_AIR := 0.12
+
+## Counts what was asked for, for tests.
+var played := {}
+var _sounds := {}
+var _voices: Array[AudioStreamPlayer] = []
+var _last := {}
+var _time := 0.0
+var _player: Player
+var _combat: CombatField
+## Each enemy's voice while it charges or fires, so it can be cut short.
+var _enemy_voices := {}
+var _rng := RandomNumberGenerator.new()
+
+
+static func apply_volume() -> void:
+	var bus := AudioServer.get_bus_index(BUS)
+	if bus < 0:
+		AudioServer.add_bus()
+		bus = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(bus, BUS)
+	AudioServer.set_bus_volume_db(bus, linear_to_db(Options.sounds / 100.0))
+
+
+## For menus. The sound outlives the screen it came from.
+static func menu(from: Node, sound: StringName) -> void:
+	if not from.is_inside_tree():
+		return
+	apply_volume()
+	var voice := AudioStreamPlayer.new()
+	voice.stream = load("res://audio/sfx/%s.wav" % sound)
+	voice.bus = BUS
+	voice.process_mode = Node.PROCESS_MODE_ALWAYS
+	voice.finished.connect(voice.queue_free)
+	from.get_tree().root.add_child(voice)
+	voice.play()
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_rng.seed = 5
+	apply_volume()
+	for sound in NAMES:
+		_sounds[sound] = load("res://audio/sfx/%s.wav" % sound)
+	for i in VOICES:
+		var voice := AudioStreamPlayer.new()
+		voice.bus = BUS
+		add_child(voice)
+		_voices.append(voice)
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	if _combat != null:
+		_follow_enemies()
+
+
+## Plays a sound. `at` makes it quieter with distance. `vary` shifts its pitch a little each time.
+func play(sound: StringName, at := Vector2.INF, vary := 0.05) -> AudioStreamPlayer:
+	if _time - _last.get(sound, -9.0) < GAP:
+		return null
+	var near := 1.0
+	if at != Vector2.INF and _player != null:
+		near = 1.0 - at.distance_to(_player.global_position) / HEARING
+	if near <= 0.0:
+		return null
+	_last[sound] = _time
+	played[sound] = played.get(sound, 0) + 1
+	var voice := _free_voice()
+	voice.stream = _sounds[sound]
+	voice.volume_db = linear_to_db(near)
+	voice.pitch_scale = 1.0 + _rng.randf_range(-vary, vary)
+	voice.play()
+	return voice
+
+
+## A silent voice, or the one that has played longest.
+func _free_voice() -> AudioStreamPlayer:
+	var oldest := _voices[0]
+	for voice in _voices:
+		if not voice.playing:
+			return voice
+		if voice.get_playback_position() > oldest.get_playback_position():
+			oldest = voice
+	return oldest
+
+
+## Listens to a room.
+func follow(room: MovementRoom) -> void:
+	_player = room.player
+	_combat = room.combat
+	_player.jumped.connect(func() -> void: play(&"jump"))
+	_player.wall_jumped.connect(func(_side: int) -> void: play(&"wall_jump"))
+	_player.landed.connect(func(air: float) -> void:
+		if air > LAND_AIR:
+			play(&"land"))
+	_player.dashed.connect(func(_side: int) -> void:
+		play({KelvinState.ICE: &"dash_ice", KelvinState.FIRE: &"dash_fire"}.get(_player.temperature.state(), &"dash")))
+	_player.rebound_started.connect(func() -> void: play(&"aim"))
+	_player.rebounded.connect(func(_way: Vector2) -> void: play(&"rebound"))
+	_player.was_hurt.connect(func(_element: StringName) -> void: play(&"hurt"))
+	_player.attack.fired.connect(func() -> void: play(&"shot"))
+	var was := [_player.temperature.state()]
+	_player.temperature.changed.connect(func(step: int, cause: StringName) -> void:
+		var state := KelvinState.at_step(step)
+		if state != was[0] and cause != &"set" and not _player.temperature.is_dead():
+			play(CHANGES[state], Vector2.INF, 0.0)
+		was[0] = state)
+	_player.temperature.died.connect(func(step: int) -> void: play(&"overheat" if step >= KelvinState.OVERHEATED else &"freeze", Vector2.INF, 0.0))
+	room.thermal.fell_in.connect(func() -> void: play(&"splash"))
+	room.thermal.burned.connect(func(kind: StringName, index: int) -> void:
+		if kind == &"wall":
+			play(&"ice_break", room.thermal.walls[index].box.get_center())
+		else:
+			play(&"thorn", room.thermal.thorns[index].box.get_center(), 0.15))
+	_combat.hit.connect(func(at: Vector2) -> void: play(&"hit", at))
+	_combat.killed.connect(func(enemy: Enemy) -> void: play(&"drone_break", enemy.position))
+	if room.trial != null:
+		room.trial.finished.connect(func(_ticks: int, _best: bool) -> void: play(&"finish", Vector2.INF, 0.0))
+
+
+## A drone's charge rises for exactly as long as its core fills, then its flame roars.
+func _follow_enemies() -> void:
+	for enemy in _combat.enemies:
+		var doing := &""
+		if not enemy.is_gone and enemy.flame.size.x > 0.0:
+			doing = &"drone_flame"
+		elif not enemy.is_gone and enemy.warning > 0.0:
+			doing = &"drone_charge"
+		var now: Dictionary = _enemy_voices.get(enemy, {"doing": &"", "voice": null})
+		if doing == now.doing:
+			continue
+		var voice: AudioStreamPlayer = now.voice
+		if voice != null and voice.playing and voice.stream == _sounds[now.doing]:
+			voice.stop()
+		_enemy_voices[enemy] = {"doing": doing, "voice": play(doing, enemy.position, 0.0) if doing != &"" else null}

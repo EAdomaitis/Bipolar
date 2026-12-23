@@ -82,7 +82,7 @@ func _draw() -> void:
 		var color := HOT if is_hot else COLD
 		var pulse := 1.0 + 0.12 * sin(_time * 1.7)
 		var top := 0.05 if is_hot else 0.20
-		var low := (0.34 if is_hot else 0.10) * pulse
+		var low := (0.20 if is_hot else 0.10) * pulse
 		# Soft at both sides, so walking in feels gradual.
 		var xs := [area.position.x, minf(maxf(zone.area.position.x + FADE, area.position.x), area.end.x), maxf(minf(zone.area.end.x - FADE, area.end.x), area.position.x), area.end.x]
 		var inside := [clampf((area.position.x - zone.area.position.x) / FADE, 0, 1), 1.0, 1.0, clampf((zone.area.end.x - area.end.x) / FADE, 0, 1)]

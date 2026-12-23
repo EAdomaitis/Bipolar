@@ -23,6 +23,7 @@ var meter: TemperatureMeter
 var thermal: ThermalField
 var combat: CombatField
 var climate: ClimateField
+var sounds: SoundBoard
 ## Only in levels opened from the map: the clock, the ghost and the menus.
 var trial: TimeTrial
 var pause_menu: PauseMenu
@@ -85,6 +86,9 @@ func _ready() -> void:
 	get_window().files_dropped.connect(_on_files_dropped)
 	if not Game.level.is_empty():
 		_set_up_level()
+	sounds = SoundBoard.new()
+	add_child(sounds)
+	sounds.follow(self)
 	restart()
 	if _carried.get("room", "") == level_path:
 		player.respawn(_carried.at)
@@ -162,6 +166,7 @@ func next_state() -> void:
 	var states := KelvinState.ALL
 	var next := states[(states.find(player.temperature.state()) + 1) % states.size()]
 	player.temperature.set_step(KelvinState.step_of(next))
+	sounds.play(SoundBoard.CHANGES[next], Vector2.INF, 0.0)
 
 
 func _show_meter() -> void:

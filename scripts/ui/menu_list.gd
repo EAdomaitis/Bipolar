@@ -78,17 +78,20 @@ static func direction_of(event: InputEvent) -> Vector2i:
 
 func move(by: int) -> void:
 	picked = posmod(picked + by, items.size())
+	SoundBoard.menu(self, &"menu_move")
 	_nudge = 1.0
 
 
 func adjust(by: int) -> void:
 	if items[picked].has("adjust"):
 		items[picked].adjust.call(by)
+		SoundBoard.menu(self, &"menu_move")
 		_nudge = 1.0
 
 
 func accept() -> void:
 	if items[picked].has("act"):
+		SoundBoard.menu(self, &"menu_pick")
 		items[picked].act.call()
 	else:
 		adjust(1)

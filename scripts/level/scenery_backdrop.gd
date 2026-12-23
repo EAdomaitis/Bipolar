@@ -20,11 +20,15 @@ var light_radius := 60.0
 var light_color := Color.WHITE
 ## Haze between the scenery and Kelvin, so his dark suit stands out.
 var haze := Color.WHITE
+var mist := 0.17
 var scroll := Vector2.ZERO
 ## Camera height when Kelvin is at the bottom of the level.
 var ground_view := 0.0
 var reactor: MusicReactor
 var _halo: GradientTexture2D
+## Light shafts and mist, drawn over the scenery.
+var _air := ColorRect.new()
+var _air_look := ShaderMaterial.new()
 
 
 func _ready() -> void:
@@ -39,10 +43,28 @@ func _ready() -> void:
 	_halo.fill = GradientTexture2D.FILL_RADIAL
 	_halo.fill_from = Vector2(0.5, 0.5)
 	_halo.fill_to = Vector2(1.0, 0.5)
+	_air_look.shader = preload("res://scripts/effects/air.gdshader")
+	_air_look.set_shader_parameter("ray_color", light_color)
+	_air_look.set_shader_parameter("mist_color", haze)
+	_air_look.set_shader_parameter("mist", mist)
+	_air.material = _air_look
+	_air.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_air)
 
 
 func _process(_delta: float) -> void:
+	_air.visible = Options.switches.effects
+	_air.size = get_viewport_rect().size
+	_air_look.set_shader_parameter("size", _air.size)
+	_air_look.set_shader_parameter("light", (_sky_at() + light_at) / _air.size)
+	_air_look.set_shader_parameter("scroll", scroll.x * 0.6)
 	queue_redraw()
+
+
+func _sky_at() -> Vector2:
+	var view := get_viewport_rect().size
+	var size := sky.get_size() * SCALE
+	return Vector2(-minf(scroll.x * SKY_DEPTH, size.x - view.x), minf(view.y - size.y + maxf(ground_view - scroll.y, 0.0) * 0.12, 0.0))
 
 
 func _draw() -> void:
@@ -54,7 +76,7 @@ func _draw() -> void:
 	if reactor != null:
 		bass = reactor.bass * reactor.settings.reaction
 		glow = reactor.settings.glow
-	var at := Vector2(-minf(scroll.x * SKY_DEPTH, size.x - view.x), minf(view.y - size.y + climb * 0.12, 0.0))
+	var at := _sky_at()
 	draw_texture_rect(sky, Rect2(at, size), false, sky_tint)
 	var reach := light_radius * (2.7 + bass * 0.8)
 	draw_texture_rect(_halo, Rect2(at + light_at - Vector2(reach, reach), Vector2(reach, reach) * 2.0), false,

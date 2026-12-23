@@ -21,6 +21,8 @@ var edge_color := VIOLET
 var platform_color := CYAN
 var mote_colors: Array = [VIOLET, CYAN, PINK]
 var crystal_colors: Array = [VIOLET, CYAN, PINK]
+## Kelvin lights what is around him in his state's color. Null in the plain look.
+var player: Player
 var _glow_texture: GradientTexture2D
 var _motes: Array[Dictionary] = []
 var _sparks: Array[Dictionary] = []
@@ -96,6 +98,9 @@ func _draw() -> void:
 	var view := _view()
 	_draw_edges(view, strength * edge_strength)
 	_draw_motes(view, strength)
+	if player != null and not player.is_out and Options.switches.effects:
+		var own: Color = KelvinState.COLORS[player.temperature.state()]
+		_blob(player.chest(), 74.0, own, 0.30 * strength)
 	for crystal in level.crystals:
 		if view.grow(80.0).has_point(crystal.at):
 			_draw_crystal(crystal, strength)
