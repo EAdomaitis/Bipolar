@@ -65,26 +65,30 @@ func _test_rules() -> void:
 	t = at(4)
 	t.begin(); t.hold(0.3, 2.0); t.finish()
 	check(t.step == 3, "a short Fire dash costs exactly one step")
+	for step: int in [2, 4]:
+		t = at(step)
+		t.begin(); t.hold(1.9, 2.0)
+		check(t.step == step and t.is_acting(), "from step %d the power lasts almost 2 seconds" % step)
+		for i in 20:
+			t.hold(1.0, 2.0)
+		check(t.step == 3 and not t.is_acting(), "then he is in Flow State, the power is over and nothing more is charged")
+		t.finish()
+		check(t.step == 3, "letting go afterward costs nothing")
 	t = at(2)
-	t.begin(); t.hold(2.0, 2.0)
-	check(t.step == 3 and t.element == KelvinState.ICE, "a held Ice dash pays at 2 seconds and stays ice")
-	t.finish()
-	check(t.step == 3, "letting go after paying costs nothing more")
-	t = at(2)
+	t.begin(true); t.hold(0.1, 2.0); t.finish()
+	check(t.step == 2, "lifting a carried key right away keeps his ice")
+	t.begin(true); t.hold(0.5, 2.0); t.finish()
+	check(t.step == 3, "but using it costs the step")
 	var deaths := [0]
+	t = at(2)
 	t.died.connect(func(_s: int) -> void: deaths[0] += 1)
-	t.begin()
-	for i in 10:
-		t.hold(1.0, 2.0)
-	check(t.step == 5 and deaths[0] == 1, "holding it far too long overheats, once")
-	t.absorb(KelvinState.ICE)
-	check(t.step == 5, "nothing changes after death")
-	t = at(2)
-	t.absorb(KelvinState.ICE)
-	check(t.step == 1 and t.is_dead(), "too much ice freezes him solid")
-	t = at(2)
-	t.begin(); t.hold(0.5, 2.0); t.absorb(KelvinState.ICE)
-	check(t.step == 2 and not t.is_dead(), "an ice moth mid-skate keeps him in Ice State")
+	t.absorb(KelvinState.ICE); t.absorb(KelvinState.FIRE)
+	check(t.step == 1 and deaths[0] == 1, "too much ice freezes him, once, and nothing changes after")
+	# [ice held for, energy, step he ends at]
+	for case: Array in [[0.5, &"ice", 1], [1.2, &"ice", 2], [0.5, &"fire", 3], [1.2, &"fire", 4]]:
+		t = at(2)
+		t.begin(); t.hold(case[0], 2.0); t.absorb(case[1])
+		check(t.step == case[2] and not t.is_acting(), "%.1f s into a skate, %s energy leaves him at step %d" % case)
 	t = at(3)
 	t.absorb(KelvinState.FLOW)
 	check(t.step == 3, "a neutral target changes nothing")
@@ -123,9 +127,13 @@ func _test_moves() -> void:
 	var hold := func(s: int) -> String: return "rs" if s >= 5 else "r"
 	var skater := _room({"solids": [FLOOR]}, hold, Vector2(-1500, 0), 2)
 	await steps(100)
-	check(absf(skater.player.velocity.x - skater.player.tuning.skate_speed) < 1.0 and skater.player.temperature.step == 2, "a held Ice dash skates at skate speed (%.0f)" % skater.player.velocity.x)
+	var pace := skater.player.tuning.sprint_speed * skater.player.tuning.element_pace
+	check(absf(skater.player.velocity.x - pace) < 1.0 and skater.player.temperature.step == 2, "a held Ice dash skates at skate speed (%.0f)" % skater.player.velocity.x)
 	await steps(40)
-	check(skater.player.temperature.step == 3 and skater.player.is_skating(), "after 2 seconds he turns Flow but keeps skating")
+	check(skater.player.temperature.step == 3 and not skater.player.is_skating(), "after 2 seconds he is in Flow State and no longer skating")
+	check(absf(skater.player.velocity.x - skater.player.tuning.sprint_speed) < 1.0, "and still holding, he speeds up to a sprint (%.0f)" % skater.player.velocity.x)
+	await steps(260)
+	check(skater.player.temperature.step == 3 and not skater.player.is_out, "holding on never overheats him")
 	skater.free()
 	var jumper := _room({"solids": [FLOOR]}, func(s: int) -> String: return "rs" + ("j" if s >= 40 and s < 60 else ""), Vector2(-1500, 0), 2)
 	await steps(55)
@@ -134,12 +142,12 @@ func _test_moves() -> void:
 
 
 func _test_world() -> void:
-	var lake := {"solids": [[-2000, 0, 2000, 50], [600, 0, 900, 50]], "water": [[0, 0, 600, 100]]}
+	var lake := {"solids": [[-2000, 0, 2000, 50], [480, 0, 900, 50]], "water": [[0, 0, 480, 100]]}
 	var crossing := _room(lake.duplicate(), func(s: int) -> String: return "rs" if s < 150 else "r", Vector2(-60, 0), 2)
 	var sent_back := [0]
 	crossing.player.respawned.connect(func() -> void: sent_back[0] += 1)
 	await steps(150)
-	check(sent_back[0] == 0 and crossing.player.global_position.x > 600.0, "skating crosses the water (x %.0f)" % crossing.player.global_position.x)
+	check(sent_back[0] == 0 and crossing.player.global_position.x > 480.0, "skating crosses the water (x %.0f)" % crossing.player.global_position.x)
 	crossing.free()
 	for step: int in [2, 3]:
 		var sinks := _room(lake.duplicate(), func(_s: int) -> String: return "r", Vector2(-60, 0), step)
@@ -148,6 +156,22 @@ func _test_world() -> void:
 		await steps(110)
 		check(sank[0] >= 1, "running onto water without skating falls in (step %d)" % step)
 		sinks.free()
+
+	# Shift goes down before the moth and never comes up.
+	for case: Array in [["ice", true], ["fire", false], ["flow", false]]:
+		var pond := {"solids": [[-2000, 0, 2000, 50], [420, 0, 900, 50]], "water": [[0, 0, 420, 100]], "targets": [{"at": [0, -80], "element": case[0]}]}
+		var held := _room(pond, func(s: int) -> String: return "rs" + ("k" if s >= 2 and s < 9 else ""), Vector2(-30, -60))
+		var wet := [0]
+		held.player.respawned.connect(func() -> void: wet[0] += 1)
+		await steps(110)
+		check((wet[0] == 0 and held.player.global_position.x > 420.0) == case[1], "holding Shift through %s: %s" % [case[0], "skates straight across" if case[1] else "falls in the water"])
+		held.free()
+	var long_lake := _room({"solids": [[-2000, 0, 2000, 50]], "water": [[0, 0, 1900, 100]]}, func(_s: int) -> String: return "rs", Vector2(-60, 0), 2)
+	var sunk_at := [0.0]
+	long_lake.thermal.fell_in.connect(func() -> void: sunk_at[0] = long_lake.player.global_position.x)
+	await steps(150)
+	check(sunk_at[0] > 400.0, "the water stops holding him once he reaches Flow State (x %.0f)" % sunk_at[0])
+	long_lake.free()
 
 	var wall := {"solids": [FLOOR], "ice_walls": [[100, 0]]}
 	for case: Array in [[4, true, "a Fire dash burns the ice wall"], [3, false, "a Flow dash is stopped by it"], [2, false, "an Ice dash is stopped by it"]]:
@@ -194,29 +218,31 @@ func _test_death() -> void:
 		room.free()
 
 
+## Shift is held from the first step to the last, with the default setup and with a much faster one.
 func _test_whole_room() -> void:
-	var room: MovementRoom = load("res://scenes/temperature_room.tscn").instantiate()
-	room.load_saved_settings = false
-	root.add_child(room)
-	var run: PlayerControls = load("res://tools/trailer/stunt.gd").new()
-	run.room = room
-	var right := Vector2(1, 0)
-	var up := Vector2(1, -1)
-	run.jumps = [[465.0, 22], [1395.0, 22], [2380.0, 22], [2980.0, 22], [3820.0, 22], [5130.0, 26]]
-	run.dashes = [[600.0, 1242.0], [1690.0, 2040.0], [2520.0, 4310.0]]
-	run.aims = [right, right, right, right, right, up, up, right, up, up, right, up, up]
-	room.player.controls = run
-	var backs := [0]
-	room.player.respawned.connect(func() -> void:
-		backs[0] += 1)
-	var path: Array[String] = []
-	room.player.temperature.changed.connect(func(step: int, cause: StringName) -> void:
-		path.append("%d(%s %.0f)" % [step, cause, room.player.global_position.x]))
-	var time := 0
-	while time < 60 * 45 and room.player.global_position.x < 6500.0 and backs[0] == 0:
-		await physics_frame
-		time += 1
-	print("      steps: ", " ".join(path))
-	check(room.player.global_position.x >= 6500.0 and backs[0] == 0, "a scripted run finishes the temperature room without dying (%.1f s, x %.0f, %d launches)" % [time / 60.0, room.player.global_position.x, run.used])
-	check(room.thermal.walls.all(func(w: ThermalField.Wall) -> bool: return w.is_gone), "all three ice walls burned")
-	room.free()
+	for setup: String in ["Default", "Blazing"]:
+		var room: MovementRoom = load("res://scenes/temperature_room.tscn").instantiate()
+		room.load_saved_settings = false
+		root.add_child(room)
+		room.player.tuning.apply_dict(TuningStore.PRESETS[setup])
+		var run: PlayerControls = load("res://tools/trailer/stunt.gd").new()
+		run.room = room
+		var right := Vector2(1, 0)
+		var up := Vector2(1, -1)
+		run.jumps = [[465.0, 22], [1395.0, 22], [2380.0, 22], [2905.0, 22], [3425.0, 22], [5130.0, 26]]
+		run.dashes = [[60.0, 7000.0]]
+		run.aims = [right, right, right, right, right, up, up, right, up, up, right, up, up]
+		room.player.controls = run
+		var backs := [0]
+		room.player.respawned.connect(func() -> void: backs[0] += 1)
+		var path: Array[String] = []
+		room.player.temperature.changed.connect(func(step: int, cause: StringName) -> void:
+			path.append("%d(%s %.0f)" % [step, cause, room.player.global_position.x]))
+		var time := 0
+		while time < 60 * 40 and room.player.global_position.x < 6500.0 and backs[0] == 0:
+			await physics_frame
+			time += 1
+		print("      steps: ", " ".join(path))
+		check(room.player.global_position.x >= 6500.0 and backs[0] == 0, "%s setup: the room can be finished with Shift held all the way (%.1f s, x %.0f, %d launches)" % [setup, time / 60.0, room.player.global_position.x, run.used])
+		check(room.thermal.walls.all(func(w: ThermalField.Wall) -> bool: return w.is_gone), "all three ice walls burned")
+		room.free()

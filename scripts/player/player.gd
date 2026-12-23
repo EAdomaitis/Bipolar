@@ -109,16 +109,20 @@ func stop() -> void:
 
 
 func is_skating() -> bool:
-	return temperature.element == KelvinState.ICE or _skate_left > 0.0
+	return temperature.element == KelvinState.ICE or (_skate_left > 0.0 and temperature.state() != KelvinState.FIRE)
 
 
 func is_burning() -> bool:
 	return temperature.element == KelvinState.FIRE
 
 
-## Pays for an Ice or Fire dash while it lasts. Jumping or rebounding does not end it: letting go does.
+## Uses ice or fire for as long as dash is held, even if it was held since before he changed state.
+## Jumping and rebounding do not end it. Letting go or reaching Flow State does.
 func _use_element(delta: float) -> void:
 	_skate_left -= delta
+	if controls.dash_held and not temperature.is_acting() and temperature.state() != KelvinState.FLOW:
+		temperature.begin(true)
+		_sprint_ready = true
 	if temperature.is_acting():
 		if temperature.element == KelvinState.ICE:
 			_skate_left = tuning.skate_grace
@@ -240,6 +244,7 @@ func _aim_rebound(delta: float) -> void:
 	_air_dash_ready = true
 	_dash_cooldown_left = 0.0
 	is_sprinting = false
+	_sprint_ready = controls.dash_held
 	var energy := rebound_target.element
 	rebound_field.launch_from(rebound_target, rebound_direction)
 	rebound_target = null
@@ -446,14 +451,9 @@ func _move_normally(delta: float) -> void:
 		velocity.y = minf(velocity.y + gravity * delta * 0.5, tuning.max_fall_speed)
 
 
-## Speed while dash stays held: a sprint in Flow State, skating in Ice, a blaze in Fire.
+## Speed while dash stays held. Flow State is always the fastest.
 func _held_speed() -> float:
-	match temperature.element:
-		KelvinState.ICE:
-			return tuning.skate_speed
-		KelvinState.FIRE:
-			return tuning.fire_speed
-	return tuning.sprint_speed
+	return tuning.sprint_speed * (tuning.element_pace if temperature.is_acting() else 1.0)
 
 
 func _update_sprint() -> void:

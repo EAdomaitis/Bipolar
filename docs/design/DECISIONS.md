@@ -8,9 +8,11 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-22 | **Flow State is the goal.** Holding dash in Ice or Fire State brings Kelvin back to Flow, then stops costing anything. The ice or fire power ends with its state. Replaces "keeps its element until release". | "I love flow state being the goal." | SpankyMcCracken | MOVEMENT_AND_COMBAT |
+| 2026-12-22 | Dash can be held the whole time, even through a rebound. It uses whatever state he lands in. | You should not have to dash again to skate. | SpankyMcCracken | MOVEMENT_AND_COMBAT |
+| 2026-12-22 | Flow State is the fastest sprint. Ice and Fire run at 90% of it. | Reaching Flow should be a speed boost. | SpankyMcCracken; the 90% is Claude, to test | MOVEMENT_AND_COMBAT |
+| 2026-12-22 | A rebound counts Kelvin as being at the step his marker is nearest to. Jumping does not end a held dash. | Catching the next ice moth late in a skate refreshes it. Too early, and he freezes. | Claude, to test | MOVEMENT_AND_COMBAT |
 | 2026-12-22 | **Build the trailer's movement and abilities now**: Ice and Fire dashes, the working temperature bar, water, ice walls and moths. Replaces waiting for movement approval. | "It looked really good and flowed really well." | SpankyMcCracken | PRODUCTION_ROADMAP |
-| 2026-12-22 | Jumping or rebounding does not end a held Ice or Fire dash. Letting go does. Settles D4. | Skate, jump, absorb, skate only flows if the skate survives the jump. | Claude, to test | MOVEMENT_AND_COMBAT |
-| 2026-12-22 | If a dash has not cost anything yet, a rebound charges it first, then adds the target's energy. | Otherwise an ice moth caught mid-skate would freeze Kelvin without warning. | Claude, to test | MOVEMENT_AND_COMBAT |
 | 2026-12-22 | Water only holds Kelvin while he skates. Otherwise he goes back to the last checkpoint. So does dying, always in Flow State. | Quick retries, and one clear rule for water. | Claude, to test | MOVEMENT_AND_COMBAT |
 | 2026-12-22 | A moth is used up by a rebound and another arrives 4 seconds later. Touching one does no harm yet. | You can never get stuck without one. Harm belongs to combat. | Claude, to test | ENEMY_DESIGN |
 | 2026-12-22 | Kelvin's purple state is **Flow State**, not Balance. Say **state**, never form or mode. | It fits how he moves. Replaces the earlier "Balance" name. | SpankyMcCracken | GAME_DESIGN |

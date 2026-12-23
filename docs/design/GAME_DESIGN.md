@@ -30,7 +30,7 @@ Five discrete checkpoints. The two endpoints are terminal death states; no secon
 | 4 | Fire | Flamethrower, burn obstacles, heat propulsion |
 | 5 | Overheated | Death |
 
-Normal running and jumping do not consume temperature. Fire powers shift the index left; ice powers shift it right. Purple's default attacks and dashes do not shift it. Fire sources move right; ice sources move left. A tap elemental move costs one checkpoint; sustained moves can continue to shift temperature, with a target prototype interval of ~2 seconds per checkpoint. Holding can temporarily preserve the starting move while passing through other states; release switches to the actual current state. Death occurs immediately on an endpoint. See movement spec for provisional timing.
+Normal running and jumping do not consume temperature. Fire powers shift the index left; ice powers shift it right. Purple's default attacks and dashes do not shift it. Fire sources move right; ice sources move left. **Flow State is the goal:** using ice or fire brings Kelvin back to Flow, at once for a tap or after ~2 seconds of holding, and stops there. The power ends with its state, and Flow is the fastest. Death occurs immediately on an endpoint. See movement spec for provisional timing.
 
 Open decisions: physical damage direction and knockback rules, whether hot/cold environments shift temperature over time or only on clearly marked hazard contacts, invulnerability duration, hazards outside the meter (fall pits, wrong-state water/lava contact), and rules at pickup/absorption when at a nearby extreme. Keep damage predictable and clearly telegraphed.
 

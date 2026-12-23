@@ -25,24 +25,22 @@ Map to controller after first keyboard test. Don't lock player-facing key bindin
 - Preserve momentum from dash, wall jump and rebound where useful; avoid unsafe clipping through thin walls.
 - Use deterministic fixed physics delta, separate animations from collisions; sprites can change without collision changes.
 
-## Proposed thermal action transaction
-State index 1..5. Initial state 3. Only indices 2, 3, 4 are playable.
-- On press, remember starting state and start move.
-- Elemental tap: cost one checkpoint, applied once at action completion or short release. Fire cost = -1; ice cost = +1.
-- Sustained move: apply first checkpoint shift at ~2 seconds held, repeat every ~2 seconds while active. On release before first tick, charge one; after first tick, do not charge another just for release. Prototype alternate first-press cost if it feels better.
-- Lock the sustained elemental action's type until release even if temperature index changes; indicator advances immediately, actual state presentation needs clear transition feedback. At endpoint terminate action and die.
-- Absorption, pickups and damage can shift the state during a sustained action, allowing skilled replenishment or fatal overcorrection.
-- Only one held elemental move can run at a time; the first one held wins until release.
-- Flow State's standard blast, dash and sprint do not shift temperature. Fire/ice attacks and dashes shift toward the opposite extreme; ordinary running/jumping do not.
-- Ice dash temporarily creates solid skating footing on water while active; decide grace duration or safe ledge at release. Keep water behavior accessible in tests.
+## Temperature and dashes
+State index 1..5. Initial state 3. Only 2, 3 and 4 are playable. **Flow State (3) is the goal.**
+- Using ice or fire carries Kelvin back toward Flow: at once for a tapped dash, or after ~2 seconds of holding.
+- At Flow the power ends and holding on is a normal, free sprint. A dash can never kill him.
+- Ice only skates in Ice State, and fire only burns in Fire State.
+- Dash can be held through jumps, rebounds and state changes, and uses whatever state he is in.
+- Flow is the fastest: a held Ice or Fire dash runs at 90% of sprint speed.
+- Rebounds, pickups and damage can shift the state mid-dash, for a skilled refill or a fatal overcorrection. He counts as being at the step his marker is nearest to.
+- Only one held elemental move can run at a time; the first one held wins until release or Flow State.
+- Flow State's standard blast, dash and sprint do not shift temperature. Fire/ice attacks and dashes shift toward Flow State; ordinary running/jumping do not.
+- Ice dash temporarily creates solid skating footing on water while active. Keep water behavior accessible in tests.
 
 **Built so far (room 3), all adjustable in the "Ice and Fire" sliders:**
-- Dash in Ice or Fire State costs one step. Keep holding and it costs another every 2 seconds, and the bar's
-  marker creeps toward the next step so the change is never a surprise.
-- Jumping and rebounding do not end the held dash. Letting go does.
+- The rules above. The bar's marker slides toward Flow while a power is held.
 - Skating holds Kelvin up on water, and for 0.12 s after letting go. Without skating he falls in.
 - Any Fire dash burns ice walls. Everything else is blocked by them.
-- A dash that has not cost anything yet is paid for before a rebound's energy is added.
 - Not built yet: pickups, attacks, lava, and enemies that hurt.
 
 ## Rebound (working name)
@@ -68,6 +66,6 @@ Log completion/time, falls, input responsiveness, temperature transition counts 
 ## Test acceptance
 - Can execute moves reliably, even when inputs overlap; no broken collision at high speed.
 - Tap/hold thermal costs occur only once per intended event and death occurs at either endpoint.
-- Ice skate + jump + absorb + skate is feasible and readable.
+- Ice skate + jump + absorb + skate is feasible and readable, with dash held throughout.
 - Held fire ability can transition to purple dash without confusing control or animation.
 - Rebound and neutral dash momentum feel enjoyable before adding advanced abilities.

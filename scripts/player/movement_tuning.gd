@@ -37,9 +37,8 @@ const SPECS: Array[Dictionary] = [
 	{"key": "rebound_glide", "group": "Rebound", "label": "Straight time", "min": 0.0, "max": 0.4, "step": 0.01, "unit": "s", "help": "How long the launch flies straight before gravity and steering return."},
 	{"key": "rebound_aim_time", "group": "Rebound", "label": "Aim time", "min": 0.0, "max": 2.0, "step": 0.05, "unit": "s", "help": "Longest time you can hold to aim. 0 launches instantly."},
 
-	{"key": "skate_speed", "group": "Ice and Fire", "label": "Skate speed", "min": 60.0, "max": 600.0, "step": 5.0, "unit": "px/s", "help": "Speed while an Ice State dash is held, on ground or water."},
-	{"key": "fire_speed", "group": "Ice and Fire", "label": "Fire speed", "min": 60.0, "max": 600.0, "step": 5.0, "unit": "px/s", "help": "Speed while a Fire State dash is held."},
-	{"key": "element_time", "group": "Ice and Fire", "label": "Time per step", "min": 0.5, "max": 6.0, "step": 0.1, "unit": "s", "help": "How long you can hold an Ice or Fire dash before the temperature moves another step."},
+	{"key": "element_pace", "group": "Ice and Fire", "label": "Ice and fire pace", "min": 0.5, "max": 1.0, "step": 0.05, "unit": "x", "help": "Speed of a held Ice or Fire dash compared with a Flow State sprint."},
+	{"key": "element_time", "group": "Ice and Fire", "label": "Time back to Flow", "min": 0.5, "max": 6.0, "step": 0.1, "unit": "s", "help": "How long a held Ice or Fire dash lasts before Kelvin is back in Flow State."},
 	{"key": "skate_grace", "group": "Ice and Fire", "label": "Late step off", "min": 0.0, "max": 0.5, "step": 0.01, "unit": "s", "help": "How long the water still holds you after you let go."},
 
 	{"key": "coyote_time", "group": "Forgiveness", "label": "Coyote time", "min": 0.0, "max": 0.3, "step": 0.01, "unit": "s", "help": "How late you can jump after leaving a ledge."},
@@ -78,8 +77,7 @@ var rebound_speed := 440.0
 var rebound_glide := 0.1
 var rebound_aim_time := 0.8
 
-var skate_speed := 310.0
-var fire_speed := 310.0
+var element_pace := 0.9
 var element_time := 2.0
 var skate_grace := 0.12
 

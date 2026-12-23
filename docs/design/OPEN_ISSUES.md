@@ -11,6 +11,12 @@ Damage direction and knockback, environmental heat and cold, invulnerability tim
 lava, pickups near an extreme. Water and falling are settled for now: back to the last checkpoint.
 Needed before: hazards and enemies.
 
+### D7. Thermal Overdrive no longer fits
+The idea was to chain three temperature steps with one long elemental dash. Held dashes now stop at
+Flow State, so that can no longer happen. Suggested: earn Overdrive by reaching Flow several times in a row
+without letting go of dash.
+Needed before: the seven-step meter.
+
 ## Naming
 
 ### N3. "Rebound" needs a clearer name

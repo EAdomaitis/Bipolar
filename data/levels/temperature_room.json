@@ -25,9 +25,9 @@
    112
   ],
   [
-   1240,
+   1110,
    304,
-   1160,
+   1290,
    112
   ],
   [
@@ -37,22 +37,22 @@
    764
   ],
   [
-   4300,
+   4000,
    304,
-   880,
+   1180,
    112
   ],
   [
-   6290,
-   -100,
-   410,
-   516
+   6210,
+   -60,
+   490,
+   476
   ],
   [
    6684,
    -560,
    16,
-   460
+   500
   ]
  ],
  "platforms": [],
@@ -66,25 +66,25 @@
    304
   ],
   [
-   4400,
+   4100,
    304
   ],
   [
    6400,
-   -100
+   -60
   ]
  ],
  "water": [
   [
    480,
    304,
-   760,
+   630,
    112
   ],
   [
    2400,
    304,
-   1900,
+   1600,
    112
   ]
  ],
@@ -133,7 +133,7 @@
   {
    "type": "float",
    "at": [
-    3080,
+    3010,
     222
    ],
    "element": "ice",
@@ -142,7 +142,7 @@
   {
    "type": "float",
    "at": [
-    3920,
+    3530,
     222
    ],
    "element": "ice",
@@ -178,8 +178,8 @@
   {
    "type": "float",
    "at": [
-    5620,
-    60
+    5590,
+    95
    ],
    "element": "ice",
    "look": "moth"
@@ -187,8 +187,8 @@
   {
    "type": "float",
    "at": [
-    5745,
-    -10
+    5715,
+    25
    ],
    "element": "fire",
    "look": "moth"
@@ -196,8 +196,8 @@
   {
    "type": "float",
    "at": [
-    5870,
-    -85
+    5840,
+    -50
    ],
    "element": "ice",
    "look": "moth"
@@ -205,8 +205,8 @@
   {
    "type": "float",
    "at": [
-    6020,
-    -85
+    5960,
+    -20
    ],
    "element": "fire",
    "look": "moth"
@@ -214,8 +214,8 @@
   {
    "type": "float",
    "at": [
-    6150,
-    -150
+    6090,
+    -90
    ],
    "element": "ice",
    "look": "moth"
@@ -249,12 +249,12 @@
   ],
   [
    6360,
-   -100,
+   -60,
    26
   ],
   [
    6600,
-   -100,
+   -60,
    44
   ]
  ],
@@ -267,7 +267,7 @@
   [
    390,
    216,
-   "REBOUND OFF THE MOTH   K OR E\nTHEN HOLD SHIFT TO SKATE ON WATER"
+   "HOLD SHIFT THE WHOLE WAY\nREBOUND OFF THE MOTH   K OR E"
   ],
   [
    1370,
@@ -277,12 +277,12 @@
   [
    1640,
    216,
-   "HOLD SHIFT TO BURN THROUGH"
+   "KEEP HOLDING SHIFT TO BURN THROUGH"
   ],
   [
    2230,
    216,
-   "HOLDING HEATS YOU UP\nCATCH MOTHS TO STAY COLD"
+   "SPRINTING BRINGS YOU BACK TO FLOW\nCATCH THE NEXT MOTH AS YOUR ICE RUNS OUT"
   ],
   [
    4470,
@@ -296,7 +296,7 @@
   ],
   [
    6500,
-   -170,
+   -130,
    "YOU MADE IT"
   ]
  ]
