@@ -26,12 +26,9 @@ the six Tutorial Island levels, time trials with ghosts, the music page and the 
 **No new features until it is out.**
 
 1. **Playtest.** SpankyMcCracken plays all six levels and says what feels wrong. Then publish the creators' times.
-2. **Web version.** Build it and test it in Chrome, Safari and Firefox. Known work:
-   - a "click to start" screen, because browsers stay silent until a click
-   - no Quit button
-   - music in Godot's "Stream" mode. The web default skips the part that lets the game hear the song
-   - speed on ordinary laptops
-   - size
+2. **Web version.** `tools/build_web.sh` builds it into `builds/web`. It works (2026-12-23): it waits for a click,
+   has no Quit button, hears the music, and runs at 120 frames a second in a Chrome-type browser on an M3 Pro Mac.
+   Still to test: Safari, Firefox, an ordinary laptop, and a controller.
 3. **Music rights.** MinkyBoodle's yes. For the Flow songs, check they were made while on a paid Suno plan: Suno
    says songs made on its free plan are for non-commercial use only.
 4. **Tip page** for MinkyBoodle.
@@ -46,9 +43,10 @@ the six Tutorial Island levels, time trials with ghosts, the music page and the 
 - **1.0:** all four worlds, bosses, and a home for players' levels.
 
 ## Hosting
-- Cloudflare Pages refuses any single file over 25 MB. Godot's main web file has been reported at about 39 MB, so the
-  website plan's first choice may not work as it is. Options: another host, embedding the itch.io version, or
-  building a smaller Godot. Measure our real build first.
+- **Our build is 66 MB, about 43 MB to download once compressed.** Its two big files are Godot itself (32 MB) and the
+  game with its songs (34 MB).
+- Cloudflare Pages refuses any single file over 25 MB, so it cannot host the build as it is. Options: another host,
+  showing the itch.io version inside our page, or building a smaller Godot.
 - Use the single-threaded web export, which needs no special server settings.
 - itch.io's browser limits are 500 MB in total, 200 MB for one file and 1,000 files. We are far below them.
 

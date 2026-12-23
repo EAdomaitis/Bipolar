@@ -166,7 +166,8 @@ func _build_music(list: VBoxContainer) -> void:
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 4)
 	list.add_child(buttons)
-	buttons.add_child(_button("Choose song", choose_song))
+	if DisplayServer.has_feature(DisplayServer.FEATURE_NATIVE_DIALOG_FILE): # Not in browsers.
+		buttons.add_child(_button("Choose song", choose_song))
 	buttons.add_child(_button("Demo beat", func() -> void:
 		reactor.play_demo()
 		_queue_save()))

@@ -157,6 +157,13 @@ func _test_screens() -> void:
 	change_scene_to_file(Game.TITLE_SCENE)
 	await steps(5)
 	check(current_scene is TitleScreen, "the game opens on the title")
+	TitleScreen.needs_click = true
+	Game.open_title(self)
+	await steps(5)
+	check(not (current_scene as TitleScreen)._list.visible, "in a browser, the title waits for a click")
+	await press(KEY_SPACE)
+	await steps(5)
+	check(current_scene is TitleScreen and (current_scene as TitleScreen)._list.visible and not TitleScreen.needs_click, "which shows the menu and picks nothing")
 	await _test_music_page()
 	await press(KEY_DOWN)
 	await press(KEY_ENTER)

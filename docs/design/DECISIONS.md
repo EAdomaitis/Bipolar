@@ -8,6 +8,7 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-23 | The browser version uses the simple single-threaded build, keeps a fixed screen shape and waits for a click before starting. | It runs on any host, hides nothing at the edges, and browsers are silent until a click. | Claude | RELEASE_PLAN |
 | 2026-12-23 | The game has a **music page** with full credits. Each song is marked "Real artist" or "Made with AI", and each real artist can have a tip button. More artists can be added. | Players should know who made what, and be able to thank them. | SpankyMcCracken | songs/README |
 | 2026-12-23 | The four Flow songs are in the game, credited to **Spanky M C Cracken (Produced by Suno)**. | They are SpankyMcCracken's songs. | SpankyMcCracken | songs/README |
 | 2026-12-23 | Songs are kept out of Git. The game works without them. | The code will be open, but the music has its own rights. | Claude | LICENSE-ASSETS |

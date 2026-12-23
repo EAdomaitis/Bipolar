@@ -13,6 +13,9 @@ class Standing extends KelvinSprites:
 	func _pose() -> StringName:
 		return &"idle"
 
+## Browsers stay silent until the first click or key, so the browser version waits for one.
+static var needs_click := OS.has_feature("web")
+
 var _stage := MenuStage.new()
 var _shade := Node2D.new()
 var _front := Node2D.new()
@@ -55,6 +58,7 @@ func _ready() -> void:
 	_list.wide = 200.0
 	add_child(_list)
 	_show_list(0)
+	_list.visible = not needs_click
 
 
 func _show_list(first: int) -> void:
@@ -62,13 +66,23 @@ func _show_list(first: int) -> void:
 		node.visible = true
 	_list.position = Vector2(_middle, 264)
 	_list.row = 18.0
-	_list.show_items([
+	var items: Array[Dictionary] = [
 		{"label": "Start", "act": func() -> void: Game.open_map(get_tree())},
 		{"label": "Settings", "act": _open_settings},
 		{"label": "Music", "act": _open_music},
 		{"label": "About the creator", "act": _open_about},
-		{"label": "Quit", "act": func() -> void: get_tree().quit()},
-	], first)
+	]
+	# A browser game ends by closing the page.
+	if not OS.has_feature("web"):
+		items.append({"label": "Quit", "act": func() -> void: get_tree().quit()})
+	_list.show_items(items, first)
+
+
+func _input(event: InputEvent) -> void:
+	if needs_click and event.is_pressed() and (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton):
+		needs_click = false
+		get_viewport().set_input_as_handled()
+		_show_list(0)
 
 
 func _hide_all() -> void:
@@ -141,3 +155,5 @@ func _draw_front() -> void:
 		PixelLetters.draw(_front, NAME[i], spot, LETTER, color)
 		PixelLetters.draw(_front, NAME[i], spot + Vector2(0, -2), LETTER, Color(color.lightened(0.55), 0.35))
 	PixelLetters.draw_centered(_front, "A GAME BY SPANKYLABS", Vector2(_middle, NAME_Y + 76), 1.0, Color(1, 1, 1, 0.8))
+	if needs_click:
+		PixelLetters.draw_centered(_front, "CLICK OR PRESS ANY KEY", Vector2(_middle, 290), 2.0, Color(1, 1, 1, 0.65 + 0.35 * sin(_clock * 4.0)))
