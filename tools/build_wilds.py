@@ -4,6 +4,8 @@
 Made at 2 pixels per game pixel, like Kelvin.
 Run from the project folder: python3 tools/build_wilds.py
 """
+import os
+
 from PIL import Image
 
 from build_sprites import shrink
@@ -37,6 +39,13 @@ def plants():
         y = 0 if i >= 6 else PLANT_CELL[1] - piece.height
         sheet.alpha_composite(piece, (i * PLANT_CELL[0] + (PLANT_CELL[0] - piece.width) // 2, y))
     sheet.save("art/sprites/wilds_decor.png")
+
+
+def more_plants():
+    """The second sheet. Skipped until its art exists."""
+    from build_worlds import DECOR2_HEIGHT, decorate
+    if os.path.exists("art/source/wilds_decor_v02.png"):
+        decorate(cut_magenta("art/source/wilds_decor_v02.png"), DECOR2_HEIGHT["wilds"], "wilds", "decor2")
 
 
 def forest():
@@ -94,4 +103,5 @@ if __name__ == "__main__":
     trees()
     stone()
     plants()
+    more_plants()
     forest()

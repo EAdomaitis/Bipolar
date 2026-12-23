@@ -25,8 +25,17 @@ func _run() -> void:
 	check(plants.size() > 10, "plants grow on the level (%d)" % plants.size())
 	check(str(plants) == str(SceneryPlants.grow(level)), "the same level always grows the same plants")
 	var buried := plants.filter(func(p: Dictionary) -> bool:
-		return p.kind < SceneryPlants.STANDING and level.solids.any(func(r: Rect2) -> bool: return r.has_point(p.at - Vector2(0, 8))))
+		return not SceneryPlants.hangs(p.kind) and level.solids.any(func(r: Rect2) -> bool: return r.has_point(p.at - Vector2(0, 8))))
 	check(buried.is_empty(), "no plant grows inside a wall")
+
+	var mixed := SceneryPlants.grow(level, 2)
+	var kinds := {}
+	for plant in mixed:
+		kinds[plant.kind] = true
+	check(kinds.keys().any(func(k: int) -> bool: return k >= SceneryPlants.PER_SHEET), "a second sheet mixes in (%d different decorations)" % kinds.size())
+	var standing := mixed.filter(func(p: Dictionary) -> bool: return not SceneryPlants.hangs(p.kind))
+	var repeats := range(1, standing.size()).filter(func(i: int) -> bool: return standing[i].kind == standing[i - 1].kind)
+	check(repeats.is_empty(), "neighbors are never the same decoration")
 
 	for path: String in ["movement_room", "rebound_room"]:
 		var room: MovementRoom = load("res://scenes/%s.tscn" % path).instantiate()

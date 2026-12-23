@@ -8,7 +8,7 @@ const CENTER_DEPTH := 0.55
 const HANG_DEPTH := 0.7
 
 ## `art` starts each image's name: <art>_sky, _middle, _stone, _center, _reach, _hang, _decor and,
-## if it has one, _front. Colors darken the art so Kelvin and anything glowing stand out.
+## if it has them, _decor2 (eight more decorations, with their glow in `lights2`) and _front. Colors darken the art so Kelvin and anything glowing stand out.
 const WORLDS := {
 	"luminous_wilds": {
 		"art": "wilds", "sky_tint": Color(0.50, 0.44, 0.66), "light_at": Vector2(328, 286), "light_radius": 62.0,
@@ -82,7 +82,9 @@ static func dress(room: MovementRoom, level: LevelData, music: MusicReactor) -> 
 	room.move_child(stone, room.get_node("Level").get_index())
 
 	var plants := SceneryPlants.new()
-	plants.sheet = _art(world, "decor")
+	plants.sheets.append(_art(world, "decor"))
+	if ResourceLoader.exists(_path(world, "decor2")):
+		plants.sheets.append(_art(world, "decor2"))
 	plants.sway_amount = world.sway
 	plants.modulate = world.get("stone_tint", Color.WHITE)
 	plants.setup(level, music)
@@ -91,7 +93,7 @@ static func dress(room: MovementRoom, level: LevelData, music: MusicReactor) -> 
 	var lights: StageLights = room.get_node("StageLights")
 	lights.edge_strength = 0.4
 	lights.plants = plants.plants
-	lights.plant_lights = world.lights
+	lights.plant_lights = world.lights + world.get("lights2", world.lights)
 	lights.edge_color = world.edge
 	lights.platform_color = world.platform
 	lights.mote_colors = world.motes

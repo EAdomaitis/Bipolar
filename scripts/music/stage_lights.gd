@@ -101,7 +101,7 @@ func _draw() -> void:
 			_draw_crystal(crystal, strength)
 	for plant in plants:
 		if view.grow(60.0).has_point(plant.at):
-			var up := 20.0 if plant.kind >= SceneryPlants.STANDING else -18.0
+			var up := 20.0 if SceneryPlants.hangs(plant.kind) else -18.0
 			_blob(plant.at + Vector2(0, up), 30.0 + pulse(reactor.mid) * 14.0, plant_lights[plant.kind], (0.10 + pulse(reactor.mid) * 0.30) * strength)
 	for spark in _sparks:
 		var fade: float = 1.0 - spark.age / spark.life

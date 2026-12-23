@@ -5,13 +5,15 @@ extends Node2D
 
 const CELL := 128.0
 const SCALE := 0.5
+## Each sheet holds eight decorations: six that stand, then two that hang.
+const PER_SHEET := 8
 const STANDING := 6
 const CLEAR_OF_CRYSTAL := 26.0
 const SPACING := Vector2(58.0, 150.0)
 
-## Each: {"at": root position, "kind": 0-7, "flip": bool, "phase": float}
+## Each: {"at": root position, "kind": 0-7 on the first sheet, 8-15 on the second, "flip": bool, "phase": float}
 var plants: Array[Dictionary] = []
-var sheet: Texture2D
+var sheets: Array[Texture2D] = []
 ## How far each piece bends in the wind. Stone things use 0.
 var sway_amount := 1.0
 var reactor: MusicReactor
@@ -20,23 +22,44 @@ var _time := 0.0
 
 func setup(level: LevelData, music: MusicReactor) -> void:
 	reactor = music
-	plants = grow(level)
+	plants = grow(level, sheets.size())
 
 
-static func grow(level: LevelData) -> Array[Dictionary]:
+static func hangs(kind: int) -> bool:
+	return kind % PER_SHEET >= STANDING
+
+
+## Never repeats either of the last two decorations, so neighbors always differ.
+static func _pick(first: int, count: int, sets: int, recent: Array[int], rng: RandomNumberGenerator) -> int:
+	var choices: Array[int] = []
+	for page in maxi(sets, 1):
+		for i in count:
+			var kind := page * PER_SHEET + first + i
+			if kind not in recent:
+				choices.append(kind)
+	var picked := choices[rng.randi() % choices.size()]
+	recent.append(picked)
+	if recent.size() > mini(2, count * maxi(sets, 1) - 1):
+		recent.pop_front()
+	return picked
+
+
+static func grow(level: LevelData, sets := 1) -> Array[Dictionary]:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 23
 	var result: Array[Dictionary] = []
+	var recent: Array[int] = []
+	var recent_hanging: Array[int] = []
 	for rect in level.solids:
 		var x := rect.position.x + rng.randf_range(12.0, 40.0)
 		while x < rect.end.x - 12.0:
 			var at := Vector2(x, rect.position.y)
 			if _is_open(level, at):
-				result.append(_plant(at, rng.randi() % STANDING, rng))
+				result.append(_plant(at, _pick(0, STANDING, sets, recent, rng), rng))
 			x += rng.randf_range(SPACING.x, SPACING.y)
 	for rect in level.platforms:
 		for x: float in [rect.position.x + 18.0, rect.end.x - 18.0]:
-			result.append(_plant(Vector2(x, rect.end.y - 2.0), STANDING + rng.randi() % 2, rng))
+			result.append(_plant(Vector2(x, rect.end.y - 2.0), _pick(STANDING, PER_SHEET - STANDING, sets, recent_hanging, rng), rng))
 	return result
 
 
@@ -67,11 +90,11 @@ func _draw() -> void:
 	for plant in plants:
 		if not view.has_point(plant.at):
 			continue
-		var hangs: bool = plant.kind >= STANDING
-		var sway := sin(_time * 1.3 + plant.phase) * (0.05 + mid * 0.05) * (1.0 if hangs else sway_amount)
+		var is_hanging := hangs(plant.kind)
+		var sway := sin(_time * 1.3 + plant.phase) * (0.05 + mid * 0.05) * (1.0 if is_hanging else sway_amount)
 		var side := -1.0 if plant.flip else 1.0
 		# Lean from the root, so the base stays planted.
 		draw_set_transform_matrix(Transform2D(Vector2(side, 0) * SCALE, Vector2(sway, 1.0) * SCALE, plant.at))
-		draw_texture_rect_region(sheet, Rect2(-CELL * 0.5, 0.0 if hangs else -CELL, CELL, CELL),
-				Rect2(plant.kind * CELL, 0, CELL, CELL), Color(shine, shine, shine))
+		draw_texture_rect_region(sheets[plant.kind / PER_SHEET], Rect2(-CELL * 0.5, 0.0 if is_hanging else -CELL, CELL, CELL),
+				Rect2(plant.kind % PER_SHEET * CELL, 0, CELL, CELL), Color(shine, shine, shine))
 	draw_set_transform_matrix(Transform2D.IDENTITY)

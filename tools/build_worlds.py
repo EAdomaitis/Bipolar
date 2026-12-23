@@ -19,6 +19,14 @@ DECOR_HEIGHT = {
     "astral": (72, 72, 68, 68, 88, 64, 96, 88),
 }
 
+# The same for each world's second sheet.
+DECOR2_HEIGHT = {
+    "wilds": (52, 72, 60, 84, 64, 92, 88, 104),
+    "ember": (60, 80, 88, 44, 72, 72, 88, 96),
+    "frost": (72, 80, 88, 40, 84, 64, 88, 88),
+    "astral": (84, 76, 72, 72, 76, 48, 80, 100),
+}
+
 # The music crystals reuse one drawing in each world's own three colors.
 CRYSTALS = {
     "ember": ("ff7a2e", "ffb84d", "e8452c"),
@@ -64,17 +72,24 @@ def build(world):
     for name, piece in pieces.items():
         save(piece, world, name)
 
-    art = cut_out(source(world, "decor"))
+    decorate(cut_out(source(world, "decor")), DECOR_HEIGHT[world], world, "decor")
+    second = source(world, "decor").replace("v01", "v02")
+    if os.path.exists(second):
+        decorate(cut_out(second), DECOR2_HEIGHT[world], world, "decor2")
+
+    save(crystals(CRYSTALS[world]), world, "crystals")
+
+
+def decorate(art, heights, world, part):
+    """One row of eight cells: six standing on the bottom, then two hanging from the top."""
     sheet = Image.new("RGBA", (PLANT_CELL[0] * 8, PLANT_CELL[1]))
-    for i, tall in enumerate(DECOR_HEIGHT[world]):
+    for i, tall in enumerate(heights):
         left, top = (i % 4) * art.width // 4, (i // 4) * art.height // 2
         piece = tidy(art.crop((left, top, left + art.width // 4, top + art.height // 2)))
         piece = shrink(piece, min(tall / piece.height, PLANT_CELL[0] / piece.width))
         y = 0 if i >= 6 else PLANT_CELL[1] - piece.height
         sheet.alpha_composite(piece, (i * PLANT_CELL[0] + (PLANT_CELL[0] - piece.width) // 2, y))
-    save(sheet, world, "decor")
-
-    save(crystals(CRYSTALS[world]), world, "crystals")
+    save(sheet, world, part)
 
 
 def crystals(colors):
