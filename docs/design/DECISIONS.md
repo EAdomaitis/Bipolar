@@ -8,6 +8,11 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-22 | **Build the trailer's movement and abilities now**: Ice and Fire dashes, the working temperature bar, water, ice walls and moths. Replaces waiting for movement approval. | "It looked really good and flowed really well." | SpankyMcCracken | PRODUCTION_ROADMAP |
+| 2026-12-22 | Jumping or rebounding does not end a held Ice or Fire dash. Letting go does. Settles D4. | Skate, jump, absorb, skate only flows if the skate survives the jump. | Claude, to test | MOVEMENT_AND_COMBAT |
+| 2026-12-22 | If a dash has not cost anything yet, a rebound charges it first, then adds the target's energy. | Otherwise an ice moth caught mid-skate would freeze Kelvin without warning. | Claude, to test | MOVEMENT_AND_COMBAT |
+| 2026-12-22 | Water only holds Kelvin while he skates. Otherwise he goes back to the last checkpoint. So does dying, always in Flow State. | Quick retries, and one clear rule for water. | Claude, to test | MOVEMENT_AND_COMBAT |
+| 2026-12-22 | A moth is used up by a rebound and another arrives 4 seconds later. Touching one does no harm yet. | You can never get stuck without one. Harm belongs to combat. | Claude, to test | ENEMY_DESIGN |
 | 2026-12-22 | Kelvin's purple state is **Flow State**, not Balance. Say **state**, never form or mode. | It fits how he moves. Replaces the earlier "Balance" name. | SpankyMcCracken | GAME_DESIGN |
 | 2026-12-22 | The **looks of all four worlds are approved**. Frost Citadel swaps its tree and pine branch for giant ice. All worlds need more varied decorations. | The frost tree was too close to the Wilds. | SpankyMcCracken | ART_REQUESTS |
 | 2026-12-22 | Rebound target is **design E**. Other kinds can change its color or the shape inside. | A clear, simple base. | SpankyMcCracken | ART_REQUESTS |

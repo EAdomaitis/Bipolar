@@ -1,0 +1,303 @@
+{
+ "name": "Temperature Room",
+ "theme": "frost_citadel",
+ "spawn": [
+  80,
+  304
+ ],
+ "bounds": [
+  0,
+  -560,
+  6700,
+  416
+ ],
+ "solids": [
+  [
+   0,
+   -560,
+   16,
+   864
+  ],
+  [
+   0,
+   304,
+   480,
+   112
+  ],
+  [
+   1240,
+   304,
+   1160,
+   112
+  ],
+  [
+   1720,
+   -560,
+   320,
+   764
+  ],
+  [
+   4300,
+   304,
+   880,
+   112
+  ],
+  [
+   6290,
+   -100,
+   410,
+   516
+  ],
+  [
+   6684,
+   -560,
+   16,
+   460
+  ]
+ ],
+ "platforms": [],
+ "checkpoints": [
+  [
+   1300,
+   304
+  ],
+  [
+   2110,
+   304
+  ],
+  [
+   4400,
+   304
+  ],
+  [
+   6400,
+   -100
+  ]
+ ],
+ "water": [
+  [
+   480,
+   304,
+   760,
+   112
+  ],
+  [
+   2400,
+   304,
+   1900,
+   112
+  ]
+ ],
+ "ice_walls": [
+  [
+   1770,
+   304
+  ],
+  [
+   1880,
+   304
+  ],
+  [
+   1990,
+   304
+  ]
+ ],
+ "targets": [
+  {
+   "type": "float",
+   "at": [
+    570,
+    222
+   ],
+   "element": "ice",
+   "look": "moth"
+  },
+  {
+   "type": "float",
+   "at": [
+    1500,
+    222
+   ],
+   "element": "fire",
+   "look": "moth"
+  },
+  {
+   "type": "float",
+   "at": [
+    2490,
+    222
+   ],
+   "element": "ice",
+   "look": "moth"
+  },
+  {
+   "type": "float",
+   "at": [
+    3080,
+    222
+   ],
+   "element": "ice",
+   "look": "moth"
+  },
+  {
+   "type": "float",
+   "at": [
+    3920,
+    222
+   ],
+   "element": "ice",
+   "look": "moth"
+  },
+  {
+   "type": "float",
+   "at": [
+    5230,
+    215
+   ],
+   "element": "fire",
+   "look": "moth"
+  },
+  {
+   "type": "float",
+   "at": [
+    5350,
+    140
+   ],
+   "element": "ice",
+   "look": "moth"
+  },
+  {
+   "type": "float",
+   "at": [
+    5470,
+    65
+   ],
+   "element": "fire",
+   "look": "moth"
+  },
+  {
+   "type": "float",
+   "at": [
+    5620,
+    60
+   ],
+   "element": "ice",
+   "look": "moth"
+  },
+  {
+   "type": "float",
+   "at": [
+    5745,
+    -10
+   ],
+   "element": "fire",
+   "look": "moth"
+  },
+  {
+   "type": "float",
+   "at": [
+    5870,
+    -85
+   ],
+   "element": "ice",
+   "look": "moth"
+  },
+  {
+   "type": "float",
+   "at": [
+    6020,
+    -85
+   ],
+   "element": "fire",
+   "look": "moth"
+  },
+  {
+   "type": "float",
+   "at": [
+    6150,
+    -150
+   ],
+   "element": "ice",
+   "look": "moth"
+  }
+ ],
+ "crystals": [
+  [
+   60,
+   304,
+   30
+  ],
+  [
+   1330,
+   304,
+   28
+  ],
+  [
+   2080,
+   304,
+   28
+  ],
+  [
+   4340,
+   304,
+   30
+  ],
+  [
+   4900,
+   304,
+   34
+  ],
+  [
+   6360,
+   -100,
+   26
+  ],
+  [
+   6600,
+   -100,
+   44
+  ]
+ ],
+ "signs": [
+  [
+   170,
+   216,
+   "ICE MOTHS COOL YOU DOWN\nFIRE MOTHS HEAT YOU UP"
+  ],
+  [
+   390,
+   216,
+   "REBOUND OFF THE MOTH   K OR E\nTHEN HOLD SHIFT TO SKATE ON WATER"
+  ],
+  [
+   1370,
+   216,
+   "FIRE NEXT"
+  ],
+  [
+   1640,
+   216,
+   "HOLD SHIFT TO BURN THROUGH"
+  ],
+  [
+   2230,
+   216,
+   "HOLDING HEATS YOU UP\nCATCH MOTHS TO STAY COLD"
+  ],
+  [
+   4470,
+   216,
+   "TOO HOT OR TOO COLD\nAND YOU'RE DEAD"
+  ],
+  [
+   5080,
+   216,
+   "MIX ICE AND FIRE TO SURVIVE"
+  ],
+  [
+   6500,
+   -170,
+   "YOU MADE IT"
+  ]
+ ]
+}

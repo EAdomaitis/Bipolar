@@ -10,6 +10,7 @@ const SCALE := 0.5
 const IDLE_FPS := 4.0
 const CHANGE_TIME := 0.34
 const FLIP_TIME := 0.46
+const ICE_BLOCK := preload("res://art/sprites/ice_wall.png")
 const RUN := preload("res://art/sprites/kelvin_run.png")
 const IDLE := preload("res://art/sprites/kelvin_idle.png")
 const REBOUND := preload("res://art/sprites/kelvin_rebound.png")
@@ -30,6 +31,9 @@ var state := KelvinState.FLOW
 var effect: StateEffect
 var _old_state := KelvinState.FLOW
 var _change := 1.0
+## Set by the room when he dies: gone in a burst, or stuck in a block of ice.
+var is_gone := false
+var is_frozen := false
 ## A somersault after an upward rebound: waits for the top, then runs from 0 to 1.
 var _flip_ready := false
 var _flip := 1.0
@@ -49,6 +53,9 @@ func setup(target: Player) -> void:
 	player.dashed.connect(stop)
 	player.wall_jumped.connect(stop)
 	player.respawned.connect(stop)
+	player.respawned.connect(func() -> void:
+		is_gone = false
+		is_frozen = false)
 
 
 ## Changes his look: the new colors sweep up from his boots to his hair.
@@ -60,6 +67,24 @@ func change_state(new_state: StringName) -> void:
 	_change = 0.0
 	trail_color = KelvinState.COLORS[state]
 	effect.burst(state)
+
+
+## Too hot, and he bursts. Too cold, and he is stuck in ice.
+func die(step: int) -> void:
+	is_gone = step >= KelvinState.OVERHEATED
+	is_frozen = not is_gone
+	effect.burst(state, 3.2 if is_gone else 1.8)
+	if is_gone:
+		effect.state = KelvinState.FLOW # No more flames once he is gone.
+
+
+func _draw() -> void:
+	if is_gone:
+		return
+	super()
+	if is_frozen:
+		draw_set_transform(Vector2.ZERO)
+		draw_texture_rect(ICE_BLOCK, Rect2(player.global_position - Vector2(18, 50), Vector2(36, 54)), false, Color(1, 1, 1, 0.8))
 
 
 func is_flipping() -> bool:

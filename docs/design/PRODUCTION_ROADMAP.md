@@ -21,6 +21,8 @@ launch feels right before temperature is involved.
 ### M3. Temperature
 The five-step meter, both death states, Ice and Fire dashes, pickups, and rebounds that
 absorb an element.
+**Started early** on 2026-12-22 at SpankyMcCracken's request. Built: the bar, both deaths, both dashes, water,
+ice walls and moths, in room 3. Still to do: pickups.
 **Done when:** players understand why their temperature changed, and why they died.
 
 ### M4. Combat

@@ -10,6 +10,8 @@ const STEPS := [84.0, 203.0, 320.0, 438.0, 560.0]
 const LINE_Y := 107.0
 
 var step := 3
+## How far a held dash is toward its next step, from -1 to 1. The marker creeps to show it coming.
+var lean := 0.0
 var _shown := 3.0
 var _bump := 0.0
 var _time := 0.0
@@ -23,7 +25,7 @@ func set_step(value: int) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	_shown = lerpf(_shown, step, 1.0 - exp(-16.0 * delta))
+	_shown = lerpf(_shown, clampf(step + lean * 0.6, 1.0, 5.0), 1.0 - exp(-16.0 * delta))
 	_bump = move_toward(_bump, 0.0, delta * 2.6)
 	queue_redraw()
 

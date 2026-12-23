@@ -17,6 +17,7 @@ const WORLDS := {
 		"center_tint": Color(0.44, 0.42, 0.62), "hang_tint": Color(0.52, 0.52, 0.72), "sway": 1.0,
 		"edge": Color("9a5cff"), "platform": Color("4fd8f0"), "motes": [Color("9a5cff"), Color("4fd8f0"), Color("ff6fd8")],
 		"lights": [Color("2f8f8a"), Color("3f9fb0"), Color("a86bff"), Color("4fd8f0"), Color("b07cff"), Color("6fe6f5"), Color("9a5cff"), Color("e89cf0")],
+		"lights2": [Color("c9a0ff"), Color("4fd8d8"), Color("6a5a9a"), Color("c08aff"), Color("6fc8ff"), Color("d8a8f0"), Color("5fe0ff"), Color("b98aff")],
 		"below": Color("0c1626"),
 	},
 	"ember_sanctum": {
@@ -26,6 +27,7 @@ const WORLDS := {
 		"center_tint": Color(0.62, 0.54, 0.60), "hang_tint": Color(0.62, 0.55, 0.60), "sway": 0.0,
 		"edge": Color("ff8a3c"), "platform": Color("ffc266"), "motes": [Color("ff7a2e"), Color("ffb84d"), Color("e8452c")],
 		"lights": [Color("ff7a2e"), Color("ff7a2e"), Color("ff8a3c"), Color("ff8a3c"), Color("5a2418"), Color("c24a20"), Color("7a2020"), Color("ff9a45")],
+		"lights2": [Color("ff7a2e"), Color("ff7a2e"), Color("a85a28"), Color("5a3030"), Color("a03028"), Color("a86a30"), Color("ffa040"), Color("7a3a28")],
 		"crystals": [Color("ff7a2e"), Color("ffb84d"), Color("e8452c")], "below": Color("1c1218"), "center_gap": 2.0,
 	},
 	"frost_citadel": {
@@ -35,6 +37,7 @@ const WORLDS := {
 		"center_tint": Color(0.50, 0.52, 0.68), "hang_tint": Color(0.46, 0.50, 0.68), "sway": 0.0,
 		"edge": Color("8fd8ff"), "platform": Color("ffb3d4"), "motes": [Color("dff4ff"), Color("8ff0ff"), Color("ffb3d4")],
 		"lights": [Color("ff9ecb"), Color("ff9ecb"), Color("6fd8ff"), Color("6fd8ff"), Color("4a7fc0"), Color("ffb3d4"), Color("6fb8e8"), Color("5a90d0")],
+		"lights2": [Color("8fc8ff"), Color("8fc8ff"), Color("7fd0ff"), Color("6a90d0"), Color("6fb8e8"), Color("8fb8e8"), Color("ffb3d4"), Color("ffb3d4")],
 		"crystals": [Color("5aa8ff"), Color("8ff0ff"), Color("ff9ecb")], "below": Color("0a1430"), "reach_base": -146.0, "reach_x": 182.0,
 	},
 	"astral_ruins": {
@@ -44,6 +47,7 @@ const WORLDS := {
 		"center_tint": Color(0.50, 0.44, 0.54), "hang_tint": Color(0.55, 0.48, 0.52), "sway": 0.0,
 		"edge": Color("ffd98a"), "platform": Color("ff9fb8"), "motes": [Color("ffe2a0"), Color("ff9fb8"), Color("fff4e0")],
 		"lights": [Color("ffcf7a"), Color("ffcf7a"), Color("ff8aa8"), Color("ff8aa8"), Color("6a4050"), Color("c08a90"), Color("ffe6c0"), Color("ffe0a0")],
+		"lights2": [Color("ffcf7a"), Color("c0a0ff"), Color("ffe6c0"), Color("ffcf7a"), Color("ff9ec8"), Color("ffcf7a"), Color("c0a0ff"), Color("ff9ec8")],
 		"crystals": [Color("ffcf5a"), Color("f08aa8"), Color("ffa88a")], "below": Color("1e0f22"), "center_gap": 1.5,
 		"reach_base": 34.0, "reach_x": 150.0, "stone_tint": Color(0.78, 0.74, 0.82),
 	},

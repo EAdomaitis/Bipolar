@@ -6,14 +6,9 @@ SpankyMcCracken decides, log it in DECISIONS.md and update the matching doc.
 
 ## Design rules
 
-### D4. Jumping during a held elemental dash is undefined
-The skate, jump, absorb, skate test depends on whether a jump ends the held dash,
-pauses its 2-second timer, or lets it continue.
-Needed before: ice and fire dashes.
-
 ### D6. Already listed as open in GAME_DESIGN
 Damage direction and knockback, environmental heat and cold, invulnerability time,
-pits and wrong-state water or lava, pickups near an extreme.
+lava, pickups near an extreme. Water and falling are settled for now: back to the last checkpoint.
 Needed before: hazards and enemies.
 
 ## Naming

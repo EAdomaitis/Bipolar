@@ -21,6 +21,9 @@ var crystals: Array[Dictionary] = []
 ## Rebound targets: floating, moving, or a shooter that fires them.
 var targets: Array[Dictionary] = []
 var checkpoints: Array[Vector2] = []
+## Kelvin can only cross water by skating. Ice walls stand on the point given, and only fire burns them.
+var water: Array[Rect2] = []
+var ice_walls: Array[Vector2] = []
 
 
 ## Returns null and reports an error when the file is missing or malformed.
@@ -64,6 +67,14 @@ static func from_dict(data: Dictionary) -> LevelData:
 		var n := _numbers(item, 2)
 		if not n.is_empty():
 			level.checkpoints.append(Vector2(n[0], n[1]))
+	for item: Variant in _items(data, "water"):
+		var n := _numbers(item, 4)
+		if not n.is_empty() and n[2] > 0.0 and n[3] > 0.0:
+			level.water.append(Rect2(n[0], n[1], n[2], n[3]))
+	for item: Variant in _items(data, "ice_walls"):
+		var n := _numbers(item, 2)
+		if not n.is_empty():
+			level.ice_walls.append(Vector2(n[0], n[1]))
 	for item: Variant in _items(data, "targets"):
 		var target := _target(item)
 		if not target.is_empty():
@@ -83,6 +94,9 @@ static func _target(item: Variant) -> Dictionary:
 	if at.is_empty():
 		return {}
 	var target := {"type": "float", "at": Vector2(at[0], at[1])}
+	var element := str(item.get("element", ""))
+	target.element = StringName(element) if StringName(element) in KelvinState.ALL else KelvinState.FLOW
+	target.is_moth = str(item.get("look", "")) == "moth"
 	if item.get("type") == "shooter":
 		var velocity := _numbers(item.get("velocity"), 2)
 		var every := _numbers([item.get("every")], 1)

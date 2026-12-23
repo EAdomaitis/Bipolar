@@ -1,7 +1,7 @@
 class_name KelvinState
 extends RefCounted
 ## Names, colors and places on the temperature bar for Kelvin's states.
-## Looks only for now: no state changes how he moves until movement is approved.
+## The rules for moving between them are in temperature.gd.
 
 const FLOW := &"flow"
 const ICE := &"ice"

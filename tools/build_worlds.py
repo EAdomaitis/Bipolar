@@ -78,12 +78,23 @@ def build(world):
     save(crystals(CRYSTALS[world]), world, "crystals")
 
 
+def gap(row, column):
+    """The emptiest line near a cell's edge, so an item that pokes over it is not cut."""
+    edge = column * row.width // 4
+    if column in (0, 4):
+        return edge
+    alpha = row.getchannel("A")
+    near = sorted(range(edge - 40, edge + 41), key=lambda x: abs(x - edge))
+    return min(near, key=lambda x: sum(alpha.crop((x, 0, x + 1, row.height)).histogram()[128:]))
+
+
 def decorate(art, heights, world, part):
     """One row of eight cells: six standing on the bottom, then two hanging from the top."""
     sheet = Image.new("RGBA", (PLANT_CELL[0] * 8, PLANT_CELL[1]))
     for i, tall in enumerate(heights):
-        left, top = (i % 4) * art.width // 4, (i // 4) * art.height // 2
-        piece = tidy(art.crop((left, top, left + art.width // 4, top + art.height // 2)))
+        top = i // 4 * art.height // 2
+        row = art.crop((0, top, art.width, top + art.height // 2))
+        piece = tidy(row.crop((gap(row, i % 4), 0, gap(row, i % 4 + 1), row.height)))
         piece = shrink(piece, min(tall / piece.height, PLANT_CELL[0] / piece.width))
         y = 0 if i >= 6 else PLANT_CELL[1] - piece.height
         sheet.alpha_composite(piece, (i * PLANT_CELL[0] + (PLANT_CELL[0] - piece.width) // 2, y))

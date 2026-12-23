@@ -1,6 +1,6 @@
 extends SceneTree
 ## Checks Kelvin's Ice, Fire and Flow State looks, the temperature bar and the rebound somersault.
-## Looks only: changing state must never change how he moves.
+## Changing state must never change how he runs. Dashes are in test_temperature.gd.
 ## Run: Godot --headless --fixed-fps 60 --path . --audio-driver Dummy -s tests/test_states.gd
 
 var _checks := 0

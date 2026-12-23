@@ -9,7 +9,7 @@ const STREAM_PER_SECOND := 55.0
 const BURST := 34
 const LINKED_DISTANCE := 7.0
 
-## Color of the absorbed energy. Elements can set their own color later.
+## Color of the absorbed energy, taken from the target.
 var color := Color("ffc861")
 var flash := 0.0
 var sparks: Array[Dictionary] = []
@@ -27,6 +27,9 @@ func setup(player: Player, art: Node2D) -> void:
 	additive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	material = additive
 	player.rebounded.connect(_on_rebounded)
+	player.rebound_started.connect(func() -> void:
+		var element := player.rebound_target.element
+		color = Color("ffc861") if element == KelvinState.FLOW else KelvinState.COLORS[element])
 
 
 func _on_rebounded(_direction: Vector2) -> void:

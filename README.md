@@ -17,12 +17,12 @@ power and his way through each puzzle: too cold or too hot, and he's gone.
 |---|---|
 | A / D or arrows | Move |
 | W, Up or Space | Jump, or wall jump |
-| Shift | Tap to dash, hold to sprint |
+| Shift | Tap to dash, hold to sprint. In Ice State, hold to skate over water. In Fire State, burn through ice walls |
 | Down + jump | Drop through thin platforms |
-| K or E | Rebound (prototype): hold near a gold target to aim with the movement keys, release to launch |
-| 1 / 2 | Movement room / rebound room |
+| K or E | Rebound: hold near a target or moth to aim with the movement keys, release to launch |
+| 1 / 2 / 3 | Movement room / rebound room / temperature room |
 | T | Change world: same room, different look |
-| C | Preview Kelvin in Ice, Fire and Flow State with the temperature bar (looks only for now) |
+| C | Practice: put Kelvin in Ice, Fire or Flow State |
 | R | Restart |
 | M | Music on or off |
 | Tab | Show or hide the movement and glow sliders |

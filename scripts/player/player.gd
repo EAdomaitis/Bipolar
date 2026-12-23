@@ -1,6 +1,6 @@
 class_name Player
 extends CharacterBody2D
-## Kelvin's Flow State movement. The origin is at his feet.
+## Kelvin's movement in every state. The origin is at his feet.
 ## This script never draws: visuals read its state, so art cannot change the physics.
 
 signal jumped
@@ -13,12 +13,15 @@ signal rebounded(direction: Vector2)
 
 const SOLID_LAYER := 1
 const ONE_WAY_LAYER := 2
+## Water only holds Kelvin up while he is skating.
+const WATER_LAYER := 4
 const DROP_THROUGH_TIME := 0.18
 const EARLY_SWITCH_TIME := 0.1
 const AIM_MEMORY := 0.25
 
 var tuning := MovementTuning.new()
 var controls := PlayerControls.new()
+var temperature := Temperature.new()
 
 var facing := 1
 var wall_side := 0
@@ -26,6 +29,8 @@ var is_dashing := false
 var is_sprinting := false
 var is_wall_sliding := false
 var is_aiming_rebound := false
+## Dead or in the water: he stops until the room sends him back.
+var is_out := false
 
 ## Set by the room. Without one, there is simply nothing to rebound off.
 var rebound_field: ReboundField
@@ -61,12 +66,19 @@ var _drop_left := 0.0
 var _air_dash_ready := true
 var _can_cut_jump := false
 var _sprint_ready := false
+var _skate_left := 0.0
 var _air_time := 0.0
 var _peak_y := 0.0
 
 
+func _init() -> void:
+	temperature.died.connect(func(_step: int) -> void: stop())
+
+
 func _physics_process(delta: float) -> void:
 	controls.poll()
+	if is_out:
+		return
 	if is_aiming_rebound:
 		_aim_rebound(delta)
 		return
@@ -74,6 +86,9 @@ func _physics_process(delta: float) -> void:
 	if _try_rebound():
 		return
 	_try_dash()
+	_use_element(delta)
+	if is_out:
+		return
 	_try_jump()
 	if is_dashing:
 		_move_dashing(delta)
@@ -84,7 +99,41 @@ func _physics_process(delta: float) -> void:
 	_track_landing(delta)
 
 
+## Takes Kelvin out of play until he respawns.
+func stop() -> void:
+	is_out = true
+	velocity = Vector2.ZERO
+	is_dashing = false
+	is_sprinting = false
+	is_wall_sliding = false
+
+
+func is_skating() -> bool:
+	return temperature.element == KelvinState.ICE or _skate_left > 0.0
+
+
+func is_burning() -> bool:
+	return temperature.element == KelvinState.FIRE
+
+
+## Pays for an Ice or Fire dash while it lasts. Jumping or rebounding does not end it: letting go does.
+func _use_element(delta: float) -> void:
+	_skate_left -= delta
+	if temperature.is_acting():
+		if temperature.element == KelvinState.ICE:
+			_skate_left = tuning.skate_grace
+		if controls.dash_held:
+			temperature.hold(delta, tuning.element_time)
+		elif not is_dashing:
+			temperature.finish()
+	set_collision_mask_value(WATER_LAYER, is_skating())
+
+
 func respawn(at: Vector2) -> void:
+	is_out = false
+	_skate_left = 0.0
+	set_collision_mask_value(WATER_LAYER, false)
+	temperature.set_step(Temperature.START)
 	global_position = at
 	velocity = Vector2.ZERO
 	facing = 1
@@ -191,9 +240,11 @@ func _aim_rebound(delta: float) -> void:
 	_air_dash_ready = true
 	_dash_cooldown_left = 0.0
 	is_sprinting = false
+	var energy := rebound_target.element
 	rebound_field.launch_from(rebound_target, rebound_direction)
 	rebound_target = null
 	rebounded.emit(rebound_direction)
+	temperature.absorb(energy)
 
 
 ## The first moment of a launch flies straight, ignoring gravity and steering.
@@ -284,6 +335,7 @@ func _try_dash() -> void:
 	_glide_left = 0.0
 	_from_rebound = false
 	_sprint_ready = true
+	temperature.begin()
 	dashed.emit(facing)
 
 
@@ -367,7 +419,7 @@ func _move_dashing(delta: float) -> void:
 		_end_dash()
 		var exit_speed := tuning.dash_speed
 		if is_on_floor():
-			exit_speed = minf(exit_speed, tuning.sprint_speed if controls.dash_held else tuning.run_speed)
+			exit_speed = minf(exit_speed, _held_speed() if controls.dash_held else tuning.run_speed)
 		velocity.x = facing * exit_speed
 
 
@@ -394,6 +446,16 @@ func _move_normally(delta: float) -> void:
 		velocity.y = minf(velocity.y + gravity * delta * 0.5, tuning.max_fall_speed)
 
 
+## Speed while dash stays held: a sprint in Flow State, skating in Ice, a blaze in Fire.
+func _held_speed() -> float:
+	match temperature.element:
+		KelvinState.ICE:
+			return tuning.skate_speed
+		KelvinState.FIRE:
+			return tuning.fire_speed
+	return tuning.sprint_speed
+
+
 func _update_sprint() -> void:
 	if not controls.dash_held:
 		_sprint_ready = false
@@ -415,7 +477,7 @@ func _steer(delta: float) -> void:
 	if move != 0.0:
 		facing = int(move)
 
-	var top_speed := tuning.sprint_speed if is_sprinting else tuning.run_speed
+	var top_speed := _held_speed() if is_sprinting else tuning.run_speed
 	var target := move * top_speed
 	var rate: float
 	if move == 0.0:

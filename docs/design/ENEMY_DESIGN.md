@@ -1,8 +1,8 @@
 # Enemy design ideas
 Updated: 2026-12-22
 
-**Status: design only.** Nothing here gets built until SpankyMcCracken approves the movement.
-Fire and ice versions wait for that too. The table holds Claude's ideas; the sections marked
+**Status: design only.** The one exception is the Luminous Wilds moth, which can be
+rebounded off in room 3 in ice and fire versions but does no harm yet. The table holds Claude's ideas; the sections marked
 decided come from SpankyMcCracken.
 
 **Drone** means a small hovering robot made of ancient stone and metal, with a glowing core.

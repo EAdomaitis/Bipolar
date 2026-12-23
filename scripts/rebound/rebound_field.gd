@@ -1,7 +1,7 @@
 class_name ReboundField
 extends Node2D
 ## Everything Kelvin can rebound off: floating, moving and fired targets.
-## Slows itself down while the player is aiming. Prototype targets are all neutral.
+## Slows itself down while the player is aiming. Ice and fire ones also shift his temperature.
 
 class Target:
 	var position := Vector2.ZERO
@@ -16,11 +16,24 @@ class Target:
 	var clock := 0.0
 	var pop := 0.0
 	var spin := 0.0
+	var element := KelvinState.FLOW
+	## A moth is used up by a rebound, and another flies in later.
+	var is_moth := false
 
 const AIM_SPEED := 0.08
 const REUSE_DELAY := 0.35
+const MOTH_RETURN := 4.0
 const SHOT_LIFE := 9.0
-const ART := preload("res://art/sprites/rebound_target.png")
+const ORBS := {
+	KelvinState.FLOW: preload("res://art/sprites/rebound_target.png"),
+	KelvinState.ICE: preload("res://art/sprites/rebound_target_ice.png"),
+	KelvinState.FIRE: preload("res://art/sprites/rebound_target_fire.png"),
+}
+const MOTHS := {
+	KelvinState.FLOW: preload("res://art/sprites/moth.png"),
+	KelvinState.ICE: preload("res://art/sprites/moth_ice.png"),
+	KelvinState.FIRE: preload("res://art/sprites/moth_fire.png"),
+}
 const ART_SIZE := 28.0
 const GOLD := Color("ffd27a")
 const HOT := Color("fff3d6")
@@ -37,14 +50,28 @@ func build(level: LevelData, target_player: Player) -> void:
 	_shooters.clear()
 	for data in level.targets:
 		if data.type == "shooter":
-			_shooters.append({"at": data.at, "velocity": data.velocity, "every": data.every, "wait": 0.2})
+			_shooters.append({"at": data.at, "velocity": data.velocity, "every": data.every, "wait": 0.2, "element": data.element, "is_moth": data.is_moth})
 			continue
 		var target := Target.new()
 		target.position = data.at
 		target.home = data.at
 		target.goal = data.get("to", data.at)
 		target.travel_time = data.get("time", 0.0)
+		target.element = data.element
+		target.is_moth = data.is_moth
 		targets.append(target)
+	if not player.respawned.is_connected(_refill):
+		player.respawned.connect(_refill)
+
+
+## Every used moth is back when Kelvin starts again.
+func _refill() -> void:
+	for target in targets:
+		target.rest = 0.0
+
+
+static func color_of(element: StringName) -> Color:
+	return GOLD if element == KelvinState.FLOW else KelvinState.COLORS[element]
 
 
 ## Closest usable target within `reach` that isn't behind a solid wall.
@@ -64,7 +91,7 @@ func nearest(from: Vector2, reach: float) -> Target:
 
 ## Kelvin goes one way; a fired target is thrown the other way.
 func launch_from(target: Target, direction: Vector2) -> void:
-	target.rest = REUSE_DELAY
+	target.rest = MOTH_RETURN if target.is_moth else REUSE_DELAY
 	target.pop = 1.0
 	if target.is_shot:
 		target.velocity = -direction * 320.0
@@ -82,6 +109,8 @@ func _physics_process(delta: float) -> void:
 			shot.position = shooter.at
 			shot.velocity = shooter.velocity
 			shot.is_shot = true
+			shot.element = shooter.element
+			shot.is_moth = shooter.is_moth
 			shot.life = SHOT_LIFE
 			targets.append(shot)
 	for target in targets:
@@ -113,15 +142,18 @@ func _draw() -> void:
 	for target in targets:
 		var ready := target.rest <= 0.0
 		var is_active := target == active
-		var color := HOT if is_active else GOLD
+		var color := HOT if is_active else color_of(target.element)
 		var fade := 1.0 if ready else 0.35
 		var bob := Vector2.ZERO if target.is_shot else Vector2(0, sin(now * 2.2 + target.home.x) * 1.5)
 		var at := target.position + bob
+		if target.is_moth:
+			_draw_moth(target, at, is_active, now)
+			continue
 		draw_circle(at, 20.0, Color(color, 0.10 * fade))
 		target.spin += get_process_delta_time() * (6.0 if is_active else 1.2)
 		var size := ART_SIZE * (1.0 + target.pop * 0.35 + (0.12 if is_active else 0.0)) * _energy_left(target)
 		draw_set_transform(at, target.spin)
-		draw_texture_rect(ART, Rect2(-size * 0.5, -size * 0.5, size, size), false, Color(1, 1, 1, fade))
+		draw_texture_rect(ORBS[target.element], Rect2(-size * 0.5, -size * 0.5, size, size), false, Color(1, 1, 1, fade))
 		draw_set_transform(Vector2.ZERO)
 		if target.pop > 0.0:
 			draw_arc(at, 12.0 + (1.0 - target.pop) * 30.0, 0, TAU, 32, Color(HOT, target.pop * 0.8), 2.0)
@@ -129,6 +161,27 @@ func _draw() -> void:
 		draw_arc(active.position, 18.0, 0, TAU, 32, Color(HOT, 0.8), 1.0)
 	if player.is_aiming_rebound:
 		_draw_aim()
+
+
+## Fades out when used and fades back in just before it returns.
+func _draw_moth(target: Target, at: Vector2, is_active: bool, now: float) -> void:
+	var gone := MOTH_RETURN - target.rest
+	var fade := 1.0
+	if target.rest > 0.0:
+		fade = maxf(1.0 - gone * 5.0, 1.0 - target.rest / 0.5)
+	if fade <= 0.0:
+		return
+	var color := color_of(target.element)
+	draw_circle(at, 24.0, Color(color, 0.12 * fade))
+	draw_circle(at, 17.0, Color(color, 0.14 * fade))
+	var art: Texture2D = MOTHS[target.element]
+	var size := art.get_size() * 0.5
+	# The wings are the tall part, so squeezing the height reads as a wingbeat.
+	var flap := 0.80 + 0.26 * sin(now * 26.0 + target.home.x)
+	var grow := (1.12 if is_active else 1.0) * (1.0 + target.pop * 0.6)
+	draw_set_transform(at, 0.0, Vector2(1.0, flap) * grow)
+	draw_texture_rect(art, Rect2(-size * 0.5, size), false, Color(1, 1, 1, fade))
+	draw_set_transform(Vector2.ZERO)
 
 
 ## Size of a target from 0 to 1: it drains while Kelvin aims, vanishes on launch, then regrows.

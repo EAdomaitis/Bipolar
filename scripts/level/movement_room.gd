@@ -1,11 +1,13 @@
 class_name MovementRoom
 extends Node2D
-## The M1 test room: loads a level file, places Kelvin and connects camera and panel.
+## A test room: loads a level file, places Kelvin and connects camera and panel.
 
 @export_file("*.json") var level_path := "res://data/levels/movement_room.json"
 @export var load_saved_settings := true
 
 const FALL_MARGIN := 60.0
+const DEATH_TIME := 0.9
+const SPLASH_TIME := 0.35
 
 ## The world picked with T, kept while changing rooms. NO_PICK uses the level's own.
 const NO_PICK := "-"
@@ -17,6 +19,8 @@ var level: LevelData
 var _respawn_at := Vector2.ZERO
 var scenery: SceneryBackdrop
 var meter: TemperatureMeter
+var thermal: ThermalField
+var _out_left := 0.0
 
 @onready var player: Player = $Player
 @onready var lab: MovementLab = $MovementLab
@@ -37,6 +41,15 @@ func _ready() -> void:
 	$ReboundField.build(level, player)
 	$KelvinArt.setup(player)
 	$AbsorbEffect.setup(player, $KelvinArt)
+	thermal = ThermalField.new()
+	thermal.build(level, player)
+	add_child(thermal)
+	move_child(thermal, $KelvinArt.get_index())
+	thermal.fell_in.connect(func() -> void: _take_out(SPLASH_TIME))
+	player.temperature.changed.connect(_on_temperature_changed)
+	player.temperature.died.connect(_on_died)
+	if not level.water.is_empty() or not level.ice_walls.is_empty() or level.targets.any(func(t: Dictionary) -> bool: return t.element != KelvinState.FLOW):
+		_show_meter()
 	$PathPreview.setup(player)
 	if load_saved_settings:
 		music.settings.load_saved()
@@ -54,6 +67,7 @@ func _ready() -> void:
 	if _carried.get("room", "") == level_path:
 		player.respawn(_carried.at)
 		player.velocity = _carried.velocity
+		player.temperature.set_step(_carried.step)
 		_camera.global_position = _camera_target()
 		music.seek(_carried.song)
 	_carried = {}
@@ -72,6 +86,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_tree().change_scene_to_file("res://scenes/movement_room.tscn")
 	elif event.is_action_pressed("room_2"):
 		get_tree().change_scene_to_file("res://scenes/rebound_room.tscn")
+	elif event.is_action_pressed("room_3"):
+		get_tree().change_scene_to_file("res://scenes/temperature_room.tscn")
 	elif event.is_action_pressed("toggle_lab"):
 		lab.toggle()
 		$PathPreview.show_prediction = lab.is_open()
@@ -82,21 +98,28 @@ func _unhandled_input(event: InputEvent) -> void:
 func next_world() -> void:
 	var worlds := LevelData.THEMES.filter(func(world: String) -> bool: return world == "" or SceneryTheme.has_art(world))
 	picked_world = worlds[(worlds.find(level.theme) + 1) % worlds.size()]
-	_carried = {"room": level_path, "at": player.global_position, "velocity": player.velocity, "song": music.position()}
+	_carried = {"room": level_path, "at": player.global_position, "velocity": player.velocity, "step": player.temperature.step if not player.temperature.is_dead() else Temperature.START, "song": music.position()}
 	get_tree().reload_current_scene()
 
 
-## Previews Kelvin's next look and shows the temperature bar. It does not change how he moves.
+## For practice: C puts Kelvin in the next state, powers included.
 func next_state() -> void:
-	if meter == null:
-		var layer := CanvasLayer.new()
-		meter = TemperatureMeter.new()
-		meter.position = Vector2(get_viewport_rect().size.x * 0.5, 4.0)
-		layer.add_child(meter)
-		add_child(layer)
-	var art: KelvinSprites = $KelvinArt
-	art.change_state(KelvinState.ALL[(KelvinState.ALL.find(art.state) + 1) % KelvinState.ALL.size()])
-	meter.set_step(KelvinState.step_of(art.state))
+	if player.is_out:
+		return
+	_show_meter()
+	var states := KelvinState.ALL
+	var next := states[(states.find(player.temperature.state()) + 1) % states.size()]
+	player.temperature.set_step(KelvinState.step_of(next))
+
+
+func _show_meter() -> void:
+	if meter != null:
+		return
+	var layer := CanvasLayer.new()
+	meter = TemperatureMeter.new()
+	meter.position = Vector2(get_viewport_rect().size.x * 0.5, 4.0)
+	layer.add_child(meter)
+	add_child(layer)
 
 
 func _on_files_dropped(files: PackedStringArray) -> void:
@@ -109,11 +132,34 @@ func restart() -> void:
 
 
 func _send_back() -> void:
+	_out_left = 0.0
 	player.respawn(_respawn_at)
 	_camera.global_position = _camera_target()
 
 
-func _physics_process(_delta: float) -> void:
+func _take_out(time: float) -> void:
+	player.stop()
+	_out_left = time
+
+
+func _on_died(step: int) -> void:
+	$KelvinArt.die(step)
+	thermal.shake = 1.0
+	_take_out(DEATH_TIME)
+
+
+func _on_temperature_changed(step: int, _cause: StringName) -> void:
+	$KelvinArt.change_state(KelvinState.at_step(step))
+	if meter != null:
+		meter.set_step(step)
+
+
+func _physics_process(delta: float) -> void:
+	if player.is_out:
+		_out_left -= delta
+		if _out_left <= 0.0:
+			_send_back()
+		return
 	if player.global_position.y > level.bounds.end.y + FALL_MARGIN:
 		_send_back()
 	elif player.is_on_floor():
@@ -124,6 +170,9 @@ func _physics_process(_delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if meter != null:
+		meter.lean = player.temperature.lean()
+	_camera.offset = Vector2(sin(thermal.shake * 71.0), cos(thermal.shake * 57.0)) * thermal.shake * 5.0
 	_camera.global_position = _camera.global_position.lerp(_camera_target(), 1.0 - exp(-7.0 * delta))
 	_backdrop.scroll = _camera.global_position
 	if scenery != null:

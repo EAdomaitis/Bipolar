@@ -36,6 +36,15 @@ State index 1..5. Initial state 3. Only indices 2, 3, 4 are playable.
 - Flow State's standard blast, dash and sprint do not shift temperature. Fire/ice attacks and dashes shift toward the opposite extreme; ordinary running/jumping do not.
 - Ice dash temporarily creates solid skating footing on water while active; decide grace duration or safe ledge at release. Keep water behavior accessible in tests.
 
+**Built so far (room 3), all adjustable in the "Ice and Fire" sliders:**
+- Dash in Ice or Fire State costs one step. Keep holding and it costs another every 2 seconds, and the bar's
+  marker creeps toward the next step so the change is never a surprise.
+- Jumping and rebounding do not end the held dash. Letting go does.
+- Skating holds Kelvin up on water, and for 0.12 s after letting go. Without skating he falls in.
+- Any Fire dash burns ice walls. Everything else is blocked by them.
+- A dash that has not cost anything yet is paid for before a rebound's energy is added.
+- Not built yet: pickups, attacks, lava, and enemies that hurt.
+
 ## Rebound (working name)
 Detect valid targets near Kelvin (enemy/projectile); telegraph target eligibility. On action, aim directional launch using movement inputs. On confirmation, apply launch velocity and one thermal unit in the target's element direction, consuming or redirecting the target based on target type. Give brief controllable momentum recovery and test air-dash refresh. Preserve clear risk: absorption at a near-death state can be dangerous. Diagonal aim is forgiving: direction keys can be pressed one after the other, and a key released just before launch still counts. Time-slow/aim window and projectiles' redirection rules are experiments, not final.
 **Which targets:** only certain enemies and projectiles work. They need one consistent visual cue, so players never have to guess.
