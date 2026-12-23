@@ -4,6 +4,11 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## astral_decor_v02.png (V5): KEEP
+- The telescope, moon and comet banner give the Astral Ruins their own story, and nothing looks like a target.
+- The Variety batch is complete: five images, all kept on the first try.
+- Stop here. Do not make more images until ART_REQUESTS.md lists a new request as READY.
+
 ## frost_decor_v02.png (V4): KEEP
 - The ice fox is the best single piece of the whole batch, and there is not a plant in sight.
 - For V5: background is flat green #00FF00, with no green in the art. Ivory marble, thin gold details, dusky
