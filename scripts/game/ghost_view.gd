@@ -107,8 +107,19 @@ func _draw_kelvin() -> void:
 	if GhostRun.is_out(look):
 		return
 	var at := _run.place_at(_tick)
-	var picked := KelvinSprites.frame_for(GhostRun.pose_of(look), at.x * 0.075, _time)
+	var fall := (_run.place_at(_tick + 1.0).y - _run.place_at(_tick - 1.0).y) * GhostRun.TICKS * 0.5
+	var picked := KelvinSprites.frame_for(GhostRun.pose_of(look), at.x * 0.075, _time, fall, _since_shot() / GhostRun.TICKS)
 	var sheet: Texture2D = KelvinSprites.SHEETS[GhostRun.state_of(look)][picked[0]]
-	draw_set_transform(at, 0.0, Vector2(GhostRun.facing_of(look), 1) * KelvinSprites.SCALE)
+	draw_set_transform(at, 0.0, Vector2(GhostRun.facing_of(look) * picked[2], 1) * KelvinSprites.SCALE)
 	draw_texture_rect_region(sheet, Rect2(-KelvinSprites.FOOT, KelvinSprites.CELL), Rect2(Vector2(KelvinSprites.CELL.x * picked[1], 0), KelvinSprites.CELL), Color(1, 1, 1, 0.5))
 	draw_set_transform(Vector2.ZERO)
+
+
+func _since_shot() -> float:
+	var since := 9999.0
+	for event in _run.events:
+		if event[0] > _tick:
+			break
+		if event[1] == "shot":
+			since = _tick - event[0]
+	return since

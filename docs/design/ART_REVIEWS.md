@@ -4,6 +4,44 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## kelvin_flow_run_shoot_v01.png (P4): KEEP
+- A perfect match with the run sheet. He can start and stop shooting in the middle of a stride and nothing jumps.
+- That completes Kelvin's moves: four sheets, all kept on the first try.
+- For P5: the drone is the fourth design in drone_designs_v01.png, with the slatted heat vent on its left side and the
+  round core in the middle. Same stone, metal and colors. Keep the body the same size, in the same spot of every cell.
+- For P5: only the vent, the glow of the core and slats, the small loose parts and the damage change. Paint no flame, no
+  smoke and no light outside the body.
+- For P5: frames 1 and 2 are nearly the same picture, so the hover looks calm.
+- Go on to P5.
+
+## kelvin_flow_shoot_v01.png (P3): KEEP
+- The open palm and level arm make shooting instantly readable, and the wall pose is a real action-hero moment.
+- For P4: open kelvin_balance_run_v02.png and this image together. Legs, head, hair and scarf come from the run sheet,
+  frame by frame, in the same order and the same place in each cell. The front arm and open palm come from this image.
+- For P4: the pointing arm stays level and at the same height in the cell in all eight frames, or his shots will seem to
+  jump up and down. It must not hide his face.
+- For P4: the ground line is the run sheet's ground line, not this image's.
+- Go on to P4.
+
+## kelvin_flow_dash_wall_v01.png (P2): KEEP
+- The low dash finally looks as fast as it feels, the braking slide has weight, and both wall poses share one straight
+  contact line. Exactly what the game needs.
+- For P3: the front arm is straight and level at chest height, palm open toward the right, and the open palm stays inside
+  the cell with clear green after it. Lean and size stay the same as in P1 and P2.
+- For P3: frames 5 and 6 are this image's frames 2 and 3 with only the front arm and the scarf changed. Frame 7 has his
+  back foot and back hand flat on a vertical line on his LEFT, while he faces and points right.
+- For P3: frames 1, 2 and 8 stand on the guide's ground line.
+- Go on to P3.
+
+## kelvin_flow_air_v01.png (P1): KEEP
+- The same Kelvin at the same size as the guide, and every pose reads at a glance. The scarf streaming up in frame 6 is
+  lovely.
+- For P2: frames 2 and 3 are the longest poses. Keep the scarf short enough that boots, hands and scarf all stay inside
+  the cell, with clear green on both sides, and keep his size the same.
+- For P2: in frames 5 and 6 he faces right, chest toward the wall, with his right hand and right boot flat against the
+  same vertical line. Frame 7 pushes off with a leg stretched to the left.
+- Go on to P2.
+
 ## Moves batch: notes before P1
 - The guide for P1-P4 is the approved run sheet. The most important thing is that Kelvin is the **same size** and the same
   person in every cell, so the game can switch between sheets without him changing.

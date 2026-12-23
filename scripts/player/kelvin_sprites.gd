@@ -1,7 +1,6 @@
 class_name KelvinSprites
 extends PlaceholderKelvin
-## Kelvin drawn with the approved run and idle art. Trails and dust are unchanged.
-## Jump, dash and wall poses borrow run frames until their own art (K4-K6) is made.
+## Kelvin drawn with his sprite sheets. Timers here only choose pictures; they never affect play.
 
 const CELL := Vector2(128, 112)
 const FOOT := Vector2(64, 104)
@@ -15,18 +14,36 @@ const ICE_BLOCK := preload("res://art/sprites/ice_wall.png")
 const RUN := preload("res://art/sprites/kelvin_run.png")
 const IDLE := preload("res://art/sprites/kelvin_idle.png")
 const REBOUND := preload("res://art/sprites/kelvin_rebound.png")
-## The same three sheets in each state's colors.
+const AIR := preload("res://art/sprites/kelvin_air.png")
+const DASH_WALL := preload("res://art/sprites/kelvin_dash_wall.png")
+const SHOOT := preload("res://art/sprites/kelvin_shoot.png")
+const RUN_SHOOT := preload("res://art/sprites/kelvin_run_shoot.png")
+## The same sheets in each state's colors.
 const SHEETS := {
-	KelvinState.FLOW: {RUN: RUN, IDLE: IDLE, REBOUND: REBOUND},
+	KelvinState.FLOW: {RUN: RUN, IDLE: IDLE, REBOUND: REBOUND, AIR: AIR, DASH_WALL: DASH_WALL, SHOOT: SHOOT, RUN_SHOOT: RUN_SHOOT},
 	KelvinState.ICE: {
 		RUN: preload("res://art/sprites/kelvin_run_ice.png"),
 		IDLE: preload("res://art/sprites/kelvin_idle_ice.png"),
-		REBOUND: preload("res://art/sprites/kelvin_rebound_ice.png")},
+		REBOUND: preload("res://art/sprites/kelvin_rebound_ice.png"),
+		AIR: preload("res://art/sprites/kelvin_air_ice.png"),
+		DASH_WALL: preload("res://art/sprites/kelvin_dash_wall_ice.png"),
+		SHOOT: preload("res://art/sprites/kelvin_shoot_ice.png"),
+		RUN_SHOOT: preload("res://art/sprites/kelvin_run_shoot_ice.png")},
 	KelvinState.FIRE: {
 		RUN: preload("res://art/sprites/kelvin_run_fire.png"),
 		IDLE: preload("res://art/sprites/kelvin_idle_fire.png"),
-		REBOUND: preload("res://art/sprites/kelvin_rebound_fire.png")},
+		REBOUND: preload("res://art/sprites/kelvin_rebound_fire.png"),
+		AIR: preload("res://art/sprites/kelvin_air_fire.png"),
+		DASH_WALL: preload("res://art/sprites/kelvin_dash_wall_fire.png"),
+		SHOOT: preload("res://art/sprites/kelvin_shoot_fire.png"),
+		RUN_SHOOT: preload("res://art/sprites/kelvin_run_shoot_fire.png")},
 }
+## How long his arm stays out after a shot, and how long the first part of it kicks back.
+const AIM_TIME := 0.28
+const KICK_TIME := 0.07
+const LAND_TIME := 0.16
+const BRAKE_TIME := 0.12
+const WALL_KICK_TIME := 0.16
 
 var state := KelvinState.FLOW
 var effect: StateEffect
@@ -40,6 +57,9 @@ var forced_pose := &""
 ## A somersault after an upward rebound: waits for the top, then runs from 0 to 1.
 var _flip_ready := false
 var _flip := 1.0
+## Seconds since each of these happened.
+var _since := {"shot": 9.0, "land": 9.0, "stop": 9.0, "wall": 9.0, "dash": 9.0}
+var _was_fast := false
 
 
 func setup(target: Player) -> void:
@@ -56,7 +76,16 @@ func setup(target: Player) -> void:
 	player.dashed.connect(stop)
 	player.wall_jumped.connect(stop)
 	player.respawned.connect(stop)
+	var note := func(what: String) -> Callable: return func(_ignored: Variant = null) -> void: _since[what] = 0.0
+	player.attack.fired.connect(note.call("shot"))
+	player.wall_jumped.connect(note.call("wall"))
+	player.dashed.connect(note.call("dash"))
+	player.landed.connect(func(air_time: float) -> void:
+		if air_time > 0.12:
+			_since.land = 0.0)
 	player.respawned.connect(func() -> void:
+		for what: String in _since:
+			_since[what] = 9.0
 		is_gone = false
 		is_frozen = false)
 
@@ -109,6 +138,12 @@ func _process(delta: float) -> void:
 	if player == null:
 		return
 	_change = move_toward(_change, 1.0, delta / CHANGE_TIME)
+	for what: String in _since:
+		_since[what] += delta
+	var speed := absf(player.velocity.x)
+	if _was_fast and speed < 60.0 and player.is_on_floor():
+		_since.stop = 0.0
+	_was_fast = speed > 200.0 and player.is_on_floor()
 	if forced_pose == &"run":
 		_run_phase += absf(player.velocity.x) * delta * 0.075
 	if player.is_on_floor() or player.is_wall_sliding or forced_pose in [&"run", &"idle", &"wall"]:
@@ -132,22 +167,63 @@ func _pose() -> StringName:
 	return super()
 
 
-## Which sheet and frame to show for a pose.
-static func frame_for(pose: StringName, phase: float, time: float) -> Array:
+## Short in-between pictures, only for the Kelvin being played.
+func _moment(pose: StringName) -> StringName:
 	match pose:
 		&"idle":
-			return [IDLE, int(time * IDLE_FPS) % 4]
+			if _since.land < LAND_TIME:
+				return &"land" if _since.land < LAND_TIME * 0.6 else &"stand"
+			if _since.stop < BRAKE_TIME:
+				return &"brake"
+		&"dash":
+			if _since.dash < 0.05 and _since.shot > AIM_TIME:
+				return &"dash_start"
+		&"rise":
+			if _since.wall < WALL_KICK_TIME and _since.shot > AIM_TIME:
+				return &"kick" if _since.wall < WALL_KICK_TIME * 0.4 else &"leap"
+	return pose
+
+
+## Which picture to show: [sheet, frame, 1 or -1 to mirror it].
+## `fall` is his downward speed. `shot` is the time since he last fired.
+static func frame_for(pose: StringName, phase: float, time: float, fall := 0.0, shot := 9.0) -> Array:
+	var is_aiming := shot < AIM_TIME
+	var beat := int(time * 12.0) % 2
+	match pose:
+		&"idle":
+			if is_aiming:
+				return [SHOOT, 1 if shot < KICK_TIME else 0, 1]
+			return [IDLE, int(time * IDLE_FPS) % 4, 1]
 		&"run":
-			return [RUN, int(phase / TAU * 8.0) % 8]
-		&"coil":
-			return [REBOUND, 0]
-		&"launch":
-			return [REBOUND, 1]
+			return [RUN_SHOOT if is_aiming else RUN, int(phase / TAU * 8.0) % 8, 1]
+		&"dash":
+			return [SHOOT, 4 + beat, 1] if is_aiming else [DASH_WALL, 1 + beat, 1]
 		&"wall":
-			return [RUN, 2]
+			# He shoots away from the wall, so that picture is drawn the other way around.
+			return [SHOOT, 6, -1] if is_aiming else [DASH_WALL, 4 + beat, 1]
+		&"rise":
+			if is_aiming:
+				return [SHOOT, 2, 1]
+			return [AIR, 1 if fall < -230.0 else 2 if fall < -70.0 else 3, 1]
 		&"fall":
-			return [RUN, 7]
-	return [RUN, 3]
+			if is_aiming:
+				return [SHOOT, 3, 1]
+			return [AIR, 3 if fall < 60.0 else 4 if fall < 260.0 else 5, 1]
+		&"land":
+			return [SHOOT, 7, 1] if is_aiming else [AIR, 6, 1]
+		&"stand":
+			return [SHOOT, 0, 1] if is_aiming else [AIR, 7, 1]
+		&"dash_start":
+			return [DASH_WALL, 0, 1]
+		&"brake":
+			return [SHOOT, 0, 1] if is_aiming else [DASH_WALL, 3, 1]
+		&"kick":
+			return [DASH_WALL, 6, 1]
+		&"leap":
+			return [DASH_WALL, 7, 1]
+		&"coil":
+			return [REBOUND, 0, 1]
+	return [REBOUND, 1, 1]
 
 
 func _draw_scarf() -> void:
@@ -155,10 +231,10 @@ func _draw_scarf() -> void:
 
 
 func _draw_figure(at: Vector2, side: int, phase: float, pose: StringName, squash: Vector2, tint: Color) -> void:
-	var lean := {&"dash": 0.3, &"wall": -0.12, &"fall": -0.06}.get(pose, 0.0) as float
-	var picked := frame_for(pose, phase, _time)
 	var is_ghost := tint.a > 0.0
-	draw_set_transform(at, lean * side, Vector2(squash.x * side, squash.y) * SCALE)
+	var picked := frame_for(pose if is_ghost else _moment(pose), phase, _time, player.velocity.y, 9.0 if is_ghost else _since.shot)
+	side *= picked[2]
+	draw_set_transform(at, 0.0, Vector2(squash.x * side, squash.y) * SCALE)
 	if is_flipping() and not is_ghost:
 		# Turn forward around his middle, quickest at the start.
 		var turn := TAU * (1.0 - pow(1.0 - _flip, 1.6)) * side

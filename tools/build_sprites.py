@@ -49,6 +49,23 @@ def strip(source, target, frames, scale):
     rim.save("art/sprites/" + target)
 
 
+# Poses that do not sit at the usual spot in their cell: the pixel that goes on his feet.
+# Wall poses are moved so his hand and boot touch the wall, which is 8 game pixels from his middle.
+SPOTS = {
+    "dash_wall": {0: (190, 421), 1: (188, 421), 2: (188, 421), 3: (228, 421), 4: (254, 944), 5: (254, 944), 6: (180, 944), 7: (188, 944)},
+    "shoot": {0: (194, 441), 1: (198, 441), 2: (196, 430), 3: (196, 444), 4: (190, 918), 5: (190, 918), 6: (106, 922), 7: (170, 922)},
+}
+
+
+def moves(name):
+    frames = []
+    for i in range(8):
+        left, top = (i % 4) * 384, i // 4 * 512
+        x, y = SPOTS.get(name, {}).get(i, (188, (444, 952)[i // 4]))
+        frames.append(((left, top, left + 384, top + 512), left + x, y))
+    strip("kelvin_flow_%s_v01.png" % name, "kelvin_%s.png" % name, frames, 80 / 396)
+
+
 def main():
     # Run: 8 frames, 4 per row. Each row keeps its own ground line.
     run = []
@@ -62,6 +79,9 @@ def main():
     # Each is placed so its middle sits where Kelvin's body is in the game.
     poses = [((1040, 100, 1510, 600), 1275, 640), ((1570, 20, 2150, 650), 1850, 610)]
     strip("kelvin_rebound_poses_v01.png", "kelvin_rebound.png", poses, 96 / 588)
+    # The Moves batch: every sheet has the run sheet's layout and size.
+    for name in ("air", "dash_wall", "shoot", "run_shoot"):
+        moves(name)
     # Crystals: columns violet, cyan, pink; rows small, large. Base touches the cell's bottom.
     art = cut_out("art/source/crystals_v01.png")
     sheet = Image.new("RGBA", (3 * 88, 2 * 80))
