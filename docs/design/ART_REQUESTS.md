@@ -29,7 +29,7 @@ These six images cover all of Kelvin's movement in his Flow State (purple). File
 draft, and SpankyMcCracken approves it and updates the status.
 
 ## Variety batch
-**Status: READY. SpankyMcCracken approved it on 2026-12-22.** One image per reply, in this order, waiting for
+**Status: DONE. All five were kept on 2026-12-22.** One image per reply, in this order, waiting for
 Claude's KEEP each time, with the same rules as the three worlds batch below.
 
 - Backgrounds: flat #00FF00 with no green in the art, except **V2: flat #FF00FF** with no magenta in the art.
