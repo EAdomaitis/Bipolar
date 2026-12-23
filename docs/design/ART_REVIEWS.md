@@ -4,6 +4,15 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## wilds_decor_v02.png (V2): KEEP
+- Every outline is new, the pixels are chunky, and the lantern and seed pod lamp are favorites.
+- For V3: keep each item at least 25 pixels inside its cell. The fallen column crossed into the next cell.
+- For V3: background is flat green #00FF00, with no green in the art. Dark basalt, iron and bronze with small
+  orange cracks. No open flames or lava pools: those will be hazards.
+- For V3: the bronze bell must read as a bell from its side, never as a round gold disk or ring.
+- For V3: the cage lamp and torn chain hang from the top of their cells. The other six have flat bases.
+- Go on to V3.
+
 ## frost_big_v02.png (V1): KEEP
 - The throne spire is a real landmark, and the broken bridge and icicles could only be the Frost Citadel.
 - For V2: background is flat magenta #FF00FF, because these plants may be green and teal. No magenta or hot
