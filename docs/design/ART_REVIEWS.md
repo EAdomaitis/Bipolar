@@ -4,6 +4,16 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## frost_decor_v02.png (V4): KEEP
+- The ice fox is the best single piece of the whole batch, and there is not a plant in sight.
+- For V5: background is flat green #00FF00, with no green in the art. Ivory marble, thin gold details, dusky
+  mauve shadows and small rose or violet lights.
+- For V5: the hourglass, telescope and moon disk must not read as gold rings or gold balls. Make the moon a
+  cracked pale stone crescent or disk on a stand, and keep the wire coil lying low and loose.
+- For V5: the small planet model hangs from a chain and is violet and rose, not gold.
+- For V5: the planet model and comet banner hang from the top of their cells. The other six have flat bases.
+- V5 is the last image. Stop after it. Do not start anything else until a new request is marked READY.
+
 ## ember_decor_v02.png (V3): KEEP
 - Everything sits neatly inside its cell. The broken sword, bell and idol tell a story, and nothing reads as fire
   you could touch.
