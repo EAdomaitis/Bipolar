@@ -17,13 +17,19 @@ func _initialize() -> void:
 
 func _run() -> void:
 	Records.folder = "user://test_game_%d" % OS.get_process_id()
+	# Never the player's own files.
+	TuningStore.save_path = Records.folder + "_tuning.json"
+	MusicSettings.save_path = Records.folder + "_music.json"
+	Options.save_path = Records.folder + "_options.json"
 	_test_catalog()
 	_test_ghost_data()
 	_test_options()
 	await _test_screens()
 	await _test_clock()
 	Records.erase_best()
-	DirAccess.remove_absolute(Records.folder)
+	for path: String in [Records.folder, TuningStore.save_path, MusicSettings.save_path, Options.save_path]:
+		if FileAccess.file_exists(path) or DirAccess.dir_exists_absolute(path):
+			DirAccess.remove_absolute(path)
 	print("%d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 

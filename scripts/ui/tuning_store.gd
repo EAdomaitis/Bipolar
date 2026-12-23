@@ -2,7 +2,8 @@ class_name TuningStore
 extends RefCounted
 ## Two setups to compare (A and B), ready-made presets, and saving between sessions.
 
-const SAVE_PATH := "user://movement_lab.json"
+## Tests point this at a file of their own.
+static var save_path := "user://movement_lab.json"
 ## The speed every timed level uses, so all runs can be compared. SpankyMcCracken plays on it.
 const OFFICIAL := "Blazing"
 const PRESETS := {
@@ -27,7 +28,7 @@ static func preset(preset_name: String) -> Dictionary:
 	return tuning.to_dict()
 
 
-func load_saved(path := SAVE_PATH) -> void:
+func load_saved(path := save_path) -> void:
 	if not FileAccess.file_exists(path):
 		return
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -41,7 +42,7 @@ func load_saved(path := SAVE_PATH) -> void:
 	active = 1 if parsed.get("active") == 1.0 else 0
 
 
-func save(path := SAVE_PATH) -> void:
+func save(path := save_path) -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
 		push_warning("Could not save movement settings")

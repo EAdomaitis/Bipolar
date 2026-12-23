@@ -2,7 +2,8 @@ class_name Options
 extends RefCounted
 ## Settings that last between sessions. Music settings live in MusicSettings.
 
-const SAVE_PATH := "user://options.json"
+## Tests point this at a file of their own.
+static var save_path := "user://options.json"
 ## What can be given another key, in the order shown.
 const ACTIONS := {
 	"move_left": "Move left", "move_right": "Move right", "jump": "Jump", "move_down": "Down", "aim_up": "Aim up",
@@ -18,7 +19,7 @@ static var _is_loaded := false
 static var _defaults := {}
 
 
-static func load_saved(path := SAVE_PATH) -> void:
+static func load_saved(path := save_path) -> void:
 	if _is_loaded:
 		return
 	_is_loaded = true
@@ -41,7 +42,7 @@ static func load_saved(path := SAVE_PATH) -> void:
 	apply_window()
 
 
-static func save(path := SAVE_PATH) -> void:
+static func save(path := save_path) -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file != null:
 		file.store_string(JSON.stringify(switches.merged({"shake": shake, "keys": keys}), "\t"))
