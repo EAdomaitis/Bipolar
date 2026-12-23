@@ -15,6 +15,8 @@ var bass := 0.0
 var mid := 0.0
 var high := 0.0
 var title := ""
+## The slow, shared rhythm built from the song. Glowing things follow this, not the raw levels.
+var flow := WorldBreath.new()
 
 ## The song and how far into it we were, kept while changing screens.
 static var _kept := {"path": "", "stream": null, "at": 0.0}
@@ -132,7 +134,11 @@ func feed(raw_bass: float, raw_mid: float, raw_high: float, delta: float) -> voi
 	_beat_wait -= delta
 	if now > 0.45 and now > _bass_average * 1.35 and _beat_wait <= 0.0:
 		_beat_wait = BEAT_GAP
+		flow.beat(clampf(now, 0.0, 1.0))
 		beat.emit(clampf(now, 0.0, 1.0))
+	flow.amount = settings.breath
+	flow.reaction = settings.reaction
+	flow.update(delta, minf(bass * 0.45 + mid * 0.40 + high * 0.25, 1.0), settings.smoothness * 8.0)
 	_bass_average = lerpf(_bass_average, now, 1.0 - exp(-delta * 5.0))
 
 

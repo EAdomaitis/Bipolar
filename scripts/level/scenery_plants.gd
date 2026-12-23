@@ -17,6 +17,10 @@ var sheets: Array[Texture2D] = []
 ## How far each piece bends in the wind. Stone things use 0.
 var sway_amount := 1.0
 var reactor: MusicReactor
+## Which plants are awake. Null keeps them all half lit.
+var wakes: WakeField
+const ASLEEP := Color(0.50, 0.50, 0.64)
+const AWAKE := Color(1.42, 1.42, 1.42)
 var _time := 0.0
 
 
@@ -85,16 +89,20 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var view := Rect2(get_canvas_transform().affine_inverse().origin, get_viewport_rect().size).grow(70.0)
-	var mid := reactor.mid * reactor.settings.reaction if reactor != null else 0.0
-	var shine := 1.0 + mid * 0.35
-	for plant in plants:
+	for i in plants.size():
+		var plant := plants[i]
 		if not view.has_point(plant.at):
 			continue
 		var is_hanging := hangs(plant.kind)
-		var sway := sin(_time * 1.3 + plant.phase) * (0.05 + mid * 0.05) * (1.0 if is_hanging else sway_amount)
+		var light := reactor.flow.light_at(plant.at.x) if reactor != null else 0.3
+		var awake := wakes.glow[i] if wakes != null else 0.4
+		var tint := ASLEEP.lerp(AWAKE, clampf(awake * 0.85 + light * 0.30, 0.0, 1.0))
+		var loose := 1.0 if is_hanging else sway_amount
+		# The wind follows the breath too, so everything leans together as it rolls past.
+		var sway := (sin(_time * 1.1 + plant.at.x * 0.008 + plant.phase * 0.25) * (0.04 + light * 0.05) - (wakes.lean[i] if wakes != null else 0.0) * (-1.0 if is_hanging else 1.0)) * loose
 		var side := -1.0 if plant.flip else 1.0
 		# Lean from the root, so the base stays planted.
 		draw_set_transform_matrix(Transform2D(Vector2(side, 0) * SCALE, Vector2(sway, 1.0) * SCALE, plant.at))
 		draw_texture_rect_region(sheets[plant.kind / PER_SHEET], Rect2(-CELL * 0.5, 0.0 if is_hanging else -CELL, CELL, CELL),
-				Rect2(plant.kind % PER_SHEET * CELL, 0, CELL, CELL), Color(shine, shine, shine))
+				Rect2(plant.kind % PER_SHEET * CELL, 0, CELL, CELL), tint)
 	draw_set_transform_matrix(Transform2D.IDENTITY)

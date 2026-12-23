@@ -5,6 +5,7 @@ extends Node2D
 
 const SCALE := 0.5
 const SKY_DEPTH := 0.05
+const RAYS := 0.22
 
 ## Repeating strips in front of the sky, far to near:
 ## {"art": Texture2D, "depth": scroll speed, "base": bottom edge below the view, "tint": Color}
@@ -58,6 +59,10 @@ func _process(_delta: float) -> void:
 	_air_look.set_shader_parameter("size", _air.size)
 	_air_look.set_shader_parameter("light", (_sky_at() + light_at) / _air.size)
 	_air_look.set_shader_parameter("scroll", scroll.x * 0.6)
+	if reactor != null:
+		var full := reactor.flow.breath * reactor.settings.breath + reactor.flow.swell * reactor.settings.reaction * 0.5
+		_air_look.set_shader_parameter("rays", RAYS * (0.55 + full * 0.75))
+		_air_look.set_shader_parameter("mist", mist * (0.70 + full * 0.60))
 	queue_redraw()
 
 
@@ -71,16 +76,17 @@ func _draw() -> void:
 	var view := get_viewport_rect().size
 	var climb := maxf(ground_view - scroll.y, 0.0)
 	var size := sky.get_size() * SCALE
-	var bass := 0.0
+	## How far the world has breathed in.
+	var full := 0.0
 	var glow := 1.0
 	if reactor != null:
-		bass = reactor.bass * reactor.settings.reaction
+		full = reactor.flow.breath * 0.45 * reactor.settings.breath + reactor.flow.swell * 0.55 * reactor.settings.reaction
 		glow = reactor.settings.glow
 	var at := _sky_at()
 	draw_texture_rect(sky, Rect2(at, size), false, sky_tint)
-	var reach := light_radius * (2.7 + bass * 0.8)
+	var reach := light_radius * (2.6 + full * 0.9)
 	draw_texture_rect(_halo, Rect2(at + light_at - Vector2(reach, reach), Vector2(reach, reach) * 2.0), false,
-			Color(light_color, minf((0.42 + bass * 0.45) * glow, 1.0)))
+			Color(light_color, minf((0.36 + full * 0.40) * glow, 1.0)))
 	for strip in strips:
 		var width: float = strip.art.get_width() * SCALE
 		var tall: float = strip.art.get_height() * SCALE
@@ -100,7 +106,7 @@ func _draw() -> void:
 	for prop in props:
 		_draw_prop(prop, view, climb)
 	var top := Color(haze, 0.05)
-	var low := Color(haze, 0.30 + bass * 0.08)
+	var low := Color(haze, 0.26 + full * 0.10)
 	draw_polygon(PackedVector2Array([Vector2(0, view.y * 0.35), Vector2(view.x, view.y * 0.35), view, Vector2(0, view.y)]),
 			PackedColorArray([top, top, low, low]))
 

@@ -38,6 +38,7 @@ Only generate the first two or three clips before evaluating the scale and fit, 
 - Interactive assets: crystals, barriers (intact/burning/destroyed), water and lava overlays, pickups, checkpoints.
 - Fire is ragged, always-moving flame with no hard edges. Ice is snowflakes in twelve different designs. Both are made by tools/build_effects.py.
 - Light is added by the game, not painted into the art: reflections and glow in scripts/level/scene_polish.gd, light shafts and mist in scripts/effects/air.gdshader. Each world sets its own `shine`, `ripple` and `mist` in scripts/level/scenery_theme.gd. Marble and ice reflect most, Ember stone least. The top edge of the ground is never blurred, so the place to stand stays sharp.
+- Anything new that glows must ask `WorldBreath.light_at(x)` (scripts/music/world_breath.gd) how bright to be, and never react to the raw music. That keeps the world one system. Things Kelvin can wake go in WakeField (scripts/level/wake_field.gd).
 - The first drone is design D from drone_designs_v01.png (decided 2026-12-23).
 - Enemies: reusable drone base with ice/fire cores and projectile variants; idle/motion, shoot, absorb/rebound, defeat.
 - FX: emissive maps, flame jets, ice track, purple afterimages, projectile glow, transformations and impact effects. Prefer separate alpha and/or grayscale masks for programmable glow.

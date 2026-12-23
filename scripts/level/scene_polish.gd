@@ -49,6 +49,13 @@ class Finish extends Node2D:
 		draw_rect(Rect2(get_canvas_transform().affine_inverse().origin, get_viewport_rect().size).grow(2.0), Color.WHITE)
 
 
+const BLOOM := 0.42
+const BLOOM_BREATH := 0.30
+
+var reactor: MusicReactor
+var _finish: ShaderMaterial
+
+
 func setup(level: LevelData, world: Dictionary) -> void:
 	var mirror := Mirror.new()
 	mirror.level = level
@@ -57,6 +64,7 @@ func setup(level: LevelData, world: Dictionary) -> void:
 	mirror.material = _shader(REFLECTION, {"sheen": world.light_color})
 	var finish := Finish.new()
 	finish.material = _shader(FINISH, {"shadow": world.haze})
+	_finish = finish.material
 	for node: Node2D in [mirror, finish]:
 		# Each pass reads the picture as it is by then.
 		var copy := BackBufferCopy.new()
@@ -75,3 +83,5 @@ static func _shader(code: Shader, values: Dictionary) -> ShaderMaterial:
 
 func _process(_delta: float) -> void:
 	visible = Options.switches.effects
+	if visible and reactor != null:
+		_finish.set_shader_parameter("bloom", BLOOM + BLOOM_BREATH * reactor.flow.light_at(reactor.flow.center.x))

@@ -103,6 +103,17 @@ static func dress(room: MovementRoom, level: LevelData, music: MusicReactor) -> 
 	room.add_child(polish)
 	room.move_child(polish, room.get_node("Camera").get_index())
 	lights.player = room.player
+	var places: Array[Vector2] = []
+	for plant in plants.plants:
+		places.append(plant.at)
+	for crystal in level.crystals:
+		places.append(crystal.at)
+	var wakes := WakeField.new()
+	wakes.setup(places, room.player)
+	room.add_child(wakes)
+	plants.wakes = wakes
+	lights.follow(wakes)
+	polish.reactor = music
 	return backdrop
 
 

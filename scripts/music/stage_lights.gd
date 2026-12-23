@@ -1,13 +1,15 @@
 class_name StageLights
 extends Node2D
-## Glowing crystals, platform edges, floating lights and sparks that follow the music.
-## Draws additively over the level. Pulses are soft, with no full-screen flashing.
+## Glowing crystals, platform edges, floating lights and sparks that breathe with the world.
+## Draws additively over the level. Changes are slow and soft, with no flashing.
 
 const VIOLET := Color("9a5cff")
 const CYAN := Color("4fd8f0")
 const PINK := Color("ff6fd8")
 const MAX_SPARKS := 220
 const MOTES := 80
+const EDGE_STEP := 48.0
+const EDGE_TALL := 15.0
 
 var level: LevelData
 var reactor: MusicReactor
@@ -23,6 +25,8 @@ var mote_colors: Array = [VIOLET, CYAN, PINK]
 var crystal_colors: Array = [VIOLET, CYAN, PINK]
 ## Kelvin lights what is around him in his state's color. Null in the plain look.
 var player: Player
+## What Kelvin has woken. Null in the plain look.
+var wakes: WakeField
 var _glow_texture: GradientTexture2D
 var _motes: Array[Dictionary] = []
 var _sparks: Array[Dictionary] = []
@@ -32,7 +36,6 @@ var _time := 0.0
 func setup(data: LevelData, music: MusicReactor) -> void:
 	level = data
 	reactor = music
-	reactor.beat.connect(_on_beat)
 	var additive := CanvasItemMaterial.new()
 	additive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	material = additive
@@ -56,8 +59,25 @@ func setup(data: LevelData, music: MusicReactor) -> void:
 				"color": rng.randi() % 3})
 
 
-func pulse(value: float) -> float:
-	return value * reactor.settings.reaction
+func follow(field: WakeField) -> void:
+	wakes = field
+	wakes.woke.connect(_release)
+
+
+## 0 asleep to 1 awake for a crystal. They share the field with the plants, and come after them.
+func _crystal_wake(index: int) -> float:
+	return wakes.glow[plants.size() + index] if wakes != null else 0.3
+
+
+## Something woke: it lets go of a few slow lights.
+func _release(index: int) -> void:
+	var is_plant := index < plants.size()
+	var color: Color = plant_lights[plants[index].kind] if is_plant else _crystal_color(level.crystals[index - plants.size()])
+	for i in roundi(6 * reactor.settings.particles):
+		if _sparks.size() < MAX_SPARKS:
+			_sparks.append({"at": wakes.points[index] + Vector2(randf_range(-10, 10), randf_range(-26, -6)),
+					"velocity": Vector2(randf_range(-12, 12) + player.velocity.x * 0.10, randf_range(-30, -10)),
+					"age": 0.0, "life": randf_range(1.6, 3.0), "color": color.lerp(Color.WHITE, 0.25), "phase": randf() * TAU})
 
 
 func _view() -> Rect2:
@@ -65,27 +85,30 @@ func _view() -> Rect2:
 	return Rect2(to_world.origin, get_viewport_rect().size)
 
 
-func _on_beat(strength: float) -> void:
-	var amount := roundi(5.0 * strength * reactor.settings.particles * minf(reactor.settings.reaction, 1.0))
+## Crystals give off lights as the breath and the music reach them, a few at a time.
+func _shed(delta: float) -> void:
 	var view := _view().grow(20.0)
-	for crystal in level.crystals:
-		if not view.has_point(crystal.at):
+	for i in level.crystals.size():
+		var crystal: Dictionary = level.crystals[i]
+		if not view.has_point(crystal.at) or _sparks.size() >= MAX_SPARKS:
 			continue
-		for i in amount:
-			if _sparks.size() >= MAX_SPARKS:
-				return
-			_sparks.append({"at": crystal.at + Vector2(randf_range(-6, 6), -crystal.size * 0.7),
-					"velocity": Vector2(randf_range(-32, 32), randf_range(-85, -35)),
-					"age": 0.0, "life": randf_range(0.6, 1.2), "color": _crystal_color(crystal)})
+		var light := reactor.flow.light_at(crystal.at.x) + _crystal_wake(i) * 0.5
+		if randf() < delta * light * light * 5.0 * reactor.settings.particles:
+			_sparks.append({"at": crystal.at + Vector2(randf_range(-8, 8), -crystal.size * randf_range(0.3, 0.9)),
+					"velocity": Vector2(randf_range(-10, 10), randf_range(-34, -14)),
+					"age": 0.0, "life": randf_range(1.4, 2.6), "color": _crystal_color(crystal), "phase": randf() * TAU})
 
 
 func _process(delta: float) -> void:
 	if level == null:
 		return
 	_time += delta
+	_shed(delta)
 	for spark in _sparks:
 		spark.age += delta
-		spark.velocity.y += 45.0 * delta
+		# They drift upward and wander.
+		spark.velocity.x += sin(_time * 1.9 + spark.phase) * 30.0 * delta
+		spark.velocity *= exp(-0.5 * delta)
 		spark.at += spark.velocity * delta
 	_sparks = _sparks.filter(func(s: Dictionary) -> bool: return s.age < s.life)
 	queue_redraw()
@@ -100,56 +123,82 @@ func _draw() -> void:
 	_draw_motes(view, strength)
 	if player != null and not player.is_out and Options.switches.effects:
 		var own: Color = KelvinState.COLORS[player.temperature.state()]
-		_blob(player.chest(), 74.0, own, 0.30 * strength)
-	for crystal in level.crystals:
-		if view.grow(80.0).has_point(crystal.at):
-			_draw_crystal(crystal, strength)
-	for plant in plants:
+		_blob(player.chest(), 74.0, own, (0.22 + 0.16 * reactor.flow.light_at(player.global_position.x)) * strength)
+	_draw_trail(view, strength)
+	for i in level.crystals.size():
+		if view.grow(80.0).has_point(level.crystals[i].at):
+			_draw_crystal(level.crystals[i], _crystal_wake(i), strength)
+	for i in plants.size():
+		var plant := plants[i]
 		if view.grow(60.0).has_point(plant.at):
 			var up := 20.0 if SceneryPlants.hangs(plant.kind) else -18.0
-			_blob(plant.at + Vector2(0, up), 30.0 + pulse(reactor.mid) * 14.0, plant_lights[plant.kind], (0.10 + pulse(reactor.mid) * 0.30) * strength)
+			var light := reactor.flow.light_at(plant.at.x)
+			var awake := wakes.glow[i] if wakes != null else 0.0
+			_blob(plant.at + Vector2(0, up), 26.0 + light * 8.0 + awake * 22.0, plant_lights[plant.kind], (light * 0.14 + awake * (0.32 + light * 0.20)) * strength)
 	for spark in _sparks:
-		var fade: float = 1.0 - spark.age / spark.life
+		var part: float = spark.age / spark.life
+		var fade := sin(PI * sqrt(part))
 		_blob(spark.at, 7.0, spark.color, fade * 0.7 * strength)
 		draw_rect(Rect2(spark.at, Vector2(1.5, 1.5)), Color(1, 0.95, 1, fade))
 
 
+## Light left where he ran, in the color of his state.
+func _draw_trail(view: Rect2, strength: float) -> void:
+	if wakes == null or not Options.switches.effects:
+		return
+	for spot in wakes.trail:
+		if view.grow(30.0).has_point(spot.at):
+			var left: float = 1.0 - spot.age / WakeField.TRAIL_LIFE
+			var size := Vector2(26.0, 9.0) * (1.4 - left * 0.4)
+			draw_texture_rect(_glow_texture, Rect2(spot.at - size, size * 2.0), false, Color(spot.color, 0.34 * left * left * strength))
+
+
 func _draw_edges(view: Rect2, strength: float) -> void:
-	var level_glow := (0.10 + pulse(bass_level()) * 0.38) * strength
 	for rect in level.solids:
 		if rect.intersects(view):
-			_edge(rect, edge_color, level_glow)
-	var platform_glow := (0.12 + pulse(reactor.mid) * 0.42) * strength
+			_edge(rect, view, edge_color, strength)
 	for rect in level.platforms:
 		if rect.intersects(view):
-			_edge(rect, platform_color, platform_glow)
+			_edge(rect, view, platform_color, strength * 1.15)
 
 
-func bass_level() -> float:
-	return reactor.bass
-
-
-func _edge(rect: Rect2, color: Color, alpha: float) -> void:
-	var tall := 15.0
-	var left := rect.position.x
-	var right := rect.end.x
+## Each part of an edge has its own light, so the breath can be seen rolling along the ground.
+func _edge(rect: Rect2, view: Rect2, color: Color, strength: float) -> void:
+	var left := maxf(rect.position.x, view.position.x - EDGE_STEP)
+	var end := minf(rect.end.x, view.end.x + EDGE_STEP)
+	if end - left < 1.0:
+		return
 	var top := rect.position.y
-	var solid := Color(color, minf(alpha, 0.85))
-	var clear := Color(color, 0.0)
-	draw_polygon(PackedVector2Array([Vector2(left, top - tall), Vector2(right, top - tall), Vector2(right, top), Vector2(left, top)]),
-			PackedColorArray([clear, clear, solid, solid]))
-	draw_rect(Rect2(left, top, right - left, 2), solid)
+	var above := PackedVector2Array()
+	var below := PackedVector2Array()
+	var clear := PackedColorArray()
+	var lit := PackedColorArray()
+	var x := left
+	while true:
+		above.append(Vector2(x, top - EDGE_TALL))
+		below.append(Vector2(x, top))
+		clear.append(Color(color, 0.0))
+		lit.append(Color(color, minf((0.05 + reactor.flow.light_at(x) * 0.42) * strength, 0.85)))
+		if x >= end:
+			break
+		# The last piece may be a little longer, so none is ever too thin to draw.
+		x = end if end - x < EDGE_STEP + 2.0 else x + EDGE_STEP
+	for i in above.size() - 1:
+		draw_polygon(PackedVector2Array([above[i], above[i + 1], below[i + 1], below[i]]), PackedColorArray([clear[i], clear[i + 1], lit[i + 1], lit[i]]))
+	for i in below.size() - 1:
+		var down := Vector2(0, 2)
+		draw_polygon(PackedVector2Array([below[i], below[i + 1], below[i + 1] + down, below[i] + down]), PackedColorArray([lit[i], lit[i + 1], lit[i + 1], lit[i]]))
 
 
 func _draw_motes(view: Rect2, strength: float) -> void:
 	var count := mini(roundi(MOTES * reactor.settings.particles), _motes.size())
-	var shine := 0.16 + pulse(reactor.high) * 0.5
 	for i in count:
 		var mote := _motes[i]
 		var x := fposmod(mote.seed.x * view.size.x - view.position.x * mote.depth + sin(_time * 0.6 + i) * 9.0, view.size.x)
 		var y := fposmod(mote.seed.y * view.size.y - view.position.y * mote.depth - _time * mote.speed, view.size.y)
 		var twinkle := 0.65 + 0.35 * sin(_time * 1.7 + i * 2.1)
-		_blob(view.position + Vector2(x, y), mote.size, mote_colors[mote.color], shine * twinkle * strength)
+		var light := 0.10 + reactor.flow.light_at(view.position.x + x) * 0.42
+		_blob(view.position + Vector2(x, y), mote.size, mote_colors[mote.color], light * twinkle * strength)
 
 
 ## Which of the three crystal colors to use. Matches the columns in the crystal art.
@@ -161,13 +210,13 @@ func _crystal_color(crystal: Dictionary) -> Color:
 	return crystal_colors[crystal_color_index(crystal)]
 
 
-func _draw_crystal(crystal: Dictionary, strength: float) -> void:
+func _draw_crystal(crystal: Dictionary, awake: float, strength: float) -> void:
 	var color := _crystal_color(crystal)
-	var level_now := pulse(reactor.bass)
+	var light := reactor.flow.light_at(crystal.at.x)
 	var size: float = crystal.size
 	var base: Vector2 = crystal.at
-	_blob(base + Vector2(0, -size * 0.45), size * (2.0 + level_now * 0.9), color, (0.28 + level_now * 0.5) * strength)
-	_blob(base + Vector2(0, -size * 0.6), size * 0.7, Color(1, 0.92, 1), (0.05 + level_now * 0.4) * strength)
+	_blob(base + Vector2(0, -size * 0.45), size * (1.8 + light * 0.5 + awake * 0.6), color, (0.14 + light * 0.34 + awake * 0.20) * strength)
+	_blob(base + Vector2(0, -size * 0.6), size * 0.7, Color(1, 0.92, 1), (0.02 + light * 0.12 + awake * 0.10) * strength)
 
 
 func _blob(at: Vector2, radius: float, color: Color, alpha: float) -> void:

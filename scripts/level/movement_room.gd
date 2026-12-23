@@ -247,6 +247,7 @@ func _process(delta: float) -> void:
 	_camera.offset = Vector2(sin(thermal.shake * 71.0), cos(thermal.shake * 57.0)) * thermal.shake * 5.0 * Options.shake / 100.0
 	_camera.global_position = _camera.global_position.lerp(_camera_target(), 1.0 - exp(-7.0 * delta))
 	_backdrop.scroll = _camera.global_position
+	music.flow.center = player.global_position
 	if scenery != null:
 		scenery.scroll = _camera.global_position
 

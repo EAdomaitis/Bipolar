@@ -47,7 +47,7 @@ func _show_main(first := 0) -> void:
 			Options.sounds = clampf(Options.sounds + by * 5.0, 0.0, 100.0)
 			SoundBoard.apply_volume()},
 		_amount("Glow", "glow", 0.1, "x"),
-		_amount("Beat pulse", "reaction", 0.1, "x"),
+		_amount("Music reaction", "reaction", 0.1, "x"),
 		{"label": "Screen shake", "value": func() -> String: return "%d%%" % Options.shake, "adjust": func(by: int) -> void: Options.shake = clampf(Options.shake + by * 10.0, 0.0, 100.0)},
 		_switch("Full screen", "fullscreen", Options.apply_window),
 		_switch("Rich visuals", "effects"),

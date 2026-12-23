@@ -22,4 +22,5 @@ func setup(theme: String) -> void:
 
 func _process(delta: float) -> void:
 	_drift = fmod(_drift + delta * 14.0, 4000.0)
+	music.flow.center = Vector2(320.0, 0.0)
 	_backdrop.scroll = Vector2(_drift, 0)
