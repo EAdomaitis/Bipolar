@@ -19,6 +19,7 @@ var _front := Node2D.new()
 var _list := MenuList.new()
 var _settings: SettingsPage
 var _about: AboutPage
+var _music_page: MusicPage
 var _kelvin := Standing.new()
 var _hero := Node2D.new()
 ## Most of the fire burns behind the name, so it stays easy to read.
@@ -59,10 +60,12 @@ func _ready() -> void:
 func _show_list(first: int) -> void:
 	for node: Node2D in [_front, _hero, _snow, _fire, _back_fire]:
 		node.visible = true
-	_list.position = Vector2(_middle, 268)
+	_list.position = Vector2(_middle, 264)
+	_list.row = 18.0
 	_list.show_items([
 		{"label": "Start", "act": func() -> void: Game.open_map(get_tree())},
 		{"label": "Settings", "act": _open_settings},
+		{"label": "Music", "act": _open_music},
 		{"label": "About the creator", "act": _open_about},
 		{"label": "Quit", "act": func() -> void: get_tree().quit()},
 	], first)
@@ -85,6 +88,18 @@ func _open_settings() -> void:
 		_settings.open()
 
 
+func _open_music() -> void:
+	_hide_all()
+	if _music_page == null:
+		_music_page = MusicPage.new()
+		_music_page.position.x = _middle
+		add_child(_music_page)
+		_music_page.setup(_stage.music)
+		_music_page.closed.connect(func() -> void: _show_list(2))
+	else:
+		_music_page.open()
+
+
 func _open_about() -> void:
 	_hide_all()
 	_about = AboutPage.new()
@@ -92,7 +107,7 @@ func _open_about() -> void:
 	add_child(_about)
 	_about.closed.connect(func() -> void:
 		_about.queue_free()
-		_show_list(2))
+		_show_list(3))
 
 
 func _process(delta: float) -> void:

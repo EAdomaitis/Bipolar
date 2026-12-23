@@ -47,6 +47,8 @@ the seven-step meter and Overdrive, and community-made enemies, power-ups and ar
 ### Built early at SpankyMcCracken's request (2026-12-23)
 Title screen, world map, Tutorial Island, settings, About the Creator, and time trials with ghosts.
 
+See RELEASE_PLAN.md for where and how the game goes public.
+
 ## Checkpoints and updates
 | When | Git | Social post |
 |---|---|---|

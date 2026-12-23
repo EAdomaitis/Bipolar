@@ -11,6 +11,8 @@ var settings := MusicSettings.new()
 ## A smooth 0 to 1 level for the low end. Only the plain look uses it directly.
 var bass := 0.0
 var title := ""
+## Who made it, or "" for the demo beat and the player's own files.
+var artist := ""
 ## What it has learned about this song. Kept while changing screens, like the song itself.
 var ear := SongEar.new()
 ## The slow, shared rhythm built from the song. Glowing things follow this, not the raw levels.
@@ -38,23 +40,24 @@ func _ready() -> void:
 	apply_volume()
 
 
-## Plays a WAV, MP3 or OGG from anywhere on the computer. Returns false if it can't.
+## Plays one of the game's songs, or a WAV, MP3 or OGG from anywhere on the computer. Returns false if it can't.
 func play_file(path: String) -> bool:
-	if not FileAccess.file_exists(path):
+	var is_ours := path.begins_with("res://")
+	if not (ResourceLoader.exists(path) if is_ours else FileAccess.file_exists(path)):
 		return false
 	var stream: AudioStream = _kept.stream if _kept.path == path else null
 	match "" if stream != null else path.get_extension().to_lower():
 		"wav":
-			stream = AudioStreamWAV.load_from_file(path)
+			stream = load(path) if is_ours else AudioStreamWAV.load_from_file(path)
 			if stream != null:
 				stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
 				stream.loop_end = int(stream.get_length() * stream.mix_rate)
 		"mp3":
-			stream = AudioStreamMP3.load_from_file(path)
+			stream = load(path) if is_ours else AudioStreamMP3.load_from_file(path)
 			if stream != null:
 				stream.loop = true
 		"ogg":
-			stream = AudioStreamOggVorbis.load_from_file(path)
+			stream = load(path) if is_ours else AudioStreamOggVorbis.load_from_file(path)
 			if stream != null:
 				stream.loop = true
 	if stream == null or stream.get_length() <= 0.0:
@@ -63,7 +66,9 @@ func play_file(path: String) -> bool:
 	if _kept.path != path or _kept.ear == null:
 		_kept = {"path": path, "stream": stream, "at": 0.0, "ear": SongEar.new(), "flow": WorldBreath.new()}
 	_kept.at = 0.0
-	_play(stream, path.get_file().get_basename())
+	var song := MusicLibrary.song_at(path)
+	artist = MusicLibrary.credit(MusicLibrary.artist(song.get("artist", "")))
+	_play(stream, song.get("title", path.get_file().get_basename()))
 	return true
 
 
@@ -90,6 +95,7 @@ func play_demo() -> void:
 	settings.song_path = ""
 	if _kept.path != "" or _kept.stream == null:
 		_kept = {"path": "", "stream": DemoBeat.create(), "at": 0.0, "ear": SongEar.new(), "flow": WorldBreath.new()}
+	artist = ""
 	_play(_kept.stream, "Demo beat")
 
 

@@ -8,6 +8,9 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-23 | The game has a **music page** with full credits. Each song is marked "Real artist" or "Made with AI", and each real artist can have a tip button. More artists can be added. | Players should know who made what, and be able to thank them. | SpankyMcCracken | songs/README |
+| 2026-12-23 | The four Flow songs are in the game, credited to **Spanky M C Cracken (Produced by Suno)**. | They are SpankyMcCracken's songs. | SpankyMcCracken | songs/README |
+| 2026-12-23 | Songs are kept out of Git. The game works without them. | The code will be open, but the music has its own rights. | Claude | LICENSE-ASSETS |
 | 2026-12-23 | The studio name is **SpankyLabs** everywhere, instead of SpankyMcBoodle. Trailers say "Made by SpankyLabs". | It is SpankyMcCracken's company name. | SpankyMcCracken | BRAND |
 | 2026-12-23 | **The game learns each song as it plays.** For five layers of sound, from kick to cymbals, it learns the usual low and high and what counts as a real spike. The steadiest layer leads the rhythm. | Fixed settings only suit some songs. MinkyBoodle's is loud and full all the way through, so the glow hardly moved. | SpankyMcCracken; how it works is Claude's | ART_AND_ANIMATION |
 | 2026-12-23 | **The world breathes as one.** Everything that glows follows one slow breath that rolls across the level. Music swells on top as soft waves from Kelvin instead of flashing on each beat. | It should feel flowy, like one living system. | SpankyMcCracken; how it works is Claude's | ART_AND_ANIMATION |

@@ -22,6 +22,7 @@ func _run() -> void:
 	MusicSettings.save_path = Records.folder + "_music.json"
 	Options.save_path = Records.folder + "_options.json"
 	_test_catalog()
+	_test_credits()
 	_test_ghost_data()
 	_test_options()
 	await _test_screens()
@@ -121,15 +122,47 @@ func _test_options() -> void:
 	DirAccess.remove_absolute(path)
 
 
+func _test_credits() -> void:
+	var everyone := true
+	for song: Dictionary in MusicLibrary.catalog().songs:
+		var artist := MusicLibrary.artist(song.artist)
+		everyone = everyone and not artist.is_empty() and artist.kind in ["person", "ai"] and MusicLibrary.credit(artist) != ""
+	check(everyone, "every song credits an artist, and says if it is a person or AI")
+	check(MusicLibrary.credit(MusicLibrary.artist("spanky_mc")) == "Spanky M C Cracken (Produced by Suno)", "AI songs name the tool")
+	check(MusicLibrary.is_real(MusicLibrary.artist("minkyboodle")), "MinkyBoodle is a real artist")
+	check(MusicLibrary.tip_page({"tip": "https://example.com/a"}) != "" and MusicLibrary.tip_page({"tip": "file:///etc/hosts"}) == "" and MusicLibrary.tip_page({}) == "", "tips only open secure web pages")
+	check(MusicLibrary.path_of({"file": "../../secret.mp3"}) == "res://songs/secret.mp3", "a song cannot point outside the songs folder")
+
+
+## Leaves the cursor on Music.
+func _test_music_page() -> void:
+	var title: TitleScreen = current_scene
+	await press(KEY_DOWN)
+	await press(KEY_DOWN)
+	await press(KEY_ENTER)
+	var page := title._music_page
+	check(page != null and page.visible, "Music opens")
+	var music := title._stage.music
+	# The songs are not in Git, so a fresh copy of the game may only have the demo beat.
+	for song: Dictionary in MusicLibrary.songs():
+		page._play(song)
+		check(music.settings.song_path == MusicLibrary.path_of(song) and music.title == song.title and music.artist != "", "%s plays, credited to %s" % [song.title, music.artist])
+	page._play({})
+	check(music.title == "Demo beat" and music.artist == "", "so does the demo beat")
+	await press(KEY_ESCAPE)
+	check(not page.visible and title._list.visible and title._list.picked == 2, "and Esc goes back")
+
+
 func _test_screens() -> void:
 	change_scene_to_file(Game.TITLE_SCENE)
 	await steps(5)
 	check(current_scene is TitleScreen, "the game opens on the title")
-	await press(KEY_DOWN)
+	await _test_music_page()
 	await press(KEY_DOWN)
 	await press(KEY_ENTER)
 	check((current_scene as TitleScreen)._about != null, "About opens")
 	await press(KEY_ESCAPE)
+	await press(KEY_W)
 	await press(KEY_W)
 	await press(KEY_W)
 	await press(KEY_ENTER)

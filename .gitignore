@@ -4,3 +4,7 @@
 
 # macOS
 .DS_Store
+
+# Songs belong to their artists. They live in Drive (02_Audio), not in Git.
+/songs/*
+!/songs/README.md

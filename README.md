@@ -30,6 +30,8 @@ Change the keys in **Settings > Controls**.
 The **Experimental Arena**, left of Tutorial Island on the world map, has every slider and more keys: **Tab** shows or
 hides the sliders, **T** changes the look, and **C** changes Kelvin's state.
 
+Pick a song under **Music** on the title screen or the pause menu. It shows who made each one.
+
 To use your own music, press **Choose song** in the arena's panel or drop a WAV, MP3 or OGG file onto
 the window.
 
@@ -40,7 +42,7 @@ own. See the [roadmap](docs/design/PRODUCTION_ROADMAP.md) and
 
 ## How it's made
 Code and artwork are made with substantial help from AI tools, directed and tested by
-SpankyMcCracken. The music is by MinkyBoodle.
+SpankyMcCracken. The music is by MinkyBoodle, and by Spanky M C Cracken with Suno. The game marks which is which.
 
 ## License
 Code is under the [MIT License](LICENSE). Art, documents and music have

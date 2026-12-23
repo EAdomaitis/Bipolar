@@ -9,7 +9,7 @@ Bipolar is a joint project by SpankyMcCracken (PseudoGod) and MinkyBoodle (PawPa
 Create an original 2D elemental platformer that feels great to move in. Do not reproduce third-party game art, characters, level geometry or exact UI. Prioritize core movement and modular test levels over content volume.
 
 ## Read before coding
-Read GAME_DESIGN.md, MOVEMENT_AND_COMBAT.md, ART_AND_ANIMATION.md, PRODUCTION_ROADMAP.md, DECISIONS.md, OPEN_ISSUES.md and BRAND.md. In the Git repository they are in docs/design/. Those specs are version 0.1: agreed direction vs proposed mechanics are identified. Ask SpankyMcCracken about unresolved design choices only when they block an implementation; otherwise make tunable reversible assumptions and document them. Do not treat speculative upgrades as committed.
+Read GAME_DESIGN.md, MOVEMENT_AND_COMBAT.md, ART_AND_ANIMATION.md, PRODUCTION_ROADMAP.md, DECISIONS.md, OPEN_ISSUES.md, BRAND.md and RELEASE_PLAN.md. In the Git repository they are in docs/design/. Those specs are version 0.1: agreed direction vs proposed mechanics are identified. Ask SpankyMcCracken about unresolved design choices only when they block an implementation; otherwise make tunable reversible assumptions and document them. Do not treat speculative upgrades as committed.
 
 ## Current milestone
 M1, the movement room, as defined in PRODUCTION_ROADMAP.md. Preserve input consistency, momentum, jump buffering and coyote time. Test movement and collisions before integrating final art. SpankyMcCracken also asked for the trailer's movement and abilities, then attacks, a drone enemy, hot and cold rooms, a title screen, a world map, and time trials with ghosts. All are built and need their feel feedback. The game opens on the title; levels are listed in `data/worlds.json`. Pickups, lava and other enemies are not started.
@@ -28,6 +28,7 @@ M1, the movement room, as defined in PRODUCTION_ROADMAP.md. Preserve input consi
 - Record test results, bugs, design decisions and changed files after each milestone. Never claim tests passed if they were not run.
 - Run the movement tests after any movement change: `/Applications/Godot.app/Contents/MacOS/Godot --headless --fixed-fps 60 --path . --audio-driver Dummy -s tests/test_movement.gd`, and the same with `tests/test_rebound.gd`. Run `tests/test_scenery.gd` after any level or art change, `tests/test_states.gd` after any change to Kelvin's art or states, and `tests/test_temperature.gd` after any change to temperature, dashes, water, ice walls or moths, `tests/test_flow.gd` after any change to music reaction, glow or plants, `tests/test_sounds.gd` after any change to sounds or visual effects, `tests/test_combat.gd` after any change to attacks, enemies or damage, `tests/test_game.gd` after any change to menus, maps, the timer or ghosts, and `tests/test_levels.gd` (a bot finishes every timed level) after any change to levels or movement.
 - Tests and tools must never write to the player's own files in `user://`; point the save paths somewhere else, as `tests/test_game.gd` does.
+- Songs live in `songs/` and are never committed to Git. Every song needs an artist in `data/music.json`, marked `person` or `ai`.
 - Changing a level file or the Blazing preset clears every record for it, so say so when it happens.
 - Kelvin has states, not forms or modes: Ice State, Flow State (purple) and Fire State
 

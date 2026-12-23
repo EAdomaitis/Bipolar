@@ -5,6 +5,7 @@ extends CanvasLayer
 var _root := Node2D.new()
 var _list := MenuList.new()
 var _settings: SettingsPage
+var _music_page: MusicPage
 var _shade := ColorRect.new()
 
 
@@ -16,6 +17,7 @@ func _ready() -> void:
 	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_shade)
 	add_child(_root)
+	_root.draw.connect(_draw_song)
 	_root.add_child(_list)
 	_list.backed.connect(close)
 	visible = false
@@ -39,19 +41,22 @@ func _room() -> MovementRoom:
 
 
 func _show_list(first: int) -> void:
-	_list.position = Vector2(0, 130)
+	_list.position = Vector2(0, 122)
 	_list.show_items([
 		{"label": "Keep going", "act": close},
 		{"label": "Restart", "act": func() -> void:
 			close()
 			_room().restart()},
 		{"label": "Settings", "act": _open_settings},
+		{"label": "Music", "act": _open_music},
 		{"label": "Map", "act": func() -> void: Game.open_map(get_tree(), "" if Game.is_lab() else Game.place)},
 	], first)
+	_root.queue_redraw()
 
 
 func _open_settings() -> void:
 	_list.visible = false
+	_root.queue_redraw()
 	if _settings == null:
 		_settings = SettingsPage.new()
 		_root.add_child(_settings)
@@ -59,3 +64,24 @@ func _open_settings() -> void:
 		_settings.closed.connect(func() -> void: _show_list(2))
 	else:
 		_settings.open()
+
+
+func _open_music() -> void:
+	_list.visible = false
+	_root.queue_redraw()
+	if _music_page == null:
+		_music_page = MusicPage.new()
+		_root.add_child(_music_page)
+		_music_page.setup(_room().music)
+		_music_page.closed.connect(func() -> void: _show_list(3))
+	else:
+		_music_page.open()
+
+
+## Whoever made the song is always credited here.
+func _draw_song() -> void:
+	var music := _room().music
+	if not _list.visible or music.artist == "":
+		return
+	PixelLetters.draw_centered(_root, "NOW PLAYING: " + music.title.to_upper(), Vector2(0, 318), 1.0, Color.WHITE)
+	PixelLetters.draw_centered(_root, "BY " + music.artist.to_upper(), Vector2(0, 332), 1.0, MenuList.QUIET)

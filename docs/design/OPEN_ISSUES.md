@@ -27,7 +27,12 @@ SpankyMcCracken chooses.
 ## Going public
 
 ### L4. Tip jar link
-About the Creator says "coming soon". It needs a page, and MinkyBoodle's OK on how tips are shared.
+About the Creator and the music page say "coming soon". The link goes in `data/music.json`. It needs a page, and MinkyBoodle's OK on how tips are shared.
+Needed before: a public build.
+
+### L5. Rights to the Flow songs
+They were made with Suno, which says songs from its free plan are for non-commercial use only. Were they made
+while on a paid plan?
 Needed before: a public build.
 
 ### L3. Confirm the art and music terms

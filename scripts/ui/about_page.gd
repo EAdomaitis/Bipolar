@@ -4,8 +4,6 @@ extends Node2D
 
 signal closed
 
-## Set this once there is a tip page. Until then the page says it is coming.
-const TIP_PAGE := ""
 const WIDE := 440.0
 const STORY := [
 	["WHY THIS EXISTS", "My girlfriend wanted me to find a game I couldn't easily beat. So I decided to vibe code one: a free game where anyone can build maps, puzzles and challenges for me, by hand or with AI.", "ice"],
@@ -15,14 +13,16 @@ const STORY := [
 
 var _list := MenuList.new()
 var _time := 0.0
+## From data/music.json. Until there is one, the page says it is coming.
+var _tip_page := MusicLibrary.tip_page(MusicLibrary.artist("minkyboodle"))
 
 
 func _ready() -> void:
 	var items: Array[Dictionary] = []
-	if TIP_PAGE != "":
-		items.append({"label": "Tip MinkyBoodle", "act": func() -> void: OS.shell_open(TIP_PAGE)})
+	if _tip_page != "":
+		items.append({"label": "Tip MinkyBoodle", "act": func() -> void: OS.shell_open(_tip_page)})
 	items.append({"label": "Back", "act": func() -> void: closed.emit()})
-	_list.position = Vector2(0, 304 if TIP_PAGE == "" else 290)
+	_list.position = Vector2(0, 304 if _tip_page == "" else 290)
 	_list.show_items(items)
 	_list.backed.connect(func() -> void: closed.emit())
 	add_child(_list)
@@ -44,5 +44,5 @@ func _draw() -> void:
 		draw_multiline_string(font, Vector2(-WIDE * 0.5, y), part[1], HORIZONTAL_ALIGNMENT_LEFT, WIDE, 11, -1, Color("e6e0f8"))
 		y += font.get_multiline_string_size(part[1], HORIZONTAL_ALIGNMENT_LEFT, WIDE, 11).y + 8.0
 	PixelLetters.draw_centered(self, "GAME BY SPANKYMCCRACKEN     MUSIC BY MINKYBOODLE", Vector2(0, 254), 1.0, Color.WHITE)
-	if TIP_PAGE == "":
+	if _tip_page == "":
 		PixelLetters.draw_centered(self, "TIP JAR FOR MINKYBOODLE'S MUSIC: COMING SOON", Vector2(0, 272), 1.0, KelvinState.BRIGHT[KelvinState.FIRE])
