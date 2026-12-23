@@ -20,6 +20,7 @@ var _respawn_at := Vector2.ZERO
 var scenery: SceneryBackdrop
 var meter: TemperatureMeter
 var thermal: ThermalField
+var combat: CombatField
 var _out_left := 0.0
 
 @onready var player: Player = $Player
@@ -45,10 +46,18 @@ func _ready() -> void:
 	thermal.build(level, player)
 	add_child(thermal)
 	move_child(thermal, $KelvinArt.get_index())
+	combat = CombatField.new()
+	combat.build(level, player, $ReboundField, thermal)
+	add_child(combat)
+	move_child(combat, $KelvinArt.get_index())
+	var effects := CombatEffects.new()
+	effects.setup(combat, thermal)
+	add_child(effects)
+	move_child(effects, $Camera.get_index())
 	thermal.fell_in.connect(func() -> void: _take_out(SPLASH_TIME))
 	player.temperature.changed.connect(_on_temperature_changed)
 	player.temperature.died.connect(_on_died)
-	if not level.water.is_empty() or not level.ice_walls.is_empty() or level.targets.any(func(t: Dictionary) -> bool: return t.element != KelvinState.FLOW):
+	if not level.water.is_empty() or not level.ice_walls.is_empty() or not level.enemies.is_empty() or level.targets.any(func(t: Dictionary) -> bool: return t.element != KelvinState.FLOW):
 		_show_meter()
 	$PathPreview.setup(player)
 	if load_saved_settings:
@@ -88,6 +97,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_tree().change_scene_to_file("res://scenes/rebound_room.tscn")
 	elif event.is_action_pressed("room_3"):
 		get_tree().change_scene_to_file("res://scenes/temperature_room.tscn")
+	elif event.is_action_pressed("room_4"):
+		get_tree().change_scene_to_file("res://scenes/combat_room.tscn")
 	elif event.is_action_pressed("toggle_lab"):
 		lab.toggle()
 		$PathPreview.show_prediction = lab.is_open()
@@ -172,6 +183,8 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	if meter != null:
 		meter.lean = player.temperature.lean()
+	# He blinks while nothing can hit him.
+	$KelvinArt.self_modulate.a = 0.35 if player.is_blinking() and Engine.get_process_frames() % 10 < 5 else 1.0
 	_camera.offset = Vector2(sin(thermal.shake * 71.0), cos(thermal.shake * 57.0)) * thermal.shake * 5.0
 	_camera.global_position = _camera.global_position.lerp(_camera_target(), 1.0 - exp(-7.0 * delta))
 	_backdrop.scroll = _camera.global_position

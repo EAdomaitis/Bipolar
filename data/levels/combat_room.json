@@ -1,0 +1,349 @@
+{
+ "name": "Combat Room",
+ "theme": "ember_sanctum",
+ "spawn": [
+  80,
+  304
+ ],
+ "bounds": [
+  0,
+  -560,
+  4960,
+  416
+ ],
+ "solids": [
+  [
+   0,
+   -560,
+   16,
+   864
+  ],
+  [
+   0,
+   304,
+   1900,
+   112
+  ],
+  [
+   2350,
+   304,
+   2610,
+   112
+  ],
+  [
+   4944,
+   -560,
+   16,
+   864
+  ]
+ ],
+ "platforms": [
+  [
+   3820,
+   240,
+   110
+  ],
+  [
+   4060,
+   190,
+   110
+  ],
+  [
+   4300,
+   240,
+   110
+  ]
+ ],
+ "checkpoints": [
+  [
+   960,
+   304
+  ],
+  [
+   1590,
+   304
+  ],
+  [
+   2470,
+   304
+  ],
+  [
+   3500,
+   304
+  ]
+ ],
+ "ice_walls": [
+  [
+   2790,
+   304
+  ],
+  [
+   2880,
+   304
+  ]
+ ],
+ "enemies": [
+  {
+   "kind": "moth",
+   "at": [
+    380,
+    262
+   ],
+   "element": "flow",
+   "calm": true,
+   "returns": true
+  },
+  {
+   "kind": "moth",
+   "at": [
+    450,
+    225
+   ],
+   "element": "flow",
+   "calm": true,
+   "returns": true
+  },
+  {
+   "kind": "moth",
+   "at": [
+    760,
+    274
+   ],
+   "element": "flow",
+   "calm": true,
+   "returns": true
+  },
+  {
+   "kind": "moth",
+   "at": [
+    810,
+    274
+   ],
+   "element": "flow",
+   "calm": true,
+   "returns": true
+  },
+  {
+   "kind": "moth",
+   "at": [
+    860,
+    274
+   ],
+   "element": "flow",
+   "calm": true,
+   "returns": true
+  },
+  {
+   "kind": "moth",
+   "at": [
+    1220,
+    215
+   ],
+   "element": "fire"
+  },
+  {
+   "kind": "moth",
+   "at": [
+    1360,
+    205
+   ],
+   "element": "ice"
+  },
+  {
+   "kind": "moth",
+   "at": [
+    1690,
+    226
+   ],
+   "element": "ice",
+   "calm": true,
+   "returns": true
+  },
+  {
+   "kind": "moth",
+   "at": [
+    1995,
+    290
+   ],
+   "element": "flow",
+   "calm": true,
+   "returns": true
+  },
+  {
+   "kind": "moth",
+   "at": [
+    2115,
+    290
+   ],
+   "element": "flow",
+   "calm": true,
+   "returns": true
+  },
+  {
+   "kind": "moth",
+   "at": [
+    2235,
+    290
+   ],
+   "element": "flow",
+   "calm": true,
+   "returns": true
+  },
+  {
+   "kind": "moth",
+   "at": [
+    2650,
+    226
+   ],
+   "element": "fire",
+   "calm": true,
+   "returns": true
+  },
+  {
+   "kind": "moth",
+   "at": [
+    3060,
+    230
+   ],
+   "element": "ice"
+  },
+  {
+   "kind": "moth",
+   "at": [
+    3150,
+    190
+   ],
+   "element": "ice"
+  },
+  {
+   "kind": "moth",
+   "at": [
+    3240,
+    235
+   ],
+   "element": "ice"
+  },
+  {
+   "kind": "moth",
+   "at": [
+    3800,
+    175
+   ],
+   "element": "ice"
+  },
+  {
+   "kind": "moth",
+   "at": [
+    3960,
+    235
+   ],
+   "element": "fire"
+  },
+  {
+   "kind": "moth",
+   "at": [
+    4110,
+    140
+   ],
+   "element": "ice"
+  },
+  {
+   "kind": "moth",
+   "at": [
+    4260,
+    180
+   ],
+   "element": "fire"
+  },
+  {
+   "kind": "moth",
+   "at": [
+    4400,
+    190
+   ],
+   "element": "ice"
+  },
+  {
+   "kind": "moth",
+   "at": [
+    4520,
+    230
+   ],
+   "element": "fire"
+  }
+ ],
+ "crystals": [
+  [
+   60,
+   304,
+   30
+  ],
+  [
+   960,
+   304,
+   34
+  ],
+  [
+   1560,
+   304,
+   30
+  ],
+  [
+   2470,
+   304,
+   34
+  ],
+  [
+   3500,
+   304,
+   40
+  ],
+  [
+   4720,
+   304,
+   34
+  ],
+  [
+   4860,
+   304,
+   48
+  ]
+ ],
+ "signs": [
+  [
+   220,
+   216,
+   "ATTACK   J OR F"
+  ],
+  [
+   640,
+   216,
+   "HOLD TO CHARGE\nLET GO FOR A BIG BLAST"
+  ],
+  [
+   1080,
+   216,
+   "WHEN IT SHAKES, IT'S ABOUT TO SWOOP\nBLAST IT, OR REBOUND OFF IT   K OR E"
+  ],
+  [
+   1640,
+   170,
+   "GRAB THE ICE MOTH\nHOLD ATTACK TO FREEZE\nFROZEN MOTHS HOLD YOU UP"
+  ],
+  [
+   2560,
+   170,
+   "GRAB THE FIRE MOTH\nHOLD ATTACK TO BURN EVERYTHING"
+  ],
+  [
+   3580,
+   216,
+   "ICE HITS COOL YOU DOWN, FIRE HITS HEAT YOU UP\nTOO FAR EITHER WAY AND YOU'RE DEAD"
+  ],
+  [
+   4790,
+   216,
+   "YOU MADE IT"
+  ]
+ ]
+}

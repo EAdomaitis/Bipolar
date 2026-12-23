@@ -48,6 +48,15 @@ func begin(carried := false) -> void:
 	_is_carried = carried
 
 
+## Starts using the power on purpose, so even a tap costs its step.
+## If one is already in use, both share it and its cost.
+func commit() -> void:
+	if is_acting():
+		_is_carried = false
+	else:
+		begin()
+
+
 func hold(delta: float, interval: float) -> void:
 	if not is_acting():
 		return

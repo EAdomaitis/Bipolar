@@ -28,6 +28,8 @@ ice walls and moths, in room 3. Still to do: pickups.
 ### M4. Combat
 Flow State blast and charged blast, Ice and Fire attacks, and one drone enemy with Ice and
 Fire versions.
+**Started early** on 2026-12-22 at SpankyMcCracken's request. Built: all the attacks, and moths that hurt, in room 4.
+Still to do: attack poses for Kelvin, sounds, and more enemies.
 **Done when:** enemies are useful for movement as well as worth fighting.
 
 ### M5. One finished level

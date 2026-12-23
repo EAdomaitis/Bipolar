@@ -1,8 +1,7 @@
 # Enemy design ideas
 Updated: 2026-12-22
 
-**Status: design only.** The one exception is the Luminous Wilds moth, which can be
-rebounded off in room 3 in ice and fire versions but does no harm yet. The table holds Claude's ideas; the sections marked
+**Status: mostly design.** The moth is built. In room 3 it only floats, and in room 4 it attacks. The table holds Claude's ideas; the sections marked
 decided come from SpankyMcCracken.
 
 **Drone** means a small hovering robot made of ancient stone and metal, with a glowing core.
@@ -17,7 +16,12 @@ flash as they arrive. That also explains why his temperature changed.
 ## Flying enemies carry the rebound (decided)
 The Luminous Wilds enemy is the **moth** (design B in 01_Art/Explorations/wilds_creatures_v01.png). Flying
 enemies are natural rebound targets. Working idea from Claude: a blue moth carries ice and an orange one carries
-fire, so launching off it moves Kelvin's temperature one step. The trailer shows this; the game does not have it yet.
+fire, so launching off it moves Kelvin's temperature one step.
+
+**How the moth fights (built, Claude's starting version):** it flutters in place until it sees Kelvin. Then it shakes
+for about half a second with a closing ring and a "!" above it, swoops at where he was, and flies home. Two blasts, one
+charged blast, any fire or a rebound destroys it. Ice freezes it into a step. Only a rebound gives Kelvin its element, so
+shooting is the safe choice and rebounding is the powerful one.
 
 ## What every enemy needs
 1. **A use for movement.** It gives Kelvin a launch, a path or a reason to move.

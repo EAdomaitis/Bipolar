@@ -10,6 +10,7 @@ signal landed(air_time: float)
 signal respawned
 signal rebound_started
 signal rebounded(direction: Vector2)
+signal was_hurt(element: StringName)
 
 const SOLID_LAYER := 1
 const ONE_WAY_LAYER := 2
@@ -18,10 +19,14 @@ const WATER_LAYER := 4
 const DROP_THROUGH_TIME := 0.18
 const EARLY_SWITCH_TIME := 0.1
 const AIM_MEMORY := 0.25
+## How long a hit takes away control, and how long nothing can hit him after a rebound.
+const STUN_TIME := 0.16
+const REBOUND_SAFE := 0.35
 
 var tuning := MovementTuning.new()
 var controls := PlayerControls.new()
 var temperature := Temperature.new()
+var attack := KelvinAttack.new()
 
 var facing := 1
 var wall_side := 0
@@ -67,6 +72,9 @@ var _air_dash_ready := true
 var _can_cut_jump := false
 var _sprint_ready := false
 var _skate_left := 0.0
+var _safe_left := 0.0
+var _stun_left := 0.0
+var _is_hurt := false
 var _air_time := 0.0
 var _peak_y := 0.0
 
@@ -85,9 +93,15 @@ func _physics_process(delta: float) -> void:
 	_update_timers(delta)
 	if _try_rebound():
 		return
-	_try_dash()
+	attack.update(delta, controls, temperature, tuning)
+	if _stun_left <= 0.0:
+		_try_dash()
 	_use_element(delta)
 	if is_out:
+		return
+	if _stun_left > 0.0:
+		_move_stunned(delta)
+		_track_landing(delta)
 		return
 	_try_jump()
 	if is_dashing:
@@ -97,6 +111,43 @@ func _physics_process(delta: float) -> void:
 	else:
 		_move_normally(delta)
 	_track_landing(delta)
+
+
+## Knocks him away from `from` and shifts his temperature. Returns false when nothing can hit him.
+func hurt(from: Vector2, element: StringName) -> bool:
+	if is_out or is_aiming_rebound or _safe_left > 0.0:
+		return false
+	var away := signf(global_position.x - from.x)
+	velocity = Vector2(away if away != 0.0 else -facing, -0.6) * tuning.hurt_push
+	_safe_left = tuning.hurt_safe
+	_stun_left = STUN_TIME
+	_is_hurt = true
+	is_dashing = false
+	is_sprinting = false
+	is_wall_sliding = false
+	_can_cut_jump = false
+	_from_wall_jump = false
+	_from_rebound = false
+	_glide_left = 0.0
+	_sprint_ready = controls.dash_held
+	was_hurt.emit(element)
+	temperature.absorb(element)
+	return true
+
+
+## True for a moment after a hit or a rebound.
+func is_safe() -> bool:
+	return _safe_left > 0.0
+
+
+## True after a hit until he can be hit again.
+func is_blinking() -> bool:
+	return _is_hurt and is_safe() and not is_out
+
+
+## Which way attacks go: forward, or away from the wall he is sliding down.
+func attack_side() -> int:
+	return -wall_side if is_wall_sliding else facing
 
 
 ## Takes Kelvin out of play until he respawns.
@@ -116,17 +167,18 @@ func is_burning() -> bool:
 	return temperature.element == KelvinState.FIRE
 
 
-## Uses ice or fire for as long as dash is held, even if it was held since before he changed state.
+## Uses ice or fire for as long as dash or attack is held, even if it was held since before he changed state.
 ## Jumping and rebounding do not end it. Letting go or reaching Flow State does.
 func _use_element(delta: float) -> void:
 	_skate_left -= delta
-	if controls.dash_held and not temperature.is_acting() and temperature.state() != KelvinState.FLOW:
+	var is_used := controls.dash_held or attack.is_spraying
+	if is_used and not temperature.is_acting() and temperature.state() != KelvinState.FLOW:
 		temperature.begin(true)
 		_sprint_ready = true
 	if temperature.is_acting():
 		if temperature.element == KelvinState.ICE:
 			_skate_left = tuning.skate_grace
-		if controls.dash_held:
+		if is_used:
 			temperature.hold(delta, tuning.element_time)
 		elif not is_dashing:
 			temperature.finish()
@@ -136,6 +188,10 @@ func _use_element(delta: float) -> void:
 func respawn(at: Vector2) -> void:
 	is_out = false
 	_skate_left = 0.0
+	_safe_left = 0.0
+	_stun_left = 0.0
+	_is_hurt = false
+	attack.reset()
 	set_collision_mask_value(WATER_LAYER, false)
 	temperature.set_step(Temperature.START)
 	global_position = at
@@ -244,6 +300,8 @@ func _aim_rebound(delta: float) -> void:
 	_air_dash_ready = true
 	_dash_cooldown_left = 0.0
 	is_sprinting = false
+	_safe_left = maxf(_safe_left, REBOUND_SAFE)
+	_stun_left = 0.0
 	_sprint_ready = controls.dash_held
 	var energy := rebound_target.element
 	rebound_field.launch_from(rebound_target, rebound_direction)
@@ -259,7 +317,15 @@ func _move_gliding(delta: float) -> void:
 	move_and_slide()
 
 
+func _move_stunned(delta: float) -> void:
+	velocity.y = minf(velocity.y + tuning.fall_gravity() * delta, tuning.max_fall_speed)
+	move_and_slide()
+
+
 func _update_timers(delta: float) -> void:
+	_safe_left -= delta
+	_is_hurt = _is_hurt and _safe_left > 0.0
+	_stun_left -= delta
 	_jump_buffer_left = tuning.jump_buffer if controls.jump_pressed else _jump_buffer_left - delta
 	_dash_buffer_left = tuning.jump_buffer if controls.dash_pressed else _dash_buffer_left - delta
 	_rebound_buffer_left = tuning.jump_buffer if controls.rebound_pressed else _rebound_buffer_left - delta

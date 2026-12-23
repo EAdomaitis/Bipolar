@@ -8,6 +8,10 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-22 | Attacks and hostile moths are built now, before the remaining M3 work. | Movement feels right, so it is time for something to fight. | SpankyMcCracken | PRODUCTION_ROADMAP |
+| 2026-12-22 | Ice and Fire dash and attack can run together on one shared timer. Replaces "only one held elemental move at a time". | Dash is meant to be held all the time, so attack would never have worked. The cost is still charged once. | Claude | MOVEMENT_AND_COMBAT |
+| 2026-12-22 | Enemy hits change temperature by one step instead of taking health. | The bar is already his health, so nothing new to learn. | Claude, from GAME_DESIGN | MOVEMENT_AND_COMBAT |
+| 2026-12-22 | Frozen enemies hold Kelvin up. | Makes the ice attack useful for movement as well as fighting. | Claude, from GAME_DESIGN | MOVEMENT_AND_COMBAT |
 | 2026-12-22 | **Flow State is the goal.** Holding dash in Ice or Fire State brings Kelvin back to Flow, then stops costing anything. The ice or fire power ends with its state. Replaces "keeps its element until release". | "I love flow state being the goal." | SpankyMcCracken | MOVEMENT_AND_COMBAT |
 | 2026-12-22 | Dash can be held the whole time, even through a rebound. It uses whatever state he lands in. | You should not have to dash again to skate. | SpankyMcCracken | MOVEMENT_AND_COMBAT |
 | 2026-12-22 | Flow State is the fastest sprint. Ice and Fire run at 90% of it. | Reaching Flow should be a speed boost. | SpankyMcCracken; the 90% is Claude, to test | MOVEMENT_AND_COMBAT |

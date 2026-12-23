@@ -1,6 +1,6 @@
 class_name ThermalField
 extends Node2D
-## Water that only holds Kelvin up while he skates, and ice walls that only a Fire dash burns.
+## Water that only holds Kelvin up while he skates, and ice walls that only fire burns.
 
 signal fell_in
 
@@ -89,20 +89,25 @@ func _burn_near(delta: float) -> void:
 		return
 	var reach := maxf(BURN_REACH, absf(_player.velocity.x) * delta * 2.0)
 	var around := Rect2(_player.global_position - Vector2(BODY.x * 0.5, BODY.y), BODY).grow_individual(reach, 0, reach, 0)
+	burn(around, _player.facing)
+
+
+## Burns every ice wall that touches `area`. `side` is the way the pieces fly.
+func burn(area: Rect2, side: int) -> void:
 	for wall in walls:
-		if not wall.is_gone and wall.box.intersects(around):
+		if not wall.is_gone and wall.box.intersects(area):
 			wall.is_gone = true
 			wall.body.set_collision_layer_value(Player.SOLID_LAYER, false)
 			shake = 0.45
-			_shatter(wall.box)
+			_shatter(wall.box, side)
 
 
-func _shatter(box: Rect2) -> void:
+func _shatter(box: Rect2, side: int) -> void:
 	for i in 46:
 		var hot := i % 3 != 0
 		var color: Color = KelvinState.COLORS[KelvinState.FIRE].lerp(KelvinState.BRIGHT[KelvinState.FIRE], _rng.randf()) if hot else KelvinState.BRIGHT[KelvinState.ICE]
 		_add(box.position + Vector2(_rng.randf(), _rng.randf()) * box.size,
-				Vector2(_rng.randf_range(20, 330) * _player.facing, _rng.randf_range(-210, 30)), color)
+				Vector2(_rng.randf_range(20, 330) * side, _rng.randf_range(-210, 30)), color)
 
 
 ## Leaves a trail of ice under his feet, with a little spray.

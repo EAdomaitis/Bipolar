@@ -7,8 +7,8 @@ SpankyMcCracken decides, log it in DECISIONS.md and update the matching doc.
 ## Design rules
 
 ### D6. Already listed as open in GAME_DESIGN
-Damage direction and knockback, environmental heat and cold, invulnerability time,
-lava, pickups near an extreme. Water and falling are settled for now: back to the last checkpoint.
+Environmental heat and cold, lava, pickups near an extreme. Damage, knockback and safe time have a first version
+in room 4 to judge by feel. Water and falling are settled for now: back to the last checkpoint.
 Needed before: hazards and enemies.
 
 ### D7. Thermal Overdrive no longer fits

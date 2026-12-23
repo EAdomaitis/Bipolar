@@ -8,7 +8,7 @@ All physical tuning values are draft parameters, not locked. Target: 60 physics 
 | move_left / move_right | A/D or arrows | Accelerate, decelerate, turn, air steering |
 | jump | Space, W or Up | Variable height; wall jump when eligible. While aiming a rebound, Up and W aim instead of jumping |
 | dash | Shift | Tap for short dash. Hold to sprint in Flow State, or for sustained elemental movement in Ice and Fire |
-| attack | J | Tap standard attack, hold to charge/sustain |
+| attack | J or F | Tap standard attack, hold to charge/sustain |
 | rebound | K | Target and directional launch / elemental absorption |
 | reset_room | R | Development-only reset |
 
@@ -33,7 +33,7 @@ State index 1..5. Initial state 3. Only 2, 3 and 4 are playable. **Flow State (3
 - Dash can be held through jumps, rebounds and state changes, and uses whatever state he is in.
 - Flow is the fastest: a held Ice or Fire dash runs at 90% of sprint speed.
 - Rebounds, pickups and damage can shift the state mid-dash, for a skilled refill or a fatal overcorrection. He counts as being at the step his marker is nearest to.
-- Only one held elemental move can run at a time; the first one held wins until release or Flow State.
+- Dash and attack can be used together in Ice and Fire. They share one timer, so both together still cost one step.
 - Flow State's standard blast, dash and sprint do not shift temperature. Fire/ice attacks and dashes shift toward Flow State; ordinary running/jumping do not.
 - Ice dash temporarily creates solid skating footing on water while active. Keep water behavior accessible in tests.
 
@@ -41,7 +41,17 @@ State index 1..5. Initial state 3. Only 2, 3 and 4 are playable. **Flow State (3
 - The rules above. The bar's marker slides toward Flow while a power is held.
 - Skating holds Kelvin up on water, and for 0.12 s after letting go. Without skating he falls in.
 - Any Fire dash burns ice walls. Everything else is blocked by them.
-- Not built yet: pickups, attacks, lava, and enemies that hurt.
+- Not built yet: pickups and lava.
+
+## Attacks and damage
+**Built (room 4), all adjustable in the "Attacks" sliders. Numbers and details are Claude's starting choices:**
+- **Flow State:** a tap fires a blast. Holding charges, and letting go fires a big blast that goes through everything in a row. Both are free.
+- **Ice State:** freezing breath. A frozen enemy becomes a block of ice that Kelvin can stand on for 4 s. Any hit shatters it.
+- **Fire State:** a flamethrower. It burns enemies and ice walls.
+- A tap of ice or fire gives a short burst and costs one step. Holding lasts about 2 seconds, then he is in Flow State.
+- Attacks never slow him down. They aim forward, and bend toward an enemy that is almost straight ahead.
+- **Damage is temperature.** An ice enemy's hit cools him one step and a fire enemy's hit heats him one step. He is knocked back and cannot be hit again for 1 s. Two hits of the same kind from Flow State are deadly.
+- After a rebound nothing can hit him for 0.35 s. A Fire dash burns enemies it touches.
 
 ## Rebound (working name)
 Detect valid targets near Kelvin (enemy/projectile); telegraph target eligibility. On action, aim directional launch using movement inputs. On confirmation, apply launch velocity and one thermal unit in the target's element direction, consuming or redirecting the target based on target type. Give brief controllable momentum recovery and test air-dash refresh. Preserve clear risk: absorption at a near-death state can be dangerous. Diagonal aim is forgiving: direction keys can be pressed one after the other, and a key released just before launch still counts. Time-slow/aim window and projectiles' redirection rules are experiments, not final.

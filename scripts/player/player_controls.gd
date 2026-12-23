@@ -11,6 +11,8 @@ var dash_pressed := false
 var dash_held := false
 var rebound_pressed := false
 var rebound_held := false
+var attack_pressed := false
+var attack_held := false
 
 
 func poll() -> void:
@@ -23,3 +25,5 @@ func poll() -> void:
 	dash_held = Input.is_action_pressed("dash")
 	rebound_pressed = Input.is_action_just_pressed("rebound")
 	rebound_held = Input.is_action_pressed("rebound")
+	attack_pressed = Input.is_action_just_pressed("attack")
+	attack_held = Input.is_action_pressed("attack")

@@ -6,6 +6,9 @@ extends RefCounted
 const MAX_ITEMS := 5000
 const MAX_COORDINATE := 100000.0
 
+## Enemies a level can use.
+const ENEMIES := ["moth"]
+
 ## Looks a level can ask for. "" is the plain night look.
 const THEMES := ["", "luminous_wilds", "ember_sanctum", "frost_citadel", "astral_ruins"]
 
@@ -24,6 +27,8 @@ var checkpoints: Array[Vector2] = []
 ## Kelvin can only cross water by skating. Ice walls stand on the point given, and only fire burns them.
 var water: Array[Rect2] = []
 var ice_walls: Array[Vector2] = []
+## {"kind", "at", "element", "is_calm": never attacks, "returns": comes back after a while}.
+var enemies: Array[Dictionary] = []
 
 
 ## Returns null and reports an error when the file is missing or malformed.
@@ -79,12 +84,31 @@ static func from_dict(data: Dictionary) -> LevelData:
 		var target := _target(item)
 		if not target.is_empty():
 			level.targets.append(target)
+	for item: Variant in _items(data, "enemies"):
+		var enemy := _enemy(item)
+		if not enemy.is_empty():
+			level.enemies.append(enemy)
 	for item: Variant in _items(data, "signs"):
 		if item is Array and item.size() == 3:
 			var n := _numbers(item.slice(0, 2), 2)
 			if not n.is_empty():
 				level.signs.append({"at": Vector2(n[0], n[1]), "text": str(item[2]).left(120)})
 	return level
+
+
+static func _enemy(item: Variant) -> Dictionary:
+	if not item is Dictionary or not item.get("kind") in ENEMIES:
+		return {}
+	var at := _numbers(item.get("at"), 2)
+	if at.is_empty():
+		return {}
+	return {"kind": item.kind, "at": Vector2(at[0], at[1]), "element": _element(item),
+			"is_calm": item.get("calm") == true, "returns": item.get("returns") == true}
+
+
+static func _element(item: Dictionary) -> StringName:
+	var element := StringName(str(item.get("element", "")))
+	return element if element in KelvinState.ALL else KelvinState.FLOW
 
 
 static func _target(item: Variant) -> Dictionary:
@@ -94,8 +118,7 @@ static func _target(item: Variant) -> Dictionary:
 	if at.is_empty():
 		return {}
 	var target := {"type": "float", "at": Vector2(at[0], at[1])}
-	var element := str(item.get("element", ""))
-	target.element = StringName(element) if StringName(element) in KelvinState.ALL else KelvinState.FLOW
+	target.element = _element(item)
 	target.is_moth = str(item.get("look", "")) == "moth"
 	if item.get("type") == "shooter":
 		var velocity := _numbers(item.get("velocity"), 2)

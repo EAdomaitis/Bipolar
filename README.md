@@ -20,7 +20,8 @@ power and his way through each puzzle: too cold or too hot, and he's gone.
 | Shift | Tap to dash, hold to sprint. In Ice State, hold to skate over water. In Fire State, burn through ice walls |
 | Down + jump | Drop through thin platforms |
 | K or E | Rebound: hold near a target or moth to aim with the movement keys, release to launch |
-| 1 / 2 / 3 | Movement room / rebound room / temperature room |
+| J or F | Attack. In Flow State, tap to blast, or hold and let go for a charged blast. In Ice State, freeze. In Fire State, flamethrower |
+| 1 / 2 / 3 / 4 | Movement room / rebound room / temperature room / combat room |
 | T | Change world: same room, different look |
 | C | Practice: put Kelvin in Ice, Fire or Flow State |
 | R | Restart |
