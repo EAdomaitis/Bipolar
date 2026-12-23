@@ -1,12 +1,12 @@
 # Bipolar — Project Hub
 Updated: 2026-12-22
 
-**Naming:** Bipolar is the game title; Kelvin is the protagonist; SpankyMcBoodle is the creative studio.
+**Naming:** Bipolar is the game title; Kelvin is the protagonist; SpankyLabs is the studio.
 
 Bipolar is an original fast-paced 2D pixel-art elemental platformer built around movement, thermal balance, combat, and environmental puzzles. MinkyBoodle's original Mega Man X-inspired track is the intended starting point for the music-driven concept video. The original game itself uses distinct characters, environments, UI and assets.
 
 ## Studio and credits
-Bipolar is a joint project by SpankyMcCracken (PseudoGod) and MinkyBoodle (PawPaw), under their shared creative brand SpankyMcBoodle. MinkyBoodle's original music motivates the initial gameplay/music-video concept. Credit both collaborators; do not infer legal ownership, equity, or formal roles.
+Bipolar is a joint project by SpankyMcCracken (PseudoGod) and MinkyBoodle (PawPaw), released under the studio name SpankyLabs. MinkyBoodle's original music motivates the initial gameplay/music-video concept. Credit both collaborators; do not infer legal ownership, equity, or formal roles.
 
 ## North star
 Make Kelvin so satisfying to control that moving around an empty room is fun. Art and content build upon a foundation of responsive platforming.
@@ -35,7 +35,7 @@ Make Kelvin so satisfying to control that moving around an empty room is fun. Ar
 - 02_Audio: original music, sound effects, timing maps.
 - 03_Animation: ComfyUI workflows, music video scenes, transparent effects and renders.
 - 04_Builds: distributable playtest builds and patch notes.
-- 05_Brand: SpankyMcBoodle studio-logo drafts and approved brand assets.
+- 05_Brand: SpankyLabs studio-logo drafts and approved brand assets.
 
 Use this Drive folder for portable reference material and shared asset delivery. Keep the live game-engine project and source code in a version-controlled Git repository (recommended: private), not a simultaneously edited Drive-synced engine workspace. Store test builds here. The engine is Godot 4.8 stable (pinned); the local project exists. No MCP server has been configured yet.
 

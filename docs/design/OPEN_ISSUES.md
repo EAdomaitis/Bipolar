@@ -49,9 +49,10 @@ rather than clearly deadly, which ART_AND_ANIMATION asks for. The bar itself is 
 ### A3. Kelvin's size varies between concept screens
 Do not take sprite scale from them. Choose one size from the movement prototype.
 
-### A4. Logo is stored twice
-01_Art/Logo/SpankyMcBoodle.png and 05_Brand/SpankyMcBoodle_Mascot_Logo_v01.png are
-identical files. Suggested: keep the 05_Brand copy.
+### A4. The logo needs the new studio name
+The studio is now SpankyLabs, but the mascot picture has the old name drawn in it. It needs a new version.
+The old one is also stored twice: 01_Art/Logo/SpankyMcBoodle.png and 05_Brand/SpankyMcBoodle_Mascot_Logo_v01.png are
+identical files. Suggested: keep the 05_Brand copy as a reference.
 
 ### A5. Decorations must not look like hazards or targets
 Ember Sanctum has harmless braziers and Frost Citadel has harmless icicles. Real fire and spikes must

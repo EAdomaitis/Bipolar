@@ -31,6 +31,8 @@ var _glow_texture: GradientTexture2D
 var _motes: Array[Dictionary] = []
 var _sparks: Array[Dictionary] = []
 var _time := 0.0
+## How bright the song's highest sounds are, smoothed.
+var _sparkle := 0.0
 
 
 func setup(data: LevelData, music: MusicReactor) -> void:
@@ -103,6 +105,7 @@ func _process(delta: float) -> void:
 	if level == null:
 		return
 	_time += delta
+	_sparkle = lerpf(_sparkle, reactor.ear.sparkle * reactor.settings.reaction, 1.0 - exp(-delta / 0.35))
 	_shed(delta)
 	for spark in _sparks:
 		spark.age += delta
@@ -197,7 +200,7 @@ func _draw_motes(view: Rect2, strength: float) -> void:
 		var x := fposmod(mote.seed.x * view.size.x - view.position.x * mote.depth + sin(_time * 0.6 + i) * 9.0, view.size.x)
 		var y := fposmod(mote.seed.y * view.size.y - view.position.y * mote.depth - _time * mote.speed, view.size.y)
 		var twinkle := 0.65 + 0.35 * sin(_time * 1.7 + i * 2.1)
-		var light := 0.10 + reactor.flow.light_at(view.position.x + x) * 0.42
+		var light := 0.08 + reactor.flow.light_at(view.position.x + x) * (0.34 + _sparkle * 0.22)
 		_blob(view.position + Vector2(x, y), mote.size, mote_colors[mote.color], light * twinkle * strength)
 
 

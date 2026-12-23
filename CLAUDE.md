@@ -1,9 +1,9 @@
 # Bipolar — coding assistant instructions
 
-**Naming:** Bipolar is the game title; Kelvin is the protagonist; SpankyMcBoodle is the creative studio.
+**Naming:** Bipolar is the game title; Kelvin is the protagonist; SpankyLabs is the studio.
 
 ## Studio and credits
-Bipolar is a joint project by SpankyMcCracken (PseudoGod) and MinkyBoodle (PawPaw), under their shared creative brand SpankyMcBoodle. MinkyBoodle's original music motivates the initial gameplay/music-video concept. Credit both collaborators; do not infer legal ownership, equity, or formal roles.
+Bipolar is a joint project by SpankyMcCracken (PseudoGod) and MinkyBoodle (PawPaw), released under the studio name SpankyLabs. MinkyBoodle's original music motivates the initial gameplay/music-video concept. Credit both collaborators; do not infer legal ownership, equity, or formal roles.
 
 ## Mission
 Create an original 2D elemental platformer that feels great to move in. Do not reproduce third-party game art, characters, level geometry or exact UI. Prioritize core movement and modular test levels over content volume.

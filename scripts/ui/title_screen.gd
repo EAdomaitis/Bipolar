@@ -125,4 +125,4 @@ func _draw_front() -> void:
 		PixelLetters.draw(_front, NAME[i], spot + Vector2(4, 5), LETTER, Color(0.04, 0.02, 0.10, 0.9))
 		PixelLetters.draw(_front, NAME[i], spot, LETTER, color)
 		PixelLetters.draw(_front, NAME[i], spot + Vector2(0, -2), LETTER, Color(color.lightened(0.55), 0.35))
-	PixelLetters.draw_centered(_front, "A GAME BY SPANKYMCBOODLE", Vector2(_middle, NAME_Y + 76), 1.0, Color(1, 1, 1, 0.8))
+	PixelLetters.draw_centered(_front, "A GAME BY SPANKYLABS", Vector2(_middle, NAME_Y + 76), 1.0, Color(1, 1, 1, 0.8))

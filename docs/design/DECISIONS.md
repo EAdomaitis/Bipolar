@@ -8,6 +8,8 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-23 | The studio name is **SpankyLabs** everywhere, instead of SpankyMcBoodle. Trailers say "Made by SpankyLabs". | It is SpankyMcCracken's company name. | SpankyMcCracken | BRAND |
+| 2026-12-23 | **The game learns each song as it plays.** For five layers of sound, from kick to cymbals, it learns the usual low and high and what counts as a real spike. The steadiest layer leads the rhythm. | Fixed settings only suit some songs. MinkyBoodle's is loud and full all the way through, so the glow hardly moved. | SpankyMcCracken; how it works is Claude's | ART_AND_ANIMATION |
 | 2026-12-23 | **The world breathes as one.** Everything that glows follows one slow breath that rolls across the level. Music swells on top as soft waves from Kelvin instead of flashing on each beat. | It should feel flowy, like one living system. | SpankyMcCracken; how it works is Claude's | ART_AND_ANIMATION |
 | 2026-12-23 | **Kelvin wakes the world.** Plants and crystals are dim until he passes. Then they glow, sway, let go of small lights and pass some glow to their neighbors. In all four worlds. | Running should feel like bringing the place to life. | SpankyMcCracken's idea; the neighbors, light trail and other worlds are Claude's | ART_AND_ANIMATION |
 | 2026-12-23 | **Richer visuals:** ground and water reflect, light shafts and mist drift behind the level, bright things glow, and Kelvin lights what is near him. Settings can turn most of it off. **Look approved.** | The scenes looked basic because the light was flat. | SpankyMcCracken asked, with reflections; the rest is Claude's | ART_AND_ANIMATION |

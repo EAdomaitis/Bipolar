@@ -361,12 +361,12 @@ func _test_music() -> void:
 	reactor.beat.connect(func(_s: float) -> void: beats[0] += 1)
 	var peak := 0.0
 	for i in 240:
-		reactor.feed(0.08 if i % 30 < 4 else 0.004, 0.02, 0.01, 1.0 / 60.0)
+		reactor.feed({"kick": 0.08 if i % 30 < 4 else 0.004, "middle": 0.02, "high": 0.01}, 1.0 / 60.0)
 		peak = maxf(peak, reactor.bass)
 	check(beats[0] == 8, "eight kicks give eight beats (got %d)" % beats[0])
 	check(peak > 0.7 and peak <= 1.0, "bass pulses stay between 0 and 1 (peak %.2f)" % peak)
 	for i in 120:
-		reactor.feed(0.0, 0.0, 0.0, 1.0 / 60.0)
+		reactor.feed({}, 1.0 / 60.0)
 	check(reactor.bass < 0.02 and beats[0] == 8, "silence fades out with no beats")
 	check(not reactor.play_file("/no/such/song.mp3"), "a missing song is refused")
 	reactor.free()

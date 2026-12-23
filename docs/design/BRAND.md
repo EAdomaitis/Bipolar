@@ -1,16 +1,16 @@
-# SpankyMcBoodle — Studio Identity
+# SpankyLabs — Studio Identity
 Draft 0.1 | 2026-12-21
 
-**Naming:** Bipolar is the game title; Kelvin is the protagonist; SpankyMcBoodle is the creative studio.
+**Naming:** Bipolar is the game title; Kelvin is the protagonist; SpankyLabs is the studio.
 
 ## Core identity
-SpankyMcBoodle is the shared creative brand of brothers SpankyMcCracken (PseudoGod) and MinkyBoodle (PawPaw). Bipolar is their first game project and retains its own title and visual identity. MinkyBoodle's original music inspires the gameplay concept video.
+SpankyLabs is the studio name on everything public. It is SpankyMcCracken's company name, and it replaced SpankyMcBoodle on 2026-12-23. Bipolar is made by brothers SpankyMcCracken (PseudoGod) and MinkyBoodle (PawPaw). It is their first game project and retains its own title and visual identity. MinkyBoodle's original music inspires the gameplay concept video.
 
 ## Mascot direction
 Original anthropomorphic pawpaw fruit (green rind, custard-gold flesh and dark seeds), with PseudoGod's iconic black dress shirt, white tie, white trousers and a golden halo. Playful, confident and approachable. Black/white with golden green and limited iridescent purple accents. Do not duplicate the artwork printed on the reference shirt.
 
 ## Logo lockup
-Exact wordmark: SpankyMcBoodle. A compact mascot-only icon and readable horizontal/stacked wordmark should be tested at small sizes. Keep a transparent master PNG, approved color variations, and eventually vector masters. The generated mascot is a concept draft, not a finalized mark.
+Exact wordmark: SpankyLabs. The current mascot picture still says SpankyMcBoodle, so it needs a new version before use (OPEN_ISSUES A4). A compact mascot-only icon and readable horizontal/stacked wordmark should be tested at small sizes. Keep a transparent master PNG, approved color variations, and eventually vector masters. The generated mascot is a concept draft, not a finalized mark.
 
 ## Applications
 Studio splash screen, development updates, music videos, credits, avatars, merch, and project materials. Keep studio branding separate from in-game HUD elements except where credit or branding is intended.
@@ -39,6 +39,7 @@ The Spank Bank. The music is by his brother MinkyBoodle, with a tip jar.
 - Demo scenes may show planned features before they are built, such as the states and the bar. End with "Game in
   development", and list what is built and what is planned in the post.
 - Our own pixel lettering: short capital lines in white, with key words in gold, or in blue for ice and orange for fire.
+- Say "Made by SpankyLabs" on the end card.
 - End in this order: BIPOLAR, then MinkyBoodle's credit and tip jar, then "Subscribe: The Spank Bank".
 - Real play footage of another game may appear briefly to tell the story, credited in the post. Never use
   its art, name or logo as if it were ours.

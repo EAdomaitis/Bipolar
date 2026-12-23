@@ -290,7 +290,7 @@ func brother() -> void:
 
 func channel() -> void:
 	still(Vector2(200, 304), "frost_citadel", 0.45)
-	say([["{SUBSCRIBE}", 6, 150], ["THE SPANK BANK", 3, 196], ["GAME IN DEVELOPMENT", 1.5, 338]])
+	say([["{SUBSCRIBE}", 6, 150], ["THE SPANK BANK", 3, 196], ["MADE BY SPANKYLABS", 2, 320], ["GAME IN DEVELOPMENT", 1.5, 342]])
 	await beats(10)
 
 

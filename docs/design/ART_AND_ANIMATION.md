@@ -2,7 +2,7 @@
 Version 0.1 | 2026-12-21
 
 ## Studio brand
-Use SpankyMcBoodle for studio splash screens and shared creative identity; Bipolar remains the game title. Keep the original PawPaw/PseudoGod mascot separate from gameplay assets. See BRAND.md.
+Use SpankyLabs for studio splash screens and shared creative identity; Bipolar remains the game title. Keep the original PawPaw/PseudoGod mascot separate from gameplay assets. See BRAND.md.
 
 ## Visual identity
 Original high-detail retro side-scroller pixel art, charcoal armor and elemental hair/scarf/gauntlets/boots. Same silhouette, collision footprint and scale in all three states. Bioluminescent cyan/violet plants, crystal blooms, layered parallax backgrounds, appropriate colored trails. Original characters/enemies/levels only. Concept screens are visual targets, not baked playable art.
@@ -39,6 +39,7 @@ Only generate the first two or three clips before evaluating the scale and fit, 
 - Fire is ragged, always-moving flame with no hard edges. Ice is snowflakes in twelve different designs. Both are made by tools/build_effects.py.
 - Light is added by the game, not painted into the art: reflections and glow in scripts/level/scene_polish.gd, light shafts and mist in scripts/effects/air.gdshader. Each world sets its own `shine`, `ripple` and `mist` in scripts/level/scenery_theme.gd. Marble and ice reflect most, Ember stone least. The top edge of the ground is never blurred, so the place to stand stays sharp.
 - Anything new that glows must ask `WorldBreath.light_at(x)` (scripts/music/world_breath.gd) how bright to be, and never react to the raw music. That keeps the world one system. Things Kelvin can wake go in WakeField (scripts/level/wake_field.gd).
+- `SongEar` (scripts/music/song_ear.gd) learns each song while it plays: the usual range and real spikes of five layers, which layer leads, and the length of a beat. Everything is relative to the song, so never add fixed loudness limits. One breath lasts 8 beats.
 - The first drone is design D from drone_designs_v01.png (decided 2026-12-23).
 - Enemies: reusable drone base with ice/fire cores and projectile variants; idle/motion, shoot, absorb/rebound, defeat.
 - FX: emissive maps, flame jets, ice track, purple afterimages, projectile glow, transformations and impact effects. Prefer separate alpha and/or grayscale masks for programmable glow.

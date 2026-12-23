@@ -25,6 +25,7 @@ func _run() -> void:
 	MusicSettings.save_path = own + "_music.json"
 	Records.folder = own
 	_test_breath()
+	_test_songs()
 	_test_wakes()
 	await _test_room()
 	print("%d checks, %d failed" % [_checks, _failures])
@@ -49,7 +50,7 @@ func _test_breath() -> void:
 	var bass := 0.0
 	high = 0.0
 	for i in 1200:
-		reactor.feed(0.08 if i % 30 < 4 else 0.004, 0.03 if i % 15 < 5 else 0.005, 0.01, TICK)
+		reactor.feed({"kick": 0.08 if i % 30 < 4 else 0.004, "middle": 0.03 if i % 15 < 5 else 0.005, "high": 0.01}, TICK)
 		var light := reactor.flow.light_at(200.0)
 		if i > 0:
 			biggest = maxf(biggest, absf(light - before))
@@ -65,10 +66,52 @@ func _test_breath() -> void:
 	reactor.settings.breath = 0.0
 	var steady: Array[float] = []
 	for i in 400:
-		reactor.feed(0.08 if i % 30 < 4 else 0.004, 0.02, 0.01, TICK)
+		reactor.feed({"kick": 0.08 if i % 30 < 4 else 0.004, "middle": 0.02}, TICK)
 		steady.append(reactor.flow.light_at(200.0))
 	check(is_equal_approx(steady.min(), steady.max()), "both sliders at zero keep a steady glow")
 	reactor.free()
+
+
+## Plays a made-up song for `seconds` and reports what was learned from its last part.
+func _listen(song: Callable, seconds := 40.0) -> Dictionary:
+	var reactor := MusicReactor.new()
+	var beats := 0
+	var counter := [0]
+	reactor.beat.connect(func(_s: float) -> void: counter[0] += 1)
+	var lights: Array[float] = []
+	var steps := int(seconds / TICK)
+	for i in steps:
+		reactor.feed(song.call(i * TICK), TICK)
+		if i > steps / 2:
+			lights.append(reactor.flow.light_at(200.0))
+	beats = counter[0]
+	var result := {"leader": reactor.ear.leader, "beat": reactor.ear.beat_length(), "beats": beats, "low": lights.min(), "high": lights.max(), "levels": reactor.ear.layers}
+	reactor.free()
+	return result
+
+
+func _hit(t: float, every: float, loud: float, quiet: float) -> float:
+	return maxf(quiet, loud * exp(-fposmod(t, every) * 14.0))
+
+
+func _test_songs() -> void:
+	var noise := RandomNumberGenerator.new()
+	noise.seed = 9
+	var loud := _listen(func(t: float) -> Dictionary: return {"kick": _hit(t, 0.8, 0.2, 0.01), "middle": 0.05 + 0.02 * sin(t)})
+	var soft := _listen(func(t: float) -> Dictionary: return {"kick": _hit(t, 0.8, 0.002, 0.0001), "middle": 0.0005 + 0.0002 * sin(t)})
+	check(absf(loud.high - soft.high) < 0.12 and soft.high - soft.low > 0.35, "a very quiet song moves the world as much as a loud one (%.2f, %.2f)" % [soft.high, loud.high])
+	check(absf(loud.beat - 0.8) < 0.02 and absf(soft.beat - 0.8) < 0.02, "both beats are found (%.2f, %.2f)" % [loud.beat, soft.beat])
+	var dense := _listen(func(t: float) -> Dictionary: return {"kick": _hit(t, 0.6, 0.2, 0.11), "bass": 0.12 * noise.randf_range(0.8, 1.2), "middle": 0.12 * noise.randf_range(0.8, 1.2), "high": 0.02})
+	check(absf(dense.beat - 0.6) < 0.02 and dense.leader == "kick", "a beat is found under a wall of sound (%.2f)" % dense.beat)
+	check(dense.high - dense.low > 0.3, "and the world still breathes all the way (%.2f to %.2f)" % [dense.low, dense.high])
+	var hats := _listen(func(t: float) -> Dictionary: return {"kick": 0.05 * noise.randf_range(0.6, 1.4), "bass": 0.08, "high": _hit(t, 0.75, 0.02, 0.001)})
+	check(hats.leader == "high" and absf(hats.beat - 0.75) < 0.02, "with no steady kick, another layer leads (%s, %.2f)" % [hats.leader, hats.beat])
+	var drone := _listen(func(t: float) -> Dictionary: return {"bass": 0.03 + 0.012 * sin(t * 0.7), "middle": 0.02 + 0.008 * sin(t * 0.45)})
+	check(drone.beats < 12 and drone.high - drone.low > 0.3, "music without drums still breathes, with no false beats (%d)" % drone.beats)
+	var kept := _listen(func(t: float) -> Dictionary: return {"kick": _hit(t, 0.8 if t < 30.0 or t > 32.5 else 0.55, 0.2, 0.01)}, 36.0)
+	check(absf(kept.beat - 0.8) < 0.02, "one odd bar does not change the beat (%.2f)" % kept.beat)
+	var moved := _listen(func(t: float) -> Dictionary: return {"kick": _hit(t, 0.8 if t < 20.0 else 0.6, 0.2, 0.01)})
+	check(absf(moved.beat - 0.6) < 0.02, "but a real change is followed (%.2f)" % moved.beat)
 
 
 func _test_wakes() -> void:

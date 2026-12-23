@@ -1,30 +1,25 @@
 class_name MusicReactor
 extends Node
-## Plays a song and turns it into smooth 0 to 1 levels for bass, mids and highs.
-## Levels adapt to the song's loudness, so quiet and loud tracks both work.
+## Plays a song and passes what SongEar hears in it on to WorldBreath, which moves the world.
 
 signal beat(strength: float)
 signal song_changed(title: String)
 
-const BANDS := {"bass": Vector2(30, 150), "mid": Vector2(250, 2000), "high": Vector2(3000, 10000)}
-const BEAT_GAP := 0.2
 const BUS := &"Music"
 
 var settings := MusicSettings.new()
+## A smooth 0 to 1 level for the low end. Only the plain look uses it directly.
 var bass := 0.0
-var mid := 0.0
-var high := 0.0
 var title := ""
+## What it has learned about this song. Kept while changing screens, like the song itself.
+var ear := SongEar.new()
 ## The slow, shared rhythm built from the song. Glowing things follow this, not the raw levels.
 var flow := WorldBreath.new()
 
 ## The song and how far into it we were, kept while changing screens.
-static var _kept := {"path": "", "stream": null, "at": 0.0}
+static var _kept := {"path": "", "stream": null, "at": 0.0, "ear": null, "flow": null}
 var _player: AudioStreamPlayer
 var _spectrum: AudioEffectSpectrumAnalyzerInstance
-var _loudest := {"bass": 0.001, "mid": 0.001, "high": 0.001}
-var _bass_average := 0.0
-var _beat_wait := 0.0
 
 
 func _ready() -> void:
@@ -33,7 +28,9 @@ func _ready() -> void:
 		AudioServer.add_bus()
 		bus = AudioServer.bus_count - 1
 		AudioServer.set_bus_name(bus, BUS)
-		AudioServer.add_bus_effect(bus, AudioEffectSpectrumAnalyzer.new())
+		var analyzer := AudioEffectSpectrumAnalyzer.new()
+		analyzer.fft_size = AudioEffectSpectrumAnalyzer.FFT_SIZE_2048 # Fine enough to tell a kick from a bass line.
+		AudioServer.add_bus_effect(bus, analyzer)
 	_spectrum = AudioServer.get_bus_effect_instance(bus, 0)
 	_player = AudioStreamPlayer.new()
 	_player.bus = BUS
@@ -63,7 +60,9 @@ func play_file(path: String) -> bool:
 	if stream == null or stream.get_length() <= 0.0:
 		return false
 	settings.song_path = path
-	_kept = {"path": path, "stream": stream, "at": 0.0}
+	if _kept.path != path or _kept.ear == null:
+		_kept = {"path": path, "stream": stream, "at": 0.0, "ear": SongEar.new(), "flow": WorldBreath.new()}
+	_kept.at = 0.0
 	_play(stream, path.get_file().get_basename())
 	return true
 
@@ -90,14 +89,13 @@ func seek(seconds: float) -> void:
 func play_demo() -> void:
 	settings.song_path = ""
 	if _kept.path != "" or _kept.stream == null:
-		_kept = {"path": "", "stream": DemoBeat.create(), "at": 0.0}
+		_kept = {"path": "", "stream": DemoBeat.create(), "at": 0.0, "ear": SongEar.new(), "flow": WorldBreath.new()}
 	_play(_kept.stream, "Demo beat")
 
 
 func _play(stream: AudioStream, song_title: String) -> void:
 	title = song_title
-	for band: String in _loudest:
-		_loudest[band] = 0.001
+	_listen_with(_kept.ear, _kept.flow)
 	_player.stream = stream
 	_player.play()
 	song_changed.emit(title)
@@ -117,39 +115,38 @@ func _process(delta: float) -> void:
 	if _player.playing and not _player.stream_paused:
 		_kept.at = position()
 	var raw := {}
-	for band: String in BANDS:
-		var energy := 0.0
-		if _player.playing and not _player.stream_paused and _spectrum != null:
-			energy = _spectrum.get_magnitude_for_frequency_range(BANDS[band].x, BANDS[band].y).length()
-		raw[band] = energy
-	feed(raw.bass, raw.mid, raw.high, delta)
+	for layer: String in SongEar.LAYERS:
+		var pitch: Vector2 = SongEar.LAYERS[layer]
+		raw[layer] = _spectrum.get_magnitude_for_frequency_range(pitch.x, pitch.y).length() \
+				if _player.playing and not _player.stream_paused and _spectrum != null else 0.0
+	feed(raw, delta)
 
 
-## Turns raw loudness into levels and beats. Separate from playback so it can be tested.
-func feed(raw_bass: float, raw_mid: float, raw_high: float, delta: float) -> void:
-	bass = _follow(bass, _normalize("bass", raw_bass, delta), delta)
-	mid = _follow(mid, _normalize("mid", raw_mid, delta), delta)
-	high = _follow(high, _normalize("high", raw_high, delta), delta)
-	var now := raw_bass / float(_loudest.bass)
-	_beat_wait -= delta
-	if now > 0.45 and now > _bass_average * 1.35 and _beat_wait <= 0.0:
-		_beat_wait = BEAT_GAP
-		flow.beat(clampf(now, 0.0, 1.0))
-		beat.emit(clampf(now, 0.0, 1.0))
+func _listen_with(new_ear: SongEar, new_flow: WorldBreath) -> void:
+	if ear.beat.is_connected(_on_beat):
+		ear.beat.disconnect(_on_beat)
+	ear = new_ear
+	flow = new_flow
+	ear.beat.connect(_on_beat)
+
+
+func _exit_tree() -> void:
+	if ear.beat.is_connected(_on_beat):
+		ear.beat.disconnect(_on_beat)
+
+
+func _on_beat(strength: float) -> void:
+	flow.beat(strength)
+	beat.emit(strength)
+
+
+## Passes on the loudness of each layer. Separate from playback so it can be tested.
+func feed(raw: Dictionary, delta: float) -> void:
+	if not ear.beat.is_connected(_on_beat):
+		ear.beat.connect(_on_beat)
+	ear.hear(raw, delta)
+	var low := maxf(ear.layers.kick.level, ear.layers.bass.level)
+	bass = lerpf(bass, low, 1.0 - exp(-delta / (0.025 if low > bass else settings.smoothness)))
 	flow.amount = settings.breath
 	flow.reaction = settings.reaction
-	flow.update(delta, minf(bass * 0.45 + mid * 0.40 + high * 0.25, 1.0), settings.smoothness * 8.0)
-	_bass_average = lerpf(_bass_average, now, 1.0 - exp(-delta * 5.0))
-
-
-func _normalize(band: String, value: float, delta: float) -> float:
-	_loudest[band] = maxf(maxf(value, 0.001), float(_loudest[band]) * exp(-delta * 0.08))
-	if value < 0.0005:
-		return 0.0
-	# Ignore the steady quiet part of the sound so each hit stands out.
-	return clampf(inverse_lerp(0.4, 1.0, sqrt(value / float(_loudest[band]))), 0.0, 1.0)
-
-
-func _follow(level: float, target: float, delta: float) -> float:
-	var time := 0.025 if target > level else settings.smoothness
-	return lerpf(level, target, 1.0 - exp(-delta / time))
+	flow.update(delta, ear.fullness, settings.smoothness * 8.0, ear.beat_length(), ear.to_next_beat())
