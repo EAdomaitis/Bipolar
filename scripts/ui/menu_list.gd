@@ -1,0 +1,135 @@
+class_name MenuList
+extends Node2D
+## A list of choices, for keyboard or mouse. Used by every menu.
+## Items: {"label": text, "act": what Enter does, "value": text shown on the right, "adjust": what
+## left and right do, called with -1 or 1}. "label" and "value" can also be functions that return text.
+
+signal backed
+
+const ROW := 20.0
+const LETTER := 2.0
+const QUIET := Color("a89fd0")
+
+var items: Array[Dictionary] = []
+var picked := 0
+## Width of the whole list. Values line up on its right side.
+var wide := 200.0
+## Ignore presses for this long, so a jump at the finish does not pick something.
+var wait := 0.0
+var row := ROW
+var letter := LETTER
+var _time := 0.0
+var _nudge := 0.0
+
+
+func show_items(new_items: Array[Dictionary], first := 0, hold := 0.0) -> void:
+	items = new_items
+	picked = clampi(first, 0, maxi(items.size() - 1, 0))
+	wait = hold
+	visible = true
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	wait -= delta
+	_time += delta
+	_nudge = move_toward(_nudge, 0.0, delta * 7.0)
+	if is_visible_in_tree():
+		queue_redraw()
+
+
+static func _text(value: Variant) -> String:
+	return (value.call() if value is Callable else str(value)).to_upper()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or items.is_empty() or wait > 0.0:
+		return
+	if event is InputEventMouse:
+		_point(event)
+		return
+	var way := direction_of(event)
+	if way.y != 0:
+		move(way.y)
+	elif way.x != 0:
+		adjust(way.x)
+	elif event.is_action_pressed("ui_accept"):
+		accept()
+	elif event.is_action_pressed("ui_cancel"):
+		backed.emit()
+	else:
+		return
+	if is_inside_tree():
+		get_viewport().set_input_as_handled()
+
+
+## Arrow keys, WASD and whatever keys he moves with.
+static func direction_of(event: InputEvent) -> Vector2i:
+	if event.is_action_pressed("ui_up", true) or event.is_action_pressed("aim_up", true):
+		return Vector2i.UP
+	if event.is_action_pressed("ui_down", true) or event.is_action_pressed("move_down", true):
+		return Vector2i.DOWN
+	if event.is_action_pressed("ui_left", true) or event.is_action_pressed("move_left", true):
+		return Vector2i.LEFT
+	if event.is_action_pressed("ui_right", true) or event.is_action_pressed("move_right", true):
+		return Vector2i.RIGHT
+	return Vector2i.ZERO
+
+
+func move(by: int) -> void:
+	picked = posmod(picked + by, items.size())
+	_nudge = 1.0
+
+
+func adjust(by: int) -> void:
+	if items[picked].has("adjust"):
+		items[picked].adjust.call(by)
+		_nudge = 1.0
+
+
+func accept() -> void:
+	if items[picked].has("act"):
+		items[picked].act.call()
+	else:
+		adjust(1)
+
+
+func _point(event: InputEventMouse) -> void:
+	var at: Vector2 = get_global_transform_with_canvas().affine_inverse() * event.position
+	var over := int(floorf((at.y + 4.0) / row))
+	if absf(at.x) > wide * 0.5 + 12.0 or over < 0 or over >= items.size():
+		return
+	if event is InputEventMouseMotion:
+		picked = over
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		picked = over
+		if items[over].has("adjust") and not items[over].has("act"):
+			adjust(-1 if at.x < wide * 0.25 else 1)
+		else:
+			accept()
+		get_viewport().set_input_as_handled()
+
+
+func _draw() -> void:
+	for i in items.size():
+		var item := items[i]
+		var is_picked := i == picked
+		var y := i * row
+		var color := Color.WHITE if is_picked else QUIET
+		var label := _text(item.label)
+		if is_picked:
+			var glow: Color = KelvinState.COLORS[KelvinState.FLOW]
+			var out := wide * 0.5 + 10.0 + _nudge * 4.0
+			var tall := 7.0 * letter + 6.0
+			draw_polygon(PackedVector2Array([Vector2(-out, y - 3), Vector2(0, y - 3), Vector2(0, y - 3 + tall), Vector2(-out, y - 3 + tall)]),
+					PackedColorArray([Color(KelvinState.COLORS[KelvinState.ICE], 0.0), Color(glow, 0.38), Color(glow, 0.38), Color(KelvinState.COLORS[KelvinState.ICE], 0.0)]))
+			draw_polygon(PackedVector2Array([Vector2(0, y - 3), Vector2(out, y - 3), Vector2(out, y - 3 + tall), Vector2(0, y - 3 + tall)]),
+					PackedColorArray([Color(glow, 0.38), Color(KelvinState.COLORS[KelvinState.FIRE], 0.0), Color(KelvinState.COLORS[KelvinState.FIRE], 0.0), Color(glow, 0.38)]))
+		if not item.has("value"):
+			PixelLetters.draw_centered(self, label, Vector2(0, y), letter, color)
+			continue
+		var value := _text(item.value)
+		PixelLetters.draw_shaded(self, label, Vector2(-wide * 0.5, y), letter, color)
+		if is_picked and item.has("adjust"):
+			value = "< %s >" % value
+		PixelLetters.draw_shaded(self, value, Vector2(wide * 0.5 - PixelLetters.width(value, letter), y), letter, KelvinState.BRIGHT[KelvinState.FIRE] if is_picked else color)

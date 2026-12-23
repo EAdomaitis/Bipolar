@@ -1,0 +1,51 @@
+{
+ "map": [
+  "..........................",
+  "....#*#........#*#........",
+  "...##2##......##5##.......",
+  "...#*+#*......#*+#*.......",
+  ".....=..........=...#*#...",
+  ".....=..........=..##4##..",
+  ".....=..........=...*+#...",
+  ".....=================....",
+  ".........=.......=........",
+  "..#*#..#*+#*...#*+#*......",
+  "..#6+==++1##...##3##......",
+  "..###..#####...#####......",
+  ".........................."
+ ],
+ "worlds": [
+  {
+   "id": "tutorial", "name": "Tutorial Island", "theme": "luminous_wilds", "about": "Learn every move",
+   "map": [
+    "..........................",
+    "..........................",
+    "...#*####*####....##*##...",
+    "..##1++2++3###...##6####..",
+    "..#*##*###+*##...#*+##*#..",
+    "...#######+####..##+####..",
+    "....#*####4++5==++++##....",
+    ".....########...####......",
+    "......#*##........*.......",
+    "..........................",
+    "..........................",
+    "..........................",
+    ".........................."
+   ],
+   "levels": [
+    {"id": "first_steps", "name": "First Steps", "file": "movement_room", "about": "Run, jump, dash"},
+    {"id": "rebound", "name": "Rebound", "file": "rebound_room", "about": "Launch off anything that floats"},
+    {"id": "temperature", "name": "Hot and Cold", "file": "temperature_room", "about": "Skate on ice, burn with fire"},
+    {"id": "drones", "name": "Thorns and Drones", "file": "combat_room", "about": "Shoot it, or use it"},
+    {"id": "magma", "name": "Magma Chamber", "file": "magma_room", "about": "The room heats you up"},
+    {"id": "whiteout", "name": "Whiteout", "file": "blizzard_room", "about": "The storm cools you down"}
+   ]
+  },
+  {"id": "wilds", "name": "Luminous Wilds", "theme": "luminous_wilds", "about": "Coming soon", "levels": []},
+  {"id": "ember", "name": "Ember Sanctum", "theme": "ember_sanctum", "about": "Coming soon", "levels": []},
+  {"id": "frost", "name": "Frost Citadel", "theme": "frost_citadel", "about": "Coming soon", "levels": []},
+  {"id": "astral", "name": "Astral Ruins", "theme": "astral_ruins", "about": "Coming soon", "levels": []},
+  {"id": "arena", "name": "Experimental Arena", "theme": "astral_ruins", "about": "Every slider, no timer",
+   "levels": [{"id": "arena", "name": "Experimental Arena", "file": "arena", "about": "Every slider, no timer", "is_lab": true}]}
+ ]
+}

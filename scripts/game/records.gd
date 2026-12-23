@@ -1,0 +1,75 @@
+class_name Records
+extends RefCounted
+## Best runs: the player's own, saved on this computer, and the creators', shipped with the game.
+## A run only counts for the exact level and speed rules it was made with.
+
+const CREATORS := {"spankymccracken": "SpankyMcCracken", "minkyboodle": "MinkyBoodle"}
+const CREATOR_FOLDER := "res://data/records/%s/%s.json"
+
+## Tests point this somewhere else, so they never touch real times.
+static var folder := "user://best_runs"
+static var _loaded := {}
+static var _stamps := {}
+
+
+## Everyone races at the same speed, whatever the arena's sliders say.
+static func official_tuning() -> Dictionary:
+	return TuningStore.preset(TuningStore.OFFICIAL)
+
+
+static func stamp_of(info: Dictionary) -> String:
+	var path := Game.level_path(info)
+	if not _stamps.has(path):
+		_stamps[path] = (FileAccess.get_file_as_string(path) + JSON.stringify(official_tuning())).md5_text().left(12)
+	return _stamps[path]
+
+
+## `who` is "best" or a creator. Returns null when there is no run for the level as it is now.
+static func run_of(who: String, info: Dictionary) -> GhostRun:
+	var path := CREATOR_FOLDER % [who, info.id] if CREATORS.has(who) else "%s/%s.json" % [folder, info.id]
+	if not _loaded.has(path):
+		var run: GhostRun = null
+		if (CREATORS.has(who) or who == "best") and FileAccess.file_exists(path):
+			run = GhostRun.from_dict(JSON.parse_string(FileAccess.get_file_as_string(path)))
+		_loaded[path] = run
+	var found: GhostRun = _loaded[path]
+	return found if found != null and found.stamp == stamp_of(info) else null
+
+
+## Keeps a run if it is the player's fastest. Returns whether it was.
+static func offer(info: Dictionary, run: GhostRun) -> bool:
+	run.stamp = stamp_of(info)
+	var best := run_of("best", info)
+	if best != null and best.ticks <= run.ticks:
+		return false
+	DirAccess.make_dir_recursive_absolute(folder)
+	var path := "%s/%s.json" % [folder, info.id]
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		push_warning("Could not save the best run")
+	else:
+		file.store_string(JSON.stringify(run.to_dict()))
+	_loaded[path] = run
+	return true
+
+
+static func erase_best() -> void:
+	_loaded.clear()
+	if not DirAccess.dir_exists_absolute(folder):
+		return
+	for file in DirAccess.get_files_at(folder):
+		if file.ends_with(".json"):
+			DirAccess.remove_absolute(folder.path_join(file))
+
+
+static func name_of(who: String) -> String:
+	return "Nobody" if who == "" else CREATORS.get(who, "Your best")
+
+
+## Everyone who has a run on this level, the player first.
+static func rivals(info: Dictionary) -> Array[String]:
+	var found: Array[String] = []
+	for who: String in ["best"] + CREATORS.keys():
+		if run_of(who, info) != null:
+			found.append(who)
+	return found

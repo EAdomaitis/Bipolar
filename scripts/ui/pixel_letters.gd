@@ -19,7 +19,8 @@ const GLYPHS := {
 	".": [0, 0, 0, 0, 0, 0, 4], ",": [0, 0, 0, 0, 0, 4, 8], "'": [4, 4, 8, 0, 0, 0, 0], "\"": [10, 10, 20, 0, 0, 0, 0],
 	"!": [4, 4, 4, 4, 4, 0, 4], "?": [14, 17, 1, 6, 4, 0, 4], "-": [0, 0, 0, 14, 0, 0, 0], "/": [1, 1, 2, 4, 8, 16, 16],
 	"&": [12, 18, 20, 8, 21, 18, 13], " ": [0, 0, 0, 0, 0, 0, 0],
-	":": [0, 4, 0, 0, 0, 4, 0],
+	":": [0, 4, 0, 0, 0, 4, 0], "<": [2, 4, 8, 16, 8, 4, 2], ">": [8, 4, 2, 1, 2, 4, 8], "+": [0, 4, 4, 31, 4, 4, 0],
+	"%": [24, 25, 2, 4, 8, 19, 3], "(": [2, 4, 8, 8, 8, 4, 2], ")": [8, 4, 2, 2, 2, 4, 8],
 }
 
 
@@ -36,3 +37,13 @@ static func draw(canvas: CanvasItem, text: String, at: Vector2, size: float, col
 				if rows[y] & (16 >> x):
 					canvas.draw_rect(Rect2(at + Vector2(x, y) * size, Vector2(size, size)), color)
 		at.x += size * 6.0
+
+
+## Text centered on `at.x`, with a dark edge so it reads over anything.
+static func draw_centered(canvas: CanvasItem, text: String, at: Vector2, size: float, color: Color) -> void:
+	draw_shaded(canvas, text, at - Vector2(width(text, size) * 0.5, 0), size, color)
+
+
+static func draw_shaded(canvas: CanvasItem, text: String, at: Vector2, size: float, color: Color) -> void:
+	draw(canvas, text, at + Vector2(size, size), size, Color(0.05, 0.03, 0.12, color.a * 0.85))
+	draw(canvas, text, at, size, color)

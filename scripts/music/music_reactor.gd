@@ -16,6 +16,8 @@ var mid := 0.0
 var high := 0.0
 var title := ""
 
+## The song and how far into it we were, kept while changing screens.
+static var _kept := {"path": "", "stream": null, "at": 0.0}
 var _player: AudioStreamPlayer
 var _spectrum: AudioEffectSpectrumAnalyzerInstance
 var _loudest := {"bass": 0.001, "mid": 0.001, "high": 0.001}
@@ -41,8 +43,8 @@ func _ready() -> void:
 func play_file(path: String) -> bool:
 	if not FileAccess.file_exists(path):
 		return false
-	var stream: AudioStream
-	match path.get_extension().to_lower():
+	var stream: AudioStream = _kept.stream if _kept.path == path else null
+	match "" if stream != null else path.get_extension().to_lower():
 		"wav":
 			stream = AudioStreamWAV.load_from_file(path)
 			if stream != null:
@@ -59,8 +61,19 @@ func play_file(path: String) -> bool:
 	if stream == null or stream.get_length() <= 0.0:
 		return false
 	settings.song_path = path
+	_kept = {"path": path, "stream": stream, "at": 0.0}
 	_play(stream, path.get_file().get_basename())
 	return true
+
+
+## The player's own song if there is one, or the demo beat, carrying on from the last screen.
+func play_saved() -> void:
+	var at: float = _kept.at
+	var before: String = _kept.path
+	if settings.song_path.is_empty() or not play_file(settings.song_path):
+		play_demo()
+	if before == settings.song_path and at > 0.0:
+		seek(at)
 
 
 ## Seconds into the song.
@@ -74,7 +87,9 @@ func seek(seconds: float) -> void:
 
 func play_demo() -> void:
 	settings.song_path = ""
-	_play(DemoBeat.create(), "Demo beat")
+	if _kept.path != "" or _kept.stream == null:
+		_kept = {"path": "", "stream": DemoBeat.create(), "at": 0.0}
+	_play(_kept.stream, "Demo beat")
 
 
 func _play(stream: AudioStream, song_title: String) -> void:
@@ -97,6 +112,8 @@ func apply_volume() -> void:
 
 
 func _process(delta: float) -> void:
+	if _player.playing and not _player.stream_paused:
+		_kept.at = position()
 	var raw := {}
 	for band: String in BANDS:
 		var energy := 0.0

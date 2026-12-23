@@ -1,0 +1,72 @@
+class_name Game
+extends RefCounted
+## Which worlds and levels exist, what is being played, and moving between screens.
+
+const CATALOG := "res://data/worlds.json"
+const LEVEL_SCENE := "res://scenes/level.tscn"
+const MAP_SCENE := "res://scenes/map.tscn"
+const TITLE_SCENE := "res://scenes/title.tscn"
+
+## The level opened from the map. Empty when a room scene is run on its own.
+static var level := {}
+## Whose ghost runs along: "" for nobody, "best" for your own, or a creator from Records.
+static var rival := ""
+## True to watch the rival's run instead of playing.
+static var is_watching := false
+## The world whose map is open. "" is the overworld.
+static var place := ""
+static var _catalog := {}
+
+
+static func catalog() -> Dictionary:
+	if _catalog.is_empty():
+		_catalog = JSON.parse_string(FileAccess.get_file_as_string(CATALOG))
+	return _catalog
+
+
+static func world(id: String) -> Dictionary:
+	for entry: Dictionary in catalog().worlds:
+		if entry.id == id:
+			return entry
+	return {}
+
+
+static func level_path(info: Dictionary) -> String:
+	return "res://data/levels/%s.json" % info.file
+
+
+static func is_lab() -> bool:
+	return level.get("is_lab", false)
+
+
+## The level after this one on the same map, or an empty dictionary.
+static func next_level() -> Dictionary:
+	var levels: Array = world(place).get("levels", [])
+	for i in levels.size() - 1:
+		if levels[i].id == level.get("id"):
+			return levels[i + 1]
+	return {}
+
+
+static func play(tree: SceneTree, info: Dictionary, against := "", watch := false) -> void:
+	level = info
+	rival = against
+	is_watching = watch
+	_go(tree, LEVEL_SCENE)
+
+
+static func open_map(tree: SceneTree, world_id := "") -> void:
+	level = {}
+	place = world_id
+	_go(tree, MAP_SCENE)
+
+
+static func open_title(tree: SceneTree) -> void:
+	level = {}
+	place = ""
+	_go(tree, TITLE_SCENE)
+
+
+static func _go(tree: SceneTree, scene: String) -> void:
+	tree.paused = false
+	tree.change_scene_to_file(scene)

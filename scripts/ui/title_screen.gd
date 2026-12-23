@@ -1,0 +1,128 @@
+class_name TitleScreen
+extends Node2D
+## The first thing players see: the name, Kelvin changing states, and the main menu.
+
+const CHANGE_EVERY := 2.6
+const STATES := [KelvinState.FLOW, KelvinState.ICE, KelvinState.FLOW, KelvinState.FIRE]
+const NAME := "BIPOLAR"
+const LETTER := 9.0
+const NAME_Y := 40.0
+
+## Kelvin standing still, with no floor under him to check.
+class Standing extends KelvinSprites:
+	func _pose() -> StringName:
+		return &"idle"
+
+var _stage := MenuStage.new()
+var _shade := Node2D.new()
+var _front := Node2D.new()
+var _list := MenuList.new()
+var _settings: SettingsPage
+var _about: AboutPage
+var _kelvin := Standing.new()
+var _hero := Node2D.new()
+## Most of the fire burns behind the name, so it stays easy to read.
+var _back_fire := Flames.new()
+var _fire := Flames.new()
+var _snow := Snowflakes.new()
+var _clock := 0.0
+var _owed := 0.0
+var _turn := 0
+var _middle := 320.0
+var _rng := RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	_middle = get_viewport_rect().size.x * 0.5
+	add_child(_stage)
+	_stage.setup("luminous_wilds")
+	add_child(_shade)
+	_shade.draw.connect(func() -> void: _shade.draw_rect(Rect2(Vector2.ZERO, get_viewport_rect().size), Color(0.05, 0.03, 0.12, 0.34)))
+	add_child(_back_fire)
+	add_child(_front)
+	_front.draw.connect(_draw_front)
+	var player: Player = load("res://scenes/player.tscn").instantiate()
+	add_child(player)
+	player.set_physics_process(false)
+	_hero.position = Vector2(_middle, 246)
+	_hero.scale = Vector2.ONE * 2.2
+	add_child(_hero)
+	_hero.add_child(_kelvin)
+	_kelvin.setup(player)
+	add_child(_snow)
+	add_child(_fire)
+	_list.wide = 200.0
+	add_child(_list)
+	_show_list(0)
+
+
+func _show_list(first: int) -> void:
+	for node: Node2D in [_front, _hero, _snow, _fire, _back_fire]:
+		node.visible = true
+	_list.position = Vector2(_middle, 268)
+	_list.show_items([
+		{"label": "Start", "act": func() -> void: Game.open_map(get_tree())},
+		{"label": "Settings", "act": _open_settings},
+		{"label": "About the creator", "act": _open_about},
+		{"label": "Quit", "act": func() -> void: get_tree().quit()},
+	], first)
+
+
+func _hide_all() -> void:
+	for node: Node2D in [_front, _hero, _snow, _fire, _back_fire, _list]:
+		node.visible = false
+
+
+func _open_settings() -> void:
+	_hide_all()
+	if _settings == null:
+		_settings = SettingsPage.new()
+		_settings.position.x = _middle
+		add_child(_settings)
+		_settings.setup(_stage.music)
+		_settings.closed.connect(func() -> void: _show_list(1))
+	else:
+		_settings.open()
+
+
+func _open_about() -> void:
+	_hide_all()
+	_about = AboutPage.new()
+	_about.position.x = _middle
+	add_child(_about)
+	_about.closed.connect(func() -> void:
+		_about.queue_free()
+		_show_list(2))
+
+
+func _process(delta: float) -> void:
+	_clock += delta
+	if _clock > CHANGE_EVERY:
+		_clock = 0.0
+		_turn = (_turn + 1) % STATES.size()
+		_kelvin.change_state(STATES[_turn])
+	var left := _middle - PixelLetters.width(NAME, LETTER) * 0.5
+	var word := PixelLetters.width(NAME, LETTER)
+	# Snow falls off the cold end of the name, and the hot end burns.
+	if _rng.randf() < delta * 9.0:
+		_snow.add(Vector2(left + _rng.randf() * word * 0.36, NAME_Y + _rng.randf_range(20, 64)), Vector2(_rng.randf_range(-30, 6), 10), 2.4, _rng.randf_range(9, 19), 0.6, 26.0)
+	_owed += delta * 95.0
+	while _owed >= 1.0:
+		_owed -= 1.0
+		_back_fire.add(Vector2(left + word * _rng.randf_range(0.70, 1.0), NAME_Y + _rng.randf_range(0, 58)), Vector2(_rng.randf_range(-30, 30), -40), _rng.randf_range(0.4, 0.9), _rng.randf_range(24, 48))
+	if _rng.randf() < delta * 10.0:
+		_fire.add(Vector2(left + word * _rng.randf_range(0.66, 1.0), NAME_Y + _rng.randf_range(4, 60)), Vector2(_rng.randf_range(-20, 20), -10), _rng.randf_range(0.3, 0.6), _rng.randf_range(10, 20))
+	_front.queue_redraw()
+
+
+func _draw_front() -> void:
+	var at := Vector2(_middle - PixelLetters.width(NAME, LETTER) * 0.5, NAME_Y)
+	for i in NAME.length():
+		var along := i / float(NAME.length() - 1)
+		var color: Color = KelvinState.COLORS[KelvinState.ICE].lerp(KelvinState.COLORS[KelvinState.FLOW], minf(along * 2.0, 1.0)) if along < 0.5 \
+				else KelvinState.COLORS[KelvinState.FLOW].lerp(KelvinState.COLORS[KelvinState.FIRE], along * 2.0 - 1.0)
+		var spot := at + Vector2(i * 6.0 * LETTER, 0)
+		PixelLetters.draw(_front, NAME[i], spot + Vector2(4, 5), LETTER, Color(0.04, 0.02, 0.10, 0.9))
+		PixelLetters.draw(_front, NAME[i], spot, LETTER, color)
+		PixelLetters.draw(_front, NAME[i], spot + Vector2(0, -2), LETTER, Color(color.lightened(0.55), 0.35))
+	PixelLetters.draw_centered(_front, "A GAME BY SPANKYMCBOODLE", Vector2(_middle, NAME_Y + 76), 1.0, Color(1, 1, 1, 0.8))

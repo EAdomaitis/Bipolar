@@ -3,6 +3,8 @@ extends RefCounted
 ## Two setups to compare (A and B), ready-made presets, and saving between sessions.
 
 const SAVE_PATH := "user://movement_lab.json"
+## The speed every timed level uses, so all runs can be compared. SpankyMcCracken plays on it.
+const OFFICIAL := "Blazing"
 const PRESETS := {
 	"Default": {},
 	"ChatGPT lab": {"run_speed": 130, "jump_height": 72, "dash_speed": 380, "dash_time": 0.18, "coyote_time": 0.1, "jump_buffer": 0.12},

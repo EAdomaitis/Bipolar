@@ -8,6 +8,7 @@ extends Node2D
 const FALL_MARGIN := 60.0
 const DEATH_TIME := 0.9
 const SPLASH_TIME := 0.35
+const ROOMS := ["movement_room", "rebound_room", "temperature_room", "combat_room"]
 
 ## The world picked with T, kept while changing rooms. NO_PICK uses the level's own.
 const NO_PICK := "-"
@@ -21,6 +22,10 @@ var scenery: SceneryBackdrop
 var meter: TemperatureMeter
 var thermal: ThermalField
 var combat: CombatField
+var climate: ClimateField
+## Only in levels opened from the map: the clock, the ghost and the menus.
+var trial: TimeTrial
+var pause_menu: PauseMenu
 var _out_left := 0.0
 
 @onready var player: Player = $Player
@@ -31,6 +36,9 @@ var _out_left := 0.0
 
 
 func _ready() -> void:
+	Options.load_saved()
+	if not Game.level.is_empty():
+		level_path = Game.level_path(Game.level)
 	level = LevelData.load_file(level_path)
 	if level == null:
 		set_physics_process(false)
@@ -47,17 +55,21 @@ func _ready() -> void:
 	add_child(thermal)
 	move_child(thermal, $KelvinArt.get_index())
 	combat = CombatField.new()
-	combat.build(level, player, $ReboundField, thermal)
+	combat.build(level, player, thermal)
 	add_child(combat)
 	move_child(combat, $KelvinArt.get_index())
 	var effects := CombatEffects.new()
 	effects.setup(combat, thermal)
 	add_child(effects)
 	move_child(effects, $Camera.get_index())
+	climate = ClimateField.new()
+	climate.build(level, player)
+	add_child(climate)
+	move_child(climate, $Camera.get_index())
 	thermal.fell_in.connect(func() -> void: _take_out(SPLASH_TIME))
 	player.temperature.changed.connect(_on_temperature_changed)
 	player.temperature.died.connect(_on_died)
-	if not level.water.is_empty() or not level.ice_walls.is_empty() or not level.enemies.is_empty() or level.targets.any(func(t: Dictionary) -> bool: return t.element != KelvinState.FLOW):
+	if not level.water.is_empty() or not level.ice_walls.is_empty() or not level.enemies.is_empty() or not level.climates.is_empty() or level.targets.any(func(t: Dictionary) -> bool: return t.element != KelvinState.FLOW):
 		_show_meter()
 	$PathPreview.setup(player)
 	if load_saved_settings:
@@ -68,10 +80,11 @@ func _ready() -> void:
 	$KelvinArt.reactor = music
 	_backdrop.reactor = music
 	scenery = SceneryTheme.dress(self, level, music)
-	if music.settings.song_path.is_empty() or not music.play_file(music.settings.song_path):
-		music.play_demo()
+	music.play_saved()
 	lab.setup(player, music, load_saved_settings)
 	get_window().files_dropped.connect(_on_files_dropped)
+	if not Game.level.is_empty():
+		_set_up_level()
 	restart()
 	if _carried.get("room", "") == level_path:
 		player.respawn(_carried.at)
@@ -82,27 +95,55 @@ func _ready() -> void:
 	_carried = {}
 
 
+func _set_up_level() -> void:
+	pause_menu = PauseMenu.new()
+	add_child(pause_menu)
+	if Game.is_lab():
+		return
+	# Everyone plays timed levels at the same speed, with no sliders.
+	player.tuning.apply_dict(Records.official_tuning())
+	lab.visible = false
+	lab.process_mode = Node.PROCESS_MODE_DISABLED
+	if lab.is_open():
+		lab.toggle()
+	$PathPreview.hide()
+	var ghost := GhostView.new()
+	add_child(ghost)
+	move_child(ghost, $KelvinArt.get_index())
+	trial = TimeTrial.new()
+	add_child(trial)
+	trial.setup(self, Game.level, ghost)
+	hold_until_release()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("reset_room"):
 		restart()
 	elif event.is_action_pressed("toggle_music"):
 		music.toggle_pause()
+	elif event.is_action_pressed("ui_cancel") and pause_menu != null:
+		get_viewport().set_input_as_handled()
+		pause_menu.open()
+	elif trial != null:
+		return # The rest is for practice only.
 	elif event.is_action_pressed("next_world"):
 		next_world()
 	elif event.is_action_pressed("next_state"):
 		next_state()
-	elif event.is_action_pressed("room_1"):
-		get_tree().change_scene_to_file("res://scenes/movement_room.tscn")
-	elif event.is_action_pressed("room_2"):
-		get_tree().change_scene_to_file("res://scenes/rebound_room.tscn")
-	elif event.is_action_pressed("room_3"):
-		get_tree().change_scene_to_file("res://scenes/temperature_room.tscn")
-	elif event.is_action_pressed("room_4"):
-		get_tree().change_scene_to_file("res://scenes/combat_room.tscn")
+	elif Game.level.is_empty() and _room_key(event) != "":
+		get_tree().change_scene_to_file("res://scenes/%s.tscn" % _room_key(event))
 	elif event.is_action_pressed("toggle_lab"):
 		lab.toggle()
 		$PathPreview.show_prediction = lab.is_open()
 		$PathPreview.queue_redraw()
+
+
+## While building: number keys jump between the practice rooms when one is run on its own.
+func _room_key(event: InputEvent) -> String:
+	for i in ROOMS.size():
+		if event.is_action_pressed("room_%d" % (i + 1)):
+			return ROOMS[i]
+	return ""
 
 
 ## Same room, same place, next look. Skips worlds whose art is not made yet.
@@ -139,7 +180,15 @@ func _on_files_dropped(files: PackedStringArray) -> void:
 
 func restart() -> void:
 	_respawn_at = level.spawn
+	$ReboundField.start_over()
 	_send_back()
+	if trial != null:
+		trial.reset()
+
+
+## After a menu, the key that closed it should not also make him jump.
+func hold_until_release() -> void:
+	player.set_physics_process(false)
 
 
 func _send_back() -> void:
@@ -166,6 +215,11 @@ func _on_temperature_changed(step: int, _cause: StringName) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if not player.is_physics_processing():
+		player.set_physics_process(not Input.is_action_pressed("ui_accept"))
+		return
+	if trial != null and trial.is_holding():
+		return
 	if player.is_out:
 		_out_left -= delta
 		if _out_left <= 0.0:
@@ -182,10 +236,10 @@ func _physics_process(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	if meter != null:
-		meter.lean = player.temperature.lean()
+		meter.lean = player.temperature.shown_lean()
 	# He blinks while nothing can hit him.
 	$KelvinArt.self_modulate.a = 0.35 if player.is_blinking() and Engine.get_process_frames() % 10 < 5 else 1.0
-	_camera.offset = Vector2(sin(thermal.shake * 71.0), cos(thermal.shake * 57.0)) * thermal.shake * 5.0
+	_camera.offset = Vector2(sin(thermal.shake * 71.0), cos(thermal.shake * 57.0)) * thermal.shake * 5.0 * Options.shake / 100.0
 	_camera.global_position = _camera.global_position.lerp(_camera_target(), 1.0 - exp(-7.0 * delta))
 	_backdrop.scroll = _camera.global_position
 	if scenery != null:

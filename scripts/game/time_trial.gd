@@ -1,0 +1,180 @@
+class_name TimeTrial
+extends Node
+## The clock, the finish, recording, and showing someone else's run. The world waits until Kelvin
+## first moves, so every run starts the same way. Time is counted in physics steps, never in frames.
+
+signal finished(ticks: int, is_best: bool)
+
+enum Phase { READY, RUNNING, DONE }
+
+const GOAL_REACH := Vector2(22, 44)
+
+var phase := Phase.READY
+var ticks := 0
+var run := GhostRun.new()
+## The run shown alongside, or the one being watched. Null for none.
+var rival: GhostRun
+var is_watching := false
+## Playback speed while watching.
+var pace := 1.0
+var info := {}
+var hud: TrialHud
+var goal: GoalGate
+var _room: MovementRoom
+var _ghost: GhostView
+var _watched := 0.0
+var _next_event := 0
+var _respawns := 0
+
+
+func setup(room: MovementRoom, level_info: Dictionary, ghost: GhostView) -> void:
+	_room = room
+	info = level_info
+	_ghost = ghost
+	rival = Records.run_of(Game.rival, info) if Game.rival != "" else null
+	is_watching = Game.is_watching and rival != null
+	ghost.setup(rival, is_watching)
+	goal = GoalGate.new()
+	goal.position = room.level.goal
+	room.add_child(goal)
+	room.move_child(goal, ghost.get_index())
+	hud = TrialHud.new()
+	room.add_child(hud)
+	hud.setup(self)
+	var player := room.player
+	player.is_puppet = is_watching
+	if is_watching:
+		return
+	player.jumped.connect(func() -> void: _note("jump"))
+	player.wall_jumped.connect(func(_side: int) -> void: _note("jump"))
+	player.dashed.connect(func(_way: int) -> void: _note("dash"))
+	player.rebounded.connect(func(way: Vector2) -> void: _note("rebound", roundi(rad_to_deg(way.angle()))))
+	player.attack.fired.connect(func() -> void: _note("shot"))
+	room.thermal.burned.connect(func(kind: StringName, index: int) -> void: _note(kind, index))
+	room.combat.killed.connect(func(enemy: Enemy) -> void: _note("kill", room.combat.enemies.find(enemy)))
+
+
+func reset() -> void:
+	phase = Phase.READY
+	ticks = 0
+	run = GhostRun.new()
+	_watched = 0.0
+	_next_event = 0
+	goal.is_reached = false
+	hud.reset()
+	_hold_world(true)
+	_ghost.show_at(0.0)
+	if is_watching:
+		_begin()
+
+
+## True while the room should not send Kelvin anywhere: he is done, or this is a recording.
+func is_holding() -> bool:
+	return is_watching or phase == Phase.DONE
+
+
+func _hold_world(is_held: bool) -> void:
+	for node: Node in [_room.get_node("ReboundField"), _room.combat, _room.climate]:
+		node.set_physics_process(not is_held)
+
+
+func _begin() -> void:
+	phase = Phase.RUNNING
+	_hold_world(false)
+
+
+func _note(kind: String, number := 0) -> void:
+	# The very first step counts, so its events do too.
+	if phase != Phase.DONE:
+		run.add_event(ticks, kind, number)
+
+
+func _physics_process(_delta: float) -> void:
+	if phase == Phase.DONE:
+		return
+	if is_watching:
+		_play_back()
+		return
+	var player := _room.player
+	if not player.is_physics_processing():
+		return # Waiting for a key from a menu to come up.
+	if phase == Phase.READY:
+		if not player.controls.is_any():
+			return
+		_begin()
+	if ticks % GhostRun.EVERY == 0:
+		var art: KelvinSprites = _room.get_node("KelvinArt")
+		run.add(player.global_position, GhostRun.pack_look(art.pose(), player.temperature.state(), player.facing, player.controls.dash_held, player.is_out))
+	ticks += 1
+	_ghost.show_at(ticks)
+	var offset := player.global_position - goal.position
+	if not player.is_out and absf(offset.x) < GOAL_REACH.x and absf(offset.y) < GOAL_REACH.y:
+		_finish()
+
+
+func _finish() -> void:
+	phase = Phase.DONE
+	goal.is_reached = true
+	run.add(_room.player.global_position, run.looks[-1])
+	run.ticks = ticks
+	_room.player.stop()
+	_hold_world(true)
+	finished.emit(ticks, Records.offer(info, run))
+
+
+## Moves Kelvin along the recorded run. The drones and moths see him there and act as they did.
+func _play_back() -> void:
+	var player := _room.player
+	var before := _watched
+	_watched = minf(_watched + pace, rival.ticks)
+	ticks = int(_watched)
+	var at := rival.place_at(_watched)
+	var look := rival.look_at(_watched)
+	var state := GhostRun.state_of(look)
+	player.velocity = (at - rival.place_at(before)) / maxf(_watched - before, 0.001) * GhostRun.TICKS
+	player.global_position = at
+	player.facing = GhostRun.facing_of(look)
+	var art: KelvinSprites = _room.get_node("KelvinArt")
+	art.forced_pose = GhostRun.pose_of(look)
+	player.is_dashing = art.forced_pose == &"dash"
+	player.is_sprinting = GhostRun.is_held(look) and art.forced_pose == &"run"
+	if player.temperature.state() != state:
+		player.temperature.set_step(KelvinState.step_of(state))
+	player.temperature.element = state if GhostRun.is_held(look) else KelvinState.FLOW
+	while _next_event < rival.events.size() and rival.events[_next_event][0] <= _watched:
+		_replay(rival.events[_next_event])
+		_next_event += 1
+	_ghost.show_at(_watched)
+	if _watched >= rival.ticks:
+		phase = Phase.DONE
+		player.velocity = Vector2.ZERO
+		art.forced_pose = &"idle"
+		goal.is_reached = true
+		finished.emit(rival.ticks, false)
+
+
+func _replay(event: Array) -> void:
+	var player := _room.player
+	var number: int = event[2]
+	match event[1]:
+		"jump":
+			player.jumped.emit()
+		"dash":
+			player.dashed.emit(player.facing)
+		"shot":
+			player.attack.fired.emit()
+		"rebound":
+			var way := Vector2.from_angle(deg_to_rad(number))
+			var target := player.rebound_field.nearest(player.chest(), 120.0)
+			if target != null:
+				player.rebound_field.launch_from(target, way)
+			player.rebounded.emit(way)
+		"wall":
+			if number >= 0 and number < _room.thermal.walls.size() and not _room.thermal.walls[number].is_gone:
+				_room.thermal.burn_wall(number, player.facing)
+		"thorn":
+			if number >= 0 and number < _room.thermal.thorns.size() and not _room.thermal.thorns[number].is_lit:
+				_room.thermal.light(number)
+		"kill":
+			if number >= 0 and number < _room.combat.enemies.size() and not _room.combat.enemies[number].is_gone:
+				_room.combat.remove(_room.combat.enemies[number])
