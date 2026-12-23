@@ -62,13 +62,11 @@ def build(world):
         sheet.paste(piece, at)
     save(sheet, world, "stone")
 
-    art = cut_out(source(world, "big"))
+    # Frost Citadel's second version swaps its trees for ice.
+    art = cut_out(source(world, "big") if world != "frost" else "art/source/frost_big_v02.png")
     pieces = split_big(art)
     if world == "astral":
         pieces["reach"] = lengthen_column(pieces["reach"], 720)
-    if world == "frost":
-        # SpankyMcCracken wanted ice here, not trees. tools/build_states.py draws those two pieces.
-        pieces = {"hang": pieces["hang"]}
     for name, piece in pieces.items():
         save(piece, world, name)
 

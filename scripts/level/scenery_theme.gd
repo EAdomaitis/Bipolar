@@ -35,7 +35,7 @@ const WORLDS := {
 		"center_tint": Color(0.50, 0.52, 0.68), "hang_tint": Color(0.46, 0.50, 0.68), "sway": 0.0,
 		"edge": Color("8fd8ff"), "platform": Color("ffb3d4"), "motes": [Color("dff4ff"), Color("8ff0ff"), Color("ffb3d4")],
 		"lights": [Color("ff9ecb"), Color("ff9ecb"), Color("6fd8ff"), Color("6fd8ff"), Color("4a7fc0"), Color("ffb3d4"), Color("6fb8e8"), Color("5a90d0")],
-		"crystals": [Color("5aa8ff"), Color("8ff0ff"), Color("ff9ecb")], "below": Color("0a1430"),
+		"crystals": [Color("5aa8ff"), Color("8ff0ff"), Color("ff9ecb")], "below": Color("0a1430"), "reach_base": -146.0, "reach_x": 182.0,
 	},
 	"astral_ruins": {
 		"art": "astral", "sky_tint": Color(0.88, 0.84, 0.90), "light_at": Vector2(315, 276), "light_radius": 80.0,

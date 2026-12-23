@@ -99,55 +99,6 @@ def shard(draw, foot, tip, half, shades):
 
 
 SHADES = [rgb(c) + (255,) for c in ("1c3a78", "2c5fae", "4a90dc", "8fd0fa", "d8f4ff")]
-PINK = [rgb(c) + (255,) for c in ("453a7c", "6a5cb0", "9a90dc", "d0b8f4", "ffe4f4")]
-
-
-def frost():
-    """Frost Citadel's centerpiece and side piece: giant ice instead of trees."""
-    rng = random.Random(8)
-    wide, tall = 212, 236
-    art = Image.new("RGBA", (wide, tall))
-    draw = ImageDraw.Draw(art)
-    foot = tall - 14
-    back = [(-58, 128, 11), (62, 142, 12), (-32, 178, 14), (36, 188, 14), (0, 214, 19)]
-    front = [(-80, 62, 10), (84, 70, 10), (-50, 92, 13), (54, 98, 13), (-22, 112, 13), (22, 84, 13), (-66, 38, 9), (68, 40, 9), (0, 58, 13)]
-    for i, (x, height, half) in enumerate(back + front):
-        shades = PINK if i in (2, 8, 10) else SHADES
-        shard(draw, (wide / 2 + x * 0.72, foot + 6), (wide / 2 + x * 1.12, foot - height), half, shades)
-    # A snow bank covers the feet.
-    for x in range(wide):
-        across = abs(x - wide / 2) / (wide / 2)
-        bank = foot + 10 - (1 - across ** 2) * 15 + math.sin(x * 0.21) * 2 + math.sin(x * 0.07 + 1) * 2
-        draw.line([(x, bank), (x, tall)], fill=rgb("4a78b8") + (255,))
-        draw.line([(x, bank), (x, bank + 4)], fill=rgb("d4ecff") + (255,))
-        draw.line([(x, bank + 5), (x, bank + 8)], fill=rgb("8ab8e6") + (255,))
-    big = art.resize((wide * 3, tall * 3), Image.NEAREST)
-    big.save("art/sprites/frost_center.png")
-
-    # A shelf of ice reaching in from the left edge, heavy with icicles.
-    wide, tall = 270, 124
-    art = Image.new("RGBA", (wide, tall))
-    draw = ImageDraw.Draw(art)
-    under = []
-    for x in range(wide):
-        part = x / wide
-        top = 16 + part ** 1.6 * 26 + math.sin(x * 0.06) * 3 + math.sin(x * 0.19) * 1.5
-        low = top + 46 * (1 - part) ** 0.8 + 4 + (x // 9 * 7 % 5)
-        under.append(low)
-        draw.line([(x, top), (x, low)], fill=SHADES[(x // 9 * 5 + x // 23) % 3])
-        draw.line([(x, top), (x, top + 7 + math.sin(x * 0.3) * 2)], fill=rgb("d4ecff") + (255,))
-        draw.line([(x, top + 8), (x, top + 11)], fill=rgb("8ab8e6") + (255,))
-        draw.point((x, low), fill=rgb("0b1533") + (255,))
-    x = 4
-    while x < wide - 34:
-        half = rng.choice((3, 4, 5, 6))
-        drop = rng.uniform(10, 46) * (1 - 0.45 * x / wide)
-        y = under[x] - 4
-        draw.polygon([(x - half, y), (x, y), (x, y + drop)], fill=SHADES[4 if half > 4 else 3])
-        draw.polygon([(x, y), (x + half, y), (x, y + drop)], fill=SHADES[1])
-        draw.line([(x - half, y), (x, y + drop), (x + half, y)], fill=rgb("0b1533") + (255,))
-        x += half * 2 + rng.randint(1, 9)
-    art.resize((wide * 3, tall * 3), Image.NEAREST).save("art/sprites/frost_reach.png")
 
 
 def ice_wall():
@@ -166,5 +117,4 @@ if __name__ == "__main__":
     targets()
     moth()
     meter()
-    frost()
     ice_wall()
