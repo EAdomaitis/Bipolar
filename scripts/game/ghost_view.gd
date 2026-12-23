@@ -40,7 +40,7 @@ func setup(run: GhostRun, is_watched: bool) -> void:
 
 
 func _color(sample: int) -> Color:
-	return KelvinState.COLORS[GhostRun.state_of(_run.looks[sample])]
+	return KelvinState.COLORS[GhostRun.state_of(_run.looks[sample])].lightened(0.35)
 
 
 func show_at(tick: float) -> void:
@@ -71,14 +71,16 @@ func _draw() -> void:
 func _draw_piece(piece: Dictionary, now: float) -> void:
 	var points: PackedVector2Array = piece.points
 	var colors: PackedColorArray = piece.colors
-	var wide := 3.0 if piece.is_wide else 1.5
+	var wide := 3.0 if piece.is_wide else 2.0
 	var done := clampi(int(now) - int(piece.from) + 1, 0, points.size())
 	if _is_watched and points.size() > 1:
 		draw_polyline(points, Color(colors[0], 0.22), 1.0)
 	if done > 1:
 		var bright := colors.slice(0, done)
 		for i in bright.size():
-			bright[i].a = 0.75 if _is_watched else 0.45
+			bright[i].a = 1.0 if _is_watched else 0.8
+		# A dark edge keeps the line readable in front of any scenery.
+		draw_polyline(points.slice(0, done), Color(0.05, 0.03, 0.12, 0.55), wide + 2.0)
 		draw_polyline_colors(points.slice(0, done), bright, wide)
 
 
