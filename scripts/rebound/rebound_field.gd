@@ -37,6 +37,8 @@ const MOTHS := {
 	KelvinState.ICE: preload("res://art/sprites/moth_ice.png"),
 	KelvinState.FIRE: preload("res://art/sprites/moth_fire.png"),
 }
+const MOTH_CELL := Vector2(104, 106)
+const MOTH_FPS := 24.0
 const ART_SIZE := 28.0
 const GOLD := Color("ffd27a")
 const HOT := Color("fff3d6")
@@ -191,12 +193,10 @@ func _draw_moth(target: Target, at: Vector2, is_active: bool, now: float) -> voi
 	draw_circle(at, 24.0, Color(color, 0.12 * fade))
 	draw_circle(at, 17.0, Color(color, 0.14 * fade))
 	var art: Texture2D = MOTHS[target.element]
-	var size := art.get_size() * 0.5
-	# The wings are the tall part, so squeezing the height reads as a wingbeat.
-	var flap := 0.80 + 0.26 * sin(now * 26.0 + target.home.x)
+	var frame := posmod(int(now * MOTH_FPS + target.home.x), 8)
 	var grow := (1.12 if is_active else 1.0) * (1.0 + target.pop * 0.6)
-	draw_set_transform(at, 0.0, Vector2(1.0, flap) * grow)
-	draw_texture_rect(art, Rect2(-size * 0.5, size), false, Color(1, 1, 1, fade))
+	draw_set_transform(at, 0.0, Vector2.ONE * grow)
+	draw_texture_rect_region(art, Rect2(-MOTH_CELL * 0.25, MOTH_CELL * 0.5), Rect2(Vector2(MOTH_CELL.x * frame, 0), MOTH_CELL), Color(1, 1, 1, fade))
 	draw_set_transform(Vector2.ZERO)
 
 

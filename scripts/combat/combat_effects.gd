@@ -6,8 +6,10 @@ const MAX_BITS := 260
 const FLAMES_PER_SECOND := 210.0
 const WARN := Color("fff3d6")
 const DRONE := preload("res://art/sprites/drone.png")
-## Where the glowing core and the heat vent sit in the drone picture, from its center.
-const CORE := Vector2(1.5, 1.0)
+const DRONE_CELL := Vector2(112, 96)
+## Where the glowing core sits in the drone picture, from its center.
+const CORE := Vector2(1.5, 1.5)
+const WRECK_LIFE := 0.7
 
 var _field: CombatField
 var _player: Player
@@ -15,6 +17,8 @@ var _thermal: ThermalField
 var _flames := Flames.new()
 var _bits: Array[Dictionary] = []
 var _rings: Array[Dictionary] = []
+## Dead drones on their way down: {"at", "velocity", "side", "age"}.
+var _wrecks: Array[Dictionary] = []
 var _owed := 0.0
 var _muzzle := 0.0
 var _time := 0.0
@@ -40,6 +44,7 @@ func setup(field: CombatField, thermal: ThermalField) -> void:
 		_thermal.shake = maxf(_thermal.shake, 0.3)
 		_ring(enemy.position, KelvinState.FIRE, 42.0)
 		_flames.burst(enemy.position, 26, 260.0, 34.0)
+		_wrecks.append({"at": enemy.position, "velocity": Vector2(-enemy.side * 60.0, -150.0), "side": enemy.side, "age": 0.0})
 		_burst(enemy.position, KelvinState.FLOW, 18, 240.0))
 	field.shot_ended.connect(func(shot: CombatField.Shot) -> void: _burst(shot.position, KelvinState.FLOW, 5, 120.0))
 
@@ -64,6 +69,11 @@ func _process(delta: float) -> void:
 	for enemy in _field.enemies:
 		if enemy.flame.size.x > 0.0:
 			_breathe(enemy, step)
+	for wreck in _wrecks:
+		wreck.age += step
+		wreck.velocity.y += 900.0 * step
+		wreck.at += wreck.velocity * step
+	_wrecks = _wrecks.filter(func(w: Dictionary) -> bool: return w.age < WRECK_LIFE)
 	for ring in _rings:
 		ring.age += step * 3.4
 	_rings = _rings.filter(func(r: Dictionary) -> bool: return r.age < 1.0)
@@ -93,6 +103,10 @@ func _draw() -> void:
 	for enemy in _field.enemies:
 		if not enemy.is_gone:
 			_draw_drone(enemy)
+	for wreck in _wrecks:
+		draw_set_transform(wreck.at, wreck.age * 5.0 * wreck.side, Vector2(-wreck.side, 1))
+		_draw_frame(7, Color(1, 1, 1, 1.0 - pow(wreck.age / WRECK_LIFE, 3.0)))
+	draw_set_transform(Vector2.ZERO)
 	for bit in _bits:
 		var part: float = bit.age / bit.life
 		var color: Color = KelvinState.BRIGHT[bit.element].lerp(KelvinState.COLORS[bit.element], part)
@@ -110,23 +124,31 @@ func _draw_drone(enemy: Enemy) -> void:
 	var heat := enemy.warning
 	if heat > 0.0:
 		at += Vector2(sin(_time * 90.0), cos(_time * 71.0)) * 1.5 * heat
-	var size := DRONE.get_size() * 0.5
 	var glow := 0.18 + 0.05 * sin(_time * 5.0) + heat * 0.5
 	for i in 3:
 		draw_circle(at, 16.0 + i * 7.0 + heat * 6.0, Color(1.0, 0.55, 0.15, glow * 0.22))
 	# The art faces left. It turns by flipping.
 	draw_set_transform(at, enemy.side * 0.05, Vector2(-enemy.side, 1))
 	var hot := Color.WHITE.lerp(Color(1.5, 0.95, 0.75), heat).lerp(Color(4, 4, 4), enemy.flash)
-	draw_texture_rect(DRONE, Rect2(-size * 0.5, size), false, hot)
+	var beat := int(_time * (14.0 if heat > 0.0 else 3.0)) % 2
+	var frame := beat
+	if enemy.flame.size.x > 0.0:
+		frame = 4 + beat
+	elif heat > 0.0:
+		frame = 2 if heat < 0.4 else 3
+	elif enemy.health <= enemy.max_health * 0.5:
+		frame = 6
+	_draw_frame(frame, hot)
 	if heat > 0.0:
-		# The vent slats light up before the flame comes.
-		for i in 3:
-			draw_line(Vector2(-18.5 + i * 3.8, -6.0 - i), Vector2(-18.5 + i * 3.8, 7.0 - i * 2.0), Color(1.0, 0.45 + heat * 0.45, 0.15, heat), 1.8)
-		draw_circle(CORE, 5.0 + heat * 2.0, Color(1.0, 0.95, 0.7, heat * 0.8))
+		draw_circle(CORE, 5.0 + heat * 2.0, Color(1.0, 0.95, 0.7, heat * 0.6))
 	draw_set_transform(Vector2.ZERO)
 	if heat > 0.0 and enemy.flame.size.x <= 0.0:
 		draw_rect(Rect2(at + Vector2(-1.5, -36), Vector2(3, 9)), WARN)
 		draw_rect(Rect2(at + Vector2(-1.5, -25), Vector2(3, 3)), WARN)
+
+
+func _draw_frame(frame: int, tint: Color) -> void:
+	draw_texture_rect_region(DRONE, Rect2(-DRONE_CELL * 0.25, DRONE_CELL * 0.5), Rect2(Vector2(DRONE_CELL.x * frame, 0), DRONE_CELL), tint)
 
 
 func _draw_shot(shot: CombatField.Shot) -> void:

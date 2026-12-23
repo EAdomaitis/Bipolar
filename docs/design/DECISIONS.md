@@ -8,6 +8,7 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-23 | Kelvin has his own jump, dash, wall and shooting art, and the drone and moth are animated. All are in the game before approval. | Shots and jumps borrowed running frames, which looked unfinished. | SpankyMcCracken asked for better visuals; Claude chose what to make | ART_REQUESTS |
 | 2026-12-23 | Attacks are **small, quick shots, straight ahead, three on screen at a time**, free in every state. Replaces the charged blast, freezing breath, flamethrower and aim help. | Fast tapping up close should be rewarded, as in Mega Man X. Temperature is spent on dashing only. | SpankyMcCracken | MOVEMENT_AND_COMBAT |
 | 2026-12-23 | **Moths never attack.** They are only for rebounding and absorbing, and shots pass through them. | A launch point should not also be a threat. | SpankyMcCracken; shots passing through is Claude's | ENEMY_DESIGN |
 | 2026-12-23 | **Drone D** (heat vent in front) is the first attacking enemy. It moves left and right and breathes fire. | Its flame hurts, but it can also heat Kelvin on purpose or burn something he cannot reach. | SpankyMcCracken | ENEMY_DESIGN |

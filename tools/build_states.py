@@ -59,15 +59,18 @@ def targets():
 
 
 def moth():
-    """The flying Luminous Wilds creature, in its own colors, ice and fire. Faces left."""
-    art = Image.open("art/source/wilds_creatures_v01.png").convert("RGBA").crop((560, 120, 1060, 600))
-    art.putdata([(0, 0, 0, 0) if r > 150 and b > 150 and g < 110 and abs(r - b) < 90 else (r, g, b, a)
-                 for r, g, b, a in art.getdata()])
-    art = art.crop(art.getbbox())
-    small = shrink(art, 76 / art.width)
-    small.save("art/sprites/moth.png")
-    recolor(small, ICE, (150, 345)).save("art/sprites/moth_ice.png")
-    recolor(small, FIRE, (150, 345)).save("art/sprites/moth_fire.png")
+    """The flying Luminous Wilds creature, in its own colors, ice and fire. Faces left.
+    Eight frames of one wingbeat. Its body is the middle of each 104 x 106 cell."""
+    art = cut_out("art/source/moth_fly_v01.png")
+    sheet = Image.new("RGBA", (104 * 8, 106))
+    scale = 76 / 280
+    for i in range(8):
+        left, top = i % 4 * 384, (80, 585)[i // 4]
+        cell = shrink(art.crop((left, top, left + 384, top + 390)), scale)
+        sheet.alpha_composite(cell, (i * 104 + 52 - round(180 * scale), 0))
+    sheet.save("art/sprites/moth.png")
+    recolor(sheet, ICE, (150, 345)).save("art/sprites/moth_ice.png")
+    recolor(sheet, FIRE, (150, 345)).save("art/sprites/moth_fire.png")
 
 
 def meter():

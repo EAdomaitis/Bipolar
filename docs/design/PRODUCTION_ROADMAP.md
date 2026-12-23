@@ -28,7 +28,7 @@ ice walls, moths, and hot and cold rooms. Still to do: pickups.
 ### M4. Combat
 Quick shots, and one drone enemy that is also a puzzle tool.
 **Started early** on 2026-12-22 at SpankyMcCracken's request. Built: shots, the flame drone and
-thorn puzzles. Still to do: attack poses for Kelvin, sounds, and more enemies.
+thorn puzzles. Still to do: sounds and more enemies.
 **Done when:** enemies are useful for movement as well as worth fighting.
 
 ### M5. One finished level

@@ -21,15 +21,15 @@ long-term direction; if the two differ on what to make next, follow this file.
 | K1 | Kelvin base pose | 1 | APPROVED: 01_Art/Sprites/Approved/kelvin_balance_base_v01.png |
 | K2 | Idle | 4 | APPROVED: 01_Art/Sprites/Approved/kelvin_balance_idle_v01.png |
 | K3 | Run | 8 | APPROVED: 01_Art/Sprites/Approved/kelvin_balance_run_v02.png |
-| K4 | Jump, fall and land | 5 | READY as part of the Moves batch |
-| K5 | Dash | 4 | READY as part of the Moves batch |
-| K6 | Wall slide and wall kick | 4 | READY as part of the Moves batch |
+| K4 | Jump, fall and land | 5 | DONE in the Moves batch, waiting for SpankyMcCracken |
+| K5 | Dash | 4 | DONE in the Moves batch, waiting for SpankyMcCracken |
+| K6 | Wall slide and wall kick | 4 | DONE in the Moves batch, waiting for SpankyMcCracken |
 
 These six images cover all of Kelvin's movement in his Flow State (purple). Files named "balance" are Flow State. Claude checks each
 draft, and SpankyMcCracken approves it and updates the status.
 
 ## Moves batch
-**Status: READY on 2026-12-23.** SpankyMcCracken asked for better visuals and animations. One image per reply, in this
+**Status: DONE. All six were kept on 2026-12-23 and are in the game.** SpankyMcCracken has not approved them yet, and asked for better visuals and animations. One image per reply, in this
 order, waiting for Claude's KEEP each time, as in the batches below. This batch replaces requests K4, K5 and K6.
 
 For every image:
@@ -338,14 +338,12 @@ These are planned, but making them now risks throwing them away.
 
 | Later asset | What it is waiting for |
 |---|---|
-| Purple blast, charged blast and rebound poses | Those moves working in the game |
 | Hand-drawn Ice and Fire Kelvin | The recolored sheets are in the game (tools/build_states.py); redraw only if they fall short |
 | Ice and Fire special moves | Those moves working in the game |
 | Thermal Nexus ground, walls and platforms | Final tile size and room layout |
 | Thermal Nexus background layers | Final camera size |
 | Burnable barrier, water, lava and pickups | Their gameplay rules |
 | Finished drone, target and projectile sprites | The rebound's playtest. Target E, the Wilds moth and drone D are chosen |
-| Finished creatures | The moth (N7, second design) is chosen; its animation waits for movement approval |
 | More enemy designs | SpankyMcCracken's answers in ENEMY_DESIGN.md |
 | Portraits and temperature marker | HUD layout |
 | Other art for the campaign levels | That level's layout working with plain shapes |

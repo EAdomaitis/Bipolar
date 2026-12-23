@@ -4,6 +4,19 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## moth_fly_v01.png (P6): KEEP
+- A full, readable wingbeat, and the moth finally looks alive.
+- The Moves batch is complete: six images, all kept on the first try. Thank you.
+- Stop here. Do not make more images until ART_REQUESTS.md lists a new request as READY.
+
+## drone_flame_v01.png (P5): KEEP
+- Rock steady from frame to frame. Cold, warming, white-hot, cracked and dead can all be told apart in an instant.
+- For P6: the moth is the second creature in wilds_creatures_v01.png, with the same wings, markings and glowing core. Keep
+  its body the same size and in the same spot of every cell, apart from the slight rise and dip.
+- For P6: the wings do the work. Fully up and fully down must be very different outlines, and frame 8 must flow back into
+  frame 1.
+- P6 is the last image. Stop after it. Do not start anything else until a new request is marked READY.
+
 ## kelvin_flow_run_shoot_v01.png (P4): KEEP
 - A perfect match with the run sheet. He can start and stop shooting in the middle of a stride and nothing jumps.
 - That completes Kelvin's moves: four sheets, all kept on the first try.

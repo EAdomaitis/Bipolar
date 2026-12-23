@@ -100,9 +100,15 @@ def main():
         puffs.paste(white(puff(rng)), (i * PUFF, 0))
     puffs.save("art/sprites/flame_puffs.png")
     # Design D, chosen by SpankyMcCracken. It faces left, with the heat vent in front.
-    drone = cut_out("art/source/drone_designs_v01.png").crop((1640, 130, 2150, 560))
-    drone = drone.crop(drone.getbbox())
-    shrink(drone, 92 / drone.width).save("art/sprites/drone.png")
+    # The drone: hover 2, warming 2, firing 2, damaged, dead. Its middle is the middle of each 112 x 96 cell.
+    art = cut_out("art/source/drone_flame_v01.png")
+    sheet = Image.new("RGBA", (112 * 8, 96))
+    scale = 92 / 326
+    for i in range(8):
+        left, top = i % 4 * 384, (248, 760)[i // 4] - 170
+        cell = shrink(art.crop((left, top, left + 384, top + 340)), scale)
+        sheet.alpha_composite(cell, (i * 112 + 56 - round(196 * scale), 0))
+    sheet.save("art/sprites/drone.png")
 
 
 if __name__ == "__main__":
