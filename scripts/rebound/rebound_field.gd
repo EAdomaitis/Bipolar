@@ -22,9 +22,6 @@ class Target:
 	## How long it stays away once used. INF means until Kelvin starts again.
 	var return_time := 0.0
 	var since_used := 0.0
-	## Set by the enemy it belongs to. A frozen one cannot be grabbed.
-	var is_frozen := false
-	var wobble := Vector2.ZERO
 
 const AIM_SPEED := 0.08
 const REUSE_DELAY := 0.35
@@ -81,13 +78,24 @@ static func color_of(element: StringName) -> Color:
 	return GOLD if element == KelvinState.FLOW else KelvinState.COLORS[element]
 
 
+## Back to how the level began, so every timed run is the same.
+func start_over() -> void:
+	targets = targets.filter(func(t: Target) -> bool: return not t.is_shot)
+	for target in targets:
+		target.rest = 0.0
+		target.clock = 0.0
+		target.position = target.home
+	for shooter in _shooters:
+		shooter.wait = 0.2
+
+
 ## Closest usable target within `reach` that isn't behind a solid wall.
 func nearest(from: Vector2, reach: float) -> Target:
 	var best: Target = null
 	var best_distance := reach
 	for target in targets:
 		var distance := from.distance_to(target.position)
-		if target.rest > 0.0 or target.is_frozen or distance > best_distance:
+		if target.rest > 0.0 or distance > best_distance:
 			continue
 		var ray := PhysicsRayQueryParameters2D.create(from, target.position, 1)
 		if get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
@@ -124,8 +132,6 @@ func _physics_process(delta: float) -> void:
 	for target in targets:
 		target.rest -= step
 		target.since_used = target.since_used + step if target.rest > 0.0 else 0.0
-		if target.is_frozen:
-			continue
 		target.life -= step
 		target.clock += step
 		if target.is_shot:
@@ -155,7 +161,7 @@ func _draw() -> void:
 		var is_active := target == active
 		var color := HOT if is_active else color_of(target.element)
 		var fade := 1.0 if ready else 0.35
-		var bob := target.wobble if target.is_shot or target.is_frozen else target.wobble + Vector2(0, sin(now * 2.2 + target.home.x) * 1.5)
+		var bob := Vector2.ZERO if target.is_shot else Vector2(0, sin(now * 2.2 + target.home.x) * 1.5)
 		var at := target.position + bob
 		if target.is_moth:
 			_draw_moth(target, at, is_active, now)
@@ -187,7 +193,7 @@ func _draw_moth(target: Target, at: Vector2, is_active: bool, now: float) -> voi
 	var art: Texture2D = MOTHS[target.element]
 	var size := art.get_size() * 0.5
 	# The wings are the tall part, so squeezing the height reads as a wingbeat.
-	var flap := 1.0 if target.is_frozen else 0.80 + 0.26 * sin(now * 26.0 + target.home.x)
+	var flap := 0.80 + 0.26 * sin(now * 26.0 + target.home.x)
 	var grow := (1.12 if is_active else 1.0) * (1.0 + target.pop * 0.6)
 	draw_set_transform(at, 0.0, Vector2(1.0, flap) * grow)
 	draw_texture_rect(art, Rect2(-size * 0.5, size), false, Color(1, 1, 1, fade))

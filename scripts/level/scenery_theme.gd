@@ -59,21 +59,7 @@ static func dress(room: MovementRoom, level: LevelData, music: MusicReactor) -> 
 	if not has_art(level.theme):
 		return null
 	var world: Dictionary = WORLDS[level.theme]
-	var backdrop := SceneryBackdrop.new()
-	backdrop.reactor = music
-	backdrop.ground_view = level.bounds.end.y - 180.0
-	backdrop.sky = _art(world, "sky")
-	backdrop.sky_tint = world.sky_tint
-	backdrop.light_at = world.light_at
-	backdrop.light_radius = world.light_radius
-	backdrop.light_color = world.light_color
-	backdrop.haze = world.haze
-	var middle := _art(world, "middle")
-	backdrop.strips = [
-		{"art": middle, "depth": 0.14, "base": 6.0, "tint": world.far_tint, "flip": true, "below": world.below},
-		{"art": middle, "depth": 0.28, "base": 58.0, "tint": world.near_tint, "below": world.below},
-	]
-	backdrop.props = _props(level, world)
+	var backdrop := backdrop_for(level, music)
 	room.get_node("Sky/Backdrop").hide()
 	room.get_node("Sky").add_child(backdrop)
 
@@ -111,6 +97,27 @@ static func dress(room: MovementRoom, level: LevelData, music: MusicReactor) -> 
 		front.setup(level)
 		room.add_child(front)
 		room.move_child(front, room.get_node("Camera").get_index())
+	return backdrop
+
+
+## Just the scenery behind a level. Menus use it too.
+static func backdrop_for(level: LevelData, music: MusicReactor) -> SceneryBackdrop:
+	var world: Dictionary = WORLDS[level.theme]
+	var backdrop := SceneryBackdrop.new()
+	backdrop.reactor = music
+	backdrop.ground_view = level.bounds.end.y - 180.0
+	backdrop.sky = _art(world, "sky")
+	backdrop.sky_tint = world.sky_tint
+	backdrop.light_at = world.light_at
+	backdrop.light_radius = world.light_radius
+	backdrop.light_color = world.light_color
+	backdrop.haze = world.haze
+	var middle := _art(world, "middle")
+	backdrop.strips = [
+		{"art": middle, "depth": 0.14, "base": 6.0, "tint": world.far_tint, "flip": true, "below": world.below},
+		{"art": middle, "depth": 0.28, "base": 58.0, "tint": world.near_tint, "below": world.below},
+	]
+	backdrop.props = _props(level, world)
 	return backdrop
 
 

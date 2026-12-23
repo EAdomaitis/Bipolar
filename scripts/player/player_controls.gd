@@ -15,6 +15,11 @@ var attack_pressed := false
 var attack_held := false
 
 
+## True when anything at all is being asked for.
+func is_any() -> bool:
+	return move != 0.0 or jump_held or dash_held or rebound_held or attack_held
+
+
 func poll() -> void:
 	move = signf(Input.get_axis("move_left", "move_right"))
 	down = Input.is_action_pressed("move_down")

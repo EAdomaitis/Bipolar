@@ -16,6 +16,10 @@ const SOLID_LAYER := 1
 const ONE_WAY_LAYER := 2
 ## Water only holds Kelvin up while he is skating.
 const WATER_LAYER := 4
+## Thorns stop Kelvin and his shots, but enemies can see through them.
+const THORN_LAYER := 5
+const SOLID_BIT := 1 << (SOLID_LAYER - 1)
+const THORN_BIT := 1 << (THORN_LAYER - 1)
 const DROP_THROUGH_TIME := 0.18
 const EARLY_SWITCH_TIME := 0.1
 const AIM_MEMORY := 0.25
@@ -36,6 +40,8 @@ var is_wall_sliding := false
 var is_aiming_rebound := false
 ## Dead or in the water: he stops until the room sends him back.
 var is_out := false
+## Moved by a recorded run instead of the controls. Nothing can hurt him.
+var is_puppet := false
 
 ## Set by the room. Without one, there is simply nothing to rebound off.
 var rebound_field: ReboundField
@@ -83,7 +89,13 @@ func _init() -> void:
 	temperature.died.connect(func(_step: int) -> void: stop())
 
 
+func _ready() -> void:
+	set_collision_mask_value(THORN_LAYER, true)
+
+
 func _physics_process(delta: float) -> void:
+	if is_puppet:
+		return
 	controls.poll()
 	if is_out:
 		return
@@ -93,7 +105,7 @@ func _physics_process(delta: float) -> void:
 	_update_timers(delta)
 	if _try_rebound():
 		return
-	attack.update(delta, controls, temperature, tuning)
+	attack.update(delta, controls, tuning)
 	if _stun_left <= 0.0:
 		_try_dash()
 	_use_element(delta)
@@ -115,7 +127,7 @@ func _physics_process(delta: float) -> void:
 
 ## Knocks him away from `from` and shifts his temperature. Returns false when nothing can hit him.
 func hurt(from: Vector2, element: StringName) -> bool:
-	if is_out or is_aiming_rebound or _safe_left > 0.0:
+	if is_out or is_puppet or is_aiming_rebound or _safe_left > 0.0:
 		return false
 	var away := signf(global_position.x - from.x)
 	velocity = Vector2(away if away != 0.0 else -facing, -0.6) * tuning.hurt_push
@@ -167,11 +179,11 @@ func is_burning() -> bool:
 	return temperature.element == KelvinState.FIRE
 
 
-## Uses ice or fire for as long as dash or attack is held, even if it was held since before he changed state.
+## Uses ice or fire for as long as dash is held, even if it was held since before he changed state.
 ## Jumping and rebounding do not end it. Letting go or reaching Flow State does.
 func _use_element(delta: float) -> void:
 	_skate_left -= delta
-	var is_used := controls.dash_held or attack.is_spraying
+	var is_used := controls.dash_held
 	if is_used and not temperature.is_acting() and temperature.state() != KelvinState.FLOW:
 		temperature.begin(true)
 		_sprint_ready = true

@@ -10,6 +10,7 @@ const SCALE := 0.5
 const IDLE_FPS := 4.0
 const CHANGE_TIME := 0.34
 const FLIP_TIME := 0.46
+const STRIP := 4.0
 const ICE_BLOCK := preload("res://art/sprites/ice_wall.png")
 const RUN := preload("res://art/sprites/kelvin_run.png")
 const IDLE := preload("res://art/sprites/kelvin_idle.png")
@@ -34,6 +35,8 @@ var _change := 1.0
 ## Set by the room when he dies: gone in a burst, or stuck in a block of ice.
 var is_gone := false
 var is_frozen := false
+## A recorded run sets this, because a puppet has no floor under him to judge by.
+var forced_pose := &""
 ## A somersault after an upward rebound: waits for the top, then runs from 0 to 1.
 var _flip_ready := false
 var _flip := 1.0
@@ -78,6 +81,11 @@ func die(step: int) -> void:
 		effect.state = KelvinState.FLOW # No more flames once he is gone.
 
 
+## The look a recorded run saves.
+func pose() -> StringName:
+	return _pose()
+
+
 func _draw() -> void:
 	if is_gone:
 		return
@@ -101,7 +109,9 @@ func _process(delta: float) -> void:
 	if player == null:
 		return
 	_change = move_toward(_change, 1.0, delta / CHANGE_TIME)
-	if player.is_on_floor() or player.is_wall_sliding:
+	if forced_pose == &"run":
+		_run_phase += absf(player.velocity.x) * delta * 0.075
+	if player.is_on_floor() or player.is_wall_sliding or forced_pose in [&"run", &"idle", &"wall"]:
 		_stop_flip()
 	elif _flip_ready and player.velocity.y >= 0.0 and not player.is_aiming_rebound:
 		_flip_ready = false
@@ -111,7 +121,11 @@ func _process(delta: float) -> void:
 
 ## Holds the launch pose while a rebound is still rising or moving fast.
 func _pose() -> StringName:
-	if player.is_aiming_rebound or is_flipping():
+	if is_flipping():
+		return &"coil"
+	if forced_pose != &"":
+		return forced_pose
+	if player.is_aiming_rebound:
 		return &"coil"
 	if player.is_launched():
 		return &"launch"
@@ -154,15 +168,22 @@ func _draw_figure(at: Vector2, side: int, phase: float, pose: StringName, squash
 	if is_ghost or _change >= 1.0:
 		_draw_rows(picked, state, 0.0, CELL.y, tint if is_ghost else Color.WHITE)
 		return
-	var line := floorf(lerpf(FOOT.y, 0.0, _change))
-	_draw_rows(picked, _old_state, 0.0, line, Color.WHITE)
-	_draw_rows(picked, state, line, CELL.y, Color(1.35, 1.35, 1.35))
-	_draw_rows(picked, state, line, minf(line + 9.0, CELL.y), Color(6, 6, 6))
+	# The new colors climb him in ragged strips: fire leaps about, ice creeps up in points.
+	var line := lerpf(FOOT.y + 14.0, -14.0, _change)
+	var x := 20.0
+	while x < CELL.x - 20.0:
+		var ragged := sin(x * 0.7 + _time * 47.0) * 9.0 + sin(x * 1.9 - _time * 61.0) * 6.0 if state == KelvinState.FIRE \
+				else (absf(fmod(x, 16.0) - 8.0) - 4.0) * 3.0
+		var edge := clampf(roundf(line + ragged), 0.0, CELL.y)
+		_draw_rows(picked, _old_state, 0.0, edge, Color.WHITE, x, STRIP)
+		_draw_rows(picked, state, edge, CELL.y, Color(1.35, 1.35, 1.35), x, STRIP)
+		_draw_rows(picked, state, edge, minf(edge + 7.0, CELL.y), Color(3.5, 3.5, 3.5), x, STRIP)
+		x += STRIP
 
 
-## Draws part of a frame: only the rows of pixels between `top` and `bottom`.
-func _draw_rows(picked: Array, look: StringName, top: float, bottom: float, tint: Color) -> void:
+## Draws part of a frame: only the rows of pixels between `top` and `bottom`, and only `wide` columns from `left`.
+func _draw_rows(picked: Array, look: StringName, top: float, bottom: float, tint: Color, left := 0.0, wide := CELL.x) -> void:
 	if bottom <= top:
 		return
-	draw_texture_rect_region(SHEETS[look][picked[0]], Rect2(-FOOT + Vector2(0, top), Vector2(CELL.x, bottom - top)),
-			Rect2(CELL.x * picked[1], top, CELL.x, bottom - top), tint)
+	draw_texture_rect_region(SHEETS[look][picked[0]], Rect2(-FOOT + Vector2(left, top), Vector2(wide, bottom - top)),
+			Rect2(CELL.x * picked[1] + left, top, wide, bottom - top), tint)

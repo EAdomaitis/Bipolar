@@ -1,8 +1,11 @@
 class_name ThermalField
 extends Node2D
-## Water that only holds Kelvin up while he skates, and ice walls that only fire burns.
+## Water that only holds Kelvin up while he skates, and what only fire removes: ice walls and dry thorns.
+## Fire spreads through thorns that touch, so a trail of them works like a fuse.
 
 signal fell_in
+## Something caught fire: &"wall" or &"thorn", and its place in the list.
+signal burned(kind: StringName, index: int)
 
 const WALL_ART := preload("res://art/sprites/ice_wall.png")
 const WALL_SIZE := Vector2(48, 100)
@@ -11,6 +14,9 @@ const SINK_DEPTH := 14.0
 const BURN_REACH := 14.0
 const SURFACE := Color("7fe0ff")
 const MAX_BITS := 240
+## How long a thorn burns before it lights its neighbors, and before it is gone.
+const SPREAD_TIME := 0.07
+const THORN_LIFE := 0.3
 
 class Wall:
 	var box: Rect2
@@ -19,7 +25,18 @@ class Wall:
 	var burn := 0.0
 	var is_gone := false
 
+class Thorn:
+	var box: Rect2
+	var body: StaticBody2D
+	var near: Array[int] = []
+	var is_lit := false
+	var is_gone := false
+	var age := 0.0
+
 var walls: Array[Wall] = []
+var thorns: Array[Thorn] = []
+var flames := Flames.new()
+var _thorn_art := ThornArt.new()
 var shake := 0.0
 var _water: Array[Rect2] = []
 var _player: Player
@@ -40,6 +57,15 @@ func build(level: LevelData, player: Player) -> void:
 		wall.box = Rect2(foot - Vector2(WALL_SIZE.x * 0.5, WALL_SIZE.y), WALL_SIZE)
 		wall.body = _body(wall.box, Player.SOLID_LAYER, false)
 		walls.append(wall)
+	for box in level.thorns:
+		var thorn := Thorn.new()
+		thorn.box = box
+		thorn.body = _body(box, Player.THORN_LAYER, false)
+		thorns.append(thorn)
+	_link_thorns()
+	_thorn_art.thorns = thorns
+	add_child(_thorn_art)
+	add_child(flames)
 	# Checked the moment a dash starts too, so one started against a wall still burns it.
 	player.dashed.connect(func(_direction: int) -> void: _burn_near(0.0))
 	player.respawned.connect(_refill)
@@ -60,8 +86,30 @@ func _body(box: Rect2, layer: int, one_way: bool) -> StaticBody2D:
 	return body
 
 
+## Finds each thorn's touching neighbors by its place on the grid.
+func _link_thorns() -> void:
+	var cells := {}
+	for i in thorns.size():
+		var key := Vector2i((thorns[i].box.position / LevelData.THORN).floor())
+		cells[key] = cells.get(key, []) + [i]
+	for i in thorns.size():
+		var key := Vector2i((thorns[i].box.position / LevelData.THORN).floor())
+		for y in range(-1, 2):
+			for x in range(-1, 2):
+				for j: int in cells.get(key + Vector2i(x, y), []):
+					if j != i and thorns[j].box.grow(1.0).intersects(thorns[i].box):
+						thorns[i].near.append(j)
+
+
 func _refill() -> void:
 	_slabs.clear()
+	flames.clear()
+	for thorn in thorns:
+		thorn.is_lit = false
+		thorn.is_gone = false
+		thorn.age = 0.0
+		thorn.body.set_collision_layer_value(Player.THORN_LAYER, true)
+	_thorn_art.queue_redraw()
 	for wall in walls:
 		wall.is_gone = false
 		wall.burn = 0.0
@@ -72,6 +120,7 @@ func _physics_process(delta: float) -> void:
 	if _player == null or _player.is_out:
 		return
 	_burn_near(delta)
+	spread(delta)
 	var feet := _player.global_position
 	for pool in _water:
 		if feet.x < pool.position.x or feet.x > pool.end.x:
@@ -92,22 +141,59 @@ func _burn_near(delta: float) -> void:
 	burn(around, _player.facing)
 
 
-## Burns every ice wall that touches `area`. `side` is the way the pieces fly.
+## Burns every ice wall and lights every thorn that touches `area`. `side` is the way the pieces fly.
 func burn(area: Rect2, side: int) -> void:
-	for wall in walls:
-		if not wall.is_gone and wall.box.intersects(area):
-			wall.is_gone = true
-			wall.body.set_collision_layer_value(Player.SOLID_LAYER, false)
-			shake = 0.45
-			_shatter(wall.box, side)
+	for i in walls.size():
+		if not walls[i].is_gone and walls[i].box.intersects(area):
+			burn_wall(i, side)
+	for i in thorns.size():
+		if not thorns[i].is_lit and thorns[i].box.intersects(area):
+			light(i)
+
+
+func burn_wall(index: int, side: int) -> void:
+	var wall := walls[index]
+	wall.is_gone = true
+	wall.body.set_collision_layer_value(Player.SOLID_LAYER, false)
+	shake = 0.45
+	_shatter(wall.box, side)
+	burned.emit(&"wall", index)
+
+
+func light(index: int) -> void:
+	thorns[index].is_lit = true
+	# What burns no longer holds him back.
+	thorns[index].body.set_collision_layer_value(Player.THORN_LAYER, false)
+	burned.emit(&"thorn", index)
+
+
+## Lets lit thorns burn down and light the ones they touch.
+func spread(delta: float) -> void:
+	for thorn in thorns:
+		if not thorn.is_lit or thorn.is_gone:
+			continue
+		var before := thorn.age
+		thorn.age += delta
+		if _rng.randf() < delta * 26.0:
+			flames.add(thorn.box.get_center() + Vector2(_rng.randf_range(-6, 6), _rng.randf_range(-6, 6)),
+					Vector2(_rng.randf_range(-50, 50), -30), _rng.randf_range(0.3, 0.65), _rng.randf_range(16, 30))
+		if before < SPREAD_TIME and thorn.age >= SPREAD_TIME:
+			for j in thorn.near:
+				if not thorns[j].is_lit:
+					light(j)
+		if thorn.age >= THORN_LIFE:
+			thorn.is_gone = true
+		_thorn_art.queue_redraw()
 
 
 func _shatter(box: Rect2, side: int) -> void:
 	for i in 46:
-		var hot := i % 3 != 0
-		var color: Color = KelvinState.COLORS[KelvinState.FIRE].lerp(KelvinState.BRIGHT[KelvinState.FIRE], _rng.randf()) if hot else KelvinState.BRIGHT[KelvinState.ICE]
-		_add(box.position + Vector2(_rng.randf(), _rng.randf()) * box.size,
-				Vector2(_rng.randf_range(20, 330) * side, _rng.randf_range(-210, 30)), color)
+		var at := box.position + Vector2(_rng.randf(), _rng.randf()) * box.size
+		var velocity := Vector2(_rng.randf_range(20, 330) * side, _rng.randf_range(-210, 30))
+		if i % 3 != 0:
+			flames.add(at, velocity, _rng.randf_range(0.3, 0.7), _rng.randf_range(14, 30))
+		else:
+			_add(at, velocity, KelvinState.BRIGHT[KelvinState.ICE])
 
 
 ## Leaves a trail of ice under his feet, with a little spray.

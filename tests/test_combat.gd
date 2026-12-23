@@ -1,5 +1,5 @@
 extends SceneTree
-## Attacks, enemies that hurt, freezing, and a full run of the combat room.
+## Shots, drones, damage, thorns, and hot and cold rooms.
 ##   Godot --headless --fixed-fps 60 --path . --audio-driver Dummy -s tests/test_combat.gd
 
 class Plan extends PlayerControls:
@@ -24,89 +24,6 @@ class Plan extends PlayerControls:
 		attack_pressed = attack_held and not _before.contains("a")
 		_before = now
 
-
-## Plays the combat room the way a person would: shoots what threatens it, freezes a path, burns the walls.
-class Bot extends PlayerControls:
-	var room: MovementRoom
-	var clock := 0
-	var _jump_left := 0
-	var _aim_left := 0
-	var _goal := INF
-	var _attacked := false
-
-	func poll() -> void:
-		clock += 1
-		var p := room.player
-		var x := p.global_position.x
-		var state := p.temperature.state()
-		jump_pressed = false
-		rebound_pressed = false
-		if p.is_aiming_rebound:
-			_aim_left -= 1
-			rebound_held = _aim_left > 0
-			move = 1.0
-			return
-		rebound_held = false
-		move = 1.0
-		var wants := &""
-		if x > 1560.0 and x < 1760.0:
-			wants = KelvinState.ICE
-		elif x > 2520.0 and x < 2740.0:
-			wants = KelvinState.FIRE
-		if wants != &"" and state != wants:
-			var goal := 1690.0 if wants == KelvinState.ICE else 2650.0
-			if absf(goal - x) < 40.0 and p.is_on_floor():
-				_jump()
-			elif x > goal + 30.0:
-				move = -1.0
-			var near := p.rebound_field.nearest(p.chest(), 50.0)
-			if near != null and near.element == wants and not p.is_on_floor():
-				rebound_pressed = true
-				rebound_held = true
-				_aim_left = 4
-		var attack := false
-		if x > 1870.0 and x < 2350.0:
-			attack = true
-			# Only step out once the next moth is ice.
-			var next: Enemy = null
-			for enemy in room.combat.enemies:
-				var gap := enemy.target.position.x - x
-				if enemy.target.position.y == 290.0 and gap > 25.0 and (next == null or gap < next.target.position.x - x):
-					next = enemy
-			if p.is_on_floor():
-				if next != null and next.target.position.x < 2350.0 and not next.target.is_frozen:
-					move = 0.0
-				elif x > 1885.0:
-					_goal = next.target.position.x if next != null else INF
-					_jump()
-			else:
-				var over := _goal - x
-				move = signf(over) if absf(over) > 14.0 else 0.0
-		elif state == KelvinState.FIRE:
-			attack = x > 2690.0
-		else:
-			for enemy in room.combat.enemies:
-				var offset := enemy.target.position - p.chest()
-				if not enemy.is_gone and not enemy.is_calm and offset.length() < 230.0:
-					facing_toward(offset)
-					attack = clock % 10 < 3
-					if absf(offset.x) < 150.0 and p.is_on_floor() and offset.y < -40.0:
-						_jump()
-					break
-		attack_held = attack
-		attack_pressed = attack and not _attacked
-		_attacked = attack
-		_jump_left -= 1
-		jump_held = _jump_left > 0
-
-	func facing_toward(offset: Vector2) -> void:
-		move = signf(offset.x) if absf(offset.x) > 6.0 else 1.0
-
-	func _jump() -> void:
-		if _jump_left <= 0:
-			jump_pressed = true
-			_jump_left = 20
-
 const FLOOR := [-2000, 0, 4000, 50]
 
 var _checks := 0
@@ -119,12 +36,10 @@ func _initialize() -> void:
 
 func _run() -> void:
 	_test_data()
-	await _test_flow()
-	await _test_ice()
-	await _test_fire()
-	await _test_hurt()
-	await _test_rebound()
-	await _test_whole_room()
+	await _test_shots()
+	await _test_drone()
+	await _test_thorns()
+	await _test_climate()
 	print("%d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -140,8 +55,8 @@ func steps(count: int) -> void:
 		await physics_frame
 
 
-func moth(x: float, y: float, element := "flow", calm := true, returns := false) -> Dictionary:
-	return {"kind": "moth", "at": [x, y], "element": element, "calm": calm, "returns": returns}
+func drone(x: float, y: float, roam := 1.0, returns := false) -> Dictionary:
+	return {"kind": "drone", "at": [x, y], "roam": roam, "returns": returns}
 
 
 func _room(data: Dictionary, plan: Callable, step := 3, start := Vector2.ZERO) -> MovementRoom:
@@ -163,193 +78,192 @@ func _room(data: Dictionary, plan: Callable, step := 3, start := Vector2.ZERO) -
 
 
 func _test_data() -> void:
-	var level := LevelData.from_dict({"spawn": [0, 0], "bounds": [0, 0, 9, 9], "enemies": [moth(1, 2, "ice", false), {"kind": "res://x.gd", "at": [0, 0]}, {"kind": "moth"}, 7, {"kind": 5, "at": [1, 1]}, moth(3, 4, "lava")]})
-	check(level.enemies.size() == 2 and level.enemies[0].element == KelvinState.ICE and level.enemies[1].element == KelvinState.FLOW, "broken and unknown enemies in a level file are skipped")
+	var level := LevelData.from_dict({"spawn": [0, 0], "bounds": [0, 0, 9, 9], "goal": [1, "x"],
+			"enemies": [drone(1, 2), {"kind": "res://x.gd", "at": [0, 0]}, {"kind": "drone"}, 7, {"kind": "moth", "at": [1, 1]}],
+			"thorns": [[0, 0, 40, 16], [0, 0, 99999, 99999], "x"],
+			"climates": [{"area": [0, 0, 5, 5], "kind": "hot"}, {"area": [0, 0, 5, 5], "kind": "lava"}, {"kind": "cold"}, 3, {"area": [0, 0, 5, 5], "kind": "cold", "every": 0}]})
+	check(level.enemies.size() == 1, "broken and unknown enemies in a level file are skipped")
+	check(level.goal == Vector2.INF, "a broken goal counts as none")
+	check(level.thorns[2] == Rect2(32, 0, 8, 16) and level.thorns.size() == LevelData.MAX_THORNS, "thorns are cut into squares, with a limit")
+	check(level.climates.size() == 2 and level.climates[1].every >= 0.5, "broken hot and cold rooms are skipped")
 	var field := CombatField.new()
 	check(LevelData.ENEMIES.all(func(kind: String) -> bool: return field.kinds.has(kind)) and field.kinds.size() == LevelData.ENEMIES.size(), "every enemy a level can name exists")
 	field.free()
 
 
-func _test_flow() -> void:
-	var tap := func(s: int) -> String: return "a" if s % 20 == 5 else ""
-	var room := _room({"enemies": [moth(200, -20)]}, tap)
-	await steps(9)
-	check(room.combat.shots.size() == 1, "a tap fires one blast")
-	await steps(22)
-	check(not room.combat.enemies[0].is_gone and room.combat.enemies[0].health == 1.0, "one blast hurts a moth")
-	await steps(24)
-	check(room.combat.enemies[0].is_gone, "two blasts destroy it")
-	check(room.player.temperature.step == 3, "blasts cost no temperature")
-	await steps(300)
+func _test_shots() -> void:
+	var mash := func(s: int) -> String: return "a" if s % 4 < 2 else ""
+	var room := _room({}, mash)
+	var most := [0, 0]
+	room.player.attack.fired.connect(func() -> void: most[1] += 1)
+	for i in 120:
+		await physics_frame
+		most[0] = maxi(most[0], room.combat.shots.size())
+	check(most[0] == 3, "mashing never puts more than three shots out at once")
+	var far_count: int = most[1]
+	check(room.combat.shots.all(func(s: CombatField.Shot) -> bool: return s.position.y == room.player.chest().y), "shots fly straight ahead")
+	room.free()
+	room = _room({"ice_walls": [[50, 0]]}, mash)
+	var near := [0]
+	room.player.attack.fired.connect(func() -> void: near[0] += 1)
+	await steps(120)
+	check(near[0] > far_count * 1.5, "right up close they fire much faster (%d against %d in 2 s)" % [near[0], far_count])
+	check(not room.thermal.walls[0].is_gone, "shots do not break ice walls")
+	room.free()
+	room = _room({}, func(s: int) -> String: return "a" if s >= 5 else "")
+	var held := [0]
+	room.player.attack.fired.connect(func() -> void: held[0] += 1)
+	await steps(90)
+	check(held[0] == 1, "holding the button fires once")
+	room.free()
+	for step: int in [2, 3, 4]:
+		room = _room({}, mash, step)
+		await steps(60)
+		check(room.player.temperature.step == step, "shooting at step %d costs no temperature" % step)
+		room.free()
+	room = _room({"targets": [{"at": [100, -20], "look": "moth", "element": "ice"}]}, mash)
+	await steps(60)
+	var moths: ReboundField = room.get_node("ReboundField")
+	check(moths.targets[0].rest <= 0.0 and room.player.temperature.step == 3, "shots pass through moths, and moths do no harm")
+	room.free()
+	room = _room({}, func(s: int) -> String: return "rs" + ("a" if s % 6 < 3 else ""), 3, Vector2(-1500, 0))
+	await steps(90)
+	check(absf(room.player.velocity.x - room.player.tuning.sprint_speed) < 1.0, "shooting never slows a sprint")
+	room.free()
+
+
+func _test_drone() -> void:
+	var idle := func(_s: int) -> String: return ""
+	var room := _room({"enemies": [drone(300, -20)]}, func(s: int) -> String: return "a" if s % 30 == 5 else "")
+	await steps(100)
+	check(not room.combat.enemies[0].is_gone and room.combat.enemies[0].health < 4.0, "a drone takes more than a few shots")
+	await steps(60)
+	check(room.combat.enemies[0].is_gone, "four shots destroy it")
+	await steps(400)
 	check(room.combat.enemies[0].is_gone, "it stays gone")
 	room.restart()
 	await steps(2)
 	check(not room.combat.enemies[0].is_gone, "starting over brings it back")
 	room.free()
-
-	var row := [moth(120, -20), moth(170, -20), moth(220, -20)]
-	room = _room({"enemies": row.duplicate()}, func(s: int) -> String: return "a" if s >= 60 and s < 110 else "")
-	room.combat.player.tuning.blast_speed = 620.0
-	var fired: Array[bool] = []
-	room.player.attack.blasted.connect(func(is_charged: bool) -> void: fired.append(is_charged))
-	await steps(150)
-	check(fired == [false, true], "holding fires once at the press and a charged blast on release")
-	check(room.combat.enemies.all(func(e: Enemy) -> bool: return e.is_gone), "a charged blast goes through a whole row")
+	room = _room({"enemies": [drone(300, -20, 1.0, true)]}, func(s: int) -> String: return "a" if s % 30 == 5 and s < 130 else "")
+	await steps(160)
+	check(room.combat.enemies[0].is_gone, "one a puzzle needs can be destroyed too")
+	await steps(330)
+	check(not room.combat.enemies[0].is_gone, "but another arrives")
+	room.free()
+	room = _room({"enemies": [drone(300, -90)]}, func(s: int) -> String: return "a" if s % 30 == 5 else "")
+	await steps(160)
+	check(room.combat.enemies[0].health == 4.0, "shots do not bend toward a drone above him")
 	room.free()
 
-	room = _room({"enemies": [moth(200, -20)], "ice_walls": [[100, 0]]}, tap)
-	await steps(60)
-	check(room.combat.enemies[0].health == 2.0 and not room.thermal.walls[0].is_gone, "a wall stops blasts, and blasts do not break ice walls")
-	room.free()
-	room = _room({"enemies": [moth(200, -90)]}, tap)
-	await steps(60)
-	check(room.combat.enemies[0].is_gone, "aim help reaches a moth a little above him")
-	room.free()
-	room = _room({"enemies": [moth(-200, -20)]}, tap)
-	await steps(60)
-	check(not room.combat.enemies[0].is_gone, "but nothing behind him")
-	room.free()
-
-	var running := _room({}, func(s: int) -> String: return "rs" + ("a" if s % 12 < 4 else ""), 3, Vector2(-1500, 0))
-	await steps(90)
-	check(absf(running.player.velocity.x - running.player.tuning.sprint_speed) < 1.0, "attacking never slows a sprint")
-	running.free()
-
-
-func _test_ice() -> void:
-	var room := _room({"enemies": [moth(90, -20)]}, func(s: int) -> String: return "a" if s >= 5 and s < 8 else "", 2)
+	room = _room({"enemies": [drone(110, -22)]}, idle)
+	var hits := [0]
+	room.player.was_hurt.connect(func(_e: StringName) -> void: hits[0] += 1)
+	var time := 0
+	var warned := 0
+	while hits[0] == 0 and time < 300:
+		await physics_frame
+		time += 1
+		warned += int(room.combat.enemies[0].warning > 0.0 and room.combat.enemies[0].flame.size.x <= 0.0)
+	check(hits[0] == 1 and room.player.temperature.step == 4, "a drone's flame heats him one step")
+	check(warned >= 34, "it warned him for %d steps first" % warned)
+	check(room.player.velocity.x < 0.0 and room.player.velocity.y < 0.0, "and knocked him away")
+	check(not room.player.hurt(Vector2.ZERO, &"ice"), "he cannot be hit again right away")
 	await steps(12)
-	check(room.combat.enemies[0].target.is_frozen, "an ice attack freezes a moth")
-	await steps(20)
-	check(room.player.temperature.step == 3, "a tap costs one step, back to Flow State")
-	check(room.player.rebound_field.nearest(Vector2(80, -20), 72.0) == null, "a frozen moth cannot be grabbed")
-	await steps(240)
-	check(not room.combat.enemies[0].target.is_frozen and not room.combat.enemies[0].is_gone, "it thaws unharmed")
+	check(room.player.is_blinking(), "he blinks while safe")
 	room.free()
-
-	room = _room({}, func(s: int) -> String: return "a" if s >= 5 else "", 2)
-	await steps(100)
-	check(room.player.temperature.step == 2 and room.player.attack.is_spraying, "holding keeps freezing for almost 2 seconds")
-	await steps(40)
-	check(room.player.temperature.step == 3 and not room.player.attack.is_spraying, "then he is in Flow State and it stops")
-	await steps(200)
-	check(room.player.temperature.step == 3, "holding on costs nothing more")
-	room.free()
-
-	room = _room({}, func(s: int) -> String: return "rs" + ("a" if s >= 60 and s < 70 else ""), 2, Vector2(-1500, 0))
-	await steps(90)
-	check(room.player.temperature.step == 2, "attacking during a skate shares its timer")
-	await steps(50)
-	check(room.player.temperature.step == 3, "and the two together cost one step")
-	room.free()
-
-	# Freeze a moth, then land on it.
-	room = _room({"enemies": [moth(70, -40)]}, func(s: int) -> String: return "a" if s < 4 else "rj" if s >= 20 and s < 45 else "", 2)
-	await steps(75)
-	check(room.player.is_on_floor() and room.player.global_position.y < -40.0, "he can stand on a frozen moth (feet at %.0f)" % room.player.global_position.y)
-	room.free()
-	room = _room({"enemies": [moth(90, -20)]}, func(s: int) -> String: return "a" if s < 4 or s == 40 else "", 2)
-	await steps(60)
-	check(room.combat.enemies[0].is_gone, "one blast shatters a frozen moth")
-	room.free()
-
-
-func _test_fire() -> void:
-	var room := _room({"enemies": [moth(80, -20), moth(100, -30)], "ice_walls": [[-60, 0]]}, func(s: int) -> String: return "a" if s >= 5 and s < 8 else "", 4)
-	await steps(30)
-	check(room.combat.enemies.all(func(e: Enemy) -> bool: return e.is_gone), "one tap of fire burns every moth in front")
-	check(not room.thermal.walls[0].is_gone, "but not the wall behind him")
-	check(room.player.temperature.step == 3, "and costs one step")
-	room.free()
-	room = _room({"ice_walls": [[100, 0], [160, 0]]}, func(s: int) -> String: return "ra" if s >= 5 else "", 4)
-	await steps(70)
-	check(room.thermal.walls.all(func(w: ThermalField.Wall) -> bool: return w.is_gone), "a held flamethrower burns through ice walls")
-	room.free()
-	room = _room({"enemies": [moth(70, -20)], "ice_walls": [[40, 0]]}, func(s: int) -> String: return "a" if s >= 5 and s < 60 else "", 2)
-	await steps(50)
-	check(not room.combat.enemies[0].target.is_frozen and not room.thermal.walls[0].is_gone, "ice breath does not pass or break an ice wall")
-	room.free()
-
-
-func _test_hurt() -> void:
-	var idle := func(_s: int) -> String: return ""
-	for case: Array in [["ice", 2], ["fire", 4]]:
-		var room := _room({"enemies": [moth(120, -80, case[0], false)]}, idle)
-		var hits := [0, 0]
-		room.player.was_hurt.connect(func(_e: StringName) -> void: hits[0] += 1)
-		var warned := 0
-		while hits[0] == 0 and hits[1] < 300:
-			await physics_frame
-			hits[1] += 1
-			warned += int(room.combat.enemies[0].warning > 0.0)
-		check(hits[0] == 1 and room.player.temperature.step == case[1], "a %s moth's swoop leaves him at step %d" % case)
-		check(warned >= 30, "it warned him for %d steps first" % warned)
-		check(room.player.velocity.x < 0.0 and room.player.velocity.y < 0.0, "and knocked him away")
-		check(not room.player.hurt(Vector2.ZERO, &"ice"), "he cannot be hit again right away")
-		await steps(12)
-		check(room.player.is_blinking(), "he blinks while safe")
-		room.free()
-	var stays := _room({"enemies": [moth(60, -40, "ice", false)]}, idle)
+	room = _room({"enemies": [drone(120, -22)]}, idle, 4)
 	var deaths := [0]
-	stays.player.temperature.died.connect(func(_s: int) -> void: deaths[0] += 1)
-	await steps(600)
-	check(deaths[0] >= 1, "standing still in front of an ice moth freezes him in the end")
-	stays.free()
-	var dodger := _room({"enemies": [moth(150, -80, "ice", false)]}, func(s: int) -> String: return "ls" if s >= 45 else "")
+	room.player.temperature.died.connect(func(_s: int) -> void: deaths[0] += 1)
+	await steps(150)
+	check(deaths[0] == 1, "a flame in Fire State overheats him")
+	room.free()
+	room = _room({"enemies": [drone(120, -22)]}, func(s: int) -> String: return "j" if s >= 58 and s < 90 else "")
 	var struck := [0]
-	dodger.player.was_hurt.connect(func(_e: StringName) -> void: struck[0] += 1)
+	room.player.was_hurt.connect(func(_e: StringName) -> void: struck[0] += 1)
+	await steps(75)
+	check(struck[0] == 0, "jumping clears the start of a flame")
+	room.free()
+	room = _room({"enemies": [drone(100, -20)], "ice_walls": [[50, 0]]}, idle)
 	await steps(120)
-	check(struck[0] == 0, "dashing away after the warning dodges it")
-	dodger.free()
-	var calm := _room({"enemies": [moth(0, -20)]}, idle)
-	await steps(30)
-	check(not calm.player.is_blinking(), "a calm moth does no harm")
-	calm.free()
-	var hidden := _room({"enemies": [moth(100, -20, "ice", false)], "ice_walls": [[50, 0]]}, idle)
-	await steps(120)
-	check((hidden.combat.enemies[0] as Moth).doing == Moth.Doing.HOVER, "a moth cannot see through a wall")
-	hidden.free()
-	var burner := _room({"enemies": [moth(150, -20, "ice", false)]}, func(s: int) -> String: return "rs" if s >= 5 else "", 4)
+	check((room.combat.enemies[0] as Drone).doing == Drone.Doing.PATROL, "a drone cannot see through an ice wall")
+	room.free()
+	room = _room({"enemies": [drone(0, -20)]}, idle)
+	await steps(5)
+	check(room.player.temperature.step == 3 and room.player.is_safe(), "bumping into a drone only knocks him back")
+	room.free()
+	room = _room({"enemies": [drone(200, -20)]}, func(s: int) -> String: return "rs" if s >= 5 else "", 4)
 	await steps(50)
-	check(burner.combat.enemies[0].is_gone and burner.player.temperature.step == 4, "a Fire dash burns a moth it runs into")
-	burner.free()
-
-
-func _test_rebound() -> void:
-	var room := _room({"enemies": [moth(0, -130, "ice", false)]}, func(s: int) -> String: return "uk" if s < 7 else "", 3, Vector2(0, -70))
-	await steps(20)
-	check(room.combat.enemies[0].is_gone and room.player.temperature.step == 2, "rebounding off a hostile moth destroys it and takes its ice")
-	check(not room.player.is_blinking(), "without hurting him")
-	await steps(300)
-	check(room.combat.enemies[0].is_gone, "and it stays gone")
+	check(room.combat.enemies[0].is_gone, "a Fire dash burns a drone it runs into")
 	room.free()
-	room = _room({"enemies": [moth(0, -100, "ice", true, true)]}, func(s: int) -> String: return "uk" if s >= 3 and s < 10 else "", 3, Vector2(0, -80))
-	await steps(200)
-	check(room.combat.enemies[0].is_gone, "one marked to return is gone for a while")
-	await steps(80)
-	check(not room.combat.enemies[0].is_gone, "one marked to return comes back")
+	room = _room({"enemies": [drone(300, -20, 40.0)]}, idle)
+	var low := 999.0
+	var high := -999.0
+	for i in 300:
+		await physics_frame
+		low = minf(low, room.combat.enemies[0].position.x)
+		high = maxf(high, room.combat.enemies[0].position.x)
+	check(absf(low - 260.0) < 2.0 and absf(high - 340.0) < 2.0, "a drone patrols left and right (%.0f to %.0f)" % [low, high])
 	room.free()
 
 
-func _test_whole_room() -> void:
-	for setup: String in ["Default", "Blazing"]:
-		var room: MovementRoom = load("res://scenes/combat_room.tscn").instantiate()
-		room.load_saved_settings = false
-		root.add_child(room)
-		room.player.tuning.apply_dict(TuningStore.PRESETS[setup])
-		var bot := Bot.new()
-		bot.room = room
-		room.player.controls = bot
-		var log: Array[String] = []
-		var backs := [0]
-		room.player.respawned.connect(func() -> void:
-			backs[0] += 1
-			log.append("BACK"))
-		room.player.was_hurt.connect(func(e: StringName) -> void: log.append("hurt %s %.0f" % [e, room.player.global_position.x]))
-		var time := 0
-		while time < 60 * 90 and room.player.global_position.x < 4750.0 and backs[0] < 6:
-			await physics_frame
-			time += 1
-		print("      ", ", ".join(log))
-		check(room.player.global_position.x >= 4750.0, "%s setup: a bot finishes the room (%.1f s, x %.0f, sent back %d times)" % [setup, time / 60.0, room.player.global_position.x, backs[0]])
+func _test_thorns() -> void:
+	var bush := [[100, -96, 32, 96]]
+	for case: Array in [[4, true, "a Fire dash burns through thorns"], [3, false, "a Flow dash is stopped by them"], [2, false, "an Ice dash is stopped by them"]]:
+		var room := _room({"thorns": bush}, func(s: int) -> String: return "rs" if s >= 3 else "r", case[0])
+		await steps(50)
+		check((room.player.global_position.x > 150.0) == case[1], case[2])
+		if case[1]:
+			await steps(60)
+			check(room.thermal.thorns.all(func(t: ThermalField.Thorn) -> bool: return t.is_gone), "and all of them burn away")
+			room.restart()
+			await steps(2)
+			check(room.thermal.thorns.all(func(t: ThermalField.Thorn) -> bool: return not t.is_lit), "starting over grows them back")
 		room.free()
+	var shot := _room({"thorns": bush, "enemies": [drone(156, -20)]}, func(s: int) -> String: return "a" if s % 10 < 3 else "")
+	await steps(30)
+	check(shot.combat.enemies[0].health == 4.0 and not shot.thermal.thorns[0].is_lit, "shots stop at thorns and do not light them")
+	await steps(150)
+	check(shot.thermal.thorns.any(func(t: ThermalField.Thorn) -> bool: return t.is_lit), "a drone sees through thorns and burns them open")
+	shot.free()
+	# A fuse: the flame touches one end, far from the gate at the other.
+	var fuse := _room({"thorns": [[80, -200, 200, 16], [264, -200, 16, 200]], "enemies": [drone(0, -192)]}, func(_s: int) -> String: return "", 3, Vector2(60, -172))
+	fuse.player.stop()
+	fuse.thermal.burn(Rect2(78, -195, 6, 6), 1)
+	for i in 120:
+		fuse.thermal.spread(1.0 / 60.0)
+	check(fuse.thermal.thorns.all(func(t: ThermalField.Thorn) -> bool: return t.is_gone), "fire runs along a trail of thorns to its end")
+	fuse.free()
+	var apart := _room({"thorns": [[80, -16, 16, 16], [140, -16, 16, 16]]}, func(_s: int) -> String: return "")
+	apart.thermal.light(0)
+	await steps(60)
+	check(apart.thermal.thorns[0].is_gone and not apart.thermal.thorns[1].is_lit, "but does not jump a gap")
+	apart.free()
+
+
+func _test_climate() -> void:
+	var idle := func(_s: int) -> String: return ""
+	for case: Array in [["hot", 4], ["cold", 2]]:
+		var climate := {"climates": [{"area": [-500, -500, 1000, 600], "kind": case[0], "every": 2}]}
+		var room := _room(climate, idle)
+		await steps(110)
+		check(room.player.temperature.step == 3 and absf(room.player.temperature.shown_lean()) > 0.8, "a %s room pulls the marker first" % case[0])
+		await steps(20)
+		check(room.player.temperature.step == case[1], "then shifts him to step %d" % case[1])
+		var deaths := [0]
+		room.player.temperature.died.connect(func(_s: int) -> void: deaths[0] += 1)
+		await steps(125)
+		check(deaths[0] == 1, "and standing still for too long is deadly")
+		room.free()
+	# Dashing whenever the heat takes hold keeps him alive for as long as he likes.
+	var runner := _room({"climates": [{"area": [-2000, -500, 4000, 600], "kind": "hot", "every": 2}]}, func(s: int) -> String: return ("r" if s % 400 < 200 else "l") + "s", 3, Vector2(-500, 0))
+	var died := [0]
+	runner.player.temperature.died.connect(func(_s: int) -> void: died[0] += 1)
+	await steps(1200)
+	check(died[0] == 0, "holding dash survives a hot room")
+	runner.free()
+	var t := Temperature.new()
+	t.drift(1, 1.5, 2.0)
+	t.settle_drift(5.0)
+	t.drift(1, 1.5, 2.0)
+	check(t.step == 3, "the pull fades outside the room")

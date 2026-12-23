@@ -41,12 +41,9 @@ const SPECS: Array[Dictionary] = [
 	{"key": "element_time", "group": "Ice and Fire", "label": "Time back to Flow", "min": 0.5, "max": 6.0, "step": 0.1, "unit": "s", "help": "How long a held Ice or Fire dash lasts before Kelvin is back in Flow State."},
 	{"key": "skate_grace", "group": "Ice and Fire", "label": "Late step off", "min": 0.0, "max": 0.5, "step": 0.01, "unit": "s", "help": "How long the water still holds you after you let go."},
 
-	{"key": "blast_speed", "group": "Attacks", "label": "Blast speed", "min": 200.0, "max": 1200.0, "step": 20.0, "unit": "px/s", "help": "How fast energy blasts fly."},
-	{"key": "blast_cooldown", "group": "Attacks", "label": "Blast wait", "min": 0.0, "max": 0.6, "step": 0.02, "unit": "s", "help": "Shortest time between two blasts."},
-	{"key": "charge_time", "group": "Attacks", "label": "Charge time", "min": 0.2, "max": 2.0, "step": 0.05, "unit": "s", "help": "How long to hold attack for a charged blast."},
-	{"key": "aim_assist", "group": "Attacks", "label": "Aim help", "min": 0.0, "max": 60.0, "step": 1.0, "unit": "°", "help": "How far above or below straight ahead an enemy can be and still be aimed at. 0 turns it off."},
-	{"key": "spray_reach", "group": "Attacks", "label": "Ice and fire reach", "min": 40.0, "max": 240.0, "step": 5.0, "unit": "px", "help": "How far the freezing breath and flamethrower reach."},
-	{"key": "frozen_time", "group": "Attacks", "label": "Frozen time", "min": 1.0, "max": 10.0, "step": 0.5, "unit": "s", "help": "How long an enemy stays frozen."},
+	{"key": "blast_speed", "group": "Attacks", "label": "Shot speed", "min": 200.0, "max": 1200.0, "step": 20.0, "unit": "px/s", "help": "How fast shots fly."},
+	{"key": "max_shots", "group": "Attacks", "label": "Shots at once", "min": 1.0, "max": 10.0, "step": 1.0, "unit": "", "help": "How many shots can be on screen. Up close they come back fast, so you can mash."},
+	{"key": "blast_cooldown", "group": "Attacks", "label": "Shot wait", "min": 0.0, "max": 0.6, "step": 0.01, "unit": "s", "help": "Shortest time between two shots."},
 	{"key": "hurt_push", "group": "Attacks", "label": "Hit knockback", "min": 0.0, "max": 500.0, "step": 10.0, "unit": "px/s", "help": "How hard a hit throws Kelvin back."},
 	{"key": "hurt_safe", "group": "Attacks", "label": "Safe after a hit", "min": 0.2, "max": 3.0, "step": 0.1, "unit": "s", "help": "How long nothing can hit Kelvin after a hit."},
 
@@ -90,12 +87,9 @@ var element_pace := 0.9
 var element_time := 2.0
 var skate_grace := 0.12
 
-var blast_speed := 620.0
-var blast_cooldown := 0.14
-var charge_time := 0.6
-var aim_assist := 32.0
-var spray_reach := 130.0
-var frozen_time := 4.0
+var blast_speed := 700.0
+var max_shots := 3.0
+var blast_cooldown := 0.05
 var hurt_push := 230.0
 var hurt_safe := 1.0
 

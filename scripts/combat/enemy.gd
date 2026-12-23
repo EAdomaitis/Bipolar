@@ -3,32 +3,36 @@ extends RefCounted
 ## The part every enemy shares. To add one, extend this, override update() and
 ## list it in CombatField.kinds and LevelData.ENEMIES.
 
-## Where it is, and how Kelvin can rebound off it.
-var target: ReboundField.Target
+var position := Vector2.ZERO
 var home := Vector2.ZERO
-var max_health := 2.0
-var health := 2.0
-var radius := 12.0
-## A calm enemy never attacks and does no harm.
-var is_calm := false
+## How far it wanders to each side of home.
+var roam := 50.0
+var max_health := 4.0
+var health := 4.0
+var radius := 17.0
+## Which way it faces: -1 left, 1 right.
+var side := -1
 var is_gone := false
+## Seconds until another one arrives. INF means not until Kelvin starts again.
+var return_time := INF
+var rest := 0.0
 ## 0 to 1 while it warns that it is about to attack.
 var warning := 0.0
-var frozen_left := 0.0
+## The heat it is breathing out right now, or an empty area.
+var flame := Rect2()
 var flash := 0.0
-## Holds Kelvin up while the enemy is frozen.
-var block: StaticBody2D
 
 
 func reset() -> void:
 	health = max_health
 	is_gone = false
+	rest = 0.0
 	warning = 0.0
 	flash = 0.0
-	target.wobble = Vector2.ZERO
-	target.position = home
+	flame = Rect2()
+	position = home
 
 
-## One step of its behavior, while it is neither frozen nor gone.
+## One step of its behavior while it is not gone.
 func update(_step: float, _player: Player, _field: CombatField) -> void:
 	pass

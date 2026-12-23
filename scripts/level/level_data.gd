@@ -7,7 +7,14 @@ const MAX_ITEMS := 5000
 const MAX_COORDINATE := 100000.0
 
 ## Enemies a level can use.
-const ENEMIES := ["moth"]
+const ENEMIES := ["drone"]
+
+## Rooms that pull his temperature.
+const CLIMATES := ["hot", "cold"]
+
+## Thorns are split into squares of this size, so fire can spread through them.
+const THORN := 16.0
+const MAX_THORNS := 1500
 
 ## Looks a level can ask for. "" is the plain night look.
 const THEMES := ["", "luminous_wilds", "ember_sanctum", "frost_citadel", "astral_ruins"]
@@ -27,7 +34,13 @@ var checkpoints: Array[Vector2] = []
 ## Kelvin can only cross water by skating. Ice walls stand on the point given, and only fire burns them.
 var water: Array[Rect2] = []
 var ice_walls: Array[Vector2] = []
-## {"kind", "at", "element", "is_calm": never attacks, "returns": comes back after a while}.
+## Squares of dry thorns. Fire burns them and spreads from one to the next.
+var thorns: Array[Rect2] = []
+## {"area", "kind": "hot" or "cold", "every": seconds per step}.
+var climates: Array[Dictionary] = []
+## Where the level ends. INF means it has no end.
+var goal := Vector2.INF
+## {"kind", "at", "roam": distance it wanders to each side, "returns": comes back after a while}.
 var enemies: Array[Dictionary] = []
 
 
@@ -88,6 +101,19 @@ static func from_dict(data: Dictionary) -> LevelData:
 		var enemy := _enemy(item)
 		if not enemy.is_empty():
 			level.enemies.append(enemy)
+	for item: Variant in _items(data, "thorns"):
+		var n := _numbers(item, 4)
+		if not n.is_empty():
+			_add_thorns(level, Rect2(n[0], n[1], n[2], n[3]))
+	for item: Variant in _items(data, "climates"):
+		if item is Dictionary and item.get("kind") in CLIMATES:
+			var n := _numbers(item.get("area"), 4)
+			var every := _numbers([item.get("every", 4.0)], 1)
+			if not n.is_empty() and n[2] > 0.0 and n[3] > 0.0 and not every.is_empty():
+				level.climates.append({"area": Rect2(n[0], n[1], n[2], n[3]), "kind": item.kind, "every": maxf(every[0], 0.5)})
+	var goal_values := _numbers(data.get("goal"), 2)
+	if not goal_values.is_empty():
+		level.goal = Vector2(goal_values[0], goal_values[1])
 	for item: Variant in _items(data, "signs"):
 		if item is Array and item.size() == 3:
 			var n := _numbers(item.slice(0, 2), 2)
@@ -102,8 +128,21 @@ static func _enemy(item: Variant) -> Dictionary:
 	var at := _numbers(item.get("at"), 2)
 	if at.is_empty():
 		return {}
-	return {"kind": item.kind, "at": Vector2(at[0], at[1]), "element": _element(item),
-			"is_calm": item.get("calm") == true, "returns": item.get("returns") == true}
+	var roam := _numbers([item.get("roam", 50.0)], 1)
+	return {"kind": item.kind, "at": Vector2(at[0], at[1]), "roam": 50.0 if roam.is_empty() else maxf(roam[0], 1.0),
+			"returns": item.get("returns") == true}
+
+
+static func _add_thorns(level: LevelData, area: Rect2) -> void:
+	var y := area.position.y
+	while y < area.end.y:
+		var x := area.position.x
+		while x < area.end.x:
+			if level.thorns.size() >= MAX_THORNS:
+				return
+			level.thorns.append(Rect2(x, y, minf(THORN, area.end.x - x), minf(THORN, area.end.y - y)))
+			x += THORN
+		y += THORN
 
 
 static func _element(item: Dictionary) -> StringName:

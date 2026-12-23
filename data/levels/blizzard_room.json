@@ -1,0 +1,141 @@
+{
+ "name": "Whiteout",
+ "theme": "frost_citadel",
+ "spawn": [80, 304],
+ "goal": [4460, 140],
+ "bounds": [0, -560, 4600, 416],
+ "solids": [
+  [0, -560, 16, 864],
+  [0, 304, 900, 112],
+  [1400, 304, 700, 112],
+  [2100, 240, 140, 176],
+  [2340, 180, 140, 236],
+  [2580, 304, 420, 112],
+  [4240, 140, 360, 276],
+  [4584, -560, 16, 700]
+ ],
+ "platforms": [
+  [2740, 240, 80]
+ ],
+ "water": [
+  [900, 304, 500, 112],
+  [3000, 304, 1240, 112]
+ ],
+ "checkpoints": [
+  [560, 304],
+  [1460, 304],
+  [2640, 304],
+  [4300, 140]
+ ],
+ "climates": [
+  {
+   "area": [420, -560, 3820, 976],
+   "kind": "cold",
+   "every": 3.5
+  }
+ ],
+ "targets": [
+  {
+   "type": "float",
+   "at": [840, 215],
+   "element": "ice",
+   "look": "moth"
+  },
+  {
+   "type": "float",
+   "at": [1840, 205],
+   "element": "fire",
+   "look": "moth"
+  },
+  {
+   "type": "float",
+   "at": [2290, 100],
+   "element": "flow",
+   "look": "moth"
+  },
+  {
+   "type": "float",
+   "at": [2530, 95],
+   "element": "fire",
+   "look": "moth"
+  },
+  {
+   "type": "float",
+   "at": [2950, 215],
+   "element": "ice",
+   "look": "moth"
+  },
+  {
+   "type": "float",
+   "at": [3420, 215],
+   "element": "ice",
+   "look": "moth"
+  },
+  {
+   "type": "float",
+   "at": [3900, 215],
+   "element": "ice",
+   "look": "moth"
+  },
+  {
+   "type": "float",
+   "at": [4150, 172],
+   "element": "fire",
+   "look": "moth"
+  }
+ ],
+ "enemies": [
+  {
+   "kind": "drone",
+   "at": [1720, 268],
+   "roam": 60
+  },
+  {
+   "kind": "drone",
+   "at": [2800, 268],
+   "roam": 50
+  }
+ ],
+ "crystals": [
+  [60, 304, 30],
+  [360, 304, 28],
+  [1480, 304, 30],
+  [2040, 304, 24],
+  [2180, 240, 24],
+  [2620, 304, 28],
+  [4330, 140, 30],
+  [4530, 140, 44]
+ ],
+ "signs": [
+  [
+   200,
+   216,
+   "WHITEOUT"
+  ],
+  [
+   520,
+   190,
+   "THE STORM COOLS YOU DOWN\nDASH IN ICE STATE TO WARM UP"
+  ],
+  [
+   760,
+   150,
+   "SKATE ACROSS"
+  ],
+  [
+   1560,
+   180,
+   "DRONES ARE WARM"
+  ],
+  [
+   2860,
+   170,
+   "HOLD SHIFT\nCATCH EVERY ICE MOTH"
+  ],
+  [
+   4400,
+   60,
+   "YOU MADE IT"
+  ]
+ ]
+}
