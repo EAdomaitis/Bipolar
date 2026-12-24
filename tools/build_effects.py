@@ -148,6 +148,13 @@ def main():
         cell = shrink(art.crop((left, top + 60, left + 512, top + 452)), scale)
         sheet.alpha_composite(cell, (i * 128 + 64 - round(254 * scale), 0))
     sheet.save("art/sprites/warden.png")
+    # The frost vent: at rest, then glowing. The other pieces in that picture wait for their traps.
+    art = cut_out("art/source/frost_traps_v01.png")
+    sheet = Image.new("RGBA", (80 * 2, 32))
+    for i in range(2):
+        cell = shrink(art.crop((i * 384, 220, i * 384 + 384, 366)), 0.21)
+        sheet.alpha_composite(cell, (i * 80 + 40 - round(194 * 0.21), 0))
+    sheet.save("art/sprites/frost_vent.png")
     cores = Image.new("RGBA", (CORE_CELL * len(CORES), CORE_CELL))
     for i, (fill, colors) in enumerate(CORES):
         cores.paste(drone_core(fill, colors), (i * CORE_CELL, 0))

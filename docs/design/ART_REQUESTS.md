@@ -29,7 +29,8 @@ These six images cover all of Kelvin's movement in his Flow State (purple). File
 draft, and SpankyMcCracken approves it and updates the status.
 
 ## Frost Citadel batch 2
-**Status: READY.** One image per reply, in this order, waiting for Claude's KEEP each time.
+**Status: DONE. All four were kept on 2026-12-23.** The warden, wall edges and vent are in the game. The minotaur waits for
+SpankyMcCracken's approval, and the other trap pieces for their traps. One image per reply, in this order, waiting for Claude's KEEP each time.
 Every image: flat #00FF00 background, no green in the art, no scenery, shadow, glow, text or grid lines. Pixel art with the same pixel size,
 dark outline and shading as frost_stone_v01.png. Original designs only.
 

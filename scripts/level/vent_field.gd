@@ -11,8 +11,8 @@ const HALF := 11.0
 const GROW_TIME := 0.10
 const WAYS := {"up": Vector2.UP, "down": Vector2.DOWN, "left": Vector2.LEFT, "right": Vector2.RIGHT}
 const BODY := Vector2(16, 40)
-const METAL := Color("2a3560")
-const METAL_LIGHT := Color("8fb4e8")
+const ART := preload("res://art/sprites/frost_vent.png")
+const CELL := Vector2(80, 32)
 
 var vents: Array[Dictionary] = []
 var _player: Player
@@ -106,11 +106,7 @@ func _draw() -> void:
 		var warm := clampf(1.0 - wait_of(vent) / WARN_TIME, 0.0, 1.0) if strength <= 0.0 else 1.0
 		draw_circle(vent.at, 14.0 + 8.0 * warm, Color(0.4, 0.75, 1.0, 0.14 + 0.24 * warm))
 		draw_set_transform(vent.at, way.angle() + PI * 0.5)
-		draw_rect(Rect2(-HALF - 6, -4, HALF * 2 + 12, 12), Color("0a0f28"))
-		draw_rect(Rect2(-HALF - 5, -3, HALF * 2 + 10, 10), METAL)
-		draw_rect(Rect2(-HALF - 5, -3, HALF * 2 + 10, 2), METAL_LIGHT)
-		for x: float in [-HALF - 5, HALF + 1]:
-			draw_rect(Rect2(x, -3, 4, 10), METAL_LIGHT)
-		for i in 5:
-			draw_rect(Rect2(-HALF + 1 + i * 4.6, 0, 2.6, 6), Color("2f7fd0").lerp(Color.WHITE, warm))
+		var spot := Rect2(-CELL.x * 0.25, -3, CELL.x * 0.5, CELL.y * 0.5)
+		draw_texture_rect_region(ART, spot, Rect2(Vector2.ZERO, CELL))
+		draw_texture_rect_region(ART, spot, Rect2(Vector2(CELL.x, 0), CELL), Color(1, 1, 1, warm))
 		draw_set_transform(Vector2.ZERO)
