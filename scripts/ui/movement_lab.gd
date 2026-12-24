@@ -82,7 +82,7 @@ func _build_stats() -> void:
 	_stats.add_theme_color_override("font_outline_color", Color("0b0a1d"))
 	_stats.add_theme_constant_override("outline_size", 3)
 	add_child(_stats)
-	var hint := _label("TAB  sliders      R  restart      M  music      %sT  world      C  state" % ("" if Game.is_lab() else "1 / 2 / 3 / 4  room      "), 8, TEXT)
+	var hint := _label("TAB  sliders      R  restart      M  music      %sT  world      V  state" % ("" if Game.is_lab() else "1 / 2 / 3 / 4  room      "), 8, TEXT)
 	hint.add_theme_color_override("font_outline_color", Color("0b0a1d"))
 	hint.add_theme_constant_override("outline_size", 3)
 	hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
