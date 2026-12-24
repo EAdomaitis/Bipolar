@@ -50,7 +50,7 @@ func _show_list(first: int) -> void:
 			_room().restart()},
 		{"label": "Settings", "act": _open_settings},
 		{"label": "Music", "act": _open_music},
-		{"label": "Level times" if Game.is_from_times else "Map", "act": func() -> void: Game.leave_level(get_tree())},
+		{"label": "End the run" if Speedrun.is_on() else "Level times" if Game.is_from_times else "Map", "act": func() -> void: Game.leave_level(get_tree())},
 	], first)
 	_root.queue_redraw()
 

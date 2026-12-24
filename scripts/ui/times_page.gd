@@ -1,16 +1,17 @@
 class_name TimesPage
 extends Node2D
 ## Every level with its times, for hunting the creators' records. Opens once the game is beaten.
-## Up and down pick a level, left and right jump between worlds, and Enter races the creator.
+## Up and down pick a level, left and right jump between worlds, and Enter races the creator, or the bot where no creator has a time.
 
 signal closed
 
 const ROW := 15.0
 const TOP := 76.0
 const SHOWN := 15
-## Right edges of the three columns of times.
-const COLUMNS := [70.0, 175.0, 258.0]
+## Right edges of the four columns of times.
+const COLUMNS := [22.0, 114.0, 204.0, 268.0]
 const WIDE := 270.0
+const BOT := Color("d9b3ff")
 
 ## Rows from top to bottom: {"world"} for a heading or {"world", "level"}.
 var rows: Array[Dictionary] = []
@@ -69,7 +70,8 @@ func jump_world(by: int) -> void:
 
 func play() -> void:
 	var row := rows[picked]
-	Game.play_from_times(get_tree(), row.world.id, row.level, Records.fastest_creator(row.level))
+	var against := Records.fastest_creator(row.level)
+	Game.play_from_times(get_tree(), row.world.id, row.level, against if against != "" else "claude")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -125,8 +127,8 @@ func _draw() -> void:
 	PixelLetters.draw_shaded(self, "LEVEL TIMES", Vector2(-WIDE, 14), 2.5, Color.WHITE)
 	PixelLetters.draw_shaded(self, "WHOLE GAME", Vector2(-WIDE, 42), 1.5, MapScreen.DONE)
 	_draw_totals(all_levels(), 42, 1.5)
-	for i in 3:
-		_right(["YOU", "CREATOR", "GAP"][i], COLUMNS[i], 62, 1.0, MenuList.QUIET)
+	for i in 4:
+		_right(["YOU", "CREATOR", "CLAUDE (BOT)", "GAP"][i], COLUMNS[i], 62, 1.0, MenuList.QUIET)
 	for i in rows.size():
 		var y := TOP + (i - _scroll) * ROW
 		if y < TOP - 4.0 or y > TOP + (SHOWN - 0.6) * ROW:
@@ -149,6 +151,8 @@ func _draw_level(info: Dictionary, y: float, is_picked: bool) -> void:
 	var theirs := Records.run_of(Records.fastest_creator(info), info)
 	_right(GhostRun.time_text(mine.ticks) if mine != null else "-", COLUMNS[0], y, 1.0, Color.WHITE)
 	_right(GhostRun.time_text(theirs.ticks) if theirs != null else "-", COLUMNS[1], y, 1.0, KelvinState.BRIGHT[KelvinState.ICE])
+	var bots := Records.run_of("claude", info)
+	_right(GhostRun.time_text(bots.ticks) if bots != null else "-", COLUMNS[2], y, 1.0, BOT)
 	if mine != null and theirs != null:
 		_draw_gap(mine.ticks - theirs.ticks, y, 1.0)
 
@@ -157,9 +161,9 @@ func _draw_level(info: Dictionary, y: float, is_picked: bool) -> void:
 func _draw_totals(levels: Array, y: float, size: float) -> void:
 	var mine := Records.total("best", levels)
 	var theirs := Records.total("creator", levels)
-	var colors := [Color.WHITE, KelvinState.BRIGHT[KelvinState.ICE]]
-	for i in 2:
-		var sum: Dictionary = [mine, theirs][i]
+	var colors := [Color.WHITE, KelvinState.BRIGHT[KelvinState.ICE], BOT]
+	for i in 3:
+		var sum: Dictionary = [mine, theirs, Records.total("claude", levels)][i]
 		var is_whole: bool = sum.count == levels.size()
 		var text := GhostRun.time_text(sum.ticks) if sum.count > 0 else "-"
 		_right(text if is_whole else "%s  %d/%d" % [text, sum.count, levels.size()], COLUMNS[i], y, size if is_whole else 1.0, colors[i] if is_whole else Color(colors[i], 0.55))
@@ -168,7 +172,7 @@ func _draw_totals(levels: Array, y: float, size: float) -> void:
 
 
 func _draw_gap(ticks: int, y: float, size: float) -> void:
-	_right(("+" if ticks > 0 else "-") + GhostRun.time_text(absi(ticks)), COLUMNS[2], y, size, KelvinState.BRIGHT[KelvinState.FIRE] if ticks > 0 else Color("7fe6b0"))
+	_right(("+" if ticks > 0 else "-") + GhostRun.time_text(absi(ticks)), COLUMNS[3], y, size, KelvinState.BRIGHT[KelvinState.FIRE] if ticks > 0 else Color("7fe6b0"))
 
 
 func _right(text: String, edge: float, y: float, size: float, color: Color) -> void:

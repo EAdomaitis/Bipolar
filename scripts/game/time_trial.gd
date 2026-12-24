@@ -24,7 +24,10 @@ var _room: MovementRoom
 var _ghost: GhostView
 var _watched := 0.0
 var _next_event := 0
-var _respawns := 0
+## What he has kept up since the start, for achievements.
+var _is_clean := true
+var _is_unhurt := true
+var _is_all_flow := true
 
 
 func setup(room: MovementRoom, level_info: Dictionary, ghost: GhostView) -> void:
@@ -53,12 +56,37 @@ func setup(room: MovementRoom, level_info: Dictionary, ghost: GhostView) -> void
 	player.attack.charged.connect(func(element: StringName) -> void: _note("charge", KelvinState.ALL.find(element)))
 	room.thermal.burned.connect(func(kind: StringName, index: int) -> void: _note(kind, index))
 	room.combat.killed.connect(func(enemy: Enemy) -> void: _note("kill", room.combat.enemies.find(enemy)))
+	_count_feats()
+
+
+func _count_feats() -> void:
+	var player := _room.player
+	player.respawned.connect(func() -> void: _is_clean = false)
+	player.was_hurt.connect(func(_element: StringName) -> void: _is_unhurt = false)
+	player.temperature.changed.connect(func(step: int, _cause: StringName) -> void: _is_all_flow = _is_all_flow and step == Temperature.START)
+	player.rebounded.connect(func(_way: Vector2) -> void: Achievements.add("rebound"))
+	player.blasted.connect(func() -> void: Achievements.add("blast"))
+	player.slid_off.connect(func(is_perfect: bool) -> void:
+		if is_perfect:
+			Achievements.add("perfect_slide"))
+	player.attack.charged.connect(func(_element: StringName) -> void: Achievements.add("charge"))
+	_room.combat.killed.connect(func(_enemy: Enemy) -> void: Achievements.add("kill"))
+	_room.pieces.froze.connect(func(_at: Vector2) -> void: Achievements.add("freeze"))
+	_room.pieces.went_through.connect(func(_at: Vector2) -> void: Achievements.add("portal"))
+
+
+func _exit_tree() -> void:
+	if not is_watching:
+		Achievements.save()
 
 
 func reset() -> void:
 	phase = Phase.READY
 	ticks = 0
 	run = GhostRun.new()
+	_is_clean = true
+	_is_unhurt = true
+	_is_all_flow = true
 	_watched = 0.0
 	_next_event = 0
 	goal.is_reached = false
@@ -107,6 +135,8 @@ func _physics_process(_delta: float) -> void:
 		var art: KelvinSprites = _room.get_node("KelvinArt")
 		run.add(player.global_position, GhostRun.pack_look(art.pose(), player.temperature.state(), player.facing, player.controls.dash_held, player.is_out))
 	ticks += 1
+	if Speedrun.is_on():
+		Speedrun.ticks += 1
 	_ghost.show_at(ticks)
 	var offset := player.global_position - goal.position
 	goal.is_open = _room.combat.is_goal_open()
@@ -122,7 +152,21 @@ func _finish() -> void:
 	_room.player.stop()
 	_hold_world(true)
 	Progress.finish(info)
-	finished.emit(ticks, Records.offer(info, run))
+	var is_best := Records.offer(info, run)
+	if Speedrun.is_on():
+		is_best = Speedrun.finish_level()
+		if Speedrun.is_over():
+			Achievements.add("speedrun")
+			if Speedrun.world == "":
+				Achievements.add("speedrun_game")
+	if _is_clean:
+		Achievements.add_level("clean", info.id)
+	if _is_all_flow:
+		Achievements.add_level("flow", info.id)
+	if _is_unhurt and info.get("focus") == "boss":
+		Achievements.add_level("boss_untouched", info.id)
+	Achievements.check()
+	finished.emit(ticks, is_best)
 
 
 ## Moves Kelvin along the recorded run. The drones and moths see him there and act as they did.

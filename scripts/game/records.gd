@@ -4,6 +4,8 @@ extends RefCounted
 ## A run only counts for the exact level and speed rules it was made with.
 
 const CREATORS := {"spankymccracken": "SpankyMcCracken", "minkyboodle": "MinkyBoodle"}
+## Runs the test bot made by playing. Not a person, so never counted as a creator.
+const BOTS := {"claude": "Claude (a bot)"}
 const CREATOR_FOLDER := "res://data/records/%s/%s.json"
 
 ## Tests point this somewhere else, so they never touch real times.
@@ -26,10 +28,11 @@ static func stamp_of(info: Dictionary) -> String:
 
 ## `who` is "best" or a creator. Returns null when there is no run for the level as it is now.
 static func run_of(who: String, info: Dictionary) -> GhostRun:
-	var path := CREATOR_FOLDER % [who, info.id] if CREATORS.has(who) else "%s/%s.json" % [folder, info.id]
+	var is_shipped := CREATORS.has(who) or BOTS.has(who)
+	var path := CREATOR_FOLDER % [who, info.id] if is_shipped else "%s/%s.json" % [folder, info.id]
 	if not _loaded.has(path):
 		var run: GhostRun = null
-		if (CREATORS.has(who) or who == "best") and FileAccess.file_exists(path):
+		if (is_shipped or who == "best") and FileAccess.file_exists(path):
 			run = GhostRun.from_dict(JSON.parse_string(FileAccess.get_file_as_string(path)))
 		_loaded[path] = run
 	var found: GhostRun = _loaded[path]
@@ -55,6 +58,7 @@ static func offer(info: Dictionary, run: GhostRun) -> bool:
 
 static func erase_best() -> void:
 	_loaded.clear()
+	Speedrun.erase()
 	if not DirAccess.dir_exists_absolute(folder):
 		return
 	for file in DirAccess.get_files_at(folder):
@@ -84,13 +88,13 @@ static func total(who: String, levels: Array) -> Dictionary:
 
 
 static func name_of(who: String) -> String:
-	return "Nobody" if who == "" else CREATORS.get(who, "Your best")
+	return "Nobody" if who == "" else CREATORS.get(who, BOTS.get(who, "Your best"))
 
 
 ## Everyone who has a run on this level, the player first.
 static func rivals(info: Dictionary) -> Array[String]:
 	var found: Array[String] = []
-	for who: String in ["best"] + CREATORS.keys():
+	for who: String in ["best"] + CREATORS.keys() + BOTS.keys():
 		if run_of(who, info) != null:
 			found.append(who)
 	return found

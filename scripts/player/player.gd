@@ -11,6 +11,8 @@ signal respawned
 signal rebound_started
 signal rebounded(direction: Vector2)
 signal was_hurt(element: StringName)
+## Thrown up by a hot floor.
+signal blasted
 signal slide_started
 ## Off the lip of an ice slide. `is_perfect` when he jumped right at it.
 signal slid_off(is_perfect: bool)
@@ -201,6 +203,7 @@ func blast_up(height: float) -> void:
 	_from_rebound = false
 	_air_dash_ready = true
 	_dash_cooldown_left = 0.0
+	blasted.emit()
 
 
 ## Flies on without falling for a moment, as after a rebound.

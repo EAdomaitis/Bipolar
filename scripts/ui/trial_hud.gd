@@ -3,6 +3,9 @@ extends CanvasLayer
 ## The running clock, and what is shown at the finish.
 
 const FLASH := Color("ffe07a")
+## In a speedrun, the next level starts by itself after this long.
+const GO_ON_AFTER := 1.8
+const AWARD_TIME := 3.6
 
 var _trial: TimeTrial
 var _face := Node2D.new()
@@ -10,6 +13,9 @@ var _list := MenuList.new()
 var _is_best := false
 var _old_best := 0
 var _shown := 0.0
+var _is_leaving := false
+var _award := {}
+var _award_left := 0.0
 
 
 func setup(trial: TimeTrial) -> void:
@@ -33,7 +39,21 @@ func reset() -> void:
 
 func _process(delta: float) -> void:
 	_shown += delta
+	_award_left -= delta
+	if _award_left <= 0.0:
+		_award = Achievements.fresh.pop_front() if not Achievements.fresh.is_empty() else {}
+		if not _award.is_empty():
+			_award_left = AWARD_TIME
+			SoundBoard.menu(self, &"award")
+	if Speedrun.is_on() and not Speedrun.is_over() and _trial.phase == TimeTrial.Phase.DONE and _shown > GO_ON_AFTER:
+		_go_on()
 	_face.queue_redraw()
+
+
+func _go_on() -> void:
+	if not _is_leaving:
+		_is_leaving = true
+		Speedrun.next(get_tree())
 
 
 func _to_map() -> void:
@@ -45,6 +65,14 @@ func _on_finished(_ticks: int, is_best: bool) -> void:
 	_shown = 0.0
 	var room: MovementRoom = _trial.get_parent()
 	var items: Array[Dictionary] = []
+	if Speedrun.is_on():
+		if Speedrun.is_over():
+			items.append({"label": "Run again", "act": func() -> void: Speedrun.start(get_tree(), Speedrun.world)})
+		else:
+			items.append({"label": "Next level", "act": _go_on})
+		items.append({"label": "Speedruns" if Speedrun.is_over() else "End the run", "act": _to_map})
+		_list.show_items(items, 0, 0.3)
+		return
 	if _trial.is_watching:
 		items.append({"label": "Watch again", "act": func() -> void: room.restart()})
 		items.append({"label": "Race this ghost", "act": func() -> void: Game.play(get_tree(), _trial.info, Game.rival)})
@@ -78,6 +106,11 @@ func _draw_face() -> void:
 	var middle := view.x * 0.5
 	if _trial.phase == TimeTrial.Phase.DONE:
 		_draw_finish(view, middle)
+		_draw_award()
+		return
+	_draw_award()
+	if Speedrun.is_on():
+		_draw_run_clock(view)
 		return
 	if Options.switches.show_timer or _trial.is_watching:
 		var clock := GhostRun.time_text(_trial.ticks)
@@ -93,9 +126,39 @@ func _draw_face() -> void:
 		PixelLetters.draw_centered(_face, "THE CLOCK STARTS WHEN YOU MOVE", Vector2(middle, view.y - 14), 1.0, Color(1, 1, 1, 0.6 + 0.4 * sin(_shown * 4.0)))
 
 
+## The whole run on top, this level under it.
+func _draw_run_clock(view: Vector2) -> void:
+	var clock := GhostRun.time_text(Speedrun.ticks)
+	PixelLetters.draw_shaded(_face, clock, Vector2(view.x - 12 - PixelLetters.width(clock, 2.0), 10), 2.0, FLASH)
+	var line := "%d/%d  %s" % [Speedrun.splits.size() + 1, Speedrun.levels.size(), GhostRun.time_text(_trial.ticks)]
+	PixelLetters.draw_shaded(_face, line, Vector2(view.x - 12 - PixelLetters.width(line, 1.0), 30), 1.0, Color.WHITE)
+	if not Speedrun.rival.is_empty() and not Speedrun.splits.is_empty():
+		var gap := Speedrun.gap()
+		var text := ("+" if gap > 0 else "-") + GhostRun.time_text(absi(gap))
+		PixelLetters.draw_shaded(_face, text, Vector2(view.x - 12 - PixelLetters.width(text, 1.0), 42), 1.0, KelvinState.BRIGHT[KelvinState.FIRE] if gap > 0 else KelvinState.BRIGHT[KelvinState.ICE])
+	if _trial.phase == TimeTrial.Phase.READY:
+		PixelLetters.draw_shaded(_face, _trial.info.name.to_upper(), Vector2(12, 10 if _award.is_empty() else 50), 1.5, Color.WHITE)
+
+
+func _draw_award() -> void:
+	if _award.is_empty():
+		return
+	var name: String = _award.name.to_upper()
+	var wide := maxf(PixelLetters.width(name, 1.5), PixelLetters.width(_award.about.to_upper(), 1.0)) + 20.0
+	var out := smoothstep(0.0, 0.25, minf(_award_left, AWARD_TIME - _award_left))
+	var at := Vector2(lerpf(-wide, 10.0, out), 10)
+	_face.draw_rect(Rect2(at, Vector2(wide, 34)), Color(0.05, 0.03, 0.12, 0.88))
+	_face.draw_rect(Rect2(at, Vector2(3, 34)), FLASH)
+	PixelLetters.draw_shaded(_face, name, at + Vector2(11, 6), 1.5, FLASH)
+	PixelLetters.draw_shaded(_face, _award.about.to_upper(), at + Vector2(11, 21), 1.0, Color.WHITE)
+
+
 func _draw_finish(view: Vector2, middle: float) -> void:
 	var fade := minf(_shown * 4.0, 1.0)
 	_face.draw_rect(Rect2(Vector2.ZERO, view), Color(0.04, 0.02, 0.10, 0.62 * fade))
+	if Speedrun.is_on():
+		_draw_split(middle)
+		return
 	var heading: String = "END OF RUN" if _trial.is_watching else "NEW BEST TIME" if _is_best and _old_best > 0 else _trial.info.name.to_upper()
 	PixelLetters.draw_centered(_face, heading, Vector2(middle, 44), 2.0, FLASH if _is_best else Color.WHITE)
 	PixelLetters.draw_centered(_face, GhostRun.time_text(_trial.ticks), Vector2(middle, 68), 5.0, Color.WHITE)
@@ -104,16 +167,32 @@ func _draw_finish(view: Vector2, middle: float) -> void:
 		if _old_best > 0:
 			_line(middle, y, "YOUR BEST BEFORE", _old_best)
 			y += 14.0
-		for who: String in Records.CREATORS:
+		for who: String in Records.CREATORS.keys() + Records.BOTS.keys():
 			var run := Records.run_of(who, _trial.info)
 			if run != null:
-				_line(middle, y, Records.CREATORS[who].to_upper(), run.ticks)
+				_line(middle, y, Records.name_of(who).to_upper(), run.ticks)
 				y += 14.0
 	_list.position = Vector2(middle, maxf(y + 16.0, 168.0))
 
 
+func _draw_split(middle: float) -> void:
+	var is_over := Speedrun.is_over()
+	var heading := "NEW BEST RUN" if is_over and _is_best and not Speedrun.rival.is_empty() else "RUN COMPLETE" if is_over else "%s  %s" % [_trial.info.name.to_upper(), GhostRun.time_text(_trial.ticks)]
+	PixelLetters.draw_centered(_face, Speedrun.name_of(Speedrun.world).to_upper(), Vector2(middle, 26), 1.0, MenuList.QUIET)
+	PixelLetters.draw_centered(_face, heading, Vector2(middle, 44), 2.0, FLASH if is_over else Color.WHITE)
+	PixelLetters.draw_centered(_face, GhostRun.time_text(Speedrun.ticks), Vector2(middle, 68), 5.0, Color.WHITE)
+	var y := 116.0
+	if not Speedrun.rival.is_empty():
+		_line(middle, y, "YOUR BEST RUN", int(Speedrun.rival.splits[Speedrun.splits.size() - 1]), Speedrun.ticks)
+		y += 14.0
+	var bots := Records.total("claude", Speedrun.levels.slice(0, Speedrun.splits.size()))
+	if bots.count == Speedrun.splits.size():
+		_line(middle, y, Records.name_of("claude").to_upper(), bots.ticks, Speedrun.ticks)
+	_list.position = Vector2(middle, 168.0)
+
+
 ## One time to compare with, and how far ahead or behind this run was.
-func _line(middle: float, y: float, who: String, count: int) -> void:
-	var gap := _trial.ticks - count
+func _line(middle: float, y: float, who: String, count: int, mine := _trial.ticks) -> void:
+	var gap := mine - count
 	var text := "%s  %s   %s%s" % [who, GhostRun.time_text(count), "-" if gap <= 0 else "+", GhostRun.time_text(absi(gap))]
 	PixelLetters.draw_centered(_face, text, Vector2(middle, y), 1.5, KelvinState.BRIGHT[KelvinState.ICE] if gap <= 0 else KelvinState.COLORS[KelvinState.FIRE])

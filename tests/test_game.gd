@@ -31,8 +31,11 @@ func _run() -> void:
 	await _test_screens()
 	await _test_opening()
 	await _test_clock()
+	await _test_speedrun()
+	await _test_achievements()
+	_test_claude_times()
 	Records.erase_best()
-	for path: String in [Records.folder, TuningStore.save_path, MusicSettings.save_path, Options.save_path, Progress.path()]:
+	for path: String in [Records.folder, TuningStore.save_path, MusicSettings.save_path, Options.save_path, Progress.path(), Achievements.path(), Speedrun.path()]:
 		if FileAccess.file_exists(path) or DirAccess.dir_exists_absolute(path):
 			DirAccess.remove_absolute(path)
 	print("%d checks, %d failed" % [_checks, _failures])
@@ -83,7 +86,10 @@ func _test_catalog() -> void:
 				continue
 			var level := LevelData.load_file(Game.level_path(info))
 			check(level != null and (level.goal != Vector2.INF or info.get("is_lab", false)), "%s loads, and ends" % info.name)
-	for map: Array in [["", Game.catalog().worlds.size()], ["tutorial", Game.world("tutorial").levels.size()], ["frost", Game.world("frost").levels.size()]]:
+	var maps := [["", Game.catalog().worlds.size()]]
+	for world: Dictionary in Game.catalog().worlds:
+		maps.append([world.id, world.levels.size()])
+	for map: Array in maps:
 		Game.place = map[0]
 		var screen := MapScreen.new()
 		root.add_child(screen)
@@ -177,6 +183,7 @@ func _test_opening() -> void:
 	Game.open_title(self)
 	await steps(5)
 	await press(KEY_DOWN)
+	await press(KEY_ENTER)
 	await press(KEY_ENTER)
 	var page := (current_scene as TitleScreen)._times
 	check(page != null and page.is_visible_in_tree(), "Level times opens from the title")
@@ -273,6 +280,7 @@ func _test_music_page() -> void:
 	var title: TitleScreen = current_scene
 	await press(KEY_DOWN)
 	await press(KEY_DOWN)
+	await press(KEY_DOWN)
 	await press(KEY_ENTER)
 	var page := title._music_page
 	check(page != null and page.visible, "Music opens")
@@ -284,7 +292,7 @@ func _test_music_page() -> void:
 	page._play({})
 	check(music.title == "Demo beat" and music.artist == "", "so does the demo beat")
 	await press(KEY_ESCAPE)
-	check(not page.visible and title._list.visible and title._list.picked == 2, "and Esc goes back")
+	check(not page.visible and title._list.visible and title._list.picked == 3, "and Esc goes back")
 
 
 func _test_screens() -> void:
@@ -303,9 +311,8 @@ func _test_screens() -> void:
 	await press(KEY_ENTER)
 	check((current_scene as TitleScreen)._about != null, "About opens")
 	await press(KEY_ESCAPE)
-	await press(KEY_UP)
-	await press(KEY_UP)
-	await press(KEY_UP)
+	for i in 4:
+		await press(KEY_UP)
 	await press(KEY_ENTER)
 	await steps(5)
 	check(current_scene is MapScreen and Game.place == "", "Start opens the world map")
@@ -372,6 +379,146 @@ func _test_screens() -> void:
 	check(room.player.temperature.step != 3, "and the practice keys")
 	Game.open_title(self)
 	await steps(5)
+
+
+## Reaches the goal of the level being played, `after` steps from its start.
+func _finish_level(after: int) -> void:
+	var room: MovementRoom = current_scene
+	for i in 30:
+		if room.player.is_physics_processing():
+			break
+		await physics_frame
+	var held := Held.new()
+	held.way = 1.0
+	room.player.controls = held
+	await steps(after)
+	room.player.global_position = room.level.goal
+	await steps(3)
+
+
+func _test_speedrun() -> void:
+	Options.switches.open_all = false
+	Speedrun.erase()
+	Records.erase_best()
+	check("ember" not in Speedrun.choices(), "a world cannot be run before it is beaten")
+	Options.switches.open_all = true
+	check(Speedrun.choices().slice(0, 2) == ["", "tutorial"] and Speedrun.levels_of("").size() == TimesPage.all_levels().size(), "the whole game can be run")
+	var real: Dictionary = Game._catalog
+	Game._catalog = real.duplicate(true)
+	Game.world("tutorial").levels = Game.world("tutorial").levels.slice(0, 2)
+	var lasts := [0, 0]
+	for go in 2:
+		Speedrun.start(self, "tutorial")
+		await steps(5)
+		check(Speedrun.is_on() and Speedrun.ticks == 0 and Game.level == Speedrun.levels[0], "a run starts on its first level, with the clock waiting")
+		await _finish_level(40 - go * 20)
+		var split := Speedrun.ticks
+		check(Speedrun.splits == [split] and split > 10 and not Speedrun.is_over(), "the first goal is a split")
+		for i in 60 * 4:
+			await physics_frame
+			if Game.level == Speedrun.levels[1]:
+				break
+		await steps(5)
+		check(Game.level == Speedrun.levels[1] and Speedrun.ticks == split, "the next level starts by itself, and the clock waits for a move")
+		check(go == 0 or Speedrun.gap() < 0, "being ahead of the best run shows")
+		var room: MovementRoom = current_scene
+		await _finish_level(12)
+		check(Speedrun.is_over() and Speedrun.ticks > split, "the last goal ends the run")
+		lasts[go] = Speedrun.ticks
+		check(Speedrun.best("tutorial").ticks == lasts[go], "and the best is kept")
+		Game.leave_level(self)
+		await steps(5)
+		check(not Speedrun.is_on() and (current_scene as TitleScreen)._list.visible, "leaving goes back to the speedruns")
+	Speedrun._from = ""
+	check(Speedrun.best("tutorial").ticks == lasts[1] and lasts[1] < lasts[0], "the faster run is read back")
+	Speedrun.start(self, "tutorial")
+	await steps(5)
+	await steps(30)
+	var held := Held.new()
+	held.way = 1.0
+	(current_scene as MovementRoom).player.controls = held
+	await steps(20)
+	var so_far := Speedrun.ticks
+	(current_scene as MovementRoom).restart()
+	await steps(5)
+	check(so_far > 0 and Speedrun.ticks >= so_far, "a restart does not give time back")
+	Game.open_title(self)
+	await steps(5)
+	Game._catalog = real
+	check(Speedrun.best("tutorial").is_empty(), "a run does not count once the world has changed")
+	Records.erase_best()
+	check(not FileAccess.file_exists(Speedrun.path()), "erasing times erases speedruns")
+
+
+func _test_achievements() -> void:
+	DirAccess.remove_absolute(Achievements.path())
+	Achievements._from = ""
+	var ids := {}
+	for award: Dictionary in Achievements.all():
+		ids[award.id] = true
+		var ways := ["count", "levels", "beat", "world", "bosses"].filter(func(way: String) -> bool: return award.has(way))
+		check(ways.size() == 1 and award.name != "" and award.about != "" and Achievements.goal_of(award) > 0, "%s can be counted" % award.name)
+	check(ids.size() == Achievements.all().size(), "no two achievements share a name")
+	check(Game.catalog().worlds.all(func(w: Dictionary) -> bool: return w.id == "arena" or Achievements.all().any(func(a: Dictionary) -> bool: return a.get("world") == w.id)), "every world has one")
+	var bosses := TimesPage.all_levels().filter(func(l: Dictionary) -> bool: return l.focus == "boss").size()
+	check(Achievements.all().any(func(a: Dictionary) -> bool: return a.has("bosses") and int(a.goal) == bosses), "one is for all %d bosses" % bosses)
+	for i in 9:
+		Achievements.add("kill")
+	check(not Achievements.has_won("kill_10"), "nine are not ten")
+	Achievements.add("kill")
+	check(Achievements.has_won("kill_10") and Achievements.fresh.size() == 1, "the tenth wins it once")
+	Achievements.add("kill")
+	check(Achievements.fresh.size() == 1, "and only once")
+	Achievements.add_level("flow", "a")
+	Achievements.add_level("flow", "a")
+	check(Achievements._load().levels.flow.size() == 1, "the same level twice is one level")
+	Achievements.save()
+	Achievements._from = ""
+	check(Achievements.has_won("kill_10") and int(Achievements._load().counts.kill) == 11, "they are read back")
+	var info: Dictionary = Game.world("tutorial").levels[0]
+	var bot := Records.run_of("claude", info)
+	check(bot != null and not Achievements.has_beaten("claude", info), "nothing is beaten without a time")
+	var run := GhostRun.new()
+	run.add(Vector2.ZERO, 0)
+	run.ticks = bot.ticks
+	Records.offer(info, run)
+	check(not Achievements.has_beaten("claude", info), "a tie does not beat it")
+	run = GhostRun.new()
+	run.add(Vector2.ZERO, 0)
+	run.ticks = bot.ticks - 1
+	Records.offer(info, run)
+	Achievements.check()
+	check(Achievements.has_won("claude_1") and not Achievements.has_won("claude_25"), "one step faster does")
+	Records.erase_best()
+	check(Achievements.has_won("claude_1"), "erasing times keeps achievements")
+	Game.open_title(self)
+	await steps(5)
+	(current_scene as TitleScreen)._open_awards()
+	await steps(5)
+	var page := (current_scene as TitleScreen)._awards
+	for i in 40:
+		page._unhandled_input(_key_down(KEY_DOWN))
+	check(page.picked == Achievements.all().size() - 1, "the page scrolls to the last one and stops")
+	await press(KEY_ESCAPE)
+	check((current_scene as TitleScreen)._list.visible, "and Esc goes back")
+	DirAccess.remove_absolute(Achievements.path())
+	Achievements._from = ""
+	Achievements.fresh.clear()
+
+
+## Every level ships with a run by the bot, for the level as it is now.
+func _test_claude_times() -> void:
+	for info: Dictionary in TimesPage.all_levels():
+		check(Records.run_of("claude", info) != null, "%s has a Claude time" % info.name)
+	check(Records.fastest_creator(Game.world("ember").levels[0]) == "", "a bot is never counted as a creator")
+
+
+func _key_down(key: Key) -> InputEventKey:
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	event.keycode = key
+	event.pressed = true
+	return event
 
 
 func _test_clock() -> void:

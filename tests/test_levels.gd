@@ -39,6 +39,7 @@ func _run() -> void:
 		await _test_level(info)
 	Records.erase_best()
 	DirAccess.remove_absolute(Progress.path())
+	DirAccess.remove_absolute(Achievements.path())
 	DirAccess.remove_absolute(Records.folder)
 	print("%d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -73,6 +74,10 @@ func _test_level(info: Dictionary) -> void:
 	check(saved != null and saved.ticks == ticks, "its time is saved and read back")
 	if saved == null:
 		return
+	if OS.get_environment("RECORD") != "":
+		# Keeps the bot's run as the level's Claude time.
+		DirAccess.make_dir_recursive_absolute("res://data/records/claude")
+		FileAccess.open("res://data/records/claude/%s.json" % info.id, FileAccess.WRITE).store_string(JSON.stringify(saved.to_dict()))
 	room = _open(info, "best", true)
 	for i in ticks + 30:
 		await physics_frame

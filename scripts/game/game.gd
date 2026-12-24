@@ -75,7 +75,10 @@ static func play_from_times(tree: SceneTree, world_id: String, info: Dictionary,
 
 ## Out of a level, to wherever it was opened from.
 static func leave_level(tree: SceneTree) -> void:
-	if is_from_times:
+	if Speedrun.is_on():
+		TitleScreen.opens_speedruns = true
+		open_title(tree)
+	elif is_from_times:
 		TitleScreen.times_at = level.get("id", "")
 		open_title(tree)
 	else:
@@ -84,6 +87,7 @@ static func leave_level(tree: SceneTree) -> void:
 
 static func open_map(tree: SceneTree, world_id := "") -> void:
 	level = {}
+	Speedrun.stop()
 	is_from_times = false
 	place = world_id
 	_go(tree, MAP_SCENE)
@@ -91,6 +95,7 @@ static func open_map(tree: SceneTree, world_id := "") -> void:
 
 static func open_title(tree: SceneTree) -> void:
 	level = {}
+	Speedrun.stop()
 	is_from_times = false
 	place = ""
 	_go(tree, TITLE_SCENE)

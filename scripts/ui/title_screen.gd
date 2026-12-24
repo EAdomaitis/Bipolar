@@ -18,6 +18,8 @@ static var needs_click := OS.has_feature("web")
 
 ## The level to point at when leaving a level opened from the list of times.
 static var times_at := ""
+## True to come back to the list of speedruns.
+static var opens_speedruns := false
 
 var _stage := MenuStage.new()
 var _shade := Node2D.new()
@@ -27,6 +29,7 @@ var _settings: SettingsPage
 var _about: AboutPage
 var _music_page: MusicPage
 var _times: TimesPage
+var _awards: AwardsPage
 var _kelvin := Standing.new()
 var _hero := Node2D.new()
 ## Most of the fire burns behind the name, so it stays easy to read.
@@ -67,6 +70,9 @@ func _ready() -> void:
 		_open_times()
 		_times.pick_level(times_at)
 		times_at = ""
+	elif opens_speedruns:
+		opens_speedruns = false
+		_show_speedruns()
 
 
 func _show_list(first := "Start") -> void:
@@ -75,20 +81,73 @@ func _show_list(first := "Start") -> void:
 	_list.position = Vector2(_middle, 264)
 	var items: Array[Dictionary] = [
 		{"label": "Start", "act": func() -> void: Game.open_map(get_tree())},
+		{"label": "Records", "act": _show_records},
 		{"label": "Settings", "act": _open_settings},
 		{"label": "Music", "act": _open_music},
 		{"label": "About the creator", "act": _open_about},
 	]
-	# The reward for beating the game.
-	if Progress.is_game_beaten():
-		items.insert(1, {"label": "Level times", "act": _open_times})
 	# A browser game ends by closing the page.
 	if not OS.has_feature("web"):
 		items.append({"label": "Quit", "act": func() -> void: get_tree().quit()})
 	_list.row = 18.0 if items.size() < 6 else 15.5
 	_list.letter = 2.0 if items.size() < 6 else 1.5
 	var labels := items.map(func(item: Dictionary) -> String: return item.label)
-	_list.show_items(items, maxi(labels.find(first), 0))
+	_fill(items, maxi(labels.find(first), 0), 200.0, Callable())
+
+
+## Puts a list under the name. `back` is what Esc does.
+func _fill(items: Array[Dictionary], first: int, wide: float, back: Callable) -> void:
+	for link in _list.backed.get_connections():
+		_list.backed.disconnect(link.callable)
+	if back.is_valid():
+		_list.backed.connect(back)
+	_list.wide = wide
+	_list.show_items(items, first)
+
+
+## Speedruns open world by world, and level times are the reward for beating the game.
+func _show_records(first := "") -> void:
+	for node: Node2D in [_front, _hero, _snow, _fire, _back_fire]:
+		node.visible = true
+	var items: Array[Dictionary] = []
+	if Progress.is_game_beaten():
+		items.append({"label": "Level times", "act": _open_times})
+	if not Speedrun.choices().is_empty():
+		items.append({"label": "Speedrun", "act": _show_speedruns})
+	items.append({"label": "Achievements", "act": _open_awards})
+	var back := func() -> void: _show_list("Records")
+	items.append({"label": "Back", "act": back})
+	_list.row = 18.0
+	_list.letter = 2.0
+	var labels := items.map(func(item: Dictionary) -> String: return item.label)
+	_fill(items, maxi(labels.find(first), 0), 200.0, back)
+
+
+func _show_speedruns() -> void:
+	_hide_all()
+	_front.visible = true
+	_list.position = Vector2(_middle, 160)
+	_list.row = 20.0
+	_list.letter = 2.0
+	var items: Array[Dictionary] = []
+	for id in Speedrun.choices():
+		var best := Speedrun.best(id)
+		items.append({"label": Speedrun.name_of(id), "value": GhostRun.time_text(best.ticks) if not best.is_empty() else "-", "act": func() -> void: Speedrun.start(get_tree(), id)})
+	var back := func() -> void:
+		_list.position = Vector2(_middle, 264)
+		_show_records("Speedrun")
+	items.append({"label": "Back", "act": back})
+	_fill(items, 0, 380.0, back)
+
+
+func _open_awards() -> void:
+	_hide_all()
+	_awards = AwardsPage.new()
+	_awards.position.x = _middle
+	add_child(_awards)
+	_awards.closed.connect(func() -> void:
+		_awards.queue_free()
+		_show_records("Achievements"))
 
 
 func _input(event: InputEvent) -> void:
@@ -134,7 +193,7 @@ func _open_times() -> void:
 	add_child(_times)
 	_times.closed.connect(func() -> void:
 		_times.queue_free()
-		_show_list("Level times"))
+		_show_records("Level times"))
 
 
 func _open_about() -> void:
