@@ -5,6 +5,7 @@ extends Piece
 const FILL_TIME := 0.7
 const LEAST := 0.25
 const LOW := 110.0
+const CRUST := preload("res://art/sprites/magma_floor.png")
 
 var _box := Rect2()
 var charge := 0.0
@@ -49,17 +50,21 @@ func _on_jumped() -> void:
 	field.lit.emit(player.global_position)
 
 
+## Cracked crust with fire running through it, so nobody mistakes it for ordinary stone.
 func _draw() -> void:
-	draw_rect(Rect2(_box.position, Vector2(_box.size.x, 7)), Color("ff6a1e"))
-	draw_rect(Rect2(_box.position, Vector2(_box.size.x, 2.5)), Color("ffe58a"))
-	for i in 4:
-		draw_rect(Rect2(_box.position.x, _box.position.y - 7.0 * (i + 1), _box.size.x, 7.0), Color(1.0, 0.5, 0.12, (0.16 - i * 0.035) * (1.0 + 0.3 * sin(time * 4.0))))
+	# It burns brighter while he charges on it.
+	var glow := 1.0 + 0.6 * charge
+	for i in 6:
+		draw_rect(Rect2(_box.position.x, _box.position.y - 6.0 * (i + 1), _box.size.x, 6.0), Color(1.0, 0.42, 0.1, (0.26 - i * 0.042) * glow))
+	MagmaArt.draw_strip(self, CRUST, Rect2(_box.position - Vector2(0, 3), Vector2(_box.size.x, 28)), time, 9.0 + 9.0 * charge)
+	MagmaArt.draw_bubbles(self, _box, time, 58.0)
+	MagmaArt.draw_sparks(self, _box, time, 30.0, 34.0 + 30.0 * charge)
 	var x := _box.position.x + 12.0
 	while x < _box.end.x - 6.0:
 		var part := fposmod(time * 0.9 + x * 0.013, 1.0)
-		var y := _box.position.y - part * 26.0
-		draw_polyline(PackedVector2Array([Vector2(x - 5, y), Vector2(x, y - 5), Vector2(x + 5, y)]), Color(1.0, 0.85, 0.5, 0.55 * (1.0 - part)), 1.5)
-		x += 26.0
+		var y := _box.position.y - 4.0 - part * 26.0
+		draw_polyline(PackedVector2Array([Vector2(x - 5, y), Vector2(x, y - 5), Vector2(x + 5, y)]), Color(1.0, 0.9, 0.6, 0.7 * (1.0 - part)), 1.5)
+		x += 39.0
 	if charge > 0.0:
 		var at := player.global_position + Vector2(0, -20)
 		draw_arc(at, 26.0, -PI * 0.5, -PI * 0.5 + TAU * charge, 32, Color("ffe07a") if charge < 1.0 else Color.WHITE, 3.0)

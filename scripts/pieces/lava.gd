@@ -3,6 +3,7 @@ extends Piece
 ## It never falls far behind him.
 
 const FAR_BELOW := 300.0
+const MOLTEN := preload("res://art/sprites/magma_lake.png")
 
 var _box := Rect2()
 var _y := 0.0
@@ -42,19 +43,9 @@ func _draw() -> void:
 	var box := Rect2(_box.position.x, _y, _box.size.x, _box.end.y - _y)
 	if box.size.y <= 0.0:
 		return
-	for i in 4:
-		draw_rect(Rect2(box.position.x, box.position.y - 8.0 * (i + 1), box.size.x, 8.0), Color(1.0, 0.4, 0.1, 0.16 - i * 0.035))
-	draw_rect(box, Color("7a1410"))
-	draw_rect(Rect2(box.position, Vector2(box.size.x, minf(26.0, box.size.y))), Color("c8330f"))
-	var step_size := 6.0
-	var x := box.position.x
-	while x < box.end.x:
-		var lift := sin(x * 0.045 + time * 2.0) * 2.2 + sin(x * 0.11 - time * 1.3) * 1.4
-		var wide := minf(step_size, box.end.x - x)
-		draw_rect(Rect2(x, box.position.y + lift, wide, 9.0), Color("ff7a1e"))
-		draw_rect(Rect2(x, box.position.y + lift, wide, 3.0), Color("ffe07a"))
-		x += step_size
-	for i in int(box.size.x / 70.0) + 1:
-		var part := fposmod(time * 0.5 + i * 0.37, 1.0)
-		var at := Vector2(box.position.x + fposmod(i * 83.0 + floorf(time * 0.5 + i * 0.37) * 31.0, box.size.x), box.position.y + 14.0 - part * 12.0)
-		draw_arc(at, 2.0 + part * 5.0, PI, TAU, 10, Color(1.0, 0.9, 0.5, 1.0 - part), 1.5)
+	for i in 6:
+		draw_rect(Rect2(box.position.x, box.position.y - 9.0 * (i + 1), box.size.x, 9.0), Color(1.0, 0.4, 0.1, 0.24 - i * 0.038))
+	draw_rect(box, Color("1c090a"))
+	MagmaArt.draw_strip(self, MOLTEN, Rect2(box.position - Vector2(0, 2), Vector2(box.size.x, minf(56.0, box.size.y + 2.0))), time, 8.0)
+	MagmaArt.draw_bubbles(self, box, time, 44.0)
+	MagmaArt.draw_sparks(self, box, time, 46.0, 30.0)

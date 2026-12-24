@@ -84,6 +84,22 @@ def crackle(seconds, rate, low, high):
     return out
 
 
+def drive(sound, much=3.0):
+    """Pushes a sound until it growls. It gets louder and rougher without a higher peak."""
+    return np.tanh(sound / (np.abs(sound).max() + 1e-9) * much)
+
+
+def thump(start, end, seconds, much=2.5):
+    """The hit you feel: a low drop with a hard front edge."""
+    return mix((drive(fade(tone(start, end, seconds, curve=0.45), 0.001, power=1.6), much), 1.0, 0), (fade(noise(0.012, 1500, 9000), 0.0003), 0.7, 0))
+
+
+def gun(high, low, seconds, body=95):
+    """One blaster shot: a crack, a falling growl, a punch underneath and a short tail in the air."""
+    growl = drive(mix((fade(tone(high, low, seconds, "saw", 0.4), 0.0008), 0.8, 0), (fade(tone(high * 0.503, low * 0.5, seconds, "soft", 0.4), 0.0008), 0.7, 0)), 3.5)
+    return mix((thump(body * 4.5, body * 0.8, seconds * 1.3), 0.7, 0), (growl, 1.0, 0), (drive(fade(noise(seconds * 1.6, 500, 6500, 200, 1800), 0.0005, power=3.0), 2.0), 0.9, 0))
+
+
 def drone_charge():
     """Four rising steps over 0.6 s, matching the four steps of its core."""
     steps = [(fade(tone(f, f * 1.04, 0.15, "soft"), 0.004, power=0.6), 0.35 + i * 0.12, i * 0.15) for i, f in enumerate((220, 294, 392, 587))]
@@ -107,9 +123,9 @@ def sounds():
         "land": (mix((fade(tone(130, 55, 0.11)), 0.9, 0), (fade(noise(0.06, 200, 1400)), 0.35, 0)), 0.36),
         "dash": (mix((fade(noise(0.26, 500, 2200, 1800, 7000), 0.012), 0.8, 0), (fade(tone(190, 420, 0.18, "saw")), 0.3, 0)), 0.40),
         "dash_ice": (mix((fade(noise(0.28, 2500, 7000, 5000, 12000), 0.012), 0.7, 0), (bells((1568, 2093, 2637), 0.03, 0.07), 0.35, 0.01)), 0.40),
-        "dash_fire": (mix((fade(noise(0.34, 150, 1200, 300, 3000), 0.012), 1.0, 0), (crackle(0.3, 60, 900, 6000), 0.35, 0)), 0.46),
-        "shot": (mix((fade(tone(1250, 380, 0.09, "soft")), 0.8, 0), (fade(noise(0.03, 2000, 8000)), 0.3, 0)), 0.28),
-        "hit": (mix((fade(noise(0.09, 600, 4500)), 0.7, 0), (fade(tone(420, 170, 0.09, "soft")), 0.7, 0)), 0.36),
+        "dash_fire": (mix((drive(fade(noise(0.42, 110, 1300, 200, 3200), 0.008), 2.2), 1.0, 0), (thump(170, 42, 0.3), 0.8, 0), (crackle(0.4, 70, 900, 6000), 0.4, 0)), 0.56),
+        "shot": (gun(1150, 95, 0.13), 0.58),
+        "hit": (mix((thump(420, 90, 0.14), 0.7, 0), (drive(fade(noise(0.13, 400, 5200), 0.0005), 3.0), 1.0, 0), (drive(fade(tone(900, 220, 0.08, "saw")), 2.0), 0.5, 0)), 0.52),
         "aim": (mix((fade(tone(520, 1040, 0.16, "sine", 0.6), 0.01), 0.6, 0), (fade(noise(0.18, 2000, 6000), 0.06), 0.2, 0)), 0.32),
         "rebound": (mix((fade(tone(300, 1300, 0.24, "soft", 0.6)), 0.6, 0), (fade(tone(110, 48, 0.2)), 0.9, 0), (bells((784, 1175, 1568), 0.035, 0.12), 0.4, 0.02)), 0.48),
         "to_ice": (echo(mix((bells((1047, 1319, 1568, 2093, 2637), 0.045, 0.14), 0.6, 0), (fade(noise(0.4, 4000, 11000), 0.05), 0.2, 0)), 0.1, 0.25, 2), 0.42),
@@ -123,23 +139,23 @@ def sounds():
         "thorn": (mix((fade(noise(0.28, 300, 2600), 0.02), 0.7, 0), (crackle(0.28, 60, 1000, 6000), 0.6, 0)), 0.26),
         "drone_charge": (drone_charge(), 0.30),
         "drone_flame": (flame(0.95), 0.50),
-        "drone_break": (mix((fade(noise(0.55, 80, 2500, 50, 500)), 1.0, 0), (fade(tone(240, 45, 0.4, "saw")), 0.6, 0), (bells((523, 370, 277), 0.06, 0.1, "soft"), 0.3, 0.03)), 0.56),
+        "drone_break": (mix((drive(fade(noise(0.85, 180, 4200, 90, 700), 0.0008, power=2.6), 3.0), 1.0, 0), (thump(260, 38, 0.6, 4.0), 0.8, 0), (crackle(0.8, 70, 1200, 7000), 0.6, 0.05), (drive(fade(tone(900, 90, 0.35, "saw")), 2.5), 0.6, 0)), 0.70),
         "finish": (echo(mix(*[(fade(tone(f, f, 0.7, "soft"), fall=0.22), 0.45, i * 0.09) for i, f in enumerate((523, 659, 784, 1047, 1319))], (bells((2093, 2637), 0.09, 0.25), 0.3, 0.4)), 0.16, 0.3, 2), 0.50),
         "menu_move": (fade(tone(660, 700, 0.045, "soft")), 0.16),
         "menu_pick": (bells((784, 1175), 0.05, 0.08, "soft"), 0.28),
         # New ones go at the end, so the noise in those above never changes.
         "charge_ready": (mix((fade(tone(700, 1400, 0.14, "sine", 0.6), 0.01), 0.6, 0), (bells((1568, 2349), 0.04, 0.07), 0.4, 0.05)), 0.26),
-        "bolt": (mix((fade(tone(900, 140, 0.3, "saw", 0.6)), 0.7, 0), (fade(noise(0.2, 400, 5000)), 0.4, 0), (fade(tone(120, 50, 0.24)), 0.8, 0)), 0.46),
-        "flamethrower": (flame(0.8), 0.48),
-        "shard": (mix((fade(noise(0.3, 2500, 9000, 1500, 6000), 0.01), 0.5, 0), (bells((1760, 2217, 2637), 0.05, 0.09), 0.5, 0), (fade(tone(300, 620, 0.2, "soft")), 0.4, 0)), 0.42),
-        "shard_burst": (mix((crackle(0.35, 150, 2200, 9500), 0.9, 0), (bells((2637, 2093, 3136), 0.03, 0.09), 0.4, 0), (fade(tone(260, 80, 0.2)), 0.6, 0)), 0.48),
+        "bolt": (mix((gun(820, 45, 0.42, 80), 1.0, 0), (drive(fade(noise(0.6, 90, 2600, 50, 400), 0.001, power=2.4), 2.5), 0.6, 0.01), (fade(tone(2400, 300, 0.2, "saw", 0.5)), 0.25, 0)), 0.68),
+        "flamethrower": (mix((drive(flame(0.8), 2.6), 1.0, 0), (thump(150, 45, 0.35), 0.7, 0), (fade(tone(62, 48, 0.8, "saw"), 0.02, power=0.6), 0.35, 0)), 0.62),
+        "shard": (mix((thump(420, 90, 0.18), 0.4, 0), (drive(fade(noise(0.3, 1500, 9000, 1000, 5000), 0.001), 2.5), 1.0, 0), (bells((1760, 2217, 2637), 0.03, 0.10), 0.5, 0)), 0.56),
+        "shard_burst": (mix((thump(210, 45, 0.3), 0.9, 0), (drive(crackle(0.45, 190, 1800, 9500), 2.0), 0.9, 0), (bells((2637, 2093, 3136), 0.03, 0.12), 0.4, 0)), 0.64),
         "enemy_freeze": (mix((bells((2093, 1760, 1397), 0.05, 0.16), 0.6, 0), (fade(noise(0.35, 3500, 11000), 0.03), 0.4, 0)), 0.42),
         "blocked": (mix((fade(tone(1900, 1750, 0.18), fall=0.05), 0.6, 0), (fade(tone(3050, 2950, 0.14), fall=0.035), 0.4, 0), (fade(noise(0.03, 2000, 9000)), 0.4, 0)), 0.34),
         "vent": (mix((fade(noise(0.9, 900, 6000, 1500, 9000), 0.03, power=0.6), 0.9, 0), (fade(tone(420, 300, 0.6), 0.02), 0.15, 0)), 0.34),
         "boss_warn": (mix((fade(tone(294, 294, 0.16, "soft"), 0.004), 0.6, 0), (fade(tone(440, 440, 0.22, "soft"), 0.004), 0.7, 0.12)), 0.30),
         "boss_wake": (echo(mix((fade(tone(55, 41, 1.2, "saw"), 0.05), 0.9, 0), (fade(tone(82, 62, 1.1, "saw"), 0.1), 0.5, 0.1), (fade(noise(0.9, 60, 700), 0.05), 0.5, 0)), 0.2, 0.3, 2), 0.56),
         "boss_fall": (mix((fade(noise(1.6, 60, 2600, 30, 300)), 1.0, 0), (fade(tone(170, 28, 1.3, "saw")), 0.7, 0), (bells((523, 659, 784, 1047, 1319, 1568), 0.09, 0.3), 0.4, 0.6)), 0.62),
-        "slam": (mix((fade(tone(110, 34, 0.34)), 1.0, 0), (fade(noise(0.26, 80, 1500)), 0.6, 0)), 0.52),
+        "slam": (mix((thump(150, 26, 0.6, 3.5), 1.1, 0), (drive(fade(noise(0.5, 60, 1900, 40, 400), 0.001), 2.5), 0.6, 0), (crackle(0.45, 50, 400, 3000), 0.4, 0.05)), 0.74),
         "switch": (bells((988, 1319, 1976), 0.05, 0.12), 0.34),
         "gate": (mix((fade(tone(180, 90, 0.4, "saw")), 0.4, 0), (fade(noise(0.4, 200, 1800), 0.03), 0.5, 0), (bells((659, 988), 0.08, 0.14), 0.4, 0.1)), 0.36),
         "portal": (mix((fade(tone(320, 1500, 0.24, "sine", 0.6), 0.01), 0.6, 0), (fade(tone(640, 220, 0.22), 0.02), 0.4, 0.06), (fade(noise(0.2, 1500, 6000), 0.04), 0.2, 0)), 0.36),
