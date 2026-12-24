@@ -185,7 +185,27 @@
    "after": ["wilds", "ember", "frost", "astral"],
    "arrives": "sky",
    "map_part": {"at": [9, 3], "rows": ["===6==="]},
-   "levels": []
+   "map": [
+    "..........................",
+    "..........................",
+    "......*............*......",
+    "..........*#####*.........",
+    "....*....##2+++3##...*....",
+    ".......*##*+###+*##*......",
+    ".......##1++#*#+4##.......",
+    ".......*##*####+*##*......",
+    "....*....##*5+++##...*....",
+    "..........*#####*.........",
+    "......*............*......",
+    "..........................",
+    ".........................."
+   ],
+   "levels": [
+    {"id": "fortress_thaw", "focus": "platforming", "name": "Freeze and Thaw", "file": "fortress_thaw", "about": "Up by fire, down by ice"},
+    {"id": "fortress_grown", "focus": "puzzle", "name": "Overgrown Sky", "file": "fortress_grown", "about": "The jungle got in"},
+    {"id": "fortress_storm", "focus": "combat", "name": "Storm Front", "file": "fortress_storm", "about": "Everyone is here"},
+    {"id": "fortress_everything", "focus": "platforming", "name": "Four Seasons", "file": "fortress_everything", "about": "All of it, in one breath"},
+    {"id": "fortress_imbalance", "focus": "boss", "name": "The Imbalance", "file": "fortress_imbalance", "about": "Final boss"}]
   },
   {
    "id": "arena",
