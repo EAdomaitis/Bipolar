@@ -1,0 +1,129 @@
+diff --git a/project.godot b/project.godot
+index d752ede..7698a29 100644
+--- a/project.godot
++++ b/project.godot
+@@ -21,12 +21,12 @@ general/default_playback_type.web=0
+ 
+ [display]
+ 
+-window/size/viewport_width=640
+-window/size/viewport_height=360
+-window/size/window_width_override=1280
+-window/size/window_height_override=720
++window/size/viewport_width=540
++window/size/viewport_height=960
++window/size/window_width_override=1080
++window/size/window_height_override=1920
+ window/stretch/mode="canvas_items"
+-window/stretch/aspect="expand"
++window/stretch/aspect="keep"
+ window/stretch/aspect.web="keep_height"
+ 
+ [gui]
+diff --git a/scripts/level/movement_room.gd b/scripts/level/movement_room.gd
+index 92ec8ff..3069069 100644
+--- a/scripts/level/movement_room.gd
++++ b/scripts/level/movement_room.gd
+@@ -273,29 +273,51 @@ func _process(delta: float) -> void:
+ 	# He blinks while nothing can hit him.
+ 	$KelvinArt.self_modulate.a = 0.35 if player.is_blinking() and Engine.get_process_frames() % 10 < 5 else 1.0
+ 	_camera.offset = Vector2(sin(thermal.shake * 71.0), cos(thermal.shake * 57.0)) * thermal.shake * 5.0 * Options.shake / 100.0
+-	_camera.global_position = _camera.global_position.lerp(_camera_target(), 1.0 - exp(-7.0 * delta))
++	_camera.global_position = _camera.global_position.lerp(_camera_target(), 1.0 - exp(-11.0 * delta))
++	_film(delta)
+ 	_backdrop.scroll = _camera.global_position
+ 	music.flow.center = player.global_position
+ 	if scenery != null:
+ 		scenery.scroll = _camera.global_position
+ 
+ 
++var film_zoom := 1.8
++var film_punch := 0.0
++
++
++## For filming only: tight on Kelvin, wider when a boss or enemy has to share the picture.
++func _film(delta: float) -> void:
++	var want := 1.85
++	var p := player.global_position
++	var boss := combat.boss() if combat != null else null
++	if boss != null and boss.is_awake and not boss.is_gone and boss.arena.has_point(p + Vector2(0, -4)):
++		want = clampf(432.0 / (absf(boss.position.x - p.x) + 210.0), 1.02, 1.55)
++	else:
++		for enemy: Enemy in combat.enemies:
++			if not enemy.is_gone and not enemy.is_boss and absf(enemy.position.y - p.y) < 110.0 and absf(enemy.position.x - p.x) < 210.0:
++				want = minf(want, clampf(432.0 / (absf(enemy.position.x - p.x) * 1.7 + 90.0), 1.35, 1.85))
++		if player.ride != null or player.is_flying() or absf(player.velocity.y) > 620.0:
++			want = 1.45
++	film_zoom = lerpf(film_zoom, want, 1.0 - exp(-4.0 * delta))
++	film_punch *= exp(-5.5 * delta)
++	_camera.zoom = Vector2.ONE * film_zoom * (1.0 + film_punch)
++
++
+ func _camera_target() -> Vector2:
+-	var half := get_viewport_rect().size * 0.5
++	var half := get_viewport_rect().size * 0.5 / film_zoom
+ 	var panel := MovementLab.WIDTH if lab.is_open() else 0.0
+-	var target := player.global_position + Vector2(player.velocity.x * 0.18 + panel * 0.5, -50.0)
++	var target := player.global_position + Vector2(player.velocity.x * 0.10 + panel * 0.5, -50.0)
+ 	var bounds := level.bounds
+ 	var boss := combat.boss() if combat != null else null
+ 	if boss != null and boss.arena.has_point(player.global_position + Vector2(0, -4)):
+ 		# The whole fight stays in view.
+ 		bounds = boss.arena.grow_individual(0, 0, 0, 40)
+ 		if boss.arena.size.x > half.x * 2.0:
+-			target.x = lerpf(target.x, boss.position.x, 0.25)
++			target.x = lerpf(target.x, boss.position.x, 0.5)
+ 	# Look where a slide is taking him.
+ 	if player.ride != null or player.is_flying():
+ 		target.y += player.velocity.y * 0.15
+ 	target.x = clampf(target.x, bounds.position.x + half.x,
+ 			maxf(bounds.end.x - half.x + panel, bounds.position.x + half.x))
+-	target.y = clampf(target.y, bounds.position.y + half.y,
+-			maxf(bounds.end.y - half.y, bounds.position.y + half.y))
++	target.y = (boss.arena.end.y - 96.0 if boss != null and boss.is_awake and not boss.is_gone and boss.arena.has_point(player.global_position + Vector2(0, -4)) else player.global_position.y - 34.0)
+ 	return target
+diff --git a/scripts/level/scenery_backdrop.gd b/scripts/level/scenery_backdrop.gd
+index 8cbfac5..f21a2b7 100644
+--- a/scripts/level/scenery_backdrop.gd
++++ b/scripts/level/scenery_backdrop.gd
+@@ -4,6 +4,7 @@ extends Node2D
+ ## Skies are darkened so Kelvin and anything glowing stand out.
+ 
+ const SCALE := 0.5
++const Z := 2.15
+ const SKY_DEPTH := 0.05
+ 
+ ## Repeating strips in front of the sky, far to near:
+@@ -32,6 +33,7 @@ var _air_look := ShaderMaterial.new()
+ 
+ 
+ func _ready() -> void:
++	scale = Vector2(Z, Z)
+ 	var fade := Gradient.new()
+ 	fade.set_color(0, Color(1, 1, 1, 0.75))
+ 	fade.set_color(1, Color(1, 1, 1, 0))
+@@ -53,20 +55,20 @@ func _ready() -> void:
+ 
+ func _process(_delta: float) -> void:
+ 	_air.visible = Options.switches.effects
+-	_air.size = get_viewport_rect().size
++	_air.size = (get_viewport_rect().size / Z)
+ 	_air_look.set_shader_parameter("size", _air.size)
+ 	_air_look.set_shader_parameter("scroll", scroll.x * 0.6)
+ 	queue_redraw()
+ 
+ 
+ func _sky_at() -> Vector2:
+-	var view := get_viewport_rect().size
++	var view := (get_viewport_rect().size / Z)
+ 	var size := sky.get_size() * SCALE
+-	return Vector2(-minf(scroll.x * SKY_DEPTH, size.x - view.x), minf(view.y - size.y + maxf(ground_view - scroll.y, 0.0) * 0.12, 0.0))
++	return Vector2(-clampf(scroll.x * SKY_DEPTH, 0.0, maxf(size.x - view.x, 0.0)), minf(view.y - size.y + maxf(ground_view - scroll.y, 0.0) * 0.12, 0.0))
+ 
+ 
+ func _draw() -> void:
+-	var view := get_viewport_rect().size
++	var view := (get_viewport_rect().size / Z)
+ 	var climb := maxf(ground_view - scroll.y, 0.0)
+ 	var size := sky.get_size() * SCALE
+ 	var glow := 1.0
