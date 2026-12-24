@@ -8,6 +8,10 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-23 | **The world moves to each song's BPM,** with accents on the strong beats. Listening only sets how strong the steady light is. Replaces "The world follows the song's hits". | Nobody could see the old reaction. | SpankyMcCracken; the method is Claude's | ART_AND_ANIMATION |
+| 2026-12-23 | **No light rays** in any background. | They did not look right after several tries. | SpankyMcCracken | ART_AND_ANIMATION |
+| 2026-12-23 | **The world map is rebuilt:** islands with cliffs and surf, a landmark for each world, plank bridges, and mist over worlds that are not open. | It looked bland. | SpankyMcCracken; the design is Claude's | ART_AND_ANIMATION |
+| 2026-12-23 | A frozen drone is a full block of ice, and the step on top is **10 pixels higher** to match it. | What Kelvin stands on must be what the player sees. | Claude | MOVEMENT_AND_COMBAT |
 | 2026-12-23 | **The world follows the song's hits, and the breathing is gone,** with its slider. Replaces "The world breathes as one". | On Rebalance 2 the glow matched the kick drum with a score of 0.01, and the breathing just looked like changing sunlight. | SpankyMcCracken; the method is Claude's | ART_AND_ANIMATION |
 | 2026-12-23 | **Decorations sit back:** faded toward the background, rooted behind the ground's edge, with less glow. Only things Kelvin can use may be bright. | MinkyBoodle took them for objects to use. | SpankyMcCracken; the method is Claude's | ART_AND_ANIMATION |
 | 2026-12-23 | **Shots cross the whole screen** and look like Kelvin's state. | Asked for after playing. | SpankyMcCracken | MOVEMENT_AND_COMBAT |

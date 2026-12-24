@@ -90,6 +90,7 @@ static func dress(room: MovementRoom, level: LevelData, music: MusicReactor) -> 
 	var crystals: Node2D = room.get_node("Crystals")
 	crystals.material = _distance(world, CRYSTAL_FADE)
 	crystals.position.y = SceneryPlants.BEHIND
+	crystals.reactor = music
 	room.move_child(crystals, stone.get_index())
 	var lights: StageLights = room.get_node("StageLights")
 	lights.edge_strength = 0.4

@@ -161,5 +161,47 @@ def main():
     cores.save("art/sprites/drone_core.png")
 
 
+def blast():
+    """The Flow charge: flying 4, gathering 2, bursting 2. Its core sits at 112, 64 in every 176 x 128 cell."""
+    art = cut_out("art/source/flow_blast_v01.png")
+    sheet = Image.new("RGBA", (176 * 8, 128))
+    cores = [(270, 255)] * 4 + [(205, 253), (206, 255), (207, 250), (193, 245)]
+    for i, (x, y) in enumerate(cores):
+        cell = shrink(art.crop((i % 4 * 384, i // 4 * 512, i % 4 * 384 + 384, i // 4 * 512 + 512)), 0.33)
+        spot = (112 - round(x * 0.33), 64 - round(y * 0.33))
+        place = Image.new("RGBA", (176, 128))
+        place.paste(cell, spot)
+        sheet.alpha_composite(place, (i * 176, 0))
+    sheet.save("art/sprites/flow_blast.png")
+
+
+def frozen():
+    """The drone freezing: frost 2, iced, glint, cracked, bursting. Its middle is the middle of each 144 x 120 cell."""
+    art = cut_out("art/source/drone_frozen_v01.png")
+    sheet = Image.new("RGBA", (144 * 6, 120))
+    scale = 92 / 342
+    for i in range(6):
+        left, top = i % 3 * 512, i // 3 * 512
+        cell = shrink(art.crop((left, top, left + 512, top + 512)), scale)
+        place = Image.new("RGBA", (144, 120))
+        place.paste(cell, (4, -7))
+        sheet.alpha_composite(place, (i * 144, 0))
+    sheet.save("art/sprites/drone_frozen.png")
+
+
+def landmarks():
+    """The six places on the world map, each standing on the bottom of its cell."""
+    art = cut_out("art/source/map_landmarks_v01.png")
+    sheet = Image.new("RGBA", (224 * 6, 208))
+    for i in range(6):
+        cell = art.crop((i % 3 * 512, i // 3 * 512, i % 3 * 512 + 512, i // 3 * 512 + 512))
+        piece = shrink(cell.crop(cell.getbbox()), 0.455)
+        sheet.alpha_composite(piece, (i * 224 + 112 - piece.width // 2, 208 - piece.height))
+    sheet.save("art/sprites/map_landmarks.png")
+
+
 if __name__ == "__main__":
     main()
+    landmarks()
+    blast()
+    frozen()

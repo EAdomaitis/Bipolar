@@ -28,6 +28,17 @@ long-term direction; if the two differ on what to make next, follow this file.
 These six images cover all of Kelvin's movement in his Flow State (purple). Files named "balance" are Flow State. Claude checks each
 draft, and SpankyMcCracken approves it and updates the status.
 
+## Impact batch
+**Status: DONE.** All three are in the game. One image per reply, in this order, waiting for Claude's KEEP each time. Every image: 1536 x 1024, flat #00FF00
+background, no green in the art, no scenery, text, grid lines or soft glow (the game adds glow). Chunky pixel art with the same pixel
+size, dark outline and shading as warden_v01.png. Original designs only. Nothing touches or crosses its cell's edges.
+
+| ID | What to draw | File |
+|---|---|---|
+| X1 | **World map landmarks.** Six equal cells in two rows of three. Each is one small building or place on its own round patch of ground, seen from the front and slightly above, like a landmark on a game's overworld map. Bold shapes that still read when shrunk to 90 pixels tall. In order: 1 Tutorial Island, a friendly training shrine with a banner and a purple crystal; 2 Luminous Wilds, a huge twisted tree with glowing violet and cyan leaves; 3 Ember Sanctum, a forge temple in a volcano with lava running down; 4 Frost Citadel, a gothic ice castle with tall spires; 5 Astral Ruins, a pale marble observatory with a big golden ring; 6 Experimental Arena, a small round colosseum, half ice and half fire | 01_Art/UI/map_landmarks_v01.png |
+| X2 | **Purple charged blast**, the Flow State's strongest shot, flying right. Eight equal cells in two rows of four. Top row, a four-frame flying loop: a bright white and lilac core shaped like a leaping comet or spirit wave, with a curling crescent of violet energy in front and two or three ragged ribbons streaming behind. The ribbons twist from frame to frame. Bottom row: 5 and 6, energy swirling into a ball, small then large; 7 and 8, the blast bursting on impact, first a sharp starburst, then broken crescents flying apart. The core is at the same spot in cells 1 to 4 | 01_Art/VFX/flow_blast_v01.png |
+| X3 | **Frozen drone.** The flame drone (drone_flame_v01.png), same design and size in every cell, facing left. Six equal cells in two rows of three: 1 frost creeping over it, with small ice crystals growing at its edges; 2 half covered in ice; 3 locked inside a big, beautiful chunk of clear blue ice with sharp facets, a **flat top** covered in snow and icicles below, the drone still visible inside with its core dark; 4 the same with a glint of light crossing it; 5 the same with deep white cracks; 6 the ice bursting into large shards, with the drone free in the middle | 01_Art/VFX/drone_frozen_v01.png |
+
 ## Frost Citadel batch 2
 **Status: DONE. All four were kept on 2026-12-23.** The warden, wall edges and vent are in the game. The minotaur waits for
 SpankyMcCracken's approval, and the other trap pieces for their traps. One image per reply, in this order, waiting for Claude's KEEP each time.

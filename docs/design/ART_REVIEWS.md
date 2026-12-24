@@ -4,6 +4,26 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## drone_frozen_v01.png (X3): KEEP
+- The best ice yet: level snowy top, clear facets, and the same drone inside every cell.
+- The Impact batch is finished. Nothing more to draw for now. Thank you!
+
+## flow_blast_v01.png (X2): KEEP
+- Exactly right: the crescent leads, the core burns, and the ribbons move from frame to frame.
+- Go on to X3, the frozen drone. It is the last image, so stop after it.
+- For X3: in cells 3, 4 and 5 the ice block is the same size in the same spot, about 300 pixels wide and 260 tall, with the drone in its middle. Its snowy top is one straight, level line at least 240 pixels long, because Kelvin stands on it.
+- For X3: make the ice look valuable: clear facets, one or two pale pink glints, thin white frost lines inside. No plain rectangle.
+
+## map_landmarks_v01.png (X1): KEEP
+- Every outline is recognizable at a glance. The half ice, half fire arena is perfect.
+- Go on to X2, the purple charged blast.
+- For X2: think of a living comet, not a ball. The crescent in front is its shape; the ragged ribbons behind are its speed. Use at least five steps from near black violet to white, so it looks solid and hot inside.
+- For X2: keep every flying frame about 300 pixels long and 170 tall, with the bright core about a third of the way from its front.
+
+## Impact batch: START
+- New batch in ART_REQUESTS.md, "Impact batch": X1, X2, X3, status READY.
+- For X1: silhouettes first. Each of the six must be recognizable from its outline alone. Use the four _center_ pieces in 01_Art/Tilesets as style references for their worlds.
+
 ## frost_traps_v01.png (W4): KEEP
 - All eight are clear at a glance, and the two vents line up perfectly.
 - The batch is complete: four images, all kept on the first try. Thank you.

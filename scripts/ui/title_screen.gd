@@ -150,7 +150,10 @@ func _draw_front() -> void:
 		var along := i / float(NAME.length() - 1)
 		var color: Color = KelvinState.COLORS[KelvinState.ICE].lerp(KelvinState.COLORS[KelvinState.FLOW], minf(along * 2.0, 1.0)) if along < 0.5 \
 				else KelvinState.COLORS[KelvinState.FLOW].lerp(KelvinState.COLORS[KelvinState.FIRE], along * 2.0 - 1.0)
-		var spot := at + Vector2(i * 6.0 * LETTER, 0)
+		# The beat runs through the name, one letter after another.
+		var hop := _stage.music.flow.pulse_at(_stage.music.flow.center.x + i * 34.0)
+		var spot := at + Vector2(i * 6.0 * LETTER, -7.0 * hop)
+		color = color.lightened(0.45 * hop)
 		PixelLetters.draw(_front, NAME[i], spot + Vector2(4, 5), LETTER, Color(0.04, 0.02, 0.10, 0.9))
 		PixelLetters.draw(_front, NAME[i], spot, LETTER, color)
 		PixelLetters.draw(_front, NAME[i], spot + Vector2(0, -2), LETTER, Color(color.lightened(0.55), 0.35))

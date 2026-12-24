@@ -18,6 +18,18 @@ const CORE_FILL := 2
 const CORE_STEPS := 4
 const CORE_FIRE := 6
 const WRECK_LIFE := 0.7
+const BLAST := preload("res://art/sprites/flow_blast.png")
+const BLAST_CELL := Vector2(176, 128)
+const BLAST_CORE := Vector2(112, 64)
+## Pictures in the blast sheet: flying 0 to 3, gathering 4 and 5, bursting 6 and 7.
+const BLAST_GATHER := 4
+const BLAST_BURST := 6
+const IMPACT_LIFE := 0.30
+const ICE_BLOCK := preload("res://art/sprites/drone_frozen.png")
+const ICE_CELL := Vector2(144, 120)
+const ICE_BURST := 5
+const GLINT_EVERY := 1.7
+const BREAK_LIFE := 0.16
 ## Seconds before a thaw when the ice starts to rattle.
 const THAW_SIGN := 1.5
 
@@ -30,6 +42,11 @@ var _bits: Array[Dictionary] = []
 var _rings: Array[Dictionary] = []
 ## Dead drones on their way down: {"at", "velocity", "side", "age"}.
 var _wrecks: Array[Dictionary] = []
+## Where a Flow blast has just landed: {"at", "turn", "age"}.
+var _impacts: Array[Dictionary] = []
+## Enemies that were frozen a moment ago, and drones whose ice is breaking: enemy to age.
+var _iced: Array[Enemy] = []
+var _breaking := {}
 var _owed := 0.0
 var _poured := 0.0
 var _was_ready := false
@@ -65,14 +82,29 @@ func setup(field: CombatField, thermal: ThermalField) -> void:
 			_flames.burst(_player.chest(), 14, 240.0, 26.0)
 		else:
 			_burst(_player.chest(), element, 14, 170.0))
-	field.hit.connect(func(at: Vector2) -> void: _burst(at, KelvinState.FIRE, 5, 130.0))
+	field.hit.connect(func(at: Vector2) -> void:
+		_burst(at, KelvinState.FIRE, 5, 130.0)
+		for shot in field.shots:
+			if shot.kind == CombatField.Kind.BOLT and shot.position.distance_to(at) < 60.0:
+				_impact(at)
+				break)
 	field.killed.connect(func(enemy: Enemy) -> void:
 		_thermal.shake = maxf(_thermal.shake, 0.3)
 		_ring(enemy.position, KelvinState.FIRE, 42.0)
 		_flames.burst(enemy.position, 26, 260.0, 34.0)
 		_wrecks.append({"at": enemy.position, "velocity": Vector2(-enemy.side * 60.0, -150.0), "side": enemy.side, "age": 0.0, "is_warden": enemy is Warden})
 		_burst(enemy.position, KelvinState.FLOW, 18, 240.0))
-	field.shot_ended.connect(func(shot: CombatField.Shot) -> void: _burst(shot.position, shot.element, 5, 120.0))
+	field.shot_ended.connect(func(shot: CombatField.Shot) -> void:
+		if shot.kind == CombatField.Kind.BOLT:
+			_impact(shot.position)
+		_burst(shot.position, shot.element, 5, 120.0))
+
+
+func _impact(at: Vector2) -> void:
+	_impacts.append({"at": at, "turn": _rng.randf() * TAU, "age": 0.0})
+	_burst(at, KelvinState.FLOW, 12, 260.0)
+	_ring(at, KelvinState.FLOW, 40.0)
+	_thermal.shake = maxf(_thermal.shake, 0.22)
 
 
 func _ring(at: Vector2, element: StringName, size: float) -> void:
@@ -108,6 +140,20 @@ func _process(delta: float) -> void:
 		wreck.velocity.y += 900.0 * step
 		wreck.at += wreck.velocity * step
 	_wrecks = _wrecks.filter(func(w: Dictionary) -> bool: return w.age < WRECK_LIFE)
+	for enemy: Enemy in _breaking.keys():
+		_breaking[enemy] += step
+		if _breaking[enemy] > BREAK_LIFE or enemy.is_gone or enemy.frozen > 0.0:
+			_breaking.erase(enemy)
+	for enemy in _iced:
+		if enemy.frozen <= 0.0 or enemy.is_gone:
+			_snow.burst(enemy.position, 14, 190.0, 12.0)
+			_burst(enemy.position, KelvinState.ICE, 14, 210.0)
+			if not enemy.is_gone and enemy is not Warden:
+				_breaking[enemy] = 0.0
+	_iced = _field.enemies.filter(func(e: Enemy) -> bool: return e.frozen > 0.0 and not e.is_gone)
+	for impact in _impacts:
+		impact.age += step
+	_impacts = _impacts.filter(func(i: Dictionary) -> bool: return i.age < IMPACT_LIFE)
 	for ring in _rings:
 		ring.age += step * 3.4
 	_rings = _rings.filter(func(r: Dictionary) -> bool: return r.age < 1.0)
@@ -131,7 +177,13 @@ func _pour(step: float) -> void:
 
 
 func _trail(shot: CombatField.Shot, step: float) -> void:
-	if shot.kind == CombatField.Kind.BOLT or shot.element == KelvinState.FLOW or _rng.randf() > step * 34.0:
+	if shot.kind == CombatField.Kind.BOLT:
+		# Loose sparks peel off its ribbons.
+		if _bits.size() < MAX_BITS and _rng.randf() < step * 50.0:
+			_bits.append({"at": shot.position - shot.way * _rng.randf_range(10.0, 34.0) + Vector2(0, _rng.randf_range(-13.0, 13.0)), "velocity": shot.way * 60.0 + Vector2(0, _rng.randf_range(-50.0, 50.0)),
+					"element": KelvinState.FLOW, "life": _rng.randf_range(0.2, 0.4), "size": _rng.randf_range(1.5, 2.5), "age": 0.0})
+		return
+	if shot.element == KelvinState.FLOW or _rng.randf() > step * 34.0:
 		return
 	if shot.element == KelvinState.FIRE:
 		_flames.add(shot.position, shot.way * 90.0, 0.22, _rng.randf_range(8.0, 15.0), 60.0)
@@ -160,9 +212,12 @@ func _draw() -> void:
 		if enemy is Warden:
 			_draw_warden(enemy)
 		else:
-			_draw_drone(enemy)
 			if enemy.frozen > 0.0:
 				_draw_ice(enemy)
+			elif _breaking.has(enemy):
+				_draw_ice_frame(ICE_BURST, enemy.position, enemy.side, Color.WHITE)
+			else:
+				_draw_drone(enemy)
 	for wreck in _wrecks:
 		draw_set_transform(wreck.at, wreck.age * 5.0 * wreck.side, Vector2(-wreck.side, 1))
 		var fade := Color(1, 1, 1, 1.0 - pow(wreck.age / WRECK_LIFE, 3.0))
@@ -179,6 +234,8 @@ func _draw() -> void:
 		draw_arc(ring.at, 6.0 + ring.size * sqrt(ring.age), 0.0, TAU, 40, Color(ring.color, 1.0 - ring.age), 3.0 * (1.0 - ring.age) + 0.5)
 	for shot in _field.shots:
 		_draw_shot(shot)
+	for impact in _impacts:
+		_draw_impact(impact)
 	if _muzzle > 0.0 and not _player.is_out:
 		draw_circle(_field.hand(), 8.0 * _muzzle, Color(KelvinState.BRIGHT[_player.temperature.state()], _muzzle))
 	_draw_charge()
@@ -268,19 +325,34 @@ func _draw_icicle(at: Vector2, way: Vector2, long: float, wide: float) -> void:
 	draw_line(tip, tail, Color.WHITE, 1.0)
 
 
-## The Flow charge: a thick comet with rings running back along it.
+## The Flow charge: a living comet with two fading echoes behind it.
 func _draw_bolt(shot: CombatField.Shot) -> void:
 	var color: Color = KelvinState.COLORS[KelvinState.FLOW]
-	for i in 9:
-		draw_circle(shot.position - shot.way * 6.0 * i, 11.0 - i * 1.1, Color(color, 0.42 - i * 0.04))
-	for i in 3:
-		var part := fposmod(_time * 3.0 + i / 3.0, 1.0)
-		draw_set_transform(shot.position - shot.way * 44.0 * part, 0.0, Vector2(0.35, 1.0))
-		draw_arc(Vector2.ZERO, 14.0 - 6.0 * part, 0.0, TAU, 24, Color(KelvinState.BRIGHT[KelvinState.FLOW], 1.0 - part), 2.0)
+	var frame := int(_time * 18.0) % 4
+	for i in 4:
+		draw_circle(shot.position - shot.way * i * 7.0, 25.0 - i * 4.0, Color(color, 0.07))
+	for echo: int in [2, 1, 0]:
+		# Echoes only show once it has flown far enough to leave them.
+		if shot.flown < echo * 16.0:
+			continue
+		var tint := Color(1, 1, 1) if echo == 0 else Color(color, 0.42 - echo * 0.13)
+		_draw_blast((frame + echo) % 4, shot.position - shot.way * echo * 16.0, 1.0 - echo * 0.10, 0.0, tint, shot.way.x)
+
+
+## One picture of the blast, with its core at `at`.
+func _draw_blast(frame: int, at: Vector2, size: float, turn: float, tint: Color, side := 1.0) -> void:
+	draw_set_transform(at, turn, Vector2(signf(side), 1) * size * 0.5)
+	draw_texture_rect_region(BLAST, Rect2(-BLAST_CORE, BLAST_CELL), Rect2(Vector2(BLAST_CELL.x * frame, 0), BLAST_CELL), tint)
 	draw_set_transform(Vector2.ZERO)
-	draw_circle(shot.position, 10.0, color)
-	draw_circle(shot.position, 7.0, KelvinState.BRIGHT[KelvinState.FLOW])
-	draw_circle(shot.position, 4.0, Color.WHITE)
+
+
+## A white starburst, then crescents flying apart.
+func _draw_impact(impact: Dictionary) -> void:
+	var part: float = impact.age / IMPACT_LIFE
+	if part < 0.35:
+		_draw_blast(BLAST_BURST, impact.at, 0.75 + part * 1.2, impact.turn, Color.WHITE)
+	else:
+		_draw_blast(BLAST_BURST + 1, impact.at, 0.85 + part * 0.6, impact.turn + part * 0.8, Color(1, 1, 1, 1.0 - pow(part, 3.0)))
 
 
 ## The Ice charge: a spinning star with four long points, the slants it will burst along.
@@ -307,6 +379,11 @@ func _draw_charge() -> void:
 		var way := Vector2.from_angle(i * 2.4 + floorf(_time * 2.6 + i * 0.37) * 1.3)
 		draw_line(at + way * (26.0 * (1.0 - part) + 5.0), at + way * (20.0 * (1.0 - part) + 3.0), Color(bright, part * charge), 1.5)
 	var beat := 1.0 + 0.18 * sin(_time * 32.0) if charge >= 1.0 else 1.0
+	if state == KelvinState.FLOW:
+		# Energy swirls into a ball, then spins hard once it is ready to go.
+		draw_circle(at, (8.0 + 12.0 * charge) * beat, Color(color, 0.16))
+		_draw_blast(BLAST_GATHER if charge < 1.0 else BLAST_GATHER + 1, at, (0.25 + 0.55 * charge) if charge < 1.0 else 0.56 * beat, _time * (9.0 + 9.0 * charge) * _player.attack_side(), Color.WHITE)
+		return
 	draw_circle(at, (4.0 + 7.0 * charge) * beat, Color(color, 0.35))
 	draw_circle(at, (2.0 + 4.0 * charge) * beat, bright)
 	if charge >= 1.0:
@@ -314,22 +391,29 @@ func _draw_charge() -> void:
 		draw_arc(at, 13.0 * beat, 0.0, TAU, 28, Color(bright, 0.7), 1.5)
 
 
-## A shell of ice around a frozen enemy. It rattles before it breaks.
+## Which picture of the ice to show: frost creeps on, the block closes, light runs over it, then it cracks.
+static func ice_frame(frozen: float, time: float) -> int:
+	var age := CombatField.FREEZE_TIME - frozen
+	if age < 0.14:
+		return 0 if age < 0.06 else 1
+	if frozen < THAW_SIGN:
+		return 4
+	return 3 if fmod(time, GLINT_EVERY) < 0.12 else 2
+
+
+## The drone inside its block of ice. It rattles before it breaks.
 func _draw_ice(enemy: Enemy) -> void:
 	var thaw := clampf(1.0 - enemy.frozen / THAW_SIGN, 0.0, 1.0)
 	var at := enemy.position + Vector2(sin(_time * 70.0) * 1.6 * thaw, 0)
-	var size := enemy.perch.x * 0.5
-	var shell := PackedVector2Array([Vector2(-size, -12), Vector2(size, -12), Vector2(size + 3, -4), Vector2(size - 3, 10), Vector2(8, 19), Vector2(-7, 17), Vector2(-size + 2, 9), Vector2(-size - 3, -3)])
-	for i in shell.size():
-		shell[i] += at
-	draw_colored_polygon(shell, Color(0.45, 0.78, 1.0, 0.50 - 0.15 * thaw))
-	shell.append(shell[0])
-	draw_polyline(shell, KelvinState.BRIGHT[KelvinState.ICE], 1.5)
-	draw_line(at + Vector2(-size, -12), at + Vector2(size, -12), Color.WHITE, 2.5)
-	draw_line(at + Vector2(-13, -7), at + Vector2(-5, 9), Color(1, 1, 1, 0.55), 2.0)
-	draw_line(at + Vector2(-7, -7), at + Vector2(-2, 3), Color(1, 1, 1, 0.35), 1.5)
-	if thaw > 0.0:
-		draw_polyline(PackedVector2Array([at + Vector2(6, -12), at + Vector2(2, -4), at + Vector2(9, 2), at + Vector2(5, 12)]), Color(0.1, 0.2, 0.45, thaw), 1.5)
+	for i in 3:
+		draw_circle(at, 44.0 - i * 9.0, Color(0.45, 0.80, 1.0, 0.05))
+	_draw_ice_frame(ice_frame(enemy.frozen, _time + enemy.home.x * 0.01), at, enemy.side, Color.WHITE.lerp(Color(4, 4, 4), enemy.flash))
+
+
+func _draw_ice_frame(frame: int, at: Vector2, side: float, tint: Color, size := 1.0) -> void:
+	draw_set_transform(at, 0.0, Vector2(-side, 1) * size)
+	draw_texture_rect_region(ICE_BLOCK, Rect2(-ICE_CELL * 0.25, ICE_CELL * 0.5), Rect2(Vector2(ICE_CELL.x * frame, 0), ICE_CELL), tint)
+	draw_set_transform(Vector2.ZERO)
 
 
 ## Hovering 2, plates lit, hurt, frozen, broken.

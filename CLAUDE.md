@@ -29,7 +29,7 @@ M1, the movement room, as defined in PRODUCTION_ROADMAP.md. Preserve input consi
 - Run the movement tests after any movement change: `/Applications/Godot.app/Contents/MacOS/Godot --headless --fixed-fps 60 --path . --audio-driver Dummy -s tests/test_movement.gd`, and the same with `tests/test_rebound.gd`. Run `tests/test_scenery.gd` after any level or art change, `tests/test_states.gd` after any change to Kelvin's art or states, and `tests/test_temperature.gd` after any change to temperature, dashes, water, ice walls or moths, `tests/test_flow.gd` after any change to music reaction, glow or plants, `tests/test_sounds.gd` after any change to sounds or visual effects, `tests/test_combat.gd` after any change to attacks, enemies or damage, `tests/test_game.gd` after any change to menus, maps, the timer or ghosts, and `tests/test_levels.gd` (a bot finishes every timed level) after any change to levels or movement.
 - Tests and tools must never write to the player's own files in `user://`; point the save paths somewhere else, as `tests/test_game.gd` does.
 - `tools/build_web.sh` makes the browser version in `builds/web` (never committed). Browser-only differences check `OS.has_feature("web")`.
-- Songs live in `songs/` and are never committed to Git. Every song needs an artist in `data/music.json`, marked `person` or `ai`.
+- Songs live in `songs/` and are never committed to Git. Every song needs an artist in `data/music.json`, marked `person` or `ai`, and a `bpm`, `first_beat` and `accents` so the world moves to its beat.
 - Changing a level file or the Blazing preset clears every record for it, so say so when it happens.
 - Kelvin has states, not forms or modes: Ice State, Flow State (purple) and Fire State
 

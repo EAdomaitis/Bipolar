@@ -26,6 +26,7 @@ func _run() -> void:
 	Records.folder = own
 	_test_hits()
 	_test_songs()
+	_test_clock()
 	_test_wakes()
 	await _test_room()
 	print("%d checks, %d failed" % [_checks, _failures])
@@ -59,7 +60,7 @@ func _test_hits() -> void:
 	var first := here.slice(0, 30)
 	var second := away.slice(0, 60)
 	var late := second.find(second.max()) % 30 - first.find(first.max())
-	check(late >= 10 and late <= 22, "and rolls outward from Kelvin (%d frames later, 300 pixels away)" % late)
+	check(late >= 3 and late <= 9, "and rolls outward from Kelvin, well inside one beat (%d frames later, 300 pixels away)" % late)
 	check(first[29] < first.max() - 0.15 and first[first.find(first.max()) + 3] > first.max() - 0.2, "each one fades softly instead of flashing off")
 	reactor.settings.reaction = 0.0
 	var steady: Array[float] = []
@@ -105,11 +106,36 @@ func _test_songs() -> void:
 	var hats := _listen(func(t: float) -> Dictionary: return {"kick": 0.05 * noise.randf_range(0.6, 1.4), "bass": 0.08, "high": _hit(t, 0.75, 0.02, 0.001)})
 	check(hats.leader == "high" and absf(hats.beat - 0.75) < 0.02, "with no steady kick, another layer leads (%s, %.2f)" % [hats.leader, hats.beat])
 	var drone := _listen(func(t: float) -> Dictionary: return {"bass": 0.03 + 0.012 * sin(t * 0.7), "middle": 0.02 + 0.008 * sin(t * 0.45)})
-	check(drone.beats < 12 and drone.high - drone.low > 0.08, "music without drums still moves the light, with no false beats (%d, %.2f to %.2f)" % [drone.beats, drone.low, drone.high])
+	check(drone.beats < 12 and drone.high - drone.low < 0.2, "music without drums keeps a calm light, with no false beats (%d, %.2f to %.2f)" % [drone.beats, drone.low, drone.high])
 	var kept := _listen(func(t: float) -> Dictionary: return {"kick": _hit(t, 0.8 if t < 30.0 or t > 32.5 else 0.55, 0.2, 0.01)}, 36.0)
 	check(absf(kept.beat - 0.8) < 0.02, "one odd bar does not change the beat (%.2f)" % kept.beat)
 	var moved := _listen(func(t: float) -> Dictionary: return {"kick": _hit(t, 0.8 if t < 20.0 else 0.6, 0.2, 0.01)})
 	check(absf(moved.beat - 0.6) < 0.02, "but a real change is followed (%.2f)" % moved.beat)
+
+
+## The game's own songs keep time by their BPM.
+func _test_clock() -> void:
+	for song: Dictionary in MusicLibrary.catalog().songs:
+		var known := BeatClock.new()
+		check(known.setup(song) and known.beat_length > 0.35, "%s has a beat, and never flashes three times a second" % song.title)
+	var clock := BeatClock.new()
+	clock.setup({"bpm": 150.0, "first_beat": 0.1, "accents": [1.0, 0.5]})
+	var hits: Array[float] = []
+	var before := 0.0
+	for i in 600:
+		# The player reports its place unevenly, in steps.
+		clock.advance(TICK, floorf(i * TICK / 0.02) * 0.02)
+		var pulse := clock.pulse(0.2)
+		if pulse > before + 0.2:
+			hits.append(i * TICK)
+		before = pulse
+	var worst := 0.0
+	for i in hits.size():
+		worst = maxf(worst, absf(hits[i] - (0.1 + i * 0.4)))
+	check(hits.size() == 25 and worst < 0.035, "150 BPM gives 25 beats in ten seconds, all on time (%d, %.3f off at most)" % [hits.size(), worst])
+	clock.advance(TICK, 60.1 + 0.4 * 3)
+	check(clock.pulse(0.2) > 0.4 and clock.pulse(0.2) <= 0.51, "jumping in the song lands on the right beat, with its accent (%.2f)" % clock.pulse(0.2))
+	check(not BeatClock.new().setup({}) and BeatClock.new().pulse(0.2) == 0.0, "a song with no BPM is left to the listener")
 
 
 func _test_wakes() -> void:

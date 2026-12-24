@@ -5,7 +5,6 @@ extends Node2D
 
 const SCALE := 0.5
 const SKY_DEPTH := 0.05
-const RAYS := 0.22
 
 ## Repeating strips in front of the sky, far to near:
 ## {"art": Texture2D, "depth": scroll speed, "base": bottom edge below the view, "tint": Color}
@@ -27,7 +26,7 @@ var scroll := Vector2.ZERO
 var ground_view := 0.0
 var reactor: MusicReactor
 var _halo: GradientTexture2D
-## Light shafts and mist, drawn over the scenery.
+## Mist, drawn over the scenery.
 var _air := ColorRect.new()
 var _air_look := ShaderMaterial.new()
 
@@ -45,7 +44,6 @@ func _ready() -> void:
 	_halo.fill_from = Vector2(0.5, 0.5)
 	_halo.fill_to = Vector2(1.0, 0.5)
 	_air_look.shader = preload("res://scripts/effects/air.gdshader")
-	_air_look.set_shader_parameter("ray_color", light_color)
 	_air_look.set_shader_parameter("mist_color", haze)
 	_air_look.set_shader_parameter("mist", mist)
 	_air.material = _air_look
@@ -57,11 +55,7 @@ func _process(_delta: float) -> void:
 	_air.visible = Options.switches.effects
 	_air.size = get_viewport_rect().size
 	_air_look.set_shader_parameter("size", _air.size)
-	_air_look.set_shader_parameter("light", (_sky_at() + light_at) / _air.size)
 	_air_look.set_shader_parameter("scroll", scroll.x * 0.6)
-	if reactor != null:
-		# The sun and its rays hold steady, and only answer a hit in the song.
-		_air_look.set_shader_parameter("rays", RAYS * (0.80 + reactor.flow.pulse_at(reactor.flow.center.x) * 0.35))
 	queue_redraw()
 
 

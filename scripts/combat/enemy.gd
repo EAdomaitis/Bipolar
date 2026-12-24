@@ -26,7 +26,7 @@ var flash := 0.0
 ## Seconds left frozen. It hangs still, does no harm, and Kelvin can stand on it.
 var frozen := 0.0
 ## The step it makes while frozen: how wide, and how far above its middle.
-var perch := Vector2(42, 12)
+var perch := Vector2(46, 22)
 ## 1 right after its armor stopped something, falling to 0.
 var guard := 0.0
 

@@ -1,6 +1,7 @@
 class_name MusicReactor
 extends Node
-## Plays a song and passes what SongEar hears in it on to WorldPulse, which moves the world.
+## Plays a song and moves the world to it through WorldPulse. The game's own songs have a known BPM, so
+## BeatClock keeps time. For the player's own files, SongEar listens for the beat instead.
 
 signal beat(strength: float)
 signal song_changed(title: String)
@@ -17,6 +18,12 @@ var artist := ""
 var ear := SongEar.new()
 ## The shared light built from the song. Glowing things follow this, not the raw levels.
 var flow := WorldPulse.new()
+
+## Keeps time for songs with a known BPM.
+var clock := BeatClock.new()
+## The hits right now: on the beat, and between beats. From 0 to 1.
+var on_beat := 0.0
+var off_beat := 0.0
 
 ## The song and how far into it we were, kept while changing screens.
 static var _kept := {"path": "", "stream": null, "at": 0.0, "ear": null, "flow": null}
@@ -68,6 +75,7 @@ func play_file(path: String) -> bool:
 	_kept.at = 0.0
 	var song := MusicLibrary.song_at(path)
 	artist = MusicLibrary.credit(MusicLibrary.artist(song.get("artist", "")))
+	clock.setup(song)
 	_play(stream, song.get("title", path.get_file().get_basename()))
 	return true
 
@@ -96,6 +104,7 @@ func play_demo() -> void:
 	if _kept.path != "" or _kept.stream == null:
 		_kept = {"path": "", "stream": DemoBeat.create(), "at": 0.0, "ear": SongEar.new(), "flow": WorldPulse.new()}
 	artist = ""
+	clock.setup({"bpm": DemoBeat.BPM})
 	_play(_kept.stream, "Demo beat")
 
 
@@ -120,17 +129,17 @@ func apply_volume() -> void:
 func _process(delta: float) -> void:
 	if _player.playing and not _player.stream_paused:
 		_kept.at = position()
+		clock.advance(delta, position() + AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency())
 	var raw := {}
 	for layer: String in SongEar.LAYERS:
 		var pitch: Vector2 = SongEar.LAYERS[layer]
 		raw[layer] = _spectrum.get_magnitude_for_frequency_range(pitch.x, pitch.y).length() \
-				if _player.playing and not _player.stream_paused and _spectrum != null else 0.0
+				if is_playing() and _spectrum != null else 0.0
 	feed(raw, delta)
 
 
-## How hard one layer of the song is hitting right now, from 0 to 1.
-func hit(layer: String) -> float:
-	return ear.layers[layer].punch * settings.reaction
+func is_playing() -> bool:
+	return _player != null and _player.playing and not _player.stream_paused
 
 
 func _listen_with(new_ear: SongEar, new_flow: WorldPulse) -> void:
@@ -159,4 +168,11 @@ func feed(raw: Dictionary, delta: float) -> void:
 	var low := maxf(ear.layers.kick.level, ear.layers.bass.level)
 	bass = lerpf(bass, low, 1.0 - exp(-delta / (0.025 if low > bass else settings.smoothness)))
 	flow.reaction = settings.reaction
-	flow.update(delta, ear.fullness, settings.smoothness * 8.0, ear.pulse)
+	if clock.is_known():
+		on_beat = clock.pulse(settings.smoothness) if is_playing() else 0.0
+		off_beat = clock.off_beat(settings.smoothness * 0.6) if is_playing() else 0.0
+	else:
+		on_beat = ear.pulse
+		off_beat = ear.layers.high.punch
+	flow.update(delta, ear.fullness, settings.smoothness * 8.0, on_beat)
+	flow.off_beat = off_beat * settings.reaction

@@ -199,7 +199,11 @@ func _test_charges() -> void:
 	room = _room({"enemies": [drone(100, -60)]}, func(_s: int) -> String: return "", 3, Vector2(100, -140))
 	room.combat.freeze(room.combat.enemies[0])
 	await steps(40)
-	check(room.player.is_on_floor() and absf(room.player.global_position.y + 72.0) < 1.0, "Kelvin can stand on a frozen drone (%.1f)" % room.player.global_position.y)
+	check(room.player.is_on_floor() and absf(room.player.global_position.y + 82.0) < 1.0, "Kelvin can stand on a frozen drone, right on top of the ice (%.1f)" % room.player.global_position.y)
+	var stages: Array[int] = []
+	for left: float in [6.0, 5.9, 4.0, 0.5]:
+		stages.append(CombatEffects.ice_frame(left, 1.0))
+	check(stages == [0, 1, 2, 4], "ice creeps on, closes, and cracks before it breaks (%s)" % [stages])
 	check(room.player.temperature.step == 3, "and it cannot hurt him")
 	await steps(int(CombatField.FREEZE_TIME * 60.0))
 	check(room.combat.enemies[0].frozen == 0.0 and room.player.global_position.y > -20.0, "until it thaws and drops him")

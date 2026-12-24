@@ -26,7 +26,7 @@ const AWAKE := Color(0.86, 0.86, 0.92)
 ## Standing pieces are rooted this far behind the ground's edge, which covers their feet.
 const BEHIND := 3.0
 ## How far a plant dips on a hit.
-const DIP := 0.10
+const DIP := 0.22
 var _time := 0.0
 
 

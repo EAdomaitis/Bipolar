@@ -33,20 +33,26 @@ def shrink(image, scale):
 
 
 def strip(source, target, frames, scale):
-    """frames: a list of (crop box, foot x, foot y) in source pixels."""
+    """frames: a list of (crop box, foot x, foot y) in source pixels, and a scale of its own if it needs one."""
     art = cut_out("art/source/" + source)
     sheet = Image.new("RGBA", (CELL[0] * len(frames), CELL[1]))
-    for i, (box, foot_x, foot_y) in enumerate(frames):
+    usual = scale
+    for i, (box, foot_x, foot_y, *own) in enumerate(frames):
+        scale = own[0] if own else usual
         frame = shrink(art.crop(box), scale)
         at = (i * CELL[0] + FOOT[0] - round((foot_x - box[0]) * scale), FOOT[1] - round((foot_y - box[1]) * scale))
         clipped = frame.getbbox()
         assert at[0] + clipped[0] >= i * CELL[0] and at[0] + clipped[2] <= (i + 1) * CELL[0], "frame too wide"
         assert at[1] + clipped[1] >= 0, "frame too tall"
         sheet.alpha_composite(frame, (max(at[0], 0), max(at[1], 0)), (max(-at[0], 0), max(-at[1], 0)))
+    outlined(sheet).save("art/sprites/" + target)
+
+
+def outlined(sheet):
     rim = Image.new("RGBA", sheet.size, RIM)
     rim.putalpha(sheet.getchannel("A").filter(ImageFilter.MaxFilter(3)))
     rim.alpha_composite(sheet)
-    rim.save("art/sprites/" + target)
+    return rim
 
 
 # Poses that do not sit at the usual spot in their cell: the pixel that goes on his feet.
@@ -57,12 +63,35 @@ SPOTS = {
 }
 
 
+# The shooting sheet was drawn a little small. These match each pose to the one it interrupts.
+SIZES = {"shoot": {2: 1.10, 3: 1.06, 6: 1.04, 7: 1.12}}
+
+
+def standing_shots():
+    """Kelvin standing exactly as in his idle, with the shooting arm in place of the one at his side."""
+    sheet = Image.open("art/sprites/kelvin_shoot.png").convert("RGBA")
+    idle = Image.open("art/sprites/kelvin_idle.png").convert("RGBA")
+    arm = bare(sheet.crop((72, 48, 98, 64)))
+    for i, kick in enumerate((0, 3)):
+        body = bare(idle.crop((0, 0, CELL[0], CELL[1])))
+        body.paste((0, 0, 0, 0), (72, 53, 84, 79))
+        body.alpha_composite(arm.crop((kick, 0, arm.width, arm.height)), (72, 40))
+        sheet.paste(outlined(body), (i * CELL[0], 0))
+    sheet.save("art/sprites/kelvin_shoot.png")
+
+
+def bare(image):
+    """Without its thin light edge."""
+    image.putdata([(0, 0, 0, 0) if p[:3] == RIM else p for p in image.getdata()])
+    return image
+
+
 def moves(name):
     frames = []
     for i in range(8):
         left, top = (i % 4) * 384, i // 4 * 512
         x, y = SPOTS.get(name, {}).get(i, (188, (444, 952)[i // 4]))
-        frames.append(((left, top, left + 384, top + 512), left + x, y))
+        frames.append(((left, top, left + 384, top + 512), left + x, y, 80 / 396 * SIZES.get(name, {}).get(i, 1.0)))
     strip("kelvin_flow_%s_v01.png" % name, "kelvin_%s.png" % name, frames, 80 / 396)
 
 
@@ -82,6 +111,7 @@ def main():
     # The Moves batch: every sheet has the run sheet's layout and size.
     for name in ("air", "dash_wall", "shoot", "run_shoot"):
         moves(name)
+    standing_shots()
     # Crystals: columns violet, cyan, pink; rows small, large. Base touches the cell's bottom.
     art = cut_out("art/source/crystals_v01.png")
     sheet = Image.new("RGBA", (3 * 88, 2 * 80))

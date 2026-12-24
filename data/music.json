@@ -4,10 +4,10 @@
 		{"id": "spanky_mc", "name": "Spanky M C Cracken", "kind": "ai", "made_with": "Suno", "about": "SpankyMcCracken's own songs.", "tip": "", "wants_tips": false}
 	],
 	"songs": [
-		{"title": "Rebalance 2", "artist": "minkyboodle", "file": "rebalance_2.mp3"},
-		{"title": "Flow", "artist": "spanky_mc", "file": "flow.mp3"},
-		{"title": "Flow V2", "artist": "spanky_mc", "file": "flow_v2.mp3"},
-		{"title": "Flow V3", "artist": "spanky_mc", "file": "flow_v3.mp3"},
-		{"title": "Flow V4", "artist": "spanky_mc", "file": "flow_v4.mp3"}
+		{"title": "Rebalance 2", "artist": "minkyboodle", "file": "rebalance_2.mp3", "bpm": 150.0, "first_beat": 0.035, "accents": [1, 0.75, 0.75, 0.9]},
+		{"title": "Flow", "artist": "spanky_mc", "file": "flow.mp3", "bpm": 88.496, "first_beat": 0.167, "accents": [1, 0.75]},
+		{"title": "Flow V2", "artist": "spanky_mc", "file": "flow_v2.mp3", "bpm": 87.495, "first_beat": 0.185, "accents": [1, 0.75]},
+		{"title": "Flow V3", "artist": "spanky_mc", "file": "flow_v3.mp3", "bpm": 113.112, "first_beat": 0.135, "accents": [0.75, 1]},
+		{"title": "Flow V4", "artist": "spanky_mc", "file": "flow_v4.mp3", "bpm": 112.016, "first_beat": 0.065, "accents": [0.75, 1]}
 	]
 }

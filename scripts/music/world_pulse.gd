@@ -4,17 +4,18 @@ extends RefCounted
 ## Nothing here moves by a clock, so every change on screen is something in the music.
 ## Visual only. Anything that glows asks light_at() how bright it should be.
 
-## Each hit starts at Kelvin and rolls outward this fast, in game pixels a second.
-const SPEED := 1100.0
+## Each hit starts at Kelvin and rolls outward this fast, in game pixels a second. It must cross the screen
+## well inside one beat: when it took a whole beat, near and far lit up in turn and nobody saw a rhythm.
+const SPEED := 3200.0
 ## How much of a hit is left this far away.
 const FAR := 640.0
-const LEFT := 0.55
+const LEFT := 0.85
 ## Hits are remembered in steps this long, to know what has reached each place.
 const STEP := 1.0 / 60.0
 const STEPS := 64
 ## The steady light, and how much fuller parts of the song and hits add to it.
 const REST := 0.34
-const SWELL := 0.22
+const SWELL := 0.08
 const HIT := 0.85
 
 ## How full the music is compared with the rest of the song, rising and falling over seconds.
@@ -22,6 +23,8 @@ var swell := 0.0
 ## Where hits start: Kelvin, or the middle of a menu.
 var center := Vector2.ZERO
 var reaction := 1.0
+## A smaller hit between the beats, the same everywhere.
+var off_beat := 0.0
 ## The latest hits, newest at `_newest`.
 var _pulses := PackedFloat32Array()
 var _newest := 0
