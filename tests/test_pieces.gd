@@ -1,0 +1,266 @@
+extends SceneTree
+## One small check for each trap, puzzle piece and enemy a level can use.
+##   Godot --headless --fixed-fps 60 --path . --audio-driver Dummy -s tests/test_pieces.gd
+
+class Plan extends PlayerControls:
+	## Held actions as letters: l r directions, j jump, s dash, a attack.
+	var held := ""
+	var _before := ""
+
+	func poll() -> void:
+		move = float(held.contains("r")) - float(held.contains("l"))
+		jump_held = held.contains("j")
+		jump_pressed = jump_held and not _before.contains("j")
+		dash_held = held.contains("s")
+		dash_pressed = dash_held and not _before.contains("s")
+		attack_held = held.contains("a")
+		attack_pressed = attack_held and not _before.contains("a")
+		_before = held
+
+const FLOOR := [-1000, 0, 2000, 60]
+const COLD := 2
+const FLOW := 3
+const HOT := 4
+
+var _checks := 0
+var _failures := 0
+var room: MovementRoom
+var player: Player
+var keys: Plan
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func check(ok: bool, what: String) -> void:
+	_checks += 1
+	_failures += int(not ok)
+	print(("ok    " if ok else "FAIL  ") + what)
+
+
+func steps(count: int) -> void:
+	for i in count:
+		await physics_frame
+
+
+func hold(what: String, count: int) -> void:
+	keys.held = what
+	await steps(count)
+	keys.held = ""
+
+
+## Waits for something, and says whether it came.
+func soon(what: Callable, most := 240) -> bool:
+	for i in most:
+		if what.call():
+			return true
+		await physics_frame
+	return false
+
+
+func tap_fire(count := 1) -> void:
+	for i in count:
+		await hold("a", 3)
+		await steps(12)
+
+
+func open(data: Dictionary, step := FLOW, at := Vector2.ZERO) -> void:
+	if room != null:
+		room.free()
+	data.merge({"spawn": [at.x, at.y], "bounds": [-1000, -900, 2000, 1200], "solids": [FLOOR]})
+	var path := "user://test_pieces_%d.json" % OS.get_process_id()
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(data))
+	Game.level = {}
+	room = load(Game.LEVEL_SCENE).instantiate()
+	room.level_path = path
+	room.load_saved_settings = false
+	root.add_child(room)
+	DirAccess.remove_absolute(path)
+	player = room.player
+	keys = Plan.new()
+	player.controls = keys
+	await steps(3)
+	player.temperature.set_step(step)
+
+
+func piece(i := 0) -> Piece:
+	return room.pieces.pieces[i]
+
+
+func enemy(i := 0) -> Enemy:
+	return room.combat.enemies[i]
+
+
+func _run() -> void:
+	Records.folder = "user://test_pieces_runs_%d" % OS.get_process_id()
+	var level := LevelData.from_dict({"spawn": [0, 0], "bounds": [0, 0, 9, 9], "pieces": [{"kind": "lava", "box": [0, 0, 9, 9]}, {"kind": "res://x.gd"}, 7]})
+	check(level.pieces.size() == 1, "unknown pieces in a level file are skipped")
+	await _test_jungle()
+	await _test_switches()
+	await _test_portals()
+	await _test_fire()
+	await _test_ice()
+	await _test_foes()
+	room.free()
+	print("%d checks, %d failed" % [_checks, _failures])
+	quit(1 if _failures > 0 else 0)
+
+
+func _test_jungle() -> void:
+	var gap := {"solids": [[-400, 0, 500, 60], [300, 0, 500, 60]], "pieces": [{"kind": "vine", "box": [98, 0, 204], "link": "a"}]}
+	await open(gap.duplicate(true))
+	await hold("r", 60)
+	check(player.is_on_floor() and player.global_position.x > 110.0 and not piece().is_gone, "a vine bridge holds him in Flow State")
+	await open(gap.duplicate(true), HOT)
+	await hold("rs", 60)
+	check(await soon(func() -> bool: return piece().is_gone), "sprinting over it in Fire State burns it")
+	room.restart()
+	await steps(2)
+	check(not piece().is_gone, "and starting again brings it back")
+
+	var fuse := {"pieces": [{"kind": "fuse", "path": [60, -20, 460, -20], "time": 1.5, "link": "b", "starts": -50}, {"kind": "vine", "box": [600, 0, 80], "link": "b"}]}
+	await open(fuse.duplicate(true))
+	check(await soon(func() -> bool: return piece(1).is_gone, 200), "a fuse burns down and takes its bridge")
+	await open(fuse.duplicate(true), COLD)
+	for i in 5:
+		await tap_fire()
+	await steps(120)
+	check(piece().is_out and not piece(1).is_gone, "ice puts it out, and the bridge stays")
+
+	var fall := {"pieces": [{"kind": "waterfall", "box": [150, -200, 24, 200], "stays": 2}]}
+	await open(fall.duplicate(true))
+	await tap_fire(3)
+	check(not piece().is_frozen(), "Flow shots do not freeze a waterfall")
+	await open(fall.duplicate(true), COLD)
+	await tap_fire(3)
+	check(await soon(piece().is_frozen), "ice shots do")
+	await hold("r", 60)
+	check(player.global_position.x < 150.0, "and then it is a wall")
+	check(await soon(func() -> bool: return not piece().is_frozen()), "until it thaws")
+
+
+func _test_switches() -> void:
+	var gate := {"pieces": [{"kind": "switch", "at": [200, -20], "link": "g", "stays": 1.0, "needs": "ice"}, {"kind": "gate", "box": [-60, -100, 16, 100], "link": "g"}]}
+	await open(gate.duplicate(true))
+	await tap_fire(2)
+	await steps(40)
+	check(not piece().is_on and not piece(1).is_open, "a star that wants ice ignores Flow shots")
+	player.temperature.set_step(COLD)
+	await tap_fire()
+	check(await soon(func() -> bool: return piece(1).is_open, 60), "an ice shot opens its gate")
+	check(await soon(func() -> bool: return not piece(1).is_open, 120), "and it shuts again when the time is up")
+	await open({"pieces": [{"kind": "mirror", "at": [150, -20], "lean": "/"}, {"kind": "switch", "at": [150, -200], "link": "m"}]})
+	await tap_fire(2)
+	check(await soon(func() -> bool: return piece(1).is_on, 60), "a mirror turns a shot up into a star")
+	await open({"enemies": [{"kind": "drone", "at": [200, -32], "roam": 1}], "pieces": [{"kind": "gate", "box": [-60, -100, 16, 100], "guards": [0]}]})
+	await steps(5)
+	check(not piece().is_open, "a guarded gate is shut")
+	room.combat.remove(enemy())
+	check(await soon(func() -> bool: return piece().is_open, 10), "until its guards are gone")
+
+
+func _test_portals() -> void:
+	var pair := {"kind": "portal", "a": [200, -31], "a_way": "left", "b": [600, -31], "b_way": "right"}
+	await open({"pieces": [pair]})
+	await hold("r", 90)
+	check(player.global_position.x > 600.0, "a portal carries him to its other end")
+	# Shots end where the screen does, so this pair is close together.
+	await open({"pieces": [{"kind": "portal", "a": [120, -31], "a_way": "left", "b": [200, -31], "b_way": "right"}, {"kind": "switch", "at": [260, -20], "link": "p"}]})
+	await tap_fire(2)
+	check(await soon(func() -> bool: return piece(1).is_on, 90), "and his shots")
+	await open({"pieces": [pair]})
+	var threat := room.combat.threats.throw(Vector2(150, -30), Vector2(200, 0))
+	check(await soon(func() -> bool: return threat.position.x > 600.0, 60), "and theirs")
+	pair = pair.duplicate()
+	pair.small = true
+	await open({"pieces": [pair]})
+	await hold("r", 90)
+	check(player.global_position.x < 600.0, "a small one only lets shots through")
+	await open({"solids": [[-1000, 0, 1150, 60], [150, 200, 100, 60], [250, 0, 750, 60]], "pieces": [{"kind": "portal", "a": [200, 193], "a_way": "up", "b": [400, -31], "b_way": "right"}]}, FLOW, Vector2(200, -100))
+	check(await soon(func() -> bool: return player.global_position.x > 400.0), "falling into the floor")
+	check(player.velocity.x > 400.0, "throws him out of the wall as fast as he fell (%.0f)" % player.velocity.x)
+
+
+func _test_fire() -> void:
+	var hot := {"pieces": [{"kind": "hot", "box": [0, 0, 600], "height": 300}]}
+	var heights := {}
+	for step: int in [FLOW, HOT]:
+		await open(hot.duplicate(true), step)
+		await hold("rs", 50)
+		keys.held = "rsj"
+		var top := 0.0
+		for i in 60:
+			await physics_frame
+			top = minf(top, player.global_position.y)
+		heights[step] = -top
+	check(heights[FLOW] < 120.0 and heights[HOT] > 270.0, "a hot floor blasts him up in Fire State only (%.0f and %.0f)" % [heights[FLOW], heights[HOT]])
+	check(player.temperature.state() == KelvinState.FLOW, "and brings him back to Flow State")
+
+	var tops := {}
+	for step: int in [COLD, FLOW, HOT]:
+		await open({"pieces": [{"kind": "steam", "at": [0, 0], "reach": 250}]}, step)
+		await steps(25)
+		tops[step] = -player.global_position.y
+	check(tops[COLD] > 20.0 and tops[COLD] < tops[FLOW] and tops[FLOW] < tops[HOT], "steam lifts him, faster the hotter he is (%.0f, %.0f, %.0f)" % [tops[COLD], tops[FLOW], tops[HOT]])
+	await steps(200)
+	check(player.global_position.y > -270.0, "and lets go at its top")
+
+	await open({"solids": [[-400, 0, 500, 60]], "pieces": [{"kind": "lava", "box": [100, 10, 400, 100]}]})
+	await hold("r", 60)
+	check(await soon(func() -> bool: return player.is_out, 60), "lava ends it")
+	await open({"solids": [[-400, 0, 800, 60], [-60, -300, 120, 20]], "pieces": [{"kind": "lava", "box": [-400, 100, 800, 400], "rise": 100, "starts": -200, "top": -150}]})
+	await steps(60)
+	check(piece().surface() == 100.0, "rising lava waits for him to climb")
+	player.global_position = Vector2(0, -300)
+	await steps(200)
+	check(piece().surface() == -150.0, "then rises, and stops at its top (%.0f)" % piece().surface())
+
+
+func _test_ice() -> void:
+	await open({"solids": [[-400, 0, 400, 60], [100, 0, 400, 60]], "pieces": [{"kind": "crack", "box": [0, 0, 100, 16], "hold": 0.3}]}, FLOW, Vector2(50, 0))
+	check(player.is_on_floor(), "cracked ice holds for a moment")
+	check(await soon(func() -> bool: return player.global_position.y > 30.0, 60), "then lets him fall")
+	await open({"pieces": [{"kind": "icicle", "at": [0, -200]}]})
+	check(await soon(func() -> bool: return player.temperature.step == COLD, 90), "an icicle falls on whoever stands under it")
+	await open({"pieces": [{"kind": "lantern", "at": [60, -34], "every": 1}]}, COLD)
+	await hold("r", 20)
+	check(player.temperature.step > COLD, "a lantern warms him")
+
+
+func _test_foes() -> void:
+	var heights := {"hopper": -16, "lancer": -34, "puppet": -150, "bat": -132, "crab": -20, "turret": -34}
+	for kind: String in heights:
+		await open({"enemies": [{"kind": kind, "at": [230, heights[kind]], "roam": 60}]})
+		var start := player.temperature.step
+		var was_hurt := [false]
+		player.was_hurt.connect(func(_e: StringName) -> void: was_hurt[0] = true)
+		# Those two never leave their own stretch of ground.
+		player.global_position.x = 190.0 if kind in ["hopper", "crab"] else 130.0
+		check(await soon(func() -> bool: return was_hurt[0], 720), "a %s hurts someone who stands still" % kind)
+		check(absi(player.temperature.step - start) <= 1, "by one step at most")
+
+	var pair := {"enemies": [{"kind": "twin", "at": [300, -34], "roam": 1, "link": "t"}, {"kind": "twin", "at": [420, -34], "roam": 1, "link": "t"}]}
+	await open(pair.duplicate(true))
+	room.combat.remove(enemy())
+	check(await soon(func() -> bool: return not enemy().is_gone, 600), "a twin comes back while the other lives")
+	room.combat.remove(enemy())
+	room.combat.remove(enemy(1))
+	await steps(600)
+	check(enemy().is_gone and enemy(1).is_gone, "and both stay gone together")
+
+	await open({"enemies": [{"kind": "snail", "at": [150, -24], "roam": 1}]})
+	await tap_fire(3)
+	check(enemy().open <= 0.0, "Flow shots leave a pod shut")
+	player.temperature.set_step(HOT)
+	await tap_fire(2)
+	check(await soon(func() -> bool: return enemy().open > 0.0, 60), "fire opens it")
+	player.global_position = enemy().position + Vector2(0, -30)
+	player.velocity = Vector2.ZERO
+	await steps(12)
+	check(player.velocity.y < -300.0 and not enemy().is_gone, "and it throws him up")
+
+	await open({"enemies": [{"kind": "puppet", "at": [200, -60], "roam": 1, "link": "v"}], "pieces": [{"kind": "vine", "box": [500, 0, 80], "link": "v"}]}, HOT)
+	for i in 8:
+		await tap_fire()
+	check(await soon(func() -> bool: return piece().is_gone, 120) and enemy().is_gone, "burning a puppet burns what hangs on its string")

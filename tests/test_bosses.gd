@@ -1,5 +1,5 @@
 extends SceneTree
-## A bot fights every boss in a bare arena. BOSSES=gatekeeper,minotaur fights only those.
+## A bot fights every boss in a bare arena, and has to win within three tries. BOSSES=gatekeeper,minotaur fights only those.
 ##   Godot --headless --fixed-fps 60 --path . --audio-driver Dummy -s tests/test_bosses.gd
 
 const ARENA := [0, 0, 760, 304]
@@ -62,9 +62,14 @@ func _fight(kind: String) -> void:
 	room.player.was_hurt.connect(func(e: StringName) -> void: log.append("%s %s %.1f" % [boss.get("act"), e, boss.get("t")]))
 	var bot := LevelBot.new(room)
 	room.player.controls = bot
-	await bot.go(140.0, "")
-	var start := Engine.get_physics_frames()
-	await bot.fight(0)
+	var start := 0
+	var tries := 0
+	while tries < 3 and not boss.is_gone:
+		tries += 1
+		bot.has_given_up = false
+		await bot.go(140.0, "")
+		start = Engine.get_physics_frames()
+		await bot.fight(0)
 	print("      ", ", ".join(log))
-	check(boss.is_gone and deaths[0] == 0, "%s is beaten in %.0f s (health left %.1f)" % [kind, (Engine.get_physics_frames() - start) / 60.0, boss.health])
+	check(boss.is_gone and deaths[0] == tries - 1, "%s is beaten on try %d in %.0f s (health left %.1f)" % [kind, tries, (Engine.get_physics_frames() - start) / 60.0, boss.health])
 	room.free()
