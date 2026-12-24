@@ -6,6 +6,8 @@ const MAX_BITS := 260
 const FLAMES_PER_SECOND := 210.0
 const WARN := Color("fff3d6")
 const DRONE := preload("res://art/sprites/drone.png")
+const WARDEN := preload("res://art/sprites/warden.png")
+const WARDEN_CELL := Vector2(128, 96)
 const DRONE_CELL := Vector2(112, 96)
 ## Where the glowing core sits in the drone picture, from its center.
 const CORE := Vector2(1.75, 1.75)
@@ -68,7 +70,7 @@ func setup(field: CombatField, thermal: ThermalField) -> void:
 		_thermal.shake = maxf(_thermal.shake, 0.3)
 		_ring(enemy.position, KelvinState.FIRE, 42.0)
 		_flames.burst(enemy.position, 26, 260.0, 34.0)
-		_wrecks.append({"at": enemy.position, "velocity": Vector2(-enemy.side * 60.0, -150.0), "side": enemy.side, "age": 0.0})
+		_wrecks.append({"at": enemy.position, "velocity": Vector2(-enemy.side * 60.0, -150.0), "side": enemy.side, "age": 0.0, "is_warden": enemy is Warden})
 		_burst(enemy.position, KelvinState.FLOW, 18, 240.0))
 	field.shot_ended.connect(func(shot: CombatField.Shot) -> void: _burst(shot.position, shot.element, 5, 120.0))
 
@@ -159,11 +161,15 @@ func _draw() -> void:
 			_draw_warden(enemy)
 		else:
 			_draw_drone(enemy)
-		if enemy.frozen > 0.0:
-			_draw_ice(enemy)
+			if enemy.frozen > 0.0:
+				_draw_ice(enemy)
 	for wreck in _wrecks:
 		draw_set_transform(wreck.at, wreck.age * 5.0 * wreck.side, Vector2(-wreck.side, 1))
-		_draw_frame(7, Color(1, 1, 1, 1.0 - pow(wreck.age / WRECK_LIFE, 3.0)))
+		var fade := Color(1, 1, 1, 1.0 - pow(wreck.age / WRECK_LIFE, 3.0))
+		if wreck.is_warden:
+			_draw_warden_frame(5, fade)
+		else:
+			_draw_frame(7, fade)
 	draw_set_transform(Vector2.ZERO)
 	for bit in _bits:
 		var part: float = bit.age / bit.life
@@ -312,7 +318,7 @@ func _draw_charge() -> void:
 func _draw_ice(enemy: Enemy) -> void:
 	var thaw := clampf(1.0 - enemy.frozen / THAW_SIGN, 0.0, 1.0)
 	var at := enemy.position + Vector2(sin(_time * 70.0) * 1.6 * thaw, 0)
-	var size := CombatField.PERCH.x * 0.5
+	var size := enemy.perch.x * 0.5
 	var shell := PackedVector2Array([Vector2(-size, -12), Vector2(size, -12), Vector2(size + 3, -4), Vector2(size - 3, 10), Vector2(8, 19), Vector2(-7, 17), Vector2(-size + 2, 9), Vector2(-size - 3, -3)])
 	for i in shell.size():
 		shell[i] += at
@@ -326,19 +332,27 @@ func _draw_ice(enemy: Enemy) -> void:
 		draw_polyline(PackedVector2Array([at + Vector2(6, -12), at + Vector2(2, -4), at + Vector2(9, 2), at + Vector2(5, 12)]), Color(0.1, 0.2, 0.45, thaw), 1.5)
 
 
-## Until it has its own art: the drone's body in cold colors between two heavy plates.
+## Hovering 2, plates lit, hurt, frozen, broken.
 func _draw_warden(enemy: Enemy) -> void:
+	var frame := int(_time * 3.0) % 2
+	if enemy.guard > 0.0:
+		frame = 2
+	elif enemy.flash > 0.0 or enemy.health < enemy.max_health * 0.5:
+		frame = 3
 	var at := enemy.position
-	for i in 3:
-		draw_circle(at, 18.0 + i * 7.0, Color(0.35, 0.65, 1.0, 0.05))
-	draw_set_transform(at, 0.0, Vector2(-enemy.side, 1) * 0.9)
-	_draw_frame(int(_time * 3.0) % 2, Color(0.55, 0.85, 1.35).lerp(Color(4, 4, 4), enemy.flash))
-	for way: int in [-1, 1]:
-		draw_set_transform(at, 0.0, Vector2(way, 1))
-		var plate := PackedVector2Array([Vector2(15, -21), Vector2(23, -15), Vector2(26, 0), Vector2(23, 15), Vector2(15, 21), Vector2(18, 0)])
-		draw_colored_polygon(plate, Color("5a6f9c"))
-		draw_colored_polygon(PackedVector2Array([Vector2(15, -21), Vector2(23, -15), Vector2(26, 0), Vector2(21, 0), Vector2(19, -13)]), Color("a9c2e6"))
-		plate.append(plate[0])
-		draw_polyline(plate, Color("161a35"), 1.5)
-		draw_circle(Vector2(21.5, 0), 2.0, KelvinState.BRIGHT[KelvinState.ICE])
+	if enemy.frozen > 0.0:
+		frame = 4
+		var thaw := clampf(1.0 - enemy.frozen / THAW_SIGN, 0.0, 1.0)
+		at.x += sin(_time * 70.0) * 1.6 * thaw
+	draw_circle(at, 30.0, Color(0.35, 0.65, 1.0, 0.07))
+	draw_set_transform(at, 0.0, Vector2(enemy.side, 1))
+	_draw_warden_frame(frame, Color.WHITE.lerp(Color(4, 4, 4), enemy.flash))
 	draw_set_transform(Vector2.ZERO)
+	if enemy.frozen > 0.0 and enemy.frozen < THAW_SIGN:
+		var crack := Color(0.06, 0.14, 0.4, 1.0 - enemy.frozen / THAW_SIGN)
+		draw_polyline(PackedVector2Array([at + Vector2(8, -21), at + Vector2(3, -9), at + Vector2(11, -1), at + Vector2(5, 19)]), crack, 1.5)
+		draw_polyline(PackedVector2Array([at + Vector2(3, -9), at + Vector2(-12, -2), at + Vector2(-17, 8)]), crack, 1.5)
+
+
+func _draw_warden_frame(frame: int, tint: Color) -> void:
+	draw_texture_rect_region(WARDEN, Rect2(-WARDEN_CELL * 0.25, WARDEN_CELL * 0.5), Rect2(Vector2(WARDEN_CELL.x * frame, 0), WARDEN_CELL), tint)

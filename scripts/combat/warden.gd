@@ -13,6 +13,7 @@ var _clock := 0.0
 func _init() -> void:
 	max_health = 6.0
 	radius = 18.0
+	perch = Vector2(50, 21)
 
 
 func reset() -> void:

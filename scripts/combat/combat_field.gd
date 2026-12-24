@@ -41,7 +41,7 @@ const FLAME_DAMAGE := 0.8
 const RETURN_TIME := 6.0
 const BODY := Vector2(16, 40)
 ## The top of a frozen enemy.
-const PERCH := Vector2(42, 10)
+const PERCH_DEPTH := 10.0
 
 ## Every kind of enemy, by the name level files use.
 var kinds := {"drone": Drone, "warden": Warden}
@@ -69,16 +69,16 @@ func build(level: LevelData, target_player: Player, thermal: ThermalField) -> vo
 		enemy.return_time = RETURN_TIME if data.returns else INF
 		enemy.reset()
 		enemies.append(enemy)
-		_perches.append(_perch())
+		_perches.append(_perch(enemy.perch.x))
 	player.attack.fired.connect(func() -> void: _fire(Kind.PELLET, player.temperature.state()))
 	player.attack.charged.connect(_release)
 	player.respawned.connect(start_over)
 
 
 ## Solid only from above, so it can never trap him, and only while its enemy is frozen.
-func _perch() -> StaticBody2D:
+func _perch(wide: float) -> StaticBody2D:
 	var shape := RectangleShape2D.new()
-	shape.size = PERCH
+	shape.size = Vector2(wide, PERCH_DEPTH)
 	var collider := CollisionShape2D.new()
 	collider.shape = shape
 	collider.one_way_collision = true
@@ -170,12 +170,13 @@ func _physics_process(delta: float) -> void:
 func _set_perches() -> void:
 	for i in enemies.size():
 		var is_solid := enemies[i].frozen > 0.0 and not enemies[i].is_gone
-		_perches[i].position = enemies[i].position + Vector2(0, PERCH.y * 0.5 - 12.0)
+		_perches[i].position = enemies[i].position + Vector2(0, PERCH_DEPTH * 0.5 - enemies[i].perch.y)
 		_perches[i].set_collision_layer_value(Player.ONE_WAY_LAYER, is_solid)
 
 
 func _update_enemy(enemy: Enemy, step: float) -> void:
 	enemy.flash = move_toward(enemy.flash, 0.0, step * 7.0)
+	enemy.guard = move_toward(enemy.guard, 0.0, step * 5.0)
 	if enemy.is_gone:
 		enemy.rest -= step
 		if enemy.rest <= 0.0:
@@ -223,6 +224,7 @@ func _pour(step: float) -> void:
 		if enemy.is_gone or enemy.position.distance_to(enemy.position.clamp(flame.position, flame.end)) > enemy.radius:
 			continue
 		if enemy.blocks(Vector2(way, 0)):
+			enemy.guard = 1.0
 			blocked.emit(enemy.position - Vector2(way * enemy.radius, 0))
 		else:
 			damage(enemy, FLAME_DAMAGE)
@@ -247,6 +249,7 @@ func _move_shot(shot: Shot, step: float) -> void:
 		shot.met.append(enemy)
 		var at := enemy.position - shot.way * enemy.radius * 0.7
 		if enemy.blocks(shot.way):
+			enemy.guard = 1.0
 			blocked.emit(at)
 			_end(shot, at)
 			return

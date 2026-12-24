@@ -35,7 +35,7 @@ it fires, and back down as it cools. It takes four shots. A Fire dash destroys i
 
 ## The warden (idea by SpankyMcCracken, built)
 A robot hovering over a gap that cannot be absorbed. Plates block anything that comes at it level, so it has to be frozen by
-a piece of an ice shard from above or below. Frozen, it is a step across. It uses the drone's art in cold colors for now.
+a piece of an ice shard from above or below. Frozen, it is a step across. Its plates light up when they stop something.
 
 ## What every enemy needs
 1. **A use for movement.** It gives Kelvin a launch, a path or a reason to move.

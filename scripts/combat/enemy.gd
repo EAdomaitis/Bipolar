@@ -25,6 +25,10 @@ var flame := Rect2()
 var flash := 0.0
 ## Seconds left frozen. It hangs still, does no harm, and Kelvin can stand on it.
 var frozen := 0.0
+## The step it makes while frozen: how wide, and how far above its middle.
+var perch := Vector2(42, 12)
+## 1 right after its armor stopped something, falling to 0.
+var guard := 0.0
 
 
 func reset() -> void:
@@ -35,6 +39,7 @@ func reset() -> void:
 	cooling = 0.0
 	flash = 0.0
 	frozen = 0.0
+	guard = 0.0
 	flame = Rect2()
 	position = home
 

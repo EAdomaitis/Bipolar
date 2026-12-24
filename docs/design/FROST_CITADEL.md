@@ -11,7 +11,7 @@ tint and thick snow. The rest are ordinary air.
 ## Pieces
 | Piece | What it does | Status |
 |---|---|---|
-| **Warden** | A robot that hovers in place. Plates on its left and right stop every shot, flame and dash. It cannot be rebounded. Ice that arrives on a slant freezes it for 6 seconds, and then you can stand on it | Built, needs its own art |
+| **Warden** | A robot that hovers in place. Plates on its left and right stop every shot, flame and dash. It cannot be rebounded. Ice that arrives on a slant freezes it for 6 seconds, and then you can stand on it | Built, with its own art |
 | **Frost vent** | A grate that blows cold on a steady beat, with a hiss and a glow half a second before. A blast cools you one step: a trap when you are cold, a free way into Ice State when you are not | Built |
 | **Ice shard** | The Ice State charge. It bursts on whatever it hits, and four pieces fly out diagonally | Built |
 | **Icicles** | Hang from the ceiling, shake for half a second when you pass, then drop. A shot drops them early. Once stuck in the floor they are a step | Proposed |
@@ -47,6 +47,9 @@ hitting from the right side.
 ## The Minotaur (level 10)
 **Decided by SpankyMcCracken:** a giant minotaur of ice with glowing neon blue eyes. He charges up blizzard winds in his
 hand. Only fire hurts him. His attacks make the platforms that lead up to a source of fire. Staying in Fire State is the challenge.
+
+**His look:** minotaur_v01.png in 01_Art/Explorations, about six times as tall as Kelvin. It waits for SpankyMcCracken's approval.
+Watch his eye, his raised hand and the ice on his chest: warning, attack and weak spot.
 
 **Why it is hard:** a dash from Fire State drops you to Flow State, so the move players trust most costs them their weapon. You have
 to dodge by running, jumping and wall jumping. The Fire charge is free, so once you are hot you can keep hurting him for as long

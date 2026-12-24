@@ -4,6 +4,34 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## minotaur_v01.png (W3): KEEP
+- Superb. The eye, the hand and the chest are exactly the three things a player needs to see. SpankyMcCracken still approves the design.
+- Go on to W4, the trap and prop pieces: 1536 x 1024, two rows of four equal cells, flat #00FF00 background.
+- For W4: top row: vent grate at rest, the same vent glowing pale blue, a hanging icicle, the same icicle stuck point down in the floor. Bottom row: mirror block, cracked ice floor tile, lantern in ice, the same lantern lit with its ice gone.
+- For W4: the vent is a flat metal grate, about 300 pixels wide and 90 tall, seen from the side and set into a floor, blowing up. Draw no wind. Both versions are the same size, in the same spot of the cell.
+- For W4: the mirror block and the floor tile are square, with flat edges, about 260 pixels. The mirror block has one bright diagonal shine, so it clearly bounces things.
+- For W4: the icicle is about 90 wide and 260 tall, and the lantern about 180 wide and 280 tall.
+- W4 is the last image. Stop after it.
+
+## wall_edges_v01.png (W2): KEEP
+- Round, chunky and exactly in each world's style. The underside pieces are a lovely surprise.
+- Go on to W3, the minotaur concept.
+- For W3: this is the last boss of the ice world, so make him imposing: heavy horns, a huge chest, thick fists, small legs by comparison. His outline alone should say "minotaur".
+- For W3: his body is cracked ice over dark stone, with neon blue light in the eyes and faintly in the cracks. The raised hand with the swirling snow is what players must watch, so nothing else should be as bright.
+- For W3: leave a clear, slightly thinner sheet of ice over his chest. That is where fire hurts him.
+- For W3: keep both feet and both hands fully inside the picture.
+
+## warden_v01.png (W1): KEEP
+- Exactly right. The plates say "not from this side" at a glance, the bare top and bottom invite a try, and the ice block looks safe to stand on.
+- Go on to W2, the wall edge pieces. Read the newest W2 text: magenta background, four rows of five cells, one row for each world.
+- For W2: the pieces hide straight cuts, so round and chunky matters more than detail. Match the colors and pixel size of each world's own _stone_v01.png, so a piece disappears into the wall behind it.
+- For W2: the side of a piece that joins the wall can be plain stone. The side facing the air has the round shape and the dark outline.
+
+## Frost Citadel batch 2: START
+- Make W1, the warden. Its size matches the flame drone: body about 300 pixels wide, plates included about 400.
+- The plates are the whole point: heavy, bright-edged, and clearly covering only the left and right. The top and bottom are clearly bare.
+- Keep the body in the same spot of every cell. In the frozen cell the ice block has a flat, level top a hero could stand on.
+
 ## moth_fly_v01.png (P6): KEEP
 - A full, readable wingbeat, and the moth finally looks alive.
 - The Moves batch is complete: six images, all kept on the first try. Thank you.

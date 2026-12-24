@@ -139,6 +139,15 @@ def main():
         cell = shrink(art.crop((left, top, left + 384, top + 340)), scale)
         sheet.alpha_composite(cell, (i * 112 + 56 - round(196 * scale), 0))
     sheet.save("art/sprites/drone.png")
+    # The warden: hover 2, plates lit, hurt, frozen, broken. Its middle is the middle of each 128 x 96 cell.
+    art = cut_out("art/source/warden_v01.png")
+    sheet = Image.new("RGBA", (128 * 6, 96))
+    scale = 0.245
+    for i in range(6):
+        left, top = i % 3 * 512, i // 3 * 512
+        cell = shrink(art.crop((left, top + 60, left + 512, top + 452)), scale)
+        sheet.alpha_composite(cell, (i * 128 + 64 - round(254 * scale), 0))
+    sheet.save("art/sprites/warden.png")
     cores = Image.new("RGBA", (CORE_CELL * len(CORES), CORE_CELL))
     for i, (fill, colors) in enumerate(CORES):
         cores.paste(drone_core(fill, colors), (i * CORE_CELL, 0))

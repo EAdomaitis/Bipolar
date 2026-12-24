@@ -18,6 +18,10 @@ const SHADE := 0.72
 const WALL_SHADE := 0.34
 const SHADE_FROM := 14.0
 const SHADE_OVER := 110.0
+const EDGE_CELL := Vector2(80, 48)
+## Space between the stones on a side, and between the pieces underneath.
+const SIDE_SPACING := Vector2(54, 120)
+const UNDER_SPACING := Vector2(76, 150)
 const LINE := Color("1d1838")
 const DEEP := Color(0.42, 0.40, 0.58)
 
@@ -25,8 +29,8 @@ var sheet: Texture2D
 var level: LevelData
 ## Stone fades into this color lower down, so the lit surface stands out.
 var shade := Color("0c1626")
-## What settles on the corners: snow, moss, ash or dust. Bright, then dark.
-var cap: Array = [Color("4fbf9a"), Color("1f5a52")]
+## Round stones laid over the walls' edges: a corner, two for the sides and two for underneath.
+var edges: Texture2D
 ## The outline of the block being drawn.
 var _shape := PackedVector2Array()
 var _box := Rect2()
@@ -49,7 +53,7 @@ func _draw() -> void:
 			_block(rect)
 	for rect in level.solids:
 		if rect.size.y > 16.0:
-			_corners(rect)
+			_dress(rect)
 	for rect in level.platforms:
 		_ledge(rect)
 
@@ -189,26 +193,42 @@ func _edge(line: PackedVector2Array) -> void:
 	draw_polyline(line, LINE, 1.5)
 
 
-## A little heap that spills over each open top corner.
-func _corners(rect: Rect2) -> void:
+## Lays round stones over a block's open corners, sides and underside. They stay inside its sides, so
+## the wall Kelvin grips is where it looks.
+func _dress(rect: Rect2) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(rect.position.x * 13.0 + rect.position.y * 7.0 + rect.size.x) + 3
+	var dark := SHADE if rect.size.x >= 128.0 and rect.position.y > level.bounds.position.y + 1.0 else WALL_SHADE
+	var is_wide := rect.size.x >= 56.0
 	for side: int in [-1, 1]:
 		var x := rect.position.x if side < 0 else rect.end.x
-		if not StoneShape.is_open(Vector2(x + side * 3.0, rect.position.y + 3.0), level) or not StoneShape.is_open(Vector2(x - side * 3.0, rect.position.y - 3.0), level):
-			continue
-		var rng := RandomNumberGenerator.new()
-		rng.seed = int(x * 13.0 + rect.position.y)
-		var long := minf(rect.size.x * 0.45, rng.randf_range(20.0, 32.0))
-		var heap := PackedVector2Array([Vector2(-long, 1.5), Vector2(-long * 0.7, -0.5), Vector2(-long * 0.35, -2.0), Vector2(-3, -2.0), Vector2(1.5, 0.5), Vector2(3, 4), Vector2(2.5, 9 + rng.randf() * 6.0)])
-		for drip in 3:
-			var from := -1.0 - drip * long * 0.28
-			heap.append(Vector2(from, 5.0 + rng.randf_range(0.0, 2.0)))
-			heap.append(Vector2(from - long * 0.14, 6.0 + rng.randf_range(1.0, 7.0) * (1.0 - drip * 0.3)))
-		heap.append(Vector2(-long * 0.92, 4.0))
-		for i in heap.size():
-			heap[i] = (Vector2(x, rect.position.y) + heap[i] * Vector2(side, 1)).round()
-		var under := heap.duplicate()
-		for i in under.size():
-			under[i] += Vector2(0, 1.5)
-		for layer: Array in [[under, cap[1]], [heap, cap[0]]]:
-			if not Geometry2D.triangulate_polygon(layer[0]).is_empty():
-				draw_colored_polygon(layer[0], layer[1])
+		var y := rect.position.y + 10.0
+		if is_wide and StoneShape.is_open(Vector2(x + side * 3.0, rect.position.y + 3.0), level) and StoneShape.is_open(Vector2(x - side * 3.0, rect.position.y - 3.0), level):
+			_edge_piece(0, Vector2(x, rect.position.y), -side, Color.WHITE)
+			y += 24.0
+		y += rng.randf_range(4.0, SIDE_SPACING.x)
+		while is_wide and y < rect.end.y - 30.0:
+			var kind := rng.randi_range(1, 2)
+			if StoneShape.is_open(Vector2(x + side * 3.0, y), level) and StoneShape.is_open(Vector2(x + side * 3.0, y + 22.0), level):
+				_edge_piece(kind, Vector2(x, y), -side, _dim(y + 10.0 - rect.position.y, dark))
+			y += rng.randf_range(SIDE_SPACING.x, SIDE_SPACING.y)
+	if rect.size.y < 40.0:
+		return
+	var at := rect.position.x + rng.randf_range(24.0, UNDER_SPACING.x)
+	while at < rect.end.x - 24.0:
+		var kind := 4 if at > rect.position.x + 40.0 and at < rect.end.x - 40.0 and rng.randf() < 0.5 else 3
+		if StoneShape.is_open(Vector2(at - 22.0, rect.end.y + 3.0), level) and StoneShape.is_open(Vector2(at + 22.0, rect.end.y + 3.0), level):
+			_edge_piece(kind, Vector2(at - (18.0 if kind == 4 else 12.0), rect.end.y - 7.0), 1, _dim(rect.size.y, dark))
+		at += rng.randf_range(UNDER_SPACING.x, UNDER_SPACING.y)
+
+
+## As dark as the stone behind it.
+func _dim(depth: float, dark: float) -> Color:
+	return Color.WHITE.lerp(shade, dark * clampf((depth - SHADE_FROM) / SHADE_OVER, 0.0, 1.0))
+
+
+## `way` is 1 as drawn, or -1 mirrored, with `at` its outer top corner.
+func _edge_piece(kind: int, at: Vector2, way: int, tint: Color) -> void:
+	draw_set_transform(at, 0.0, Vector2(way, 1))
+	draw_texture_rect_region(edges, Rect2(Vector2.ZERO, EDGE_CELL * SCALE), Rect2(Vector2(EDGE_CELL.x * kind, 0), EDGE_CELL), tint)
+	draw_set_transform(Vector2.ZERO)
