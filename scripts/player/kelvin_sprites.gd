@@ -18,9 +18,10 @@ const AIR := preload("res://art/sprites/kelvin_air.png")
 const DASH_WALL := preload("res://art/sprites/kelvin_dash_wall.png")
 const SHOOT := preload("res://art/sprites/kelvin_shoot.png")
 const RUN_SHOOT := preload("res://art/sprites/kelvin_run_shoot.png")
+const SLIDE := preload("res://art/sprites/kelvin_slide.png")
 ## The same sheets in each state's colors.
 const SHEETS := {
-	KelvinState.FLOW: {RUN: RUN, IDLE: IDLE, REBOUND: REBOUND, AIR: AIR, DASH_WALL: DASH_WALL, SHOOT: SHOOT, RUN_SHOOT: RUN_SHOOT},
+	KelvinState.FLOW: {RUN: RUN, IDLE: IDLE, REBOUND: REBOUND, AIR: AIR, DASH_WALL: DASH_WALL, SHOOT: SHOOT, RUN_SHOOT: RUN_SHOOT, SLIDE: SLIDE},
 	KelvinState.ICE: {
 		RUN: preload("res://art/sprites/kelvin_run_ice.png"),
 		IDLE: preload("res://art/sprites/kelvin_idle_ice.png"),
@@ -28,7 +29,8 @@ const SHEETS := {
 		AIR: preload("res://art/sprites/kelvin_air_ice.png"),
 		DASH_WALL: preload("res://art/sprites/kelvin_dash_wall_ice.png"),
 		SHOOT: preload("res://art/sprites/kelvin_shoot_ice.png"),
-		RUN_SHOOT: preload("res://art/sprites/kelvin_run_shoot_ice.png")},
+		RUN_SHOOT: preload("res://art/sprites/kelvin_run_shoot_ice.png"),
+		SLIDE: preload("res://art/sprites/kelvin_slide_ice.png")},
 	KelvinState.FIRE: {
 		RUN: preload("res://art/sprites/kelvin_run_fire.png"),
 		IDLE: preload("res://art/sprites/kelvin_idle_fire.png"),
@@ -36,7 +38,8 @@ const SHEETS := {
 		AIR: preload("res://art/sprites/kelvin_air_fire.png"),
 		DASH_WALL: preload("res://art/sprites/kelvin_dash_wall_fire.png"),
 		SHOOT: preload("res://art/sprites/kelvin_shoot_fire.png"),
-		RUN_SHOOT: preload("res://art/sprites/kelvin_run_shoot_fire.png")},
+		RUN_SHOOT: preload("res://art/sprites/kelvin_run_shoot_fire.png"),
+		SLIDE: preload("res://art/sprites/kelvin_slide_fire.png")},
 }
 ## How long his arm stays out after a shot, and how long the first part of it kicks back.
 const AIM_TIME := 0.28
@@ -44,6 +47,8 @@ const KICK_TIME := 0.07
 const LAND_TIME := 0.16
 const BRAKE_TIME := 0.12
 const WALL_KICK_TIME := 0.16
+const DROP_IN_TIME := 0.12
+const SPRING_TIME := 0.16
 
 var state := KelvinState.FLOW
 var effect: StateEffect
@@ -58,7 +63,7 @@ var forced_pose := &""
 var _flip_ready := false
 var _flip := 1.0
 ## Seconds since each of these happened.
-var _since := {"shot": 9.0, "land": 9.0, "stop": 9.0, "wall": 9.0, "dash": 9.0}
+var _since := {"shot": 9.0, "land": 9.0, "stop": 9.0, "wall": 9.0, "dash": 9.0, "slide": 9.0, "lip": 9.0}
 var _was_fast := false
 
 
@@ -81,6 +86,8 @@ func setup(target: Player) -> void:
 	player.attack.charged.connect(note.call("shot"))
 	player.wall_jumped.connect(note.call("wall"))
 	player.dashed.connect(note.call("dash"))
+	player.slide_started.connect(note.call("slide"))
+	player.slid_off.connect(note.call("lip"))
 	player.landed.connect(func(air_time: float) -> void:
 		if air_time > 0.12:
 			_since.land = 0.0)
@@ -113,7 +120,8 @@ func die(step: int) -> void:
 
 ## The look a recorded run saves. Runs have no picture of their own for sliding.
 func pose() -> StringName:
-	return &"dash" if _pose() == &"slide" else _pose()
+	var now := _pose()
+	return &"dash" if now == &"slide" else &"rise" if now == &"soar" else now
 
 
 func _draw() -> void:
@@ -178,6 +186,14 @@ func _moment(pose: StringName) -> StringName:
 				return &"land" if _since.land < LAND_TIME * 0.6 else &"stand"
 			if _since.stop < BRAKE_TIME:
 				return &"brake"
+		&"slide":
+			if _since.slide < DROP_IN_TIME:
+				return &"slide_start"
+			if player.controls.move == -player.facing:
+				return &"slide_brake"
+		&"soar":
+			if _since.lip < SPRING_TIME:
+				return &"spring"
 		&"dash":
 			if _since.dash < 0.05 and _since.shot > AIM_TIME:
 				return &"dash_start"
@@ -225,7 +241,15 @@ static func frame_for(pose: StringName, phase: float, time: float, fall := 0.0, 
 		&"leap":
 			return [DASH_WALL, 7, 1]
 		&"slide":
-			return [SHOOT, 0, 1] if is_aiming else [DASH_WALL, 3, 1]
+			return [SHOOT, 0, 1] if is_aiming else [SLIDE, 1 + int(time * 10.0) % 3, 1]
+		&"slide_start":
+			return [SLIDE, 0, 1]
+		&"slide_brake":
+			return [SHOOT, 0, 1] if is_aiming else [SLIDE, 4 + beat, 1]
+		&"spring":
+			return [SLIDE, 6, 1]
+		&"soar":
+			return [SHOOT, 2, 1] if is_aiming else [SLIDE, 7, 1]
 		&"coil":
 			return [REBOUND, 0, 1]
 	return [REBOUND, 1, 1]
@@ -240,7 +264,7 @@ func _draw_figure(at: Vector2, side: int, phase: float, pose: StringName, squash
 	var picked := frame_for(pose if is_ghost else _moment(pose), phase, _time, player.velocity.y, 9.0 if is_ghost else _since.shot)
 	side *= picked[2]
 	var lean := player.velocity.angle() if pose == &"slide" and player.velocity.x >= 0.0 else (-player.velocity).angle() if pose == &"slide" else 0.0
-	draw_set_transform(at, lean * 0.65, Vector2(squash.x * side, squash.y) * SCALE)
+	draw_set_transform(at, lean, Vector2(squash.x * side, squash.y) * SCALE)
 	if is_flipping() and not is_ghost:
 		# Turn forward around his middle, quickest at the start.
 		var turn := TAU * (1.0 - pow(1.0 - _flip, 1.6)) * side

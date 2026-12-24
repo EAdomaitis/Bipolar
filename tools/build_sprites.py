@@ -59,6 +59,7 @@ def outlined(sheet):
 # Wall poses are moved so his hand and boot touch the wall, which is 8 game pixels from his middle.
 SPOTS = {
     "dash_wall": {0: (190, 421), 1: (188, 421), 2: (188, 421), 3: (228, 421), 4: (254, 944), 5: (254, 944), 6: (180, 944), 7: (188, 944)},
+    "slide": {0: (198, 413), 1: (173, 413), 2: (173, 413), 3: (173, 413), 4: (230, 914), 5: (230, 914), 6: (188, 930), 7: (200, 930)},
     "shoot": {0: (194, 441), 1: (198, 441), 2: (196, 430), 3: (196, 444), 4: (190, 918), 5: (190, 918), 6: (106, 922), 7: (170, 922)},
 }
 
@@ -109,7 +110,7 @@ def main():
     poses = [((1040, 100, 1510, 600), 1275, 640), ((1570, 20, 2150, 650), 1850, 610)]
     strip("kelvin_rebound_poses_v01.png", "kelvin_rebound.png", poses, 96 / 588)
     # The Moves batch: every sheet has the run sheet's layout and size.
-    for name in ("air", "dash_wall", "shoot", "run_shoot"):
+    for name in ("air", "dash_wall", "shoot", "run_shoot", "slide"):
         moves(name)
     standing_shots()
     # Crystals: columns violet, cyan, pink; rows small, large. Base touches the cell's bottom.

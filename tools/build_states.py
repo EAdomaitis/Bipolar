@@ -46,7 +46,7 @@ def recolor(image, colors, hues):
 
 
 def kelvin():
-    for sheet in ("run", "idle", "rebound", "air", "dash_wall", "shoot", "run_shoot"):
+    for sheet in ("run", "idle", "rebound", "air", "dash_wall", "shoot", "run_shoot", "slide"):
         art = Image.open("art/sprites/kelvin_%s.png" % sheet)
         recolor(art, ICE, (225, 345)).save("art/sprites/kelvin_%s_ice.png" % sheet)
         recolor(art, FIRE, (225, 345)).save("art/sprites/kelvin_%s_fire.png" % sheet)

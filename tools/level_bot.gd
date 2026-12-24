@@ -75,6 +75,15 @@ func jump(held := "rs", steps := 22, over := INF) -> void:
 			return
 
 
+## Runs onto a slope, rides it and jumps right at the lip. Ends when he lands.
+func slide(way := "r") -> void:
+	var player := room.player
+	await until(func() -> bool: return player.ride != null, way)
+	await until(func() -> bool: return player.ride == null or player.ride.length - player.ride_at < player.ride_speed * 0.08, way)
+	await until(func() -> bool: return player.ride == null, way + "j")
+	await until(func() -> bool: return player.is_on_floor(), way)
+
+
 ## Wall jumps up between two walls until his feet are above `to`.
 func climb(to: float, past := INF) -> void:
 	var count := 0
@@ -388,4 +397,19 @@ func play(id: String) -> void:
 			await until(func() -> bool: return room.combat.enemies[2].frozen > 0.0)
 			await leap(1540.0, 1760.0, [1937.0, 2203.0, 2400.0])
 			await go(2860)
+		"frost_bridge":
+			await go(640)
+			await grab("r", "r")
+			await slide()
+			await go(2230, "")
+			await shoot(0)
+			await go(2560)
+			await grab("r", "r")
+			await slide()
+			await go(5080)
+			await grab("l", "r", false)
+			await slide("l")
+			await slide("l")
+			await shoot(2)
+			await go(230)
 	keys = ""

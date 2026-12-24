@@ -106,6 +106,8 @@ func _pose() -> StringName:
 		return &"slide"
 	if player.ride != null:
 		return &"run" if absf(player.ride_speed) > 40.0 else &"idle"
+	if player.is_flying() and player.velocity.y < 260.0:
+		return &"soar"
 	if not player.is_on_floor():
 		return &"rise" if player.velocity.y < 0.0 else &"fall"
 	return &"run" if absf(player.velocity.x) > 12.0 else &"idle"

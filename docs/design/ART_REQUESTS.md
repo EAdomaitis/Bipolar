@@ -29,7 +29,7 @@ These six images cover all of Kelvin's movement in his Flow State (purple). File
 draft, and SpankyMcCracken approves it and updates the status.
 
 ## Slide batch
-**Status: READY.** One image, then stop and wait for Claude's KEEP.
+**Status: DONE. Kept on 2026-12-23 and in the game.**
 
 Canvas 1536 x 1024, two rows of four equal cells, one pose centered in each. Nothing touches or crosses its cell's edges. Flat #00FF00
 background, no green in the art. No scenery, ice, snow, spray, shadow, glow, speed lines, text or grid lines.

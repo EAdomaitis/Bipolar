@@ -2,7 +2,7 @@
 Updated: 2026-12-23
 
 The first full world. SpankyMcCracken set its shape: ten levels, a combat mini-boss at 5, harder mixes at 6 to 9, and a
-giant minotaur at 10. Levels 1 and 2 are built. Everything marked *proposed* is Claude's and waits for feedback.
+giant minotaur at 10. Levels 1, 2 and 4 are built. Everything marked *proposed* is Claude's and waits for feedback.
 
 **The idea of the world:** ice is a tool before it is a danger. You freeze things to stand on them, and the cold itself
 can be useful. Only some levels are cold rooms, and those are easy to spot: frost on the edges of the screen, a blue
@@ -19,7 +19,7 @@ tint and thick snow. The rest are ordinary air.
 | **Mirror block** | A shard that hits it leaves again at a right angle | Proposed |
 | **Snow hopper** | A small animal in a snow shell. It leaps at where you were. Fire melts the shell, and then it can be rebounded | Proposed |
 | **Frost lancer** | A robot that aims a thin blue line, waits, then fires an icicle along it. The icicle can be rebounded | Proposed |
-| **Ice slide** | Water running down a 45 degree slope. In Ice State it freezes under Kelvin and he slides, faster and faster. The lip at the bottom launches him, and jumping right at the lip sends him about a third farther. In other states he wades slowly, up or down | Built, in a practice room. Not in a level yet. SpankyMcCracken's idea |
+| **Ice slide** | Water running down a 45 degree slope. In Ice State it freezes under Kelvin and he slides, faster and faster. The lip at the bottom launches him, and jumping right at the lip sends him about a third farther. In other states he wades slowly, up or down | Built, with its own art. Used in Icefall Bridge, with a practice room beside the arena. SpankyMcCracken's idea |
 | **Fire lantern** | A flame locked in ice. Melt or break the ice and it heats you one step, then takes time to relight | Proposed, needed for the boss |
 
 ## Ten levels
@@ -28,7 +28,7 @@ tint and thick snow. The rest are ordinary air.
 | 1 | **The Frozen Gate** (built) | Platforming | No | Vents on a beat, a skate across water, a climb past a vent, a chain of moths |
 | 2 | **The Warden's Gap** (built) | Puzzle | No | A warden over a gap too wide to jump. Climb, freeze it from above, use it as a step. Then one shot has to freeze two |
 | 3 | The Cold Barracks | Combat | No | Rooms of drones, hoppers and lancers. Freeze one to reach the others |
-| 4 | Icefall Bridge | Platforming | **Yes** | The first storm. Falling icicles, and dashing to stay warm |
+| 4 | **Icefall Bridge** (built) | Platforming | **Yes** | The first storm, and four ice slides down a mountain: two right, two left. The storm gives you Ice State, the slides need it, and a dash saves you from freezing. A perfect jump off the second slide reaches a high road. Falling icicles can join later |
 | 5 | **The Gatekeeper** | Mini-boss | No | See below |
 | 6 | Hall of Slants | Puzzle | No | Bounce shards off mirror blocks to freeze wardens you cannot see from the ledge |
 | 7 | Avalanche | Platforming | **Yes** | A wall of snow follows you over cracking ice. Never stop |

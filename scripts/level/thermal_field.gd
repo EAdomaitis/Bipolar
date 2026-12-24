@@ -123,7 +123,8 @@ func _physics_process(delta: float) -> void:
 	spread(delta)
 	var feet := _player.global_position
 	for pool in _water:
-		if feet.x < pool.position.x or feet.x > pool.end.x:
+		# Far below the pool is another part of the level, not the water.
+		if feet.x < pool.position.x or feet.x > pool.end.x or feet.y > pool.end.y + BODY.y:
 			continue
 		if feet.y > pool.position.y + SINK_DEPTH:
 			_splash(Vector2(feet.x, pool.position.y), 34, 210.0)

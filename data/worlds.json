@@ -66,7 +66,7 @@
     {"id": "frost_gate", "focus": "platforming", "name": "The Frozen Gate", "file": "frost_gate", "about": "Mind the vents"},
     {"id": "frost_gap", "focus": "puzzle", "name": "The Warden's Gap", "file": "frost_gap", "about": "It will not move. Use it"},
     {"id": "frost_barracks", "focus": "combat", "name": "The Cold Barracks", "about": "Robots in every hall"},
-    {"id": "frost_bridge", "focus": "platforming", "name": "Icefall Bridge", "about": "The first storm"},
+    {"id": "frost_bridge", "focus": "platforming", "name": "Icefall Bridge", "file": "frost_bridge", "about": "The first storm"},
     {"id": "frost_gatekeeper", "focus": "boss", "name": "The Gatekeeper", "about": "Mini-boss"},
     {"id": "frost_mirror", "focus": "puzzle", "name": "Hall of Slants", "about": "Every wall is a mirror"},
     {"id": "frost_avalanche", "focus": "platforming", "name": "Avalanche", "about": "Do not stop"},
