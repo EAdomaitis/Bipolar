@@ -1,5 +1,5 @@
 extends SceneTree
-## The shared breath, music waves, and plants that wake as Kelvin passes.
+## The light that follows the song, and plants that wake as Kelvin passes.
 ##   Godot --headless --fixed-fps 60 --path . --audio-driver Dummy -s tests/test_flow.gd
 
 const TICK := 1.0 / 60.0
@@ -24,7 +24,7 @@ func _run() -> void:
 	TuningStore.save_path = own + "_tuning.json"
 	MusicSettings.save_path = own + "_music.json"
 	Records.folder = own
-	_test_breath()
+	_test_hits()
 	_test_songs()
 	_test_wakes()
 	await _test_room()
@@ -32,43 +32,41 @@ func _run() -> void:
 	quit(1 if _failures > 0 else 0)
 
 
-func _test_breath() -> void:
-	var quiet := WorldBreath.new()
-	var low := 9.0
-	var high := 0.0
+func _test_hits() -> void:
+	var quiet := WorldPulse.new()
+	var still: Array[float] = []
 	for i in 600:
 		quiet.update(TICK, 0.0, 1.8)
-		low = minf(low, quiet.light_at(0.0))
-		high = maxf(high, quiet.light_at(0.0))
-	check(high - low > 0.3, "the world breathes without music (%.2f to %.2f)" % [low, high])
-	check(absf(quiet.light_at(0.0) - quiet.light_at(WorldBreath.LENGTH * 0.5)) > 0.1 , "the breath is at different points in different places")
+		still.append(quiet.light_at(0.0))
+	check(is_equal_approx(still.min(), still.max()) and still[0] > 0.2, "without music the light holds steady (%.2f)" % still[0])
 	# Hard kicks twice a second, as in the demo beat.
 	var reactor := MusicReactor.new()
-	var biggest := 0.0
-	var old_biggest := 0.0
-	var before := 0.0
-	var bass := 0.0
-	high = 0.0
+	var here: Array[float] = []
+	var away: Array[float] = []
 	for i in 1200:
-		reactor.feed({"kick": 0.08 if i % 30 < 4 else 0.004, "middle": 0.03 if i % 15 < 5 else 0.005, "high": 0.01}, TICK)
-		var light := reactor.flow.light_at(200.0)
-		if i > 0:
-			biggest = maxf(biggest, absf(light - before))
-			old_biggest = maxf(old_biggest, absf(reactor.bass - bass))
-		before = light
-		bass = reactor.bass
-		high = maxf(high, light)
-	check(biggest < 0.03 and old_biggest > 0.2, "beats become smooth waves: %.3f a frame at most, where bass alone jumps %.2f" % [biggest, old_biggest])
-	check(high > 0.6, "music still brightens the world (%.2f)" % high)
-	var beats := reactor.flow._period / 0.5
-	check(absf(beats - roundf(beats)) < 0.15, "a breath lasts a whole number of beats (%.2f)" % beats)
+		reactor.feed({"kick": 0.08 if i % 30 < 4 else 0.004, "middle": 0.03, "high": 0.01}, TICK)
+		if i >= 900:
+			here.append(reactor.flow.light_at(0.0))
+			away.append(reactor.flow.light_at(300.0))
+	var jumps := true
+	var latest := 0
+	for beat in 9:
+		var part := here.slice(beat * 30, beat * 30 + 30)
+		latest = maxi(latest, part.find(part.max()))
+		jumps = jumps and part.max() - part.min() > 0.2
+	check(jumps, "every kick can be seen (%.2f to %.2f)" % [here.min(), here.max()])
+	check(latest <= 6, "within a tenth of a second (%d frames)" % latest)
+	var first := here.slice(0, 30)
+	var second := away.slice(0, 60)
+	var late := second.find(second.max()) % 30 - first.find(first.max())
+	check(late >= 10 and late <= 22, "and rolls outward from Kelvin (%d frames later, 300 pixels away)" % late)
+	check(first[29] < first.max() - 0.15 and first[first.find(first.max()) + 3] > first.max() - 0.2, "each one fades softly instead of flashing off")
 	reactor.settings.reaction = 0.0
-	reactor.settings.breath = 0.0
 	var steady: Array[float] = []
 	for i in 400:
 		reactor.feed({"kick": 0.08 if i % 30 < 4 else 0.004, "middle": 0.02}, TICK)
 		steady.append(reactor.flow.light_at(200.0))
-	check(is_equal_approx(steady.min(), steady.max()), "both sliders at zero keep a steady glow")
+	check(is_equal_approx(steady.min(), steady.max()), "with Music reaction at zero the glow is steady")
 	reactor.free()
 
 
@@ -103,11 +101,11 @@ func _test_songs() -> void:
 	check(absf(loud.beat - 0.8) < 0.02 and absf(soft.beat - 0.8) < 0.02, "both beats are found (%.2f, %.2f)" % [loud.beat, soft.beat])
 	var dense := _listen(func(t: float) -> Dictionary: return {"kick": _hit(t, 0.6, 0.2, 0.11), "bass": 0.12 * noise.randf_range(0.8, 1.2), "middle": 0.12 * noise.randf_range(0.8, 1.2), "high": 0.02})
 	check(absf(dense.beat - 0.6) < 0.02 and dense.leader == "kick", "a beat is found under a wall of sound (%.2f)" % dense.beat)
-	check(dense.high - dense.low > 0.3, "and the world still breathes all the way (%.2f to %.2f)" % [dense.low, dense.high])
+	check(dense.high - dense.low > 0.2, "and it still shows (%.2f to %.2f)" % [dense.low, dense.high])
 	var hats := _listen(func(t: float) -> Dictionary: return {"kick": 0.05 * noise.randf_range(0.6, 1.4), "bass": 0.08, "high": _hit(t, 0.75, 0.02, 0.001)})
 	check(hats.leader == "high" and absf(hats.beat - 0.75) < 0.02, "with no steady kick, another layer leads (%s, %.2f)" % [hats.leader, hats.beat])
 	var drone := _listen(func(t: float) -> Dictionary: return {"bass": 0.03 + 0.012 * sin(t * 0.7), "middle": 0.02 + 0.008 * sin(t * 0.45)})
-	check(drone.beats < 12 and drone.high - drone.low > 0.3, "music without drums still breathes, with no false beats (%d)" % drone.beats)
+	check(drone.beats < 12 and drone.high - drone.low > 0.08, "music without drums still moves the light, with no false beats (%d, %.2f to %.2f)" % [drone.beats, drone.low, drone.high])
 	var kept := _listen(func(t: float) -> Dictionary: return {"kick": _hit(t, 0.8 if t < 30.0 or t > 32.5 else 0.55, 0.2, 0.01)}, 36.0)
 	check(absf(kept.beat - 0.8) < 0.02, "one odd bar does not change the beat (%.2f)" % kept.beat)
 	var moved := _listen(func(t: float) -> Dictionary: return {"kick": _hit(t, 0.8 if t < 20.0 else 0.6, 0.2, 0.01)})

@@ -8,6 +8,7 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-23 | **The world follows the song's hits, and the breathing is gone,** with its slider. Replaces "The world breathes as one". | On Rebalance 2 the glow matched the kick drum with a score of 0.01, and the breathing just looked like changing sunlight. | SpankyMcCracken; the method is Claude's | ART_AND_ANIMATION |
 | 2026-12-23 | **Decorations sit back:** faded toward the background, rooted behind the ground's edge, with less glow. Only things Kelvin can use may be bright. | MinkyBoodle took them for objects to use. | SpankyMcCracken; the method is Claude's | ART_AND_ANIMATION |
 | 2026-12-23 | **Shots cross the whole screen** and look like Kelvin's state. | Asked for after playing. | SpankyMcCracken | MOVEMENT_AND_COMBAT |
 | 2026-12-23 | **Charged attacks are back and free:** a flamethrower in Fire, a bursting shard that freezes in Ice. The Flow bolt, damage, times and the frozen enemy as a step are working choices. | The states should fight differently, and freezing from an angle makes good puzzles. | SpankyMcCracken; the Flow bolt and numbers are Claude's | MOVEMENT_AND_COMBAT |

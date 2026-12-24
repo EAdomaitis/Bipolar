@@ -25,6 +25,8 @@ const ASLEEP := Color(0.46, 0.46, 0.58)
 const AWAKE := Color(0.86, 0.86, 0.92)
 ## Standing pieces are rooted this far behind the ground's edge, which covers their feet.
 const BEHIND := 3.0
+## How far a plant dips on a hit.
+const DIP := 0.10
 var _time := 0.0
 
 
@@ -105,11 +107,11 @@ func _draw() -> void:
 		var awake := wakes.glow[i] if wakes != null else 0.4
 		var tint := ASLEEP.lerp(AWAKE, clampf(awake * 0.85 + light * 0.30, 0.0, 1.0))
 		var loose := 1.0 if is_hanging else sway_amount
-		# The wind follows the breath too, so everything leans together as it rolls past.
-		var sway := (sin(_time * 1.1 + plant.at.x * 0.008 + plant.phase * 0.25) * (0.04 + light * 0.05) - (wakes.lean[i] if wakes != null else 0.0) * (-1.0 if is_hanging else 1.0)) * loose
+		var sway := (sin(_time * 1.1 + plant.at.x * 0.008 + plant.phase * 0.25) * 0.06 - (wakes.lean[i] if wakes != null else 0.0) * (-1.0 if is_hanging else 1.0)) * loose
+		var dip := 1.0 - (reactor.flow.pulse_at(plant.at.x) * DIP * loose if reactor != null else 0.0)
 		var side := -1.0 if plant.flip else 1.0
 		# Lean from the root, so the base stays planted.
-		draw_set_transform_matrix(Transform2D(Vector2(side, 0) * SCALE, Vector2(sway, 1.0) * SCALE, plant.at + Vector2(0, 0.0 if is_hanging else BEHIND)))
+		draw_set_transform_matrix(Transform2D(Vector2(side, 0) * SCALE, Vector2(sway, dip) * SCALE, plant.at + Vector2(0, 0.0 if is_hanging else BEHIND)))
 		draw_texture_rect_region(sheets[plant.kind / PER_SHEET], Rect2(-CELL * 0.5, 0.0 if is_hanging else -CELL, CELL, CELL),
 				Rect2(plant.kind % PER_SHEET * CELL, 0, CELL, CELL), tint)
 	draw_set_transform_matrix(Transform2D.IDENTITY)

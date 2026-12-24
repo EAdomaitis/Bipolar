@@ -37,13 +37,14 @@ Only generate the first two or three clips before evaluating the scale and fit, 
 - Separate backgrounds: distant scenery, midground, foreground particles and plants.
 - Interactive assets: crystals, barriers (intact/burning/destroyed), water and lava overlays, pickups, checkpoints.
 - Walls are never cut straight. scripts/level/stone_shape.gd gives every block worn stones, rounded corners and a hanging underside, and
-  each world has its own round stones for corners, sides and undersides (wall_edges_v01.png, cut by tools/build_edges.py).
+  each world has its own round stones for corners, sides and undersides (wall_edges_v01.png, cut by tools/build_edges.py). Tops stay flat, and collisions do not change.
 - Decorations and crystals are background: faded, behind the ground's edge and never brighter than drawn. Bright means
-  usable or dangerous. Tops stay flat, and collisions do not change.
+  usable or dangerous.
 - Fire is ragged, always-moving flame with no hard edges. Ice is snowflakes in twelve different designs. Both are made by tools/build_effects.py.
 - Light is added by the game, not painted into the art: reflections and glow in scripts/level/scene_polish.gd, light shafts and mist in scripts/effects/air.gdshader. Each world sets its own `shine`, `ripple` and `mist` in scripts/level/scenery_theme.gd. Marble and ice reflect most, Ember stone least. The top edge of the ground is never blurred, so the place to stand stays sharp.
-- Anything new that glows must ask `WorldBreath.light_at(x)` (scripts/music/world_breath.gd) how bright to be, and never react to the raw music. That keeps the world one system. Things Kelvin can wake go in WakeField (scripts/level/wake_field.gd).
-- `SongEar` (scripts/music/song_ear.gd) learns each song while it plays: the usual range and real spikes of five layers, which layer leads, and the length of a beat. Everything is relative to the song, so never add fixed loudness limits. One breath lasts 8 beats.
+- Anything new that glows must ask `WorldPulse.light_at(x)` or `pulse_at(x)` (scripts/music/world_pulse.gd), or `MusicReactor.hit(layer)`, and never react to the raw music. That keeps the world one system. Things Kelvin can wake go in WakeField (scripts/level/wake_field.gd).
+- `SongEar` (scripts/music/song_ear.gd) learns each song while it plays: the usual range and real spikes of five layers, which layer leads, and the length of a beat. Everything is relative to the song, so never add fixed loudness limits. Its `punch` for each layer jumps within a tenth of a second of a hit and settles softly.
+- Each part of the song has a job: the kick lifts light off the ground at Kelvin and rolls it outward, crystals play bass, middle and bright sounds, floating lights twinkle to the highest, and plants dip. **Nothing glows by a clock.** The sun and rays hold steady and only stir on a hit. Keep whole-screen changes small (now about 4% at most) for people sensitive to flashing.
 - The first drone is design D from drone_designs_v01.png (decided 2026-12-23).
 - Enemies: reusable drone base with ice/fire cores and projectile variants; idle/motion, shoot, absorb/rebound, defeat.
 - FX: emissive maps, flame jets, ice track, purple afterimages, projectile glow, transformations and impact effects. Prefer separate alpha and/or grayscale masks for programmable glow.

@@ -46,7 +46,7 @@ Use this Drive folder for portable reference material and shared asset delivery.
 - **Temperature:** the bar, both deaths, both dashes, water, ice walls, thorns, moths, and hot and cold rooms.
 - **Enemies:** one, the flame drone, which is also a puzzle tool.
 - **Time trials:** every level is timed, with ghosts and route lines. No creator times are published yet.
-- **Art:** all four worlds, Kelvin's moves, his three states, the moth and the drone are approved. The richer lighting and reflections are approved too. The breathing world waits for feedback.
+- **Art:** all four worlds, Kelvin's moves, his three states, the moth and the drone are approved. The richer lighting and reflections are approved too. The new music reaction waits for feedback.
 - **Sound:** a first set of 25 effects, not yet judged by ear.
 - **Not started:** pickups, lava, bosses, a finished full-length level, and the level editor.
 - **Game project:** Godot 4.8, in Git, with a private GitHub repository at github.com/EAdomaitis/Bipolar. SpankyMcCracken opens only the main folder.

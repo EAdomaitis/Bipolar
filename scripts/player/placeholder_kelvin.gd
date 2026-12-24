@@ -114,7 +114,7 @@ func _draw() -> void:
 		draw_rect(Rect2(bit.at, Vector2(2, 2)), Color(0.8, 0.7, 1.0, 0.7 * (1.0 - bit.age / 0.35)))
 	var trail := 0.42
 	if reactor != null:
-		trail = minf(0.42 + reactor.flow.swell * reactor.settings.reaction * 0.3, 0.9)
+		trail = minf(0.42 + reactor.flow.pulse_at(reactor.flow.center.x) * 0.4, 0.9)
 	for ghost in _ghosts:
 		var alpha: float = trail * (1.0 - ghost.age / GHOST_LIFE)
 		_draw_figure(ghost.at, ghost.facing, ghost.phase, ghost.pose, Vector2.ONE, Color(trail_color, alpha))

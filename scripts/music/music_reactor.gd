@@ -1,6 +1,6 @@
 class_name MusicReactor
 extends Node
-## Plays a song and passes what SongEar hears in it on to WorldBreath, which moves the world.
+## Plays a song and passes what SongEar hears in it on to WorldPulse, which moves the world.
 
 signal beat(strength: float)
 signal song_changed(title: String)
@@ -15,8 +15,8 @@ var title := ""
 var artist := ""
 ## What it has learned about this song. Kept while changing screens, like the song itself.
 var ear := SongEar.new()
-## The slow, shared rhythm built from the song. Glowing things follow this, not the raw levels.
-var flow := WorldBreath.new()
+## The shared light built from the song. Glowing things follow this, not the raw levels.
+var flow := WorldPulse.new()
 
 ## The song and how far into it we were, kept while changing screens.
 static var _kept := {"path": "", "stream": null, "at": 0.0, "ear": null, "flow": null}
@@ -64,7 +64,7 @@ func play_file(path: String) -> bool:
 		return false
 	settings.song_path = path
 	if _kept.path != path or _kept.ear == null:
-		_kept = {"path": path, "stream": stream, "at": 0.0, "ear": SongEar.new(), "flow": WorldBreath.new()}
+		_kept = {"path": path, "stream": stream, "at": 0.0, "ear": SongEar.new(), "flow": WorldPulse.new()}
 	_kept.at = 0.0
 	var song := MusicLibrary.song_at(path)
 	artist = MusicLibrary.credit(MusicLibrary.artist(song.get("artist", "")))
@@ -94,7 +94,7 @@ func seek(seconds: float) -> void:
 func play_demo() -> void:
 	settings.song_path = ""
 	if _kept.path != "" or _kept.stream == null:
-		_kept = {"path": "", "stream": DemoBeat.create(), "at": 0.0, "ear": SongEar.new(), "flow": WorldBreath.new()}
+		_kept = {"path": "", "stream": DemoBeat.create(), "at": 0.0, "ear": SongEar.new(), "flow": WorldPulse.new()}
 	artist = ""
 	_play(_kept.stream, "Demo beat")
 
@@ -128,7 +128,12 @@ func _process(delta: float) -> void:
 	feed(raw, delta)
 
 
-func _listen_with(new_ear: SongEar, new_flow: WorldBreath) -> void:
+## How hard one layer of the song is hitting right now, from 0 to 1.
+func hit(layer: String) -> float:
+	return ear.layers[layer].punch * settings.reaction
+
+
+func _listen_with(new_ear: SongEar, new_flow: WorldPulse) -> void:
 	if ear.beat.is_connected(_on_beat):
 		ear.beat.disconnect(_on_beat)
 	ear = new_ear
@@ -142,7 +147,6 @@ func _exit_tree() -> void:
 
 
 func _on_beat(strength: float) -> void:
-	flow.beat(strength)
 	beat.emit(strength)
 
 
@@ -150,9 +154,9 @@ func _on_beat(strength: float) -> void:
 func feed(raw: Dictionary, delta: float) -> void:
 	if not ear.beat.is_connected(_on_beat):
 		ear.beat.connect(_on_beat)
+	ear.settle = settings.smoothness
 	ear.hear(raw, delta)
 	var low := maxf(ear.layers.kick.level, ear.layers.bass.level)
 	bass = lerpf(bass, low, 1.0 - exp(-delta / (0.025 if low > bass else settings.smoothness)))
-	flow.amount = settings.breath
 	flow.reaction = settings.reaction
-	flow.update(delta, ear.fullness, settings.smoothness * 8.0, ear.beat_length(), ear.to_next_beat())
+	flow.update(delta, ear.fullness, settings.smoothness * 8.0, ear.pulse)

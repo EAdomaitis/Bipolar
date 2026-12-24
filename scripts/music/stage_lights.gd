@@ -1,7 +1,8 @@
 class_name StageLights
 extends Node2D
-## Glowing crystals, platform edges, floating lights and sparks that breathe with the world.
-## Draws additively over the level. Changes are slow and soft, with no flashing.
+## Glowing crystals, platform edges, floating lights and sparks that move with the song.
+## Each reacts to its own part of the song: edges to the kick, crystals to bass, middle and bright
+## sounds, floating lights to the highest. Draws additively over the level.
 
 const VIOLET := Color("9a5cff")
 const CYAN := Color("4fd8f0")
@@ -10,6 +11,10 @@ const MAX_SPARKS := 220
 const MOTES := 80
 const EDGE_STEP := 48.0
 const EDGE_TALL := 15.0
+## How much taller the light on an edge leaps on a hard hit.
+const LEAP := 2.8
+## The layer of the song each crystal color plays.
+const CRYSTAL_PLAYS: Array[String] = ["bass", "middle", "bright"]
 ## Decorations only hint at light. Bright glows are for things Kelvin can use.
 const PLANT_GLOW := 0.4
 const CRYSTAL_GLOW := 0.4
@@ -90,7 +95,7 @@ func _view() -> Rect2:
 	return Rect2(to_world.origin, get_viewport_rect().size)
 
 
-## Crystals give off lights as the breath and the music reach them, a few at a time.
+## Crystals give off lights as the music reaches them, a few at a time.
 func _shed(delta: float) -> void:
 	var view := _view().grow(20.0)
 	for i in level.crystals.size():
@@ -129,7 +134,7 @@ func _draw() -> void:
 	_draw_motes(view, strength)
 	if player != null and not player.is_out and Options.switches.effects:
 		var own: Color = KelvinState.COLORS[player.temperature.state()]
-		_blob(player.chest(), 74.0, own, (0.22 + 0.16 * reactor.flow.light_at(player.global_position.x)) * strength)
+		_blob(player.chest(), 74.0 + 16.0 * reactor.flow.pulse_at(player.global_position.x), own, (0.20 + 0.20 * reactor.flow.light_at(player.global_position.x)) * strength)
 	_draw_trail(view, strength)
 	for i in level.crystals.size():
 		if view.grow(80.0).has_point(level.crystals[i].at):
@@ -168,7 +173,7 @@ func _draw_edges(view: Rect2, strength: float) -> void:
 			_edge(rect, view, platform_color, strength * 1.15)
 
 
-## Each part of an edge has its own light, so the breath can be seen rolling along the ground.
+## Each part of an edge has its own light, so each hit can be seen rolling along the ground.
 func _edge(rect: Rect2, view: Rect2, color: Color, strength: float) -> void:
 	var left := maxf(rect.position.x, view.position.x - EDGE_STEP)
 	var end := minf(rect.end.x, view.end.x + EDGE_STEP)
@@ -181,10 +186,11 @@ func _edge(rect: Rect2, view: Rect2, color: Color, strength: float) -> void:
 	var lit := PackedColorArray()
 	var x := left
 	while true:
-		above.append(Vector2(x, top - EDGE_TALL))
+		var pulse := reactor.flow.pulse_at(x)
+		above.append(Vector2(x, top - EDGE_TALL * (0.7 + pulse * LEAP)))
 		below.append(Vector2(x, top))
 		clear.append(Color(color, 0.0))
-		lit.append(Color(color, minf((0.05 + reactor.flow.light_at(x) * 0.42) * strength, 0.85)))
+		lit.append(Color(color, minf((0.05 + reactor.flow.light_at(x) * 0.16 + pulse * 1.5) * strength, 0.85)))
 		if x >= end:
 			break
 		# The last piece may be a little longer, so none is ever too thin to draw.
@@ -198,13 +204,14 @@ func _edge(rect: Rect2, view: Rect2, color: Color, strength: float) -> void:
 
 func _draw_motes(view: Rect2, strength: float) -> void:
 	var count := mini(roundi(MOTES * reactor.settings.particles), _motes.size())
+	var tick := reactor.hit("high")
 	for i in count:
 		var mote := _motes[i]
 		var x := fposmod(mote.seed.x * view.size.x - view.position.x * mote.depth + sin(_time * 0.6 + i) * 9.0, view.size.x)
 		var y := fposmod(mote.seed.y * view.size.y - view.position.y * mote.depth - _time * mote.speed, view.size.y)
 		var twinkle := 0.65 + 0.35 * sin(_time * 1.7 + i * 2.1)
-		var light := 0.08 + reactor.flow.light_at(view.position.x + x) * (0.34 + _sparkle * 0.22)
-		_blob(view.position + Vector2(x, y), mote.size, mote_colors[mote.color], light * twinkle * strength)
+		var light := 0.08 + reactor.flow.light_at(view.position.x + x) * (0.34 + _sparkle * 0.22) + tick * 0.45
+		_blob(view.position + Vector2(x, y), mote.size * (1.0 + tick * 0.5), mote_colors[mote.color], light * twinkle * strength)
 
 
 ## Which of the three crystal colors to use. Matches the columns in the crystal art.
@@ -218,7 +225,8 @@ func _crystal_color(crystal: Dictionary) -> Color:
 
 func _draw_crystal(crystal: Dictionary, awake: float, strength: float) -> void:
 	var color := _crystal_color(crystal)
-	var light := reactor.flow.light_at(crystal.at.x)
+	var note := reactor.hit(CRYSTAL_PLAYS[crystal_color_index(crystal)])
+	var light := reactor.flow.light_at(crystal.at.x) * 0.6 + note * 1.3
 	var size: float = crystal.size
 	strength *= CRYSTAL_GLOW
 	var base: Vector2 = crystal.at

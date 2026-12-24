@@ -29,6 +29,8 @@ const PARTS := {1: 1.0, 2: 1.0, 4: 1.0}
 ## Something else has to be this much better before it changes its mind.
 const CONVINCING := 1.15
 const THINK_EVERY := 0.25
+## How quickly a punch lands, in seconds. Fast enough to look like it is on the hit.
+const LAND := 0.022
 
 ## The usual low and high of something, learned as it goes. Quick at first, then slowly.
 class Span:
@@ -59,6 +61,8 @@ class Span:
 
 class Layer:
 	var level := 0.0
+	## Jumps up with every hit, by how hard it is, then settles softly. From 0 to 1.
+	var punch := 0.0
 	var range_db := Span.new(5.0, 7.0)
 	## How strongly this layer usually jumps. Only jumps near the biggest ones count as spikes.
 	var edge := 4.0
@@ -78,8 +82,9 @@ class Layer:
 			_marks[part] = row
 
 	## Returns how strong a spike is happening right now, or 0.
-	func hear(raw: float, now: float, delta: float) -> float:
+	func hear(raw: float, now: float, delta: float, settle := 0.22) -> float:
 		_rest -= delta
+		punch *= exp(-delta / settle)
 		if raw < SILENCE:
 			level = 0.0
 			_slow = -100.0
@@ -93,6 +98,9 @@ class Layer:
 		_slow = lerpf(_slow, db, 1.0 - exp(-delta / 0.09))
 		if rise > 0.0:
 			edge = maxf(edge + 9.0 * delta * (0.94 - float(rise < edge)), LEAST_RISE)
+		var hit := clampf((rise - LEAST_RISE * 0.5) / (edge * 0.9), 0.0, 1.0) * smoothstep(0.1, 0.5, level)
+		if hit > punch:
+			punch = lerpf(punch, hit, 1.0 - exp(-delta / LAND))
 		if rise < maxf(edge * 0.75, LEAST_RISE) or level < 0.35 or _rest > 0.0:
 			return 0.0
 		_rest = REST
@@ -135,6 +143,10 @@ var leader := "kick"
 var fullness := 0.0
 ## The brightest layers, for small twinkling things.
 var sparkle := 0.0
+## Seconds a punch takes to settle.
+var settle := 0.22
+## The hits that drive the rhythm: the kick, or whatever leads when there is none.
+var pulse := 0.0
 var _time := 0.0
 var _thought_at := 0.0
 ## Which length of beat it believes in, or -1.
@@ -153,7 +165,7 @@ func hear(raw: Dictionary, delta: float) -> void:
 	var total := 0.0
 	for name: String in layers:
 		var layer: Layer = layers[name]
-		var spike := layer.hear(raw.get(name, 0.0), _time, delta)
+		var spike := layer.hear(raw.get(name, 0.0), _time, delta, settle)
 		if spike > 0.0 and name == leader:
 			beat.emit(spike)
 		# Layers that move a lot say more than ones that drone on.
@@ -161,6 +173,7 @@ func hear(raw: Dictionary, delta: float) -> void:
 		sum += layer.level * lively
 		total += lively
 	fullness = sum / total
+	pulse = maxf(layers.kick.punch, layers[leader].punch)
 	sparkle = maxf(layers.bright.level, layers.high.level)
 	if _time - _thought_at >= THINK_EVERY:
 		_thought_at = _time
