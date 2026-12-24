@@ -34,6 +34,7 @@ func close() -> void:
 	visible = false
 	get_tree().paused = false
 	_room().hold_until_release()
+	_room().get_node("Level").queue_redraw() # Signs show keys, which may have changed.
 
 
 func _room() -> MovementRoom:
