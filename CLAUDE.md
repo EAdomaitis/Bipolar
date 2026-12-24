@@ -31,6 +31,7 @@ M1, the movement room, as defined in PRODUCTION_ROADMAP.md. Preserve input consi
 - `tools/build_web.sh` makes the browser version in `builds/web` (never committed). Browser-only differences check `OS.has_feature("web")`.
 - Songs live in `songs/` and are never committed to Git. Every song needs an artist in `data/music.json`, marked `person` or `ai`, and a `bpm`, `first_beat` and `accents` so the world moves to its beat.
 - Changing a level file or the Blazing preset clears every record for it, so say so when it happens.
+- The world map hides worlds until earlier ones are beaten (`"after"` in `data/worlds.json`, rules in `scripts/game/progress.gd`). Settings > Open everything shows them all while building.
 - Kelvin has states, not forms or modes: Ice State, Flow State (purple) and Fire State
 
 ## First implementation request

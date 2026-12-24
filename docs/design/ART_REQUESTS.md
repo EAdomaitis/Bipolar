@@ -28,6 +28,41 @@ long-term direction; if the two differ on what to make next, follow this file.
 These six images cover all of Kelvin's movement in his Flow State (purple). Files named "balance" are Flow State. Claude checks each
 draft, and SpankyMcCracken approves it and updates the status.
 
+## Enemy and boss batch
+**Status: READY, after F1.** Ten images, one per reply, in this order, waiting for Claude's KEEP each time.
+
+For every image: canvas **1536 x 1024**, flat #00FF00 background, no green in the art, no scenery, shadow, text or grid lines, no shots, wind or
+snow in the air (the game draws those). Chunky pixel art with the same pixel size, dark outline and shading as warden_v01.png.
+Original designs only. Nothing touches or crosses its cell's edges. **Every creature needs an outline you could recognize in solid black.**
+One bright spot on each shows where it can be hurt.
+
+**E1 to E6 go straight into the game,** so size and position must match from cell to cell, with feet at the same height in every cell of a row.
+
+| ID | What to draw, left to right, top row then bottom row | File |
+|---|---|---|
+| E1 | **Snow hopper.** A small round animal, half hare and half snowball, in a shell of packed snow with two long ice ears. Facing left, about 230 pixels wide. Two rows of four: 1 sitting, 2 sitting with the ears twitched, 3 squashed low and ready to leap, 4 leaping, stretched long; 5 landing, squashed flat, 6 shell melting, wet and dripping with a warm pink core showing, 7 with no shell: a tiny, surprised pink-cored creature, 8 tumbling from a hit | 01_Art/Sprites/Drafts/snow_hopper_v01.png |
+| E2 | **Frost lancer.** A thin hovering robot of dark steel shaped like a crossbow, with one round blue lens and an icicle loaded in front. Facing left, about 320 pixels wide. Two rows of four: 1 and 2 hovering, arms shifted a little, 3 arms drawn back and lens bright, 4 fully drawn, lens white; 5 just fired, no icicle, arms snapped forward, 6 loading a new, short icicle, 7 hit and dented, 8 broken and dark | 01_Art/Sprites/Drafts/frost_lancer_v01.png |
+| E3 | **The Gatekeeper**, mini-boss. The warden's giant cousin (see warden_v01.png): a castle gate that came alive. A square body of dark steel, blue ice and a gothic arch, one huge eye behind bars, and two thick curved plates. Facing the viewer, about 440 pixels wide. Two rows of three: 1 plates on its **left and right**, 2 plates on its **top and bottom**, 3 eye blazing white, the warning before an attack; 4 leaning hard to the left in a charge, 5 stunned: plates hanging, bars open, eye wide and exposed, 6 broken apart | 01_Art/Sprites/Drafts/gatekeeper_v01.png |
+| E4 | **Minotaur, attacks.** Exactly the approved minotaur of 01_Art/Explorations/minotaur_v01.png without Kelvin: same body, colors and details, facing left, about 440 pixels tall when upright. Two rows of three: 1 standing, breathing in, 2 standing, breathing out, 3 **low blizzard warning**: palm held down by his knee, eyes narrow; 4 low blizzard thrown, arm swept forward along the ground, 5 **high blizzard warning**: palm raised above his head, 6 high blizzard thrown, arm straight out at head height | 01_Art/Sprites/Drafts/minotaur_attack_v01.png |
+| E5 | **Minotaur, body.** Same rules as E4. 1 **stomp warning**: one leg lifted high, 2 stomp: hoof down, body bent low; 3 **charge warning**: head low, one hoof scraping back, eyes flaring; 4 and 5 charging, two galloping steps with horns forward, 6 stunned: leaning, one hand on his head, horns down | 01_Art/Sprites/Drafts/minotaur_body_v01.png |
+| E6 | **Minotaur, damage.** Same rules as E4. 1 hurt: the ice on his chest cracks and glows orange; 2 half his ice gone, blue fire showing through the gaps, standing; 3 almost all ice gone, a dark stone body wrapped in blue flame, roaring; 4 down on one knee, beaten, 5 cracking apart with light bursting out, 6 a heap of ice and stone with one broken horn on top | 01_Art/Sprites/Drafts/minotaur_damage_v01.png |
+
+**E7 to E10 are designs for SpankyMcCracken to approve.** Four equal cells in one row or two rows of two, one creature in each, drawn as large as it fits.
+
+| ID | What to draw | File |
+|---|---|---|
+| E7 | **Luminous Wilds, a jungle of puzzles.** 1 **Bulb snail**: carries a glowing seed pod that opens for fire and closes for ice. 2 **Vine puppet**: a wooden mask worn by a bundle of living vines, hanging from above. 3 Mini-boss, **the Lockjaw**: a huge carnivorous plant with three heads, each a different color, like a living lock. 4 Boss, **the Rootmother**: an ancient tree spirit with a face in the bark, moth wings of glowing leaves and a bright heart behind her ribs of root | 01_Art/Explorations/wilds_enemies_v01.png |
+| E8 | **Ember Sanctum, a volcano you climb.** 1 **Cinder bat**: a coal-black bat with ember wings that hangs from ceilings. 2 **Kettle crab**: a crab with an iron pot for a shell, steam bursting from its lid. 3 Mini-boss, **the Bellows**: a fat furnace golem whose whole chest is a bellows. 4 Boss, **the Magma Wyrm**: a long serpent of black rock with lava between its plates, rising straight up, jaws wide | 01_Art/Explorations/ember_enemies_v01.png |
+| E9 | **Astral Ruins, a storm of shots and portals.** 1 **Star turret**: a floating marble head with a ring of small stars around it. 2 **Linked twins**: two masked stone cherubs joined by a thread of light. 3 Mini-boss, **the Mirror Knight**: armor of polished gold with a portal where the face should be. 4 Boss, **the Astronomer**: a giant robed figure with a turning golden star map for a head and six floating hands | 01_Art/Explorations/astral_enemies_v01.png |
+| E10 | **The final boss, the Imbalance.** One creature in two states, two cells side by side. Left: a towering figure split down the middle, one half jagged blue ice, the other raging fire, held together by a cracked purple core and pulling itself apart. Right: the same being when it breaks into two, a slim ice queen and a hulking fire brute, still chained to each other by purple light | 01_Art/Explorations/final_boss_v01.png |
+
+## Fortress batch
+**Status: DONE. Kept on 2026-12-23 and in the game.**
+
+| ID | What to draw | File |
+|---|---|---|
+| F1 | **The floating fortress**, the game's last world, as a landmark for the world map. 1024 x 1024, flat #00FF00 background, no green in the art, no scenery, clouds, text, grid lines or soft glow. One single building, centered, about 900 pixels wide and 900 tall, touching no edge. Style, pixel size, outline and front-and-slightly-above view exactly as in 01_Art/UI/map_landmarks_v01.png. A huge castle on a torn-off chunk of rock that hangs in the air, narrowing to broken points below. **Its four towers each belong to one world:** one of living wood with glowing violet and cyan leaves, one of black rock with lava, one of blue ice, one of pale marble with a gold ring. In the middle, taller than all of them, a dark violet keep with one big round window that shines white and purple. Heavy, ancient and a little frightening. Bold shapes that still read at 90 pixels tall | 01_Art/UI/map_fortress_v01.png |
+
 ## Slide batch
 **Status: DONE. Kept on 2026-12-23 and in the game.**
 
@@ -52,8 +87,7 @@ size, dark outline and shading as warden_v01.png. Original designs only. Nothing
 | X3 | **Frozen drone.** The flame drone (drone_flame_v01.png), same design and size in every cell, facing left. Six equal cells in two rows of three: 1 frost creeping over it, with small ice crystals growing at its edges; 2 half covered in ice; 3 locked inside a big, beautiful chunk of clear blue ice with sharp facets, a **flat top** covered in snow and icicles below, the drone still visible inside with its core dark; 4 the same with a glint of light crossing it; 5 the same with deep white cracks; 6 the ice bursting into large shards, with the drone free in the middle | 01_Art/VFX/drone_frozen_v01.png |
 
 ## Frost Citadel batch 2
-**Status: DONE. All four were kept on 2026-12-23.** The warden, wall edges and vent are in the game. The minotaur waits for
-SpankyMcCracken's approval, and the other trap pieces for their traps. One image per reply, in this order, waiting for Claude's KEEP each time.
+**Status: DONE. All four were kept on 2026-12-23.** The warden, wall edges and vent are in the game. SpankyMcCracken approved the minotaur's look; the other trap pieces for their traps. One image per reply, in this order, waiting for Claude's KEEP each time.
 Every image: flat #00FF00 background, no green in the art, no scenery, shadow, glow, text or grid lines. Pixel art with the same pixel size,
 dark outline and shading as frost_stone_v01.png. Original designs only.
 

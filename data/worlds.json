@@ -1,22 +1,25 @@
 {
  "map": [
-  "..........................",
-  "..........................",
-  "..........................",
-  "...*####...*####...*####..",
-  "..###2+++=+++4+++=+++5###.",
-  "..*####*.=*####*.=*####*..",
-  ".........=.......=........",
-  ".........=.......=........",
-  ".........=.......=........",
-  "...*####.=.*####.=.*####..",
-  "..###1+++=+++3+++=+++6###.",
-  "..*####*..*####*..*####*..",
-  ".........................."
+  ".........................",
+  ".........................",
+  "..*####...........####*..",
+  "..#*3++==.......==++5*#..",
+  "..####*.=.......=.*####..",
+  "........=.......=........",
+  "........=*#####*=........",
+  "........=+++1+++=........",
+  "........=**###**=........",
+  "........=.......=........",
+  "..*####.=.......=.####*..",
+  "..#*2++==.......==++4*#..",
+  "..*###*...........*###*.."
  ],
  "worlds": [
   {
-   "id": "tutorial", "name": "Tutorial Island", "theme": "luminous_wilds", "about": "Learn every move",
+   "id": "tutorial",
+   "name": "Tutorial Island",
+   "theme": "luminous_wilds",
+   "about": "Learn every move",
    "map": [
     "..........................",
     "..........................",
@@ -40,13 +43,29 @@
     {"id": "magma", "focus": "platforming", "name": "Magma Chamber", "file": "magma_room", "about": "The room heats you up"},
     {"id": "whiteout", "focus": "platforming", "name": "Whiteout", "file": "blizzard_room", "about": "The storm cools you down"},
     {"id": "charged", "focus": "combat", "name": "Charged Up", "file": "charge_room", "about": "Hold the attack, then let go"},
-    {"id": "angles", "focus": "puzzle", "name": "Cold Angles", "file": "angle_room", "about": "Straight ahead is not the only way"}
-   ]
+    {"id": "angles", "focus": "puzzle", "name": "Cold Angles", "file": "angle_room", "about": "Straight ahead is not the only way"}]
   },
-  {"id": "wilds", "name": "Luminous Wilds", "theme": "luminous_wilds", "about": "Coming soon", "levels": []},
-  {"id": "ember", "name": "Ember Sanctum", "theme": "ember_sanctum", "about": "Coming soon", "levels": []},
   {
-   "id": "frost", "name": "Frost Citadel", "theme": "frost_citadel", "about": "The first levels are open",
+   "id": "wilds",
+   "name": "Luminous Wilds",
+   "theme": "luminous_wilds",
+   "about": "Puzzles in a glowing jungle",
+   "levels": [],
+   "after": ["tutorial"]
+  },
+  {
+   "id": "ember",
+   "name": "Ember Sanctum",
+   "theme": "ember_sanctum",
+   "about": "Climb the volcano",
+   "levels": [],
+   "after": ["tutorial"]
+  },
+  {
+   "id": "frost",
+   "name": "Frost Citadel",
+   "theme": "frost_citadel",
+   "about": "Race down the mountain",
    "map": [
     "..........................",
     "..........................",
@@ -72,11 +91,32 @@
     {"id": "frost_avalanche", "focus": "platforming", "name": "Avalanche", "about": "Do not stop"},
     {"id": "frost_forge", "focus": "combat", "name": "The Stolen Forge", "about": "Fire kept in the ice"},
     {"id": "frost_dark", "focus": "puzzle", "name": "The Long Dark", "about": "Everything at once, and cold"},
-    {"id": "frost_minotaur", "focus": "boss", "name": "The Minotaur", "about": "Boss"}
-   ]
+    {"id": "frost_minotaur", "focus": "boss", "name": "The Minotaur", "about": "Boss"}],
+   "after": ["tutorial"]
   },
-  {"id": "astral", "name": "Astral Ruins", "theme": "astral_ruins", "about": "Coming soon", "levels": []},
-  {"id": "arena", "name": "Experimental Arena", "theme": "astral_ruins", "about": "Every slider, no timer",
+  {
+   "id": "astral",
+   "name": "Astral Ruins",
+   "theme": "astral_ruins",
+   "about": "Fight through the portals",
+   "levels": [],
+   "after": ["tutorial"]
+  },
+  {
+   "id": "fortress",
+   "name": "The Equinox",
+   "theme": "astral_ruins",
+   "about": "Every world at once",
+   "after": ["wilds", "ember", "frost", "astral"],
+   "arrives": "sky",
+   "map_part": {"at": [9, 3], "rows": ["===6==="]},
+   "levels": []
+  },
+  {
+   "id": "arena",
+   "name": "Experimental Arena",
+   "theme": "astral_ruins",
+   "about": "Every slider, no timer",
    "map": [
     "..........................",
     "..........................",
@@ -94,6 +134,10 @@
    ],
    "levels": [
     {"id": "arena", "name": "Experimental Arena", "file": "arena", "about": "Every slider, no timer", "is_lab": true},
-    {"id": "slides", "name": "Ice Slides", "file": "slide_room", "about": "Race down, jump at the lip", "is_lab": true}]}
+    {"id": "slides", "name": "Ice Slides", "file": "slide_room", "about": "Race down, jump at the lip", "is_lab": true}],
+   "after": ["fortress"],
+   "arrives": "sea",
+   "map_part": {"at": [9, 10], "rows": [".#####.", "=++7++=", ".*###*."]}
+  }
  ]
 }

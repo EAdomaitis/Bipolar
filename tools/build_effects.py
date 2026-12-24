@@ -200,8 +200,16 @@ def landmarks():
     sheet.save("art/sprites/map_landmarks.png")
 
 
+def fortress():
+    """The last world, floating: its rock hangs down to the bottom of the picture."""
+    art = cut_out("art/source/map_fortress_v01.png")
+    art = art.crop(art.getbbox())
+    shrink(art, 232 / art.height).save("art/sprites/map_fortress.png")
+
+
 if __name__ == "__main__":
     main()
     landmarks()
+    fortress()
     blast()
     frozen()

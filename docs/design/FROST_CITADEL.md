@@ -4,6 +4,8 @@ Updated: 2026-12-23
 The first full world. SpankyMcCracken set its shape: ten levels, a combat mini-boss at 5, harder mixes at 6 to 9, and a
 giant minotaur at 10. Levels 1, 2 and 4 are built. Everything marked *proposed* is Claude's and waits for feedback.
 
+**Direction (decided):** this world is about movement and mostly goes **down**: slopes, slides and long launches.
+
 **The idea of the world:** ice is a tool before it is a danger. You freeze things to stand on them, and the cold itself
 can be useful. Only some levels are cold rooms, and those are easy to spot: frost on the edges of the screen, a blue
 tint and thick snow. The rest are ordinary air.
@@ -49,7 +51,7 @@ hitting from the right side.
 **Decided by SpankyMcCracken:** a giant minotaur of ice with glowing neon blue eyes. He charges up blizzard winds in his
 hand. Only fire hurts him. His attacks make the platforms that lead up to a source of fire. Staying in Fire State is the challenge.
 
-**His look:** minotaur_v01.png in 01_Art/Explorations, about six times as tall as Kelvin. It waits for SpankyMcCracken's approval.
+**His look:** minotaur_v01.png in 01_Art/Explorations, about six times as tall as Kelvin. SpankyMcCracken approved it.
 Watch his eye, his raised hand and the ice on his chest: warning, attack and weak spot.
 
 **Why it is hard:** a dash from Fire State drops you to Flow State, so the move players trust most costs them their weapon. You have

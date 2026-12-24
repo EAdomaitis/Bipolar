@@ -3,6 +3,7 @@ extends Node2D
 ## The overworld and each world's own map. Kelvin walks from square to square along the paths.
 ## Maps are rows of letters in worlds.json: . sea, # land, * land with scenery, + path,
 ## = bridge, & land with the world's landmark, and 1 to 9 then 0 for the places he can go. Each level shows what it is about.
+## A world with "map_part" is not on the map until it opens. Then it "arrives" from the "sky" or the "sea", once.
 
 const TILE := 24.0
 const TOP := 11.0
@@ -16,6 +17,12 @@ const LAND := {
 }
 const LANDMARKS := preload("res://art/sprites/map_landmarks.png")
 const LANDMARK := Vector2(224, 208)
+const FORTRESS := preload("res://art/sprites/map_fortress.png")
+## How large landmarks are drawn on the world map.
+const LANDMARK_SIZE := 0.42
+## Seconds for a world to come down, or up, and for the mist to leave one.
+const ARRIVE_TIME := {"sky": 6.0, "sea": 3.6, "mist": 2.2}
+const NOWHERE := Vector2i(-99, -99)
 ## Which landmark each place uses. A world's own map shows it too.
 const LANDMARK_OF := {"tutorial": 0, "wilds": 1, "ember": 2, "frost": 3, "astral": 4, "arena": 5}
 ## What drifts over each kind of land: color, and how fast it rises (or falls, below 0).
@@ -55,6 +62,11 @@ var _state := KelvinState.FLOW
 var _rival := ""
 var _note := ""
 var _note_left := 0.0
+## Worlds still to be shown arriving, first one now, and how far along it is from 0 to 1.
+var _arriving: Array[int] = []
+var _arrival := 0.0
+var _land: Image
+var _land_view: ImageTexture
 static var _last_spot := {}
 
 
@@ -62,11 +74,15 @@ func _ready() -> void:
 	var world := Game.world(Game.place)
 	add_child(_stage)
 	_stage.setup(world.get("theme", "astral_ruins"))
-	_rows = world.map if world.has("map") else Game.catalog().map
+	_rows = world.map.duplicate() if world.has("map") else Game.catalog().map.duplicate()
 	_places = world.levels if world.has("map") else Game.catalog().worlds
+	if not world.has("map"):
+		_add_parts()
 	_left = (get_viewport_rect().size.x - TILE * _rows[0].length()) * 0.5
 	_read_map(world.get("theme", ""))
 	_at = _last_spot.get(Game.place, _spots[0])
+	if not can_walk(_at):
+		_at = _spots[0]
 	_from = _at
 	var fade := Gradient.new()
 	fade.set_color(0, Color.WHITE)
@@ -86,8 +102,68 @@ func _ready() -> void:
 	add_child(_list)
 
 
+## Lays the hidden worlds that have opened onto the map, and lists whatever opened since last time.
+func _add_parts() -> void:
+	for i in _places.size():
+		var place: Dictionary = _places[i]
+		if not Progress.is_unlocked(place):
+			continue
+		if place.has("map_part"):
+			var part: Dictionary = place.map_part
+			for y in part.rows.size():
+				var row: int = part.at[1] + y
+				_rows[row] = _rows[row].left(part.at[0]) + part.rows[y] + _rows[row].substr(part.at[0] + part.rows[y].length())
+		elif not _is_open(i):
+			continue
+		if place.has("after") and not Progress.has_seen(place.id):
+			_arriving.append(i)
+
+
+## The way a world arrives: "sky", "sea", or "mist" when it was only hidden by clouds.
+func _arrives(index: int) -> String:
+	return _places[index].get("arrives", "mist")
+
+
+func is_arriving() -> bool:
+	return not _arriving.is_empty()
+
+
+## How far a world has come: 0 not yet, 1 all the way.
+func _here(index: int) -> float:
+	if index not in _arriving:
+		return 1.0
+	return _arrival if index == _arriving[0] else 0.0
+
+
+func _arrive(delta: float) -> void:
+	var index := _arriving[0]
+	var kind := _arrives(index)
+	var before := _arrival
+	_arrival = minf(_arrival + delta / ARRIVE_TIME[kind], 1.0)
+	if kind == "sky" and before < LANDED and _arrival >= LANDED:
+		SoundBoard.menu(self, &"menu_pick")
+	if kind == "sea":
+		_raise_land(index, smoothstep(0.0, 0.8, _arrival))
+	if _arrival >= 1.0:
+		_arriving.pop_front()
+		_arrival = 0.0
+		Progress.see(_places[index].id)
+
+
+## Lifts a world's island out of the sea: the shader turns heights into coast.
+func _raise_land(index: int, up: float) -> void:
+	var part: Dictionary = _places[index].map_part
+	for y in part.rows.size():
+		for x in part.rows[y].length():
+			var spot := Vector2i(part.at[0] + x, part.at[1] + y)
+			if _is_land(spot):
+				_land.set_pixelv(spot, Color(up, up, up))
+	_land_view.update(_land)
+
+
 func _read_map(theme: String) -> void:
 	_spots.resize(_places.size())
+	_spots.fill(NOWHERE)
 	for y in _rows.size():
 		for x in _rows[y].length():
 			var letter: String = _rows[y][x]
@@ -111,16 +187,17 @@ func _theme_near(spot: Vector2i) -> String:
 ## Hands the shape and colors of the land to the shader that draws it.
 func _paint_sea() -> void:
 	var grid := Vector2i(_rows[0].length(), _rows.size())
-	var land := Image.create(grid.x, grid.y, false, Image.FORMAT_L8)
+	_land = Image.create(grid.x, grid.y, false, Image.FORMAT_L8)
 	var paints: Array[Image] = []
 	for i in 3:
 		paints.append(Image.create(grid.x, grid.y, false, Image.FORMAT_RGB8))
 	for spot: Vector2i in _tiles:
-		land.set_pixelv(spot, Color.WHITE if _is_land(spot) else Color.BLACK)
+		_land.set_pixelv(spot, Color.WHITE if _is_land(spot) else Color.BLACK)
 		for i in 3:
 			paints[i].set_pixelv(spot, LAND[_tiles[spot].theme][i])
 	_sea_look.shader = preload("res://scripts/effects/map.gdshader")
-	_sea_look.set_shader_parameter("land", ImageTexture.create_from_image(land))
+	_land_view = ImageTexture.create_from_image(_land)
+	_sea_look.set_shader_parameter("land", _land_view)
 	for i in 3:
 		_sea_look.set_shader_parameter(["tops", "rims", "cliffs"][i], ImageTexture.create_from_image(paints[i]))
 	var home: Array = LAND[Game.world(Game.place).get("theme", "luminous_wilds")]
@@ -131,6 +208,9 @@ func _paint_sea() -> void:
 	_sea_look.set_shader_parameter("tile", TILE)
 	_sea.material = _sea_look
 	_sea.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for i in _arriving:
+		if _arrives(i) == "sea":
+			_raise_land(i, 0.0)
 
 
 ## The index of the place he is standing on, or -1.
@@ -161,7 +241,9 @@ func _process(delta: float) -> void:
 	_time += delta
 	_note_left -= delta
 	_moved = minf(_moved + delta / STEP_TIME, 1.0)
-	if not _list.visible and _moved >= 1.0:
+	if is_arriving():
+		_arrive(delta)
+	elif not _list.visible and _moved >= 1.0:
 		var way := Vector2i(int(signf(Input.get_axis("move_left", "move_right"))), int(Input.is_action_pressed("move_down")) - int(Input.is_action_pressed("aim_up")))
 		if way.x != 0 and can_walk(_at + Vector2i(way.x, 0)):
 			walk(Vector2i(way.x, 0))
@@ -174,7 +256,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _list.visible:
+	if _list.visible or is_arriving():
 		return
 	if event.is_action_pressed("ui_accept"):
 		choose()
@@ -195,6 +277,9 @@ func choose() -> void:
 			Game.play(get_tree(), here)
 		else:
 			_show_card(here)
+	elif not is_level_map() and not Progress.is_unlocked(here):
+		_note = "BEAT %s FIRST" % " AND ".join(Progress.missing(here).map(func(w: Dictionary) -> String: return w.name.to_upper()))
+		_note_left = 2.0
 	elif here.has("map"):
 		Game.open_map(get_tree(), here.id)
 	elif here.has("levels") and here.levels.size() == 1:
@@ -225,7 +310,27 @@ func _spot_middle(spot: Vector2) -> Vector2:
 
 
 func _is_land(spot: Vector2i) -> bool:
-	return _tiles.has(spot) and _tiles[spot].letter not in [".", "="]
+	return _tiles.has(spot) and _tiles[spot].letter not in [".", "="] and not _is_floating(spot)
+
+
+## The fortress hangs in the air, with only a landing under it.
+func _is_floating(spot: Vector2i) -> bool:
+	var index := _spots.find(spot)
+	return index >= 0 and _arrives(index) == "sky" and not is_level_map()
+
+
+## Bridges to a new world unroll last.
+func _is_built_yet(spot: Vector2i) -> bool:
+	if not is_arriving() or is_level_map():
+		return true
+	for index in _arriving:
+		if not _places[index].has("map_part"):
+			continue
+		var part: Dictionary = _places[index].map_part
+		if Rect2i(part.at[0], part.at[1], part.rows[0].length(), part.rows.size()).has_point(spot):
+			var far := absi(spot.x - _spots[index].x) / 4.0
+			return _here(index) > 0.80 + 0.19 * (1.0 - far)
+	return true
 
 
 func _beat() -> float:
@@ -235,38 +340,87 @@ func _beat() -> float:
 func _draw_map() -> void:
 	var view := _face.get_viewport_rect().size
 	for spot: Vector2i in _tiles:
-		if can_walk(spot) and _tiles[spot].letter == "=":
+		if can_walk(spot) and _tiles[spot].letter == "=" and _is_built_yet(spot):
 			_draw_bridge(spot)
 	for layer in 3:
 		for spot: Vector2i in _tiles:
-			if can_walk(spot) and _tiles[spot].letter != "=":
+			if can_walk(spot) and _tiles[spot].letter != "=" and not _is_floating(spot) and _is_built_yet(spot):
 				_draw_road(spot, layer)
 	# Far things first, so near ones stand in front.
 	for y in _rows.size():
 		for x in _rows[y].length():
 			var spot := Vector2i(x, y)
-			if _tiles[spot].letter == "*":
+			if _tiles[spot].letter == "*" and _is_built_yet(spot):
 				_draw_decor(spot)
 			elif _tiles[spot].letter == "&":
 				_draw_landmark(LANDMARK_OF.get(Game.place, 0), _spot_middle(spot) + Vector2(0, 10), Color.WHITE)
 		if not is_level_map():
 			for i in _spots.size():
 				if _spots[i].y == y:
-					var is_open := _is_open(i)
-					_draw_landmark(LANDMARK_OF.get(_places[i].id, 0), _spot_middle(_spots[i]) - Vector2(0, 5), Color.WHITE if is_open else Color(0.50, 0.48, 0.70))
+					_draw_world(i)
 	for i in _spots.size():
-		_draw_place(i)
+		if _spots[i] != NOWHERE and _is_built_yet(_spots[i]):
+			_draw_place(i)
 	_draw_weather()
 	_draw_kelvin()
 	for i in _spots.size():
-		if not is_level_map() and not _is_open(i):
-			_draw_mist(i)
+		if is_level_map() or _places[i].has("map_part"):
+			continue
+		if not _is_open(i):
+			_draw_mist(i, 1.0)
+		elif _here(i) < 1.0:
+			_draw_mist(i, 1.0 - _here(i))
 	_draw_words(view)
 
 
+const LANDED := 0.62
+
+func _draw_world(index: int) -> void:
+	var foot := _spot_middle(_spots[index]) - Vector2(0, 5)
+	var up := _here(index)
+	if _arrives(index) == "sky":
+		_draw_fortress(foot + Vector2(0, 12), up)
+		return
+	if _places[index].has("map_part") and up < 1.0:
+		# Rising out of the sea, with foam around it.
+		var shown := smoothstep(0.15, 0.85, up)
+		var size := LANDMARK * LANDMARK_SIZE
+		_face.draw_texture_rect_region(LANDMARKS, Rect2(foot - Vector2(size.x * 0.5, size.y * shown), Vector2(size.x, size.y * shown)),
+				Rect2(LANDMARK.x * LANDMARK_OF[_places[index].id], 0, LANDMARK.x, LANDMARK.y * shown))
+		return
+	_draw_landmark(LANDMARK_OF.get(_places[index].id, 0), foot, Color.WHITE if _is_open(index) else Color(0.50, 0.48, 0.70), LANDMARK_SIZE)
+
+
+## It comes down slowly out of the light, sinks a little as it stops, and hovers there.
+func _draw_fortress(foot: Vector2, here: float) -> void:
+	var fall := clampf(here / LANDED, 0.0, 1.0)
+	var high := pow(1.0 - fall, 2.2) * 230.0
+	var settle := clampf((here - LANDED) / (1.0 - LANDED), 0.0, 1.0)
+	var dip := sin(settle * TAU) * 5.0 * (1.0 - settle)
+	var size := FORTRESS.get_size() * 0.5
+	var bob := sin(_time * 1.1) * 2.0
+	# Its shadow on the water, and the light it came down in.
+	_face.draw_set_transform(foot + Vector2(0, 6), 0.0, Vector2(1.0, 0.28))
+	_face.draw_circle(Vector2.ZERO, 46.0 * (0.4 + 0.6 * fall), Color(0.02, 0.01, 0.10, 0.40 * fall))
+	_face.draw_set_transform(Vector2.ZERO)
+	if here < 1.0:
+		var light := sin(minf(here * 1.15, 1.0) * PI) * 0.34
+		var wide := 34.0 + 30.0 * fall
+		_face.draw_polygon(PackedVector2Array([Vector2(foot.x - wide, -20), Vector2(foot.x + wide, -20), Vector2(foot.x + wide * 1.5, foot.y), Vector2(foot.x - wide * 1.5, foot.y)]),
+				PackedColorArray([Color(0.86, 0.72, 1.0, light), Color(0.86, 0.72, 1.0, light), Color(0.7, 0.5, 1.0, 0.0), Color(0.7, 0.5, 1.0, 0.0)]))
+		# Rings run out over the water as it stops.
+		for i in 3:
+			var ring := clampf((here - LANDED + 0.06 - i * 0.05) / 0.26, 0.0, 1.0)
+			if ring > 0.0 and ring < 1.0:
+				_face.draw_set_transform(foot + Vector2(0, 6), 0.0, Vector2(1.0, 0.3))
+				_face.draw_arc(Vector2.ZERO, 30.0 + 190.0 * ring, 0.0, TAU, 48, Color(0.88, 0.80, 1.0, 0.7 * (1.0 - ring)), 2.5)
+				_face.draw_set_transform(Vector2.ZERO)
+	_face.draw_texture_rect(FORTRESS, Rect2(foot - Vector2(size.x * 0.5, size.y + high - dip + bob), size), false)
+
+
 ## The world's landmark, standing with its ground on `foot`.
-func _draw_landmark(index: int, foot: Vector2, tint: Color) -> void:
-	var size := LANDMARK * 0.5
+func _draw_landmark(index: int, foot: Vector2, tint: Color, scaled := 0.5) -> void:
+	var size := LANDMARK * scaled
 	# Everything on the map hops to the beat, standing on its own foot.
 	size *= Vector2(1.0 - 0.01 * _beat(), 1.0 + 0.03 * _beat())
 	_face.draw_texture_rect_region(LANDMARKS, Rect2(foot - Vector2(size.x * 0.5, size.y), size), Rect2(Vector2(LANDMARK.x * index, 0), LANDMARK), tint)
@@ -332,14 +486,15 @@ func _draw_weather() -> void:
 
 
 ## Slow mist over a world that is not open yet.
-func _draw_mist(index: int) -> void:
+func _draw_mist(index: int, thick: float) -> void:
 	var middle := _spot_middle(_spots[index]) - Vector2(0, 26)
 	for i in 16:
 		var turn := i * 2.4 + _time * 0.10 * (1.0 if i % 2 else -1.0)
-		var at := middle + Vector2(cos(turn) * (16.0 + i * 4.0), sin(turn * 1.3) * 16.0 + (i % 4) * 9.0)
+		# It thins by drifting apart.
+		var at := middle + Vector2(cos(turn) * (16.0 + i * 4.0 + (1.0 - thick) * 70.0), sin(turn * 1.3) * 16.0 + (i % 4) * 9.0)
 		var size := Vector2(1.5, 0.85) * (22.0 + (i * 7) % 13 + sin(_time * 0.7 + i) * 2.0)
-		_face.draw_texture_rect(_puff, Rect2(at - size + Vector2(0, 5), size * 2.0), false, Color(0.30, 0.26, 0.55, 0.45))
-		_face.draw_texture_rect(_puff, Rect2(at - size, size * 2.0), false, Color(0.86, 0.84, 1.0, 0.50))
+		_face.draw_texture_rect(_puff, Rect2(at - size + Vector2(0, 5), size * 2.0), false, Color(0.30, 0.26, 0.55, 0.45 * thick))
+		_face.draw_texture_rect(_puff, Rect2(at - size, size * 2.0), false, Color(0.86, 0.84, 1.0, 0.50 * thick))
 
 
 func _draw_decor(spot: Vector2i) -> void:
@@ -357,14 +512,15 @@ func _draw_decor(spot: Vector2i) -> void:
 
 
 func _is_open(index: int) -> bool:
-	return Game.is_built(_places[index]) if is_level_map() else not _places[index].levels.is_empty()
+	if is_level_map():
+		return Game.is_built(_places[index])
+	return Progress.is_unlocked(_places[index]) and _places[index].levels.any(Game.is_built)
 
 
 func _is_done(index: int) -> bool:
 	if is_level_map():
 		return Game.is_built(_places[index]) and Records.run_of("best", _places[index]) != null
-	var levels: Array = _places[index].levels.filter(Game.is_built)
-	return not levels.is_empty() and levels.all(func(info: Dictionary) -> bool: return Records.run_of("best", info) != null)
+	return Progress.is_beaten(_places[index])
 
 
 func _draw_place(index: int) -> void:
@@ -438,14 +594,17 @@ func _draw_words(view: Vector2) -> void:
 	if is_level_map():
 		PixelLetters.draw_centered(_face, world.name.to_upper(), Vector2(middle, 10), 2.0, Color.WHITE)
 	else:
-		PixelLetters.draw_shaded(_face, "WORLD MAP", Vector2(12, 10), 2.0, Color.WHITE)
+		PixelLetters.draw_shaded(_face, "WORLD MAP", Vector2(10, 8), 1.0, Color.WHITE)
 	var index := place_here()
 	if _list.visible:
 		_draw_card(middle, _places[index], view)
 		return
 	var bar := view.y - 52.0
 	_face.draw_rect(Rect2(0, bar, view.x, 52), Color(0.04, 0.02, 0.10, 0.82))
-	if _note_left > 0.0:
+	if is_arriving():
+		var coming: Dictionary = _places[_arriving[0]]
+		PixelLetters.draw_centered(_face, "%s HAS OPENED" % coming.name.to_upper() if _arrives(_arriving[0]) != "sky" else "SOMETHING IS COMING DOWN" if _arrival < LANDED else coming.name.to_upper(), Vector2(middle, bar + 14), 2.0, Color.WHITE)
+	elif _note_left > 0.0:
 		PixelLetters.draw_centered(_face, _note, Vector2(middle, bar + 14), 1.5, DONE)
 	elif index >= 0:
 		var here: Dictionary = _places[index]
@@ -471,7 +630,9 @@ func _draw_legend(middle: float) -> void:
 
 func _summary(here: Dictionary) -> String:
 	if not is_level_map():
-		return here.about.to_upper()
+		if not Progress.is_unlocked(here):
+			return "HIDDEN IN THE CLOUDS"
+		return here.about.to_upper() + ("" if here.levels.any(Game.is_built) else "     COMING SOON")
 	if not Game.is_built(here):
 		return "COMING SOON     " + here.about.to_upper()
 	var best := Records.run_of("best", here)

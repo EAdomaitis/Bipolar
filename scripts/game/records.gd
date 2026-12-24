@@ -62,6 +62,27 @@ static func erase_best() -> void:
 			DirAccess.remove_absolute(folder.path_join(file))
 
 
+## The creator with the best time on a level, or "".
+static func fastest_creator(info: Dictionary) -> String:
+	var found := ""
+	for who: String in CREATORS:
+		var run := run_of(who, info)
+		if run != null and (found == "" or run.ticks < run_of(found, info).ticks):
+			found = who
+	return found
+
+
+## Adds up times over some levels: {"ticks", "count": how many had a time}. `who` "creator" takes the fastest of them.
+static func total(who: String, levels: Array) -> Dictionary:
+	var sum := {"ticks": 0, "count": 0}
+	for info: Dictionary in levels:
+		var run := run_of(fastest_creator(info) if who == "creator" else who, info)
+		if run != null:
+			sum.ticks += run.ticks
+			sum.count += 1
+	return sum
+
+
 static func name_of(who: String) -> String:
 	return "Nobody" if who == "" else CREATORS.get(who, "Your best")
 

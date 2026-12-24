@@ -35,6 +35,7 @@ func _run() -> void:
 			continue
 		await _test_level(info)
 	Records.erase_best()
+	DirAccess.remove_absolute(Progress.path())
 	DirAccess.remove_absolute(Records.folder)
 	print("%d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)

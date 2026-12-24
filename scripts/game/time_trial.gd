@@ -120,6 +120,7 @@ func _finish() -> void:
 	run.ticks = ticks
 	_room.player.stop()
 	_hold_world(true)
+	Progress.finish(info)
 	finished.emit(ticks, Records.offer(info, run))
 
 

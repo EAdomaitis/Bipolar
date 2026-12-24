@@ -71,6 +71,15 @@ Super Metroid's bosses are the reference for structure, not for characters or ar
 - The layout gives players interesting ways to move, dodge and set up attacks.
 - Each boss tests the moves its level taught, and the arena changes partway through the fight.
 
+### Proposed for the other worlds (Claude's, waiting for SpankyMcCracken)
+Design sheets are requested as E7 to E10 in ART_REQUESTS.md. Each creature serves its world's idea.
+| World | Enemies | Mini-boss | Boss |
+|---|---|---|---|
+| **Luminous Wilds** (puzzles) | **Bulb snail:** its seed pod opens for fire and closes for ice, so it is a moving platform you set. **Vine puppet:** hangs from a vine. Burn the vine and it falls, along with the way across | **The Lockjaw:** a plant with three heads, each beaten by a different state in the right order | **The Rootmother:** her roots are the room. Burning one opens a path and removes a platform, and freezing her waterfalls makes the climb to her heart |
+| **Ember Sanctum** (up) | **Cinder bat:** hangs from ceilings and drops as you rise. **Kettle crab:** its steam lifts you if you time it | **The Bellows:** a furnace golem whose breath heats the floor. Sprint on it, then blast up to its open lid | **The Magma Wyrm:** chases you up a shaft. The whole fight is a climb |
+| **Astral Ruins** (combat) | **Star turret:** rings of slow shots with gaps to weave through. **Linked twins:** both must fall within a moment of each other | **The Mirror Knight:** shots that enter the portal in its face come out behind you | **The Astronomer:** six hands, each with its own pattern of shots, and portals that let you send them back |
+| **The Equinox** (all) | A mix from every world | | **The Imbalance:** half ice, half fire, pulling itself apart. It splits in two, and only staying near Flow State lets you hurt both |
+
 ## Open questions
 - Do drones appear in every level, with one or two local enemies added in each?
 - Which of the ice world's proposed enemies come first? See FROST_CITADEL.md.

@@ -37,7 +37,7 @@ func _process(delta: float) -> void:
 
 
 func _to_map() -> void:
-	Game.open_map(get_tree(), Game.place)
+	Game.leave_level(get_tree())
 
 
 func _on_finished(_ticks: int, is_best: bool) -> void:

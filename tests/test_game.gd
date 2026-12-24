@@ -21,14 +21,18 @@ func _run() -> void:
 	TuningStore.save_path = Records.folder + "_tuning.json"
 	MusicSettings.save_path = Records.folder + "_music.json"
 	Options.save_path = Records.folder + "_options.json"
+	_test_progress()
+	Options.switches.open_all = true
 	_test_catalog()
+	Options.switches.open_all = false
 	_test_credits()
 	_test_ghost_data()
 	_test_options()
 	await _test_screens()
+	await _test_opening()
 	await _test_clock()
 	Records.erase_best()
-	for path: String in [Records.folder, TuningStore.save_path, MusicSettings.save_path, Options.save_path]:
+	for path: String in [Records.folder, TuningStore.save_path, MusicSettings.save_path, Options.save_path, Progress.path()]:
 		if FileAccess.file_exists(path) or DirAccess.dir_exists_absolute(path):
 			DirAccess.remove_absolute(path)
 	print("%d checks, %d failed" % [_checks, _failures])
@@ -95,6 +99,115 @@ func _test_catalog() -> void:
 		check(screen._spots.size() == map[1] and screen._spots.all(func(s: Vector2i) -> bool: return seen.has(s)), "Kelvin can walk to all %d places on the %s map" % [map[1], map[0] if map[0] != "" else "world"])
 		screen.free()
 	Game.place = ""
+
+
+func _finish_all(ids: Array) -> void:
+	for id: String in ids:
+		for info: Dictionary in Game.world(id).levels:
+			Progress.finish(info)
+
+
+func _test_progress() -> void:
+	var worlds: Array = Game.catalog().worlds
+	check(worlds[0].id == "tutorial" and Progress.is_unlocked(worlds[0]) and worlds.filter(Progress.is_unlocked).size() == 1, "at first only Tutorial Island is open")
+	_finish_all(["tutorial"])
+	check(["wilds", "ember", "frost", "astral"].all(func(id: String) -> bool: return Progress.is_unlocked(Game.world(id))), "finishing it opens the four worlds around it")
+	_finish_all(["frost"])
+	check(not Progress.is_beaten(Game.world("frost")) and not Progress.is_beaten(Game.world("wilds")), "a world with levels still to be built cannot be beaten")
+	check(not Progress.is_unlocked(Game.world("fortress")) and not Progress.is_unlocked(Game.world("arena")) and not Progress.is_game_beaten(), "so the fortress and the arena stay away")
+	Progress._from = ""
+	check(Progress.has_finished(Game.world("tutorial").levels[3]), "progress is saved and read back")
+	Records.erase_best()
+	check(Progress.has_finished(Game.world("tutorial").levels[3]), "and erasing times does not touch it")
+	# What a finished game will do, with every world given one level that exists.
+	var real: Dictionary = Game._catalog
+	Game._catalog = real.duplicate(true)
+	for world: Dictionary in Game._catalog.worlds:
+		if world.id in ["wilds", "ember", "frost", "astral", "fortress"]:
+			world.levels = [{"id": "stand_in_" + world.id, "name": "Stand-in", "file": "movement_room"}]
+	_finish_all(["wilds", "ember", "frost"])
+	check(not Progress.is_unlocked(Game.world("fortress")), "three beaten worlds are not enough")
+	_finish_all(["astral"])
+	check(Progress.is_unlocked(Game.world("fortress")) and not Progress.is_unlocked(Game.world("arena")), "beating all four brings the fortress")
+	_finish_all(["fortress"])
+	check(Progress.is_unlocked(Game.world("arena")) and Progress.is_game_beaten(), "and beating that opens the arena and the level times")
+	Game._catalog = real
+	DirAccess.remove_absolute(Progress.path())
+	Progress._from = ""
+
+
+func _press_map(map: MapScreen, ways: Array) -> void:
+	for way: Vector2i in ways:
+		map.walk(way)
+		await steps(9)
+
+
+func _test_opening() -> void:
+	Game.open_map(self)
+	await steps(5)
+	var map: MapScreen = current_scene
+	check(not map.is_arriving() and map._spots.count(MapScreen.NOWHERE) == 2, "a new player sees neither the fortress nor the arena")
+	map._last_spot.erase("")
+	map._at = map._spots[3]
+	map._from = map._at
+	map.choose()
+	check(map._note.contains("TUTORIAL ISLAND") and current_scene == map, "a clouded world says what to beat first")
+	Options.switches.open_all = true
+	map._last_spot.erase("")
+	Game.open_map(self)
+	await steps(5)
+	map = current_scene
+	var order := map._arriving.map(func(i: int) -> String: return map._places[i].id)
+	check(order == ["frost", "fortress", "arena"], "what has opened arrives one after another (%s)" % [order])
+	map._process(0.0)
+	await press(KEY_ENTER)
+	check(current_scene == map, "keys wait until it is over")
+	for i in 60 * 14:
+		await physics_frame
+		if not map.is_arriving():
+			break
+	check(not map.is_arriving() and Progress.has_seen("fortress"), "then it is remembered")
+	check(map._land.get_pixel(12, 11).r > 0.9 and not map._is_land(map._spots[5]), "the arena is land, and the fortress floats")
+	Game.open_map(self)
+	await steps(5)
+	check(not (current_scene as MapScreen).is_arriving(), "and not shown again")
+
+	Game.open_title(self)
+	await steps(5)
+	await press(KEY_DOWN)
+	await press(KEY_ENTER)
+	var page := (current_scene as TitleScreen)._times
+	check(page != null and page.is_visible_in_tree(), "Level times opens from the title")
+	check(page.rows.filter(func(r: Dictionary) -> bool: return r.has("level")).size() == TimesPage.all_levels().size() and not TimesPage.all_levels().any(func(l: Dictionary) -> bool: return l.get("is_lab", false)), "it lists every timed level")
+	await press(KEY_RIGHT)
+	check(page.rows[page.picked].world.id == "frost" and page.rows[page.picked].has("level"), "right jumps to the next world")
+	await press(KEY_LEFT)
+	check(page.rows[page.picked].level.id == "first_steps", "and left goes back")
+	for i in page.rows.size() * 2:
+		page.move(1)
+		if not page.rows[page.picked].has("level"):
+			check(false, "a heading is never picked")
+	page.pick_level("rebound")
+	await press(KEY_ENTER)
+	await steps(5)
+	check(current_scene is MovementRoom and Game.level.id == "rebound" and Game.is_from_times, "Enter plays the level")
+	Game.leave_level(self)
+	await steps(5)
+	page = (current_scene as TitleScreen)._times
+	check(page != null and page.rows[page.picked].level.id == "rebound", "and leaving comes back to the same line")
+	await press(KEY_ESCAPE)
+	check((current_scene as TitleScreen)._list.visible, "Esc closes the list")
+
+	var levels: Array = Game.world("tutorial").levels.slice(0, 2)
+	for i in 2:
+		var run := GhostRun.new()
+		run.add(Vector2.ZERO, 0)
+		run.ticks = 100 * (i + 1)
+		Records.offer(levels[i], run)
+	check(Records.total("best", levels) == {"ticks": 300, "count": 2} and Records.total("best", Game.world("tutorial").levels).count == 2, "times add up, and missing ones are counted")
+	Records.erase_best()
+	Options.switches.open_all = false
+	Progress.forget_seen()
 
 
 func _test_ghost_data() -> void:

@@ -19,7 +19,7 @@ const BUTTON_NAMES := {
 }
 
 ## Things that are either on or off.
-static var switches := {"fullscreen": false, "show_timer": true, "show_trace": true, "effects": true}
+static var switches := {"fullscreen": false, "show_timer": true, "show_trace": true, "effects": true, "open_all": false}
 static var shake := 100.0
 ## Volume of the sound effects. Music has its own.
 static var sounds := 70.0

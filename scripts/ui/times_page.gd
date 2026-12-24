@@ -1,0 +1,175 @@
+class_name TimesPage
+extends Node2D
+## Every level with its times, for hunting the creators' records. Opens once the game is beaten.
+## Up and down pick a level, left and right jump between worlds, and Enter races the creator.
+
+signal closed
+
+const ROW := 15.0
+const TOP := 76.0
+const SHOWN := 15
+## Right edges of the three columns of times.
+const COLUMNS := [70.0, 175.0, 258.0]
+const WIDE := 270.0
+
+## Rows from top to bottom: {"world"} for a heading or {"world", "level"}.
+var rows: Array[Dictionary] = []
+var picked := 1
+var _scroll := 0.0
+var _time := 0.0
+
+
+func _ready() -> void:
+	for world: Dictionary in Game.catalog().worlds:
+		var levels := timed_levels(world)
+		if levels.is_empty() or not Progress.is_unlocked(world):
+			continue
+		rows.append({"world": world, "levels": levels})
+		for info: Dictionary in levels:
+			rows.append({"world": world, "level": info})
+
+
+## A world's finished work: playable and with a clock.
+static func timed_levels(world: Dictionary) -> Array:
+	return world.levels.filter(func(info: Dictionary) -> bool: return Game.is_built(info) and not info.get("is_lab", false))
+
+
+static func all_levels() -> Array:
+	var all := []
+	for world: Dictionary in Game.catalog().worlds:
+		all.append_array(timed_levels(world))
+	return all
+
+
+func pick_level(id: String) -> void:
+	for i in rows.size():
+		if rows[i].get("level", {}).get("id", "") == id:
+			picked = i
+	_scroll = _wanted_scroll()
+
+
+func _wanted_scroll() -> float:
+	return clampf(picked - SHOWN * 0.5, 0.0, maxf(rows.size() - SHOWN, 0.0))
+
+
+func move(by: int) -> void:
+	picked = posmod(picked + by, rows.size())
+	if not rows[picked].has("level"):
+		picked = posmod(picked + by, rows.size())
+
+
+func jump_world(by: int) -> void:
+	var heads := range(rows.size()).filter(func(i: int) -> bool: return not rows[i].has("level"))
+	var now := 0
+	for i in heads.size():
+		if heads[i] < picked:
+			now = i
+	picked = heads[posmod(now + by, heads.size())] + 1
+
+
+func play() -> void:
+	var row := rows[picked]
+	Game.play_from_times(get_tree(), row.world.id, row.level, Records.fastest_creator(row.level))
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or rows.is_empty():
+		return
+	var way := MenuList.direction_of(event)
+	if way.y != 0:
+		move(way.y)
+	elif way.x != 0:
+		jump_world(way.x)
+	elif event is InputEventMouseButton and event.pressed:
+		if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			move(-1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
+		elif event.button_index == MOUSE_BUTTON_LEFT and _row_under(event) >= 0:
+			picked = _row_under(event)
+			get_viewport().set_input_as_handled()
+			play()
+			return
+	elif event is InputEventMouseMotion:
+		if _row_under(event) >= 0:
+			picked = _row_under(event)
+		return
+	elif event.is_action_pressed("ui_accept"):
+		get_viewport().set_input_as_handled()
+		SoundBoard.menu(self, &"menu_pick")
+		play()
+		return
+	elif event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
+		get_viewport().set_input_as_handled()
+		closed.emit()
+		return
+	else:
+		return
+	SoundBoard.menu(self, &"menu_move")
+	get_viewport().set_input_as_handled()
+
+
+func _row_under(event: InputEventMouse) -> int:
+	var at: Vector2 = get_global_transform_with_canvas().affine_inverse() * event.position
+	var over := int(floorf((at.y - TOP) / ROW + _scroll))
+	var is_inside := absf(at.x) < WIDE and at.y >= TOP and at.y < TOP + SHOWN * ROW
+	return over if is_inside and over >= 0 and over < rows.size() and rows[over].has("level") else -1
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	_scroll = lerpf(_scroll, _wanted_scroll(), 1.0 - exp(-14.0 * delta))
+	queue_redraw()
+
+
+func _draw() -> void:
+	draw_rect(Rect2(-WIDE - 14, 6, WIDE * 2.0 + 28, 346), Color(0.05, 0.03, 0.12, 0.84))
+	PixelLetters.draw_shaded(self, "LEVEL TIMES", Vector2(-WIDE, 14), 2.5, Color.WHITE)
+	PixelLetters.draw_shaded(self, "WHOLE GAME", Vector2(-WIDE, 42), 1.5, MapScreen.DONE)
+	_draw_totals(all_levels(), 42, 1.5)
+	for i in 3:
+		_right(["YOU", "CREATOR", "GAP"][i], COLUMNS[i], 62, 1.0, MenuList.QUIET)
+	for i in rows.size():
+		var y := TOP + (i - _scroll) * ROW
+		if y < TOP - 4.0 or y > TOP + (SHOWN - 0.6) * ROW:
+			continue
+		if rows[i].has("level"):
+			_draw_level(rows[i].level, y, i == picked)
+		else:
+			var color: Color = MapScreen.LAND[rows[i].world.theme][1]
+			draw_rect(Rect2(-WIDE, y + 10, WIDE * 2.0, 1), Color(color, 0.5))
+			PixelLetters.draw_shaded(self, rows[i].world.name.to_upper(), Vector2(-WIDE, y), 1.0, color)
+			_draw_totals(rows[i].levels, y, 1.0)
+	PixelLetters.draw_centered(self, "ENTER  RACE     LEFT AND RIGHT  NEXT WORLD     ESC  BACK", Vector2(0, 340), 1.0, MenuList.QUIET)
+
+
+func _draw_level(info: Dictionary, y: float, is_picked: bool) -> void:
+	if is_picked:
+		draw_rect(Rect2(-WIDE - 6, y - 3, WIDE * 2.0 + 12, ROW - 1), Color(KelvinState.COLORS[KelvinState.FLOW], 0.38 + 0.06 * sin(_time * 5.0)))
+	PixelLetters.draw_shaded(self, info.name.to_upper(), Vector2(-WIDE + 10, y), 1.0, Color.WHITE if is_picked else MenuList.QUIET)
+	var mine := Records.run_of("best", info)
+	var theirs := Records.run_of(Records.fastest_creator(info), info)
+	_right(GhostRun.time_text(mine.ticks) if mine != null else "-", COLUMNS[0], y, 1.0, Color.WHITE)
+	_right(GhostRun.time_text(theirs.ticks) if theirs != null else "-", COLUMNS[1], y, 1.0, KelvinState.BRIGHT[KelvinState.ICE])
+	if mine != null and theirs != null:
+		_draw_gap(mine.ticks - theirs.ticks, y, 1.0)
+
+
+## Adds up a list of levels. Until every level has a time, the sum is dim and says how many it covers.
+func _draw_totals(levels: Array, y: float, size: float) -> void:
+	var mine := Records.total("best", levels)
+	var theirs := Records.total("creator", levels)
+	var colors := [Color.WHITE, KelvinState.BRIGHT[KelvinState.ICE]]
+	for i in 2:
+		var sum: Dictionary = [mine, theirs][i]
+		var is_whole: bool = sum.count == levels.size()
+		var text := GhostRun.time_text(sum.ticks) if sum.count > 0 else "-"
+		_right(text if is_whole else "%s  %d/%d" % [text, sum.count, levels.size()], COLUMNS[i], y, size if is_whole else 1.0, colors[i] if is_whole else Color(colors[i], 0.55))
+	if mine.count == levels.size() and theirs.count == levels.size():
+		_draw_gap(mine.ticks - theirs.ticks, y, size)
+
+
+func _draw_gap(ticks: int, y: float, size: float) -> void:
+	_right(("+" if ticks > 0 else "-") + GhostRun.time_text(absi(ticks)), COLUMNS[2], y, size, KelvinState.BRIGHT[KelvinState.FIRE] if ticks > 0 else Color("7fe6b0"))
+
+
+func _right(text: String, edge: float, y: float, size: float, color: Color) -> void:
+	PixelLetters.draw_shaded(self, text, Vector2(edge - PixelLetters.width(text, size), y), size, color)

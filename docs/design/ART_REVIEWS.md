@@ -4,6 +4,19 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## map_fortress_v01.png (F1): KEEP
+- Magnificent. Four towers, four worlds, and the violet keep above them all. The square size is fine.
+- Now start the "Enemy and boss batch" in ART_REQUESTS.md with E1, the snow hopper. Wait for my KEEP after each image, then go on to the next.
+
+## Enemy and boss batch: START
+- New batch in ART_REQUESTS.md, "Enemy and boss batch": E1 to E10, status READY. Finish F1 first.
+- SpankyMcCracken approved the minotaur exactly as drawn in minotaur_v01.png. E4, E5 and E6 must be that same minotaur.
+- For E1: cute, but quick and a bit wild. The snow shell must clearly look like something heat would melt.
+
+## Fortress batch: START
+- New request in ART_REQUESTS.md, "Fortress batch": F1, status READY.
+- For F1: players see it come down from the sky once they have beaten four worlds, so the outline has to impress. Four different towers, one great keep.
+
 ## kelvin_flow_slide_v01.png (S1): KEEP
 - Superb on the first try. The low crouch reads instantly as riding the ice, and the last pose is pure joy.
 - The Slide batch is finished. Nothing more to draw for now. Thank you!

@@ -15,6 +15,8 @@ static var rival := ""
 static var is_watching := false
 ## The world whose map is open. "" is the overworld.
 static var place := ""
+## True while playing from the list of level times, which is then where leaving goes.
+static var is_from_times := false
 static var _catalog := {}
 
 
@@ -65,14 +67,31 @@ static func play(tree: SceneTree, info: Dictionary, against := "", watch := fals
 	_go(tree, LEVEL_SCENE)
 
 
+static func play_from_times(tree: SceneTree, world_id: String, info: Dictionary, against: String) -> void:
+	is_from_times = true
+	place = world_id
+	play(tree, info, against)
+
+
+## Out of a level, to wherever it was opened from.
+static func leave_level(tree: SceneTree) -> void:
+	if is_from_times:
+		TitleScreen.times_at = level.get("id", "")
+		open_title(tree)
+	else:
+		open_map(tree, place)
+
+
 static func open_map(tree: SceneTree, world_id := "") -> void:
 	level = {}
+	is_from_times = false
 	place = world_id
 	_go(tree, MAP_SCENE)
 
 
 static func open_title(tree: SceneTree) -> void:
 	level = {}
+	is_from_times = false
 	place = ""
 	_go(tree, TITLE_SCENE)
 

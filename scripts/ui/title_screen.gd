@@ -16,6 +16,9 @@ class Standing extends KelvinSprites:
 ## Browsers stay silent until the first click or key, so the browser version waits for one.
 static var needs_click := OS.has_feature("web")
 
+## The level to point at when leaving a level opened from the list of times.
+static var times_at := ""
+
 var _stage := MenuStage.new()
 var _shade := Node2D.new()
 var _front := Node2D.new()
@@ -23,6 +26,7 @@ var _list := MenuList.new()
 var _settings: SettingsPage
 var _about: AboutPage
 var _music_page: MusicPage
+var _times: TimesPage
 var _kelvin := Standing.new()
 var _hero := Node2D.new()
 ## Most of the fire burns behind the name, so it stays easy to read.
@@ -57,32 +61,41 @@ func _ready() -> void:
 	add_child(_fire)
 	_list.wide = 200.0
 	add_child(_list)
-	_show_list(0)
+	_show_list()
 	_list.visible = not needs_click
+	if times_at != "":
+		_open_times()
+		_times.pick_level(times_at)
+		times_at = ""
 
 
-func _show_list(first: int) -> void:
+func _show_list(first := "Start") -> void:
 	for node: Node2D in [_front, _hero, _snow, _fire, _back_fire]:
 		node.visible = true
 	_list.position = Vector2(_middle, 264)
-	_list.row = 18.0
 	var items: Array[Dictionary] = [
 		{"label": "Start", "act": func() -> void: Game.open_map(get_tree())},
 		{"label": "Settings", "act": _open_settings},
 		{"label": "Music", "act": _open_music},
 		{"label": "About the creator", "act": _open_about},
 	]
+	# The reward for beating the game.
+	if Progress.is_game_beaten():
+		items.insert(1, {"label": "Level times", "act": _open_times})
 	# A browser game ends by closing the page.
 	if not OS.has_feature("web"):
 		items.append({"label": "Quit", "act": func() -> void: get_tree().quit()})
-	_list.show_items(items, first)
+	_list.row = 18.0 if items.size() < 6 else 15.5
+	_list.letter = 2.0 if items.size() < 6 else 1.5
+	var labels := items.map(func(item: Dictionary) -> String: return item.label)
+	_list.show_items(items, maxi(labels.find(first), 0))
 
 
 func _input(event: InputEvent) -> void:
 	if needs_click and event.is_pressed() and (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton):
 		needs_click = false
 		get_viewport().set_input_as_handled()
-		_show_list(0)
+		_show_list()
 
 
 func _hide_all() -> void:
@@ -97,7 +110,7 @@ func _open_settings() -> void:
 		_settings.position.x = _middle
 		add_child(_settings)
 		_settings.setup(_stage.music)
-		_settings.closed.connect(func() -> void: _show_list(1))
+		_settings.closed.connect(func() -> void: _show_list("Settings"))
 	else:
 		_settings.open()
 
@@ -109,9 +122,19 @@ func _open_music() -> void:
 		_music_page.position.x = _middle
 		add_child(_music_page)
 		_music_page.setup(_stage.music)
-		_music_page.closed.connect(func() -> void: _show_list(2))
+		_music_page.closed.connect(func() -> void: _show_list("Music"))
 	else:
 		_music_page.open()
+
+
+func _open_times() -> void:
+	_hide_all()
+	_times = TimesPage.new()
+	_times.position.x = _middle
+	add_child(_times)
+	_times.closed.connect(func() -> void:
+		_times.queue_free()
+		_show_list("Level times"))
 
 
 func _open_about() -> void:
@@ -121,7 +144,7 @@ func _open_about() -> void:
 	add_child(_about)
 	_about.closed.connect(func() -> void:
 		_about.queue_free()
-		_show_list(3))
+		_show_list("About the creator"))
 
 
 func _process(delta: float) -> void:

@@ -45,15 +45,35 @@ Hot and cold rooms shift temperature over time. Open decisions: lava, and rules 
 Later thermal capacity upgrade: seven points, with two additional playable states (deep ice / inferno) inside the new terminal extremes. Reuse existing inputs. Potential Thermal Overdrive threshold: reach three consecutive safe temperature increments using a continuous elemental dash after the upgrade, then trigger enhanced velocity. Treat this as a future experiment rather than current milestone. Additional moves (double jumps, stronger abilities, etc.) are deferred until movement feels excellent.
 
 ## Screens and maps
-Title screen: Start, Settings, About the Creator, Quit. Start opens the **world map**, where Kelvin walks between worlds. Each
-world opens its own smaller map of levels. The worlds so far are **Tutorial Island** (eight levels: movement first, then
-combat and a puzzle), **Frost Citadel** (two of its ten levels are open), three "coming soon" worlds, and the **Experimental Arena**, which has every slider and practice key and no timer. The arena has a small map of its own, with a second room for ice slides.
-Symbols on a level map show what each level is about: platforming, combat, puzzle or boss.
+Title screen: Start, Settings, Music, About the Creator, Quit. Start opens the **world map**, where Kelvin walks between worlds. Each
+world opens its own smaller map of levels. Symbols there show what each level is about: platforming, combat, puzzle or boss.
 Maps and levels are plain data (`data/worlds.json` and `data/levels/`), ready for the later editor.
+
+## The shape of the game (decided by SpankyMcCracken, 2026-12-23)
+1. **Tutorial Island** sits in the middle of the map and comes first. The four worlds around it are hidden in clouds.
+2. **The four worlds** open once Tutorial Island is beaten, in any order (the order and "beaten means every level finished" are Claude's
+   assumptions).
+3. **The floating fortress** comes down from the sky once all four are beaten. It combines every world's key mechanic and everything
+   built so far. Its working name is **The Equinox** (Claude's).
+4. **The Experimental Arena** rises from the sea only after the fortress is beaten.
+5. **The endgame is time.** Beating the game adds **Level times** to the title: every level in one list, your time beside the creator's,
+   with totals for each world and for the whole game. The aim is to beat the creators.
+
+While the game is being built, **Settings > Open everything** opens all of it. Before release it should go, or be hidden.
+Progress is kept apart from best times, so changing a level or erasing times never locks a world again.
+
+### What each world is about
+| World | Focus | Main ideas |
+|---|---|---|
+| **Frost Citadel** (ice) | Movement, going **down** | Ice slides and long launches, skating, the storm |
+| **Ember Sanctum** (fire) | Movement, going **up** | Hot floors: sprinting in Fire State charges the dash, then one huge blast straight up ends in Flow State |
+| **Astral Ruins** | Flow State **combat**, close to a bullet hell | Portals with no button: walk in and come out. Shots go through them too, and can hit switches or enemies elsewhere. Some rooms open only when linked enemies are beaten |
+| **Luminous Wilds** (jungle) | **Puzzles** | The obvious answer is a trap: burn the vine and the gap can no longer be crossed. Put a fire out with ice before time runs out. Freeze a waterfall to make a wall to climb |
+| **The fortress** | Everything | All four mechanics together |
 
 ## Level directions
 Levels do not all have to run left to right. A level can go right to left, climb, drop, or turn around partway. Enemies face the
-way Kelvin comes from, and the camera should show more of the way ahead. No level does this yet.
+way Kelvin comes from, and the camera should show more of the way ahead. Icefall Bridge is the first that does: down to the right, then down to the left.
 
 ## Time trials and ghosts
 Every level is timed from the first move to the gate at the end. The player's best run is saved on their computer. It can be:
@@ -65,11 +85,7 @@ SpankyMcCracken's and MinkyBoodle's best runs ship with the game once they have 
 All timed levels use the Blazing speed.
 
 ## Levels
-- 00 Thermal Nexus: reusable test arena (movement, ice, fire, rebound, combination modules).
-- 01 Ember Sanctum: volcano, heat hazards, burn obstacles, fire propulsion.
-- 02 Frost Citadel: ice palace, freezing, skating. Being built first; see FROST_CITADEL.md.
-- 03 Luminous Wilds: glowing forest, shifting states, fire/ice environmental puzzles.
-- 04 Astral Ruins: purple crystal ruins, fast traversal and advanced rebound chains.
+The worlds and what each is about are in "The shape of the game" above. Frost Citadel is being built first; see FROST_CITADEL.md.
 **Every world after the tutorial has ten levels** (decided): four fairly straightforward ones, a combat-focused mini-boss, four harder
 ones that mix the world's mechanics, and an epic boss. Bosses must be a real challenge, with clear cues that make them fair.
 Stage selection should support independent loading and restarting. Aim for short playable stages at first; every level is also a time trial.
