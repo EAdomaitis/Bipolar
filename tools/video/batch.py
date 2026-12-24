@@ -99,7 +99,7 @@ def render(i):
     kw = dict(tag=i.get("tag"), mission=i.get("mission", False), end_pose=["pg_wave", "pg_point", "pg_celebrate"][int(i["id"][1:]) % 3])
     if i.get("run"):
         r = i["run"]; total = r["end"] + .4 + 2.4; t0 = min(max(i["start"] - 4, 0), max(0, tl.song(i["song"])["length"] - total - 1))
-        spec = dict(segs=[[r["clip"], .15, r["end"] - .15 + .25], [r["clip"], max(r["end"] - 4, 0), 2.4]], caps=[[0, 3.2, i["hook"], "hook"], [r["end"] - 1.4, 99, f"*{r['secs']:.2f}* Seconds.\nBeat *That*", "cap"]], hits=[(h - .15, .05) for h in r["hits"]][:40], end=2.4, clock=[r["end"] - r["secs"] - .15, r["end"] - .15], music=f"{S}songs/{i['song']}.wav", music_at=t0, sfx=1.0, mus=.75, rate="8M", **kw)
+        spec = dict(segs=[[r["clip"], .15, r["end"] - .15 + .25], [r["clip"], max(r["end"] - 4, 0), 2.4]], caps=[[0, 3.2, i["hook"], "hook"], [r["end"] - 1.4, 99, f"*{r['secs']:.2f}* Seconds.\nBeat *That*", "cap"]], end=2.4, clock=[r["end"] - r["secs"] - .15, r["end"] - .15], music=f"{S}songs/{i['song']}.wav", music_at=t0, sfx=1.0, mus=.75, rate="8M", **kw)
         mk.build(spec, tmp)
     else:
         if i["channel"] == "C": ex = dict(bars=True, title=f"*{i['song_title']}*  Spanky M C Cracken", bob=bpm / 60, poses=[[0, 99, i["pose"], 280, None, 1250]]); kw["tag"] = None

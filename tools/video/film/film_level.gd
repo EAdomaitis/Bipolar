@@ -28,9 +28,7 @@ class Clumsy:
 			else: lag.clear()
 		super()
 
-const PUNCH := {"rebound": 0.22, "hurt": 0.30, "died": 0.42, "kill": 0.30, "boss": 0.25, "slam": 0.16, "lit": 0.22, "froze": 0.18, "went_through": 0.25, "broke": 0.12, "splash": 0.2}
 func note(what: String, more = 0) -> void:
-	if PUNCH.has(what) and log.size() > 0: room.film_punch = maxf(room.film_punch, PUNCH[what])
 	var p := room.player
 	log.append([Engine.get_process_frames(), what, more, p.temperature.step, int(p.global_position.x), int(p.global_position.y)])
 
@@ -45,7 +43,8 @@ func _go() -> void:
 		for i in Game.built_levels(w):
 			if i.id == id: Game.level = i
 	room = load(Game.LEVEL_SCENE).instantiate(); room.load_saved_settings = false; root.add_child(room)
-	room.music.settings.volume = 0.0; room.music.apply_volume()
+	# No song plays while filming, so the glow stays steady and nothing flashes out of time.
+	room.music.settings.reaction = 0.0; room.music.settings.volume = 0.0; room.music.apply_volume()
 	if room.meter != null: room.meter.position.y = 60.0
 	for c in room.get_children():
 		if c is CanvasLayer and c.get_script() != null and c.get_script().get_global_name() == &"TrialHud": c.offset.y = 34.0

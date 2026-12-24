@@ -20,11 +20,24 @@ index d752ede..7698a29 100644
  window/stretch/aspect.web="keep_height"
  
  [gui]
+diff --git a/scripts/level/level_view.gd b/scripts/level/level_view.gd
+index 0b83c9f..b97b749 100644
+--- a/scripts/level/level_view.gd
++++ b/scripts/level/level_view.gd
+@@ -49,7 +49,7 @@ func _draw() -> void:
+ 		return
+ 	if show_blocks:
+ 		_draw_blocks()
+-	_draw_signs()
++	pass  # Hints are left out while filming.
+ 
+ 
+ func _draw_blocks() -> void:
 diff --git a/scripts/level/movement_room.gd b/scripts/level/movement_room.gd
-index 92ec8ff..3069069 100644
+index 92ec8ff..4bae6fe 100644
 --- a/scripts/level/movement_room.gd
 +++ b/scripts/level/movement_room.gd
-@@ -273,29 +273,51 @@ func _process(delta: float) -> void:
+@@ -273,29 +273,49 @@ func _process(delta: float) -> void:
  	# He blinks while nothing can hit him.
  	$KelvinArt.self_modulate.a = 0.35 if player.is_blinking() and Engine.get_process_frames() % 10 < 5 else 1.0
  	_camera.offset = Vector2(sin(thermal.shake * 71.0), cos(thermal.shake * 57.0)) * thermal.shake * 5.0 * Options.shake / 100.0
@@ -37,13 +50,12 @@ index 92ec8ff..3069069 100644
  		scenery.scroll = _camera.global_position
  
  
-+var film_zoom := 1.8
-+var film_punch := 0.0
++var film_zoom := 2.15
 +
 +
 +## For filming only: tight on Kelvin, wider when a boss or enemy has to share the picture.
 +func _film(delta: float) -> void:
-+	var want := 1.85
++	var want := 2.15
 +	var p := player.global_position
 +	var boss := combat.boss() if combat != null else null
 +	if boss != null and boss.is_awake and not boss.is_gone and boss.arena.has_point(p + Vector2(0, -4)):
@@ -51,12 +63,11 @@ index 92ec8ff..3069069 100644
 +	else:
 +		for enemy: Enemy in combat.enemies:
 +			if not enemy.is_gone and not enemy.is_boss and absf(enemy.position.y - p.y) < 110.0 and absf(enemy.position.x - p.x) < 210.0:
-+				want = minf(want, clampf(432.0 / (absf(enemy.position.x - p.x) * 1.7 + 90.0), 1.35, 1.85))
++				want = minf(want, clampf(432.0 / (absf(enemy.position.x - p.x) * 1.7 + 90.0), 1.7, 2.15))
 +		if player.ride != null or player.is_flying() or absf(player.velocity.y) > 620.0:
-+			want = 1.45
-+	film_zoom = lerpf(film_zoom, want, 1.0 - exp(-4.0 * delta))
-+	film_punch *= exp(-5.5 * delta)
-+	_camera.zoom = Vector2.ONE * film_zoom * (1.0 + film_punch)
++			want = 1.8
++	film_zoom = lerpf(film_zoom, want, 1.0 - exp(-1.6 * delta))
++	_camera.zoom = Vector2.ONE * film_zoom
 +
 +
  func _camera_target() -> Vector2:

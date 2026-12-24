@@ -10,3 +10,8 @@ What the videos say is in `library.py` and `words.py`. Everything there must be 
 
 **Where the big files are.** Films, songs, fonts and the video program are in `builds/video_library/`, which Git ignores. `settings.json` there names
 the song folder, the output folder and the private words to warn about. Songs never go into Git.
+
+**Style, set by SpankyMcCracken on 2026-12-24.** Every short opens with why he made the game, shows one mechanic, then says where to play. Words use the
+trailer's pixel letters (read from `scripts/ui/pixel_letters.gd`). The picture never zooms or flashes to the beat. `story.py` makes these:
+`python3 tools/video/story.py <out folder> [name ...]`. Its opening clips are private and stay in `builds/video_library/story/`.
+`batch.py` still plans the older style without the story opening.
