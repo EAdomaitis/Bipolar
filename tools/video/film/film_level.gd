@@ -1,5 +1,5 @@
 extends SceneTree
-## Films a bot playing one level, upright. LEVEL, SEED (0 = clean), OUT (json of moments). Run with --write-movie.
+## Films a bot playing one level, upright. LEVEL, SEED (0 = clean), SONG (a file the lights follow, silently), OUT (json of moments). Run with --write-movie.
 var VIEW := Vector2i(540, 960) if OS.get_environment("BIG") != "" else Vector2i(432, 768)
 var log := []
 var room: MovementRoom
@@ -43,8 +43,10 @@ func _go() -> void:
 		for i in Game.built_levels(w):
 			if i.id == id: Game.level = i
 	room = load(Game.LEVEL_SCENE).instantiate(); room.load_saved_settings = false; root.add_child(room)
-	# No song plays while filming, so the glow stays steady and nothing flashes out of time.
-	room.music.settings.reaction = 0.0; room.music.settings.volume = 0.0; room.music.apply_volume()
+	# The floor lights up on the song's beat, as in the game. The song itself stays silent, and the edit adds it in time.
+	if not room.music.play_file(OS.get_environment("SONG")): room.music.settings.reaction = 0.0
+	room.music.settings.volume = 0.0; room.music.apply_volume()
+	Options.shake = 0.0 # The picture never shakes in a video.
 	if room.meter != null: room.meter.position.y = 60.0
 	for c in room.get_children():
 		if c is CanvasLayer and c.get_script() != null and c.get_script().get_global_name() == &"TrialHud": c.offset.y = 34.0
@@ -73,6 +75,7 @@ func _go() -> void:
 	for a in InputMap.get_actions(): InputMap.action_erase_events(a)
 	for i in 30: await physics_frame
 	note("go")
+	var song_at := Engine.get_process_frames() / 60.0 - room.music.position() # When the song starts, in seconds of film.
 	if seed >= 4:
 		bot.play(id)
 		for i in 60 * 26:
@@ -81,5 +84,5 @@ func _go() -> void:
 	else: await bot.play(id)
 	note("end", bot.has_given_up)
 	for i in 170: await physics_frame
-	FileAccess.open(OS.get_environment("OUT"), FileAccess.WRITE).store_string(JSON.stringify({"level": id, "name": Game.level.name, "seed": seed, "frames": Engine.get_process_frames(), "log": log}))
+	FileAccess.open(OS.get_environment("OUT"), FileAccess.WRITE).store_string(JSON.stringify({"level": id, "name": Game.level.name, "seed": seed, "song_at": song_at, "frames": Engine.get_process_frames(), "log": log}))
 	quit()

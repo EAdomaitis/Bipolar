@@ -1,4 +1,4 @@
-"""Builds one vertical short from a spec. Text is the trailer's: the game's own pixel letters, white and gold with a dark edge."""
+"""Builds one vertical short from a spec. Text is the trailer's: the game's own pixel letters, black and white."""
 import os, re, sys, json, subprocess, hashlib
 from PIL import Image, ImageDraw, ImageFilter
 import numpy as np
@@ -7,8 +7,7 @@ sys.path.insert(0, S + "py")
 FF = S + "ff"
 END = 2.4
 
-GOLD, VIOLET, EDGE = (255, 210, 122), (195, 164, 255), (13, 7, 32)
-WHITE = (251, 246, 255)
+WHITE, BLACK = (255, 255, 255), (0, 0, 0)
 
 def _glyphs():
     """The game's own letters, read from the game so both always match."""
@@ -20,7 +19,7 @@ def _glyphs():
 GLYPHS = _glyphs()
 
 def rows_of(text):
-    """[[(letter, gold?)]] for each line. *starred* words are gold."""
+    """[[(letter, boxed?)]] for each line. *starred* words are black on a white box."""
     rows = []
     for row in text.upper().split("\n"):
         on, r = False, []
@@ -30,30 +29,30 @@ def rows_of(text):
         rows.append(r)
     return rows
 
-def text_image(text, size=8, most=1000, accent=GOLD, shaded=False, gap=5):
+def text_image(text, size=8, most=1000, gap=6):
     """`size` is how many video pixels wide one letter pixel is. It shrinks if a line would be wider than `most`."""
-    rows = rows_of(text); longest = max(len(r) for r in rows); size = min(size, int(most // (longest * 6 - 1)))
-    grow = max(3, round(size * .5)); lh = size * (7 + gap); pad = grow * 3
+    rows = rows_of(text); longest = max(len(r) for r in rows); size = min(size, int(most // (longest * 6 + 3)))
+    grow = max(3, round(size * .6)); lh = size * (7 + gap); pad = grow * 3 + size * 2
     im = Image.new("RGBA", ((longest * 6 - 1) * size + pad * 2, lh * len(rows) - gap * size + pad * 2)); d = ImageDraw.Draw(im)
-    for edge in (True, False):
+    for part in ("edge", "box", "letter"):
         for i, r in enumerate(rows):
             x0 = pad + ((longest - len(r)) * 6 * size) // 2; y0 = pad + i * lh
-            for ch, on in r:
+            for j, (ch, on) in enumerate(r):
+                if part == "box" and on:
+                    d.rectangle((x0 - (size * 2 if j == 0 or not r[j - 1][1] else 0), y0 - size * 2, x0 + size * (7 if j + 1 == len(r) or not r[j + 1][1] else 6) - 1, y0 + size * 9 - 1), fill=WHITE)
                 g = GLYPHS.get(ch, GLYPHS["?"])
                 for y in range(7):
                     for x in range(5):
                         if g[y] & (16 >> x):
                             px, py = x0 + x * size, y0 + y * size
-                            if edge: d.rectangle((px - grow, py - grow, px + size + grow - 1, py + size + int(grow * 1.6) - 1), fill=EDGE)
-                            else:
-                                k = min(max((y - 2) / 4, 0), 1) if shaded and not on else 0
-                                d.rectangle((px, py, px + size - 1, py + size - 1), fill=accent if on else tuple(int(a + (b - a) * k) for a, b in zip(WHITE, VIOLET)))
+                            if part == "edge": d.rectangle((px - grow, py - grow, px + size + grow - 1, py + size + grow - 1), fill=BLACK)
+                            elif part == "letter": d.rectangle((px, py, px + size - 1, py + size - 1), fill=BLACK if on else WHITE)
                 x0 += size * 6
     return im
 
 def shade(h=560):
     """A soft dark band behind the words, as in the trailer, so they read on any picture."""
-    a = (np.sin(np.linspace(0, np.pi, h)) ** .8 * 150).astype(np.uint8); im = np.zeros((h, 1080, 4), np.uint8); im[..., :3] = (8, 3, 20); im[..., 3] = a[:, None]
+    a = (np.sin(np.linspace(0, np.pi, h)) ** .8 * 150).astype(np.uint8); im = np.zeros((h, 1080, 4), np.uint8); im[..., :3] = 0; im[..., 3] = a[:, None]
     return Image.fromarray(im)
 
 def chip(text): return text_image(text, 5, 900, gap=4)
@@ -77,12 +76,12 @@ def pose(name, h):
     im = Image.open(cache).convert("RGBA"); im = im.resize((int(im.width * h / im.height), h), Image.LANCZOS); _poses[k] = im; return im
 
 def end_card(mission=False, pose_name="pg_wave", line=None):
-    im = Image.new("RGBA", (1080, 1920), (14, 4, 34, 178))
+    """Where to play. The animated name from the game's title screen goes above it, see `name` in build()."""
+    im = Image.new("RGBA", (1080, 1920), (0, 0, 0, 205))
     def put(t, y): im.alpha_composite(t, ((1080 - t.width) // 2, y)); return y + t.height
-    put(text_image("BIPOLAR", 21, 940, shaded=True), 330)
-    y = put(text_image("*PLAY FREE AT*\nSPANKYLABS.COM", 11, 940), 600)
-    put(text_image(line or ("ONE OPEN-SOURCE IDEA EACH\n$1 = 1 VOTE" if mission else "IN YOUR BROWSER. NO DOWNLOAD"), 5, 900), y + 30)
-    p = pose(pose_name, 520); im.alpha_composite(p, ((1080 - p.width) // 2, 1080)); return im
+    y = put(text_image("*PLAY FREE AT*\nSPANKYLABS.COM", 11, 1000), 640)
+    put(text_image(line or ("ONE OPEN-SOURCE IDEA EACH\n$1 = 1 VOTE" if mission else "IN YOUR BROWSER. NO DOWNLOAD"), 5, 940), y)
+    p = pose(pose_name, 520); im.alpha_composite(p, ((1080 - p.width) // 2, 1090)); return im
 
 def bars_file(music, at, total, out):
     """36 mirrored bars that follow the song, as small raw pictures (30 a second)."""
@@ -96,7 +95,7 @@ def bars_file(music, at, total, out):
     F = np.zeros((n, 26, 144, 4), np.uint8); H = (E * 24).astype(int) + 1
     for i in range(n):
         for b in range(18):
-            for x0 in (72 + b * 4, 68 - b * 4): F[i, 26 - H[i, b]:, x0:x0 + 3] = (255, 221, 51, 235) if b % 2 == 0 else (150, 92, 246, 235)
+            for x0 in (72 + b * 4, 68 - b * 4): F[i, 26 - H[i, b]:, x0:x0 + 3] = (255, 255, 255, 235)
     F.tofile(out)
 
 def build(spec, out):
@@ -128,22 +127,25 @@ def build(spec, out):
         fc.append(f"[{last}][{n}:v]overlay=x={x}:y='{yy}':enable='between(t,{a:.3f},{b:.3f})':eval=frame:shortest=0[{k}]"); last = k; n += 1
     stop = total - spec.get("end", END)
     if spec.get("clock"):
-        a, b = spec["clock"]; k = int((b - a) * 10) + 1; big = text_image("0" * 6, 13, 900).size
+        a, b = spec["clock"]; k = int((b - a) * 30) + 2; big = text_image("0" * 6, 13, 900).size
         with open(f"{tmp}/clock.raw", "wb") as o:
             for i in range(k):
-                pic = Image.new("RGBA", big); t = text_image(f"*{i / 10:.1f}*", 13, 900); pic.alpha_composite(t, ((big[0] - t.width) // 2, 0)); o.write(pic.tobytes())
-        pics.append(f"{tmp}/clock.raw"); inp.extend(["-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{big[0]}x{big[1]}", "-r", "10", "-i", f"{tmp}/clock.raw"])
-        fc.append(f"[{n}:v]setpts=PTS+{a:.3f}/TB[ck];[{last}][ck]overlay=(W-w)/2:1540:eof_action=repeat:enable='lt(t,{stop:.3f})'[clk]"); last = "clk"; n += 1
+                pic = Image.new("RGBA", big); t = text_image(f"{min(i / 30, b - a):.2f}", 13, 900); pic.alpha_composite(t, ((big[0] - t.width) // 2, 0)); o.write(pic.tobytes())
+        pics.append(f"{tmp}/clock.raw"); inp.extend(["-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{big[0]}x{big[1]}", "-r", "30", "-i", f"{tmp}/clock.raw"])
+        fc.append(f"[{n}:v]setpts=PTS+{a:.3f}/TB[ck];[{last}][ck]overlay=(W-w)/2:365:eof_action=repeat:enable='between(t,{a:.3f},{stop:.3f})'[clk]"); last = "clk"; n += 1
     if spec.get("tag"): lay(chip(spec["tag"]), spec.get("tag_x", 65), 1180, 0, stop, False)
     for a, b, name, h, x, y in spec.get("poses", []): p = pose(name, h); lay(p, x if x is not None else (950 - p.width) // 2, y, a, min(b, stop), a > 0, spec.get("bob"))
     if spec.get("title"): t = text_image(spec["title"], 6, 940); lay(t, (1080 - t.width) // 2, 1640 - t.height, 0, stop, False)
     # Words sit low, over a soft shade, as in the trailer. "title" is the big name, "small" is for longer lines.
     for c in spec["caps"]:
-        a, b, text, where = c[:4]; size = {"title": 22, "small": 6}.get(where, 8)
-        im = text_image(text, size, 960, shaded=where == "title"); mid = 560 if where == "title" else c[4] if len(c) > 4 else spec.get("text_y", 1430)
-        if where != "title" and len(c) < 5: g = shade(im.height + 200); lay(g, 0, mid - g.height // 2, a, min(b, stop), False)
+        a, b, text, where = c[:4]; size = {"small": 6}.get(where, 8)
+        im = text_image(text, size, 960); mid = c[4] if len(c) > 4 else spec.get("text_y", 1430)
+        if len(c) < 5: g = shade(im.height + 200); lay(g, 0, mid - g.height // 2, a, min(b, stop), False)
         lay(im, (1080 - im.width) // 2, mid - im.height // 2, a, min(b, stop), False)
     if spec.get("end", END) > .1: lay(end_card(spec.get("mission"), spec.get("end_pose", "pg_wave"), spec.get("end_line")), 0, 0, stop, total + 1, False)
+    if spec.get("name"):  # [film of the title on black, where to start]: black is cut away and the rest sits on the end card.
+        inp.extend(["-ss", f"{spec['name'][1]:.3f}", "-t", f"{total - stop + .5:.3f}", "-i", spec["name"][0]])
+        fc.append(f"[{n}:v]fps=60,setpts=PTS-STARTPTS+{stop:.3f}/TB,colorkey=0x000000:0.09:0.10[nm];[{last}][nm]overlay=0:-215:enable='gte(t,{stop:.3f})':eof_action=pass[nmd]"); last = "nmd"; n += 1
     fc.append(f"[game]volume={spec.get('sfx', 0.9)},apad,atrim=0:{total:.3f}[g];[{len(segs)}:a]aresample=48000,aformat=channel_layouts=stereo,volume={spec.get('mus', 0.85)},afade=t=out:st={total-0.7:.3f}:d=0.7,apad,atrim=0:{total:.3f}[m]")
     fc.append(f"[g][m]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-12:TP=-1.0:LRA=7,aresample=48000[aud]")
     if spec.get("crop"): fc.append(f"[{last}]crop={spec['crop']}[crp]"); last = "crp"
