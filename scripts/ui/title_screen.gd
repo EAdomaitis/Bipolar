@@ -20,6 +20,8 @@ static var needs_click := OS.has_feature("web")
 static var times_at := ""
 ## True to come back to the list of speedruns.
 static var opens_speedruns := false
+## The level to point at in the list of the player's own levels, when coming back from one.
+static var opens_build_at := ""
 
 var _stage := MenuStage.new()
 var _shade := Node2D.new()
@@ -30,6 +32,7 @@ var _about: AboutPage
 var _music_page: MusicPage
 var _times: TimesPage
 var _awards: AwardsPage
+var _build: MyLevelsPage
 var _kelvin := Standing.new()
 var _hero := Node2D.new()
 ## Most of the fire burns behind the name, so it stays easy to read.
@@ -70,6 +73,10 @@ func _ready() -> void:
 		_open_times()
 		_times.pick_level(times_at)
 		times_at = ""
+	elif opens_build_at != "":
+		_open_build()
+		_build.show_level(opens_build_at)
+		opens_build_at = ""
 	elif opens_speedruns:
 		opens_speedruns = false
 		_show_speedruns()
@@ -81,6 +88,7 @@ func _show_list(first := "Start") -> void:
 	_list.position = Vector2(_middle, 264)
 	var items: Array[Dictionary] = [
 		{"label": "Start", "act": func() -> void: Game.open_map(get_tree())},
+		{"label": "Build", "act": _open_build},
 		{"label": "Records", "act": _show_records},
 		{"label": "Settings", "act": _open_settings},
 		{"label": "Music", "act": _open_music},
@@ -89,8 +97,8 @@ func _show_list(first := "Start") -> void:
 	# A browser game ends by closing the page.
 	if not OS.has_feature("web"):
 		items.append({"label": "Quit", "act": func() -> void: get_tree().quit()})
-	_list.row = 18.0 if items.size() < 6 else 15.5
-	_list.letter = 2.0 if items.size() < 6 else 1.5
+	_list.row = 15.5 if items.size() < 7 else 13.4
+	_list.letter = 1.5
 	var labels := items.map(func(item: Dictionary) -> String: return item.label)
 	_fill(items, maxi(labels.find(first), 0), 200.0, Callable())
 
@@ -138,6 +146,16 @@ func _show_speedruns() -> void:
 		_show_records("Speedrun")
 	items.append({"label": "Back", "act": back})
 	_fill(items, 0, 380.0, back)
+
+
+func _open_build() -> void:
+	_hide_all()
+	_build = MyLevelsPage.new()
+	_build.position.x = _middle
+	add_child(_build)
+	_build.closed.connect(func() -> void:
+		_build.queue_free()
+		_show_list("Build"))
 
 
 func _open_awards() -> void:

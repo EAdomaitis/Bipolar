@@ -6,6 +6,7 @@ const CATALOG := "res://data/worlds.json"
 const LEVEL_SCENE := "res://scenes/level.tscn"
 const MAP_SCENE := "res://scenes/map.tscn"
 const TITLE_SCENE := "res://scenes/title.tscn"
+const EDITOR_SCENE := "res://scenes/editor.tscn"
 
 ## The level opened from the map. Empty when a room scene is run on its own.
 static var level := {}
@@ -17,6 +18,10 @@ static var is_watching := false
 static var place := ""
 ## True while playing from the list of level times, which is then where leaving goes.
 static var is_from_times := false
+## True while trying out a level from the editor, which is then where leaving goes.
+static var is_building := false
+## Where to begin when trying out only part of a level. INF for its start. Such a run is never saved.
+static var start_at := Vector2.INF
 static var _catalog := {}
 
 
@@ -34,6 +39,8 @@ static func world(id: String) -> Dictionary:
 
 
 static func level_path(info: Dictionary) -> String:
+	if info.has("path"):
+		return info.path
 	return "res://data/levels/%s.json" % info.file
 
 
@@ -45,6 +52,11 @@ static func is_built(info: Dictionary) -> bool:
 ## A world's levels that can be played.
 static func built_levels(id: String) -> Array:
 	return world(id).get("levels", []).filter(is_built)
+
+
+## True for a level a player built, instead of one of the game's own.
+static func is_custom(info := level) -> bool:
+	return info.has("path")
 
 
 static func is_lab() -> bool:
@@ -64,6 +76,7 @@ static func play(tree: SceneTree, info: Dictionary, against := "", watch := fals
 	level = info
 	rival = against
 	is_watching = watch
+	start_at = Vector2.INF
 	_go(tree, LEVEL_SCENE)
 
 
@@ -75,7 +88,13 @@ static func play_from_times(tree: SceneTree, world_id: String, info: Dictionary,
 
 ## Out of a level, to wherever it was opened from.
 static func leave_level(tree: SceneTree) -> void:
-	if Speedrun.is_on():
+	if is_custom():
+		if is_building:
+			open_editor(tree, level.id)
+		else:
+			TitleScreen.opens_build_at = level.id
+			open_title(tree)
+	elif Speedrun.is_on():
 		TitleScreen.opens_speedruns = true
 		open_title(tree)
 	elif is_from_times:
@@ -83,6 +102,28 @@ static func leave_level(tree: SceneTree) -> void:
 		open_title(tree)
 	else:
 		open_map(tree, place)
+
+
+## What the way out of a level is called.
+static func exit_name() -> String:
+	if is_custom():
+		return "Back to building" if is_building else "Your levels"
+	return "Level times" if is_from_times else "Map"
+
+
+static func open_editor(tree: SceneTree, id: String) -> void:
+	level = {}
+	start_at = Vector2.INF
+	is_building = true
+	LevelEditor.wanted = id
+	_go(tree, EDITOR_SCENE)
+
+
+## Plays a level from the editor, from its start or from a place in it.
+static func try_out(tree: SceneTree, info: Dictionary, from := Vector2.INF) -> void:
+	is_building = true
+	play(tree, info)
+	start_at = from
 
 
 static func open_map(tree: SceneTree, world_id := "") -> void:
@@ -95,6 +136,7 @@ static func open_map(tree: SceneTree, world_id := "") -> void:
 
 static func open_title(tree: SceneTree) -> void:
 	level = {}
+	is_building = false
 	Speedrun.stop()
 	is_from_times = false
 	place = ""

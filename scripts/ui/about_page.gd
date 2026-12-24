@@ -8,7 +8,7 @@ const WIDE := 440.0
 const STORY := [
 	["WHY THIS EXISTS", "My girlfriend wanted me to find a game I couldn't easily beat. So I decided to vibe code one: a free game where anyone can build maps, puzzles and challenges for me, by hand or with AI.", "ice"],
 	["THE MUSIC", "The other reason is my brother. MinkyBoodle makes real music, and I wanted to show it off inside the kind of game we both love.", "fire"],
-	["THE DEAL", "Bipolar will always be free, and it will be open source. The level editor is on its way. When it's here: make something I can't beat.", "flow"],
+	["THE DEAL", "Bipolar will always be free, and it will be open source. Pick Build on the title screen, and make something I can't beat.", "flow"],
 ]
 
 var _list := MenuList.new()

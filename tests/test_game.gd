@@ -183,6 +183,7 @@ func _test_opening() -> void:
 	Game.open_title(self)
 	await steps(5)
 	await press(KEY_DOWN)
+	await press(KEY_DOWN)
 	await press(KEY_ENTER)
 	await press(KEY_ENTER)
 	var page := (current_scene as TitleScreen)._times
@@ -281,6 +282,7 @@ func _test_music_page() -> void:
 	await press(KEY_DOWN)
 	await press(KEY_DOWN)
 	await press(KEY_DOWN)
+	await press(KEY_DOWN)
 	await press(KEY_ENTER)
 	var page := title._music_page
 	check(page != null and page.visible, "Music opens")
@@ -292,7 +294,7 @@ func _test_music_page() -> void:
 	page._play({})
 	check(music.title == "Demo beat" and music.artist == "", "so does the demo beat")
 	await press(KEY_ESCAPE)
-	check(not page.visible and title._list.visible and title._list.picked == 3, "and Esc goes back")
+	check(not page.visible and title._list.visible and title._list.picked == 4, "and Esc goes back")
 
 
 func _test_screens() -> void:
@@ -311,7 +313,7 @@ func _test_screens() -> void:
 	await press(KEY_ENTER)
 	check((current_scene as TitleScreen)._about != null, "About opens")
 	await press(KEY_ESCAPE)
-	for i in 4:
+	for i in 5:
 		await press(KEY_UP)
 	await press(KEY_ENTER)
 	await steps(5)

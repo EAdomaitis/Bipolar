@@ -22,20 +22,42 @@ static func official_tuning() -> Dictionary:
 static func stamp_of(info: Dictionary) -> String:
 	var path := Game.level_path(info)
 	if not _stamps.has(path):
-		_stamps[path] = (FileAccess.get_file_as_string(path) + JSON.stringify(official_tuning())).md5_text().left(12)
+		var text := MyLevels.stamp_text(path) if Game.is_custom(info) else FileAccess.get_file_as_string(path)
+		_stamps[path] = (text + JSON.stringify(official_tuning())).md5_text().left(12)
 	return _stamps[path]
 
 
-## `who` is "best" or a creator. Returns null when there is no run for the level as it is now.
+## Call after saving a level a player built.
+static func level_changed(path: String) -> void:
+	_stamps.erase(path)
+	_loaded.erase(path)
+	_loaded.erase("%s/%s" % [folder, path.get_file()])
+
+
+## `who` is "best", "maker" for whoever built a shared level, or a creator. Returns null when there is no run for the level as it is now.
 static func run_of(who: String, info: Dictionary) -> GhostRun:
-	var is_shipped := CREATORS.has(who) or BOTS.has(who)
+	if who == "maker":
+		return _maker_run(info)
+	var is_shipped := (CREATORS.has(who) or BOTS.has(who)) and not Game.is_custom(info)
+	if not is_shipped and who != "best":
+		return null
 	var path := CREATOR_FOLDER % [who, info.id] if is_shipped else "%s/%s.json" % [folder, info.id]
 	if not _loaded.has(path):
 		var run: GhostRun = null
-		if (is_shipped or who == "best") and FileAccess.file_exists(path):
+		if FileAccess.file_exists(path):
 			run = GhostRun.from_dict(JSON.parse_string(FileAccess.get_file_as_string(path)))
 		_loaded[path] = run
 	var found: GhostRun = _loaded[path]
+	return found if found != null and found.stamp == stamp_of(info) else null
+
+
+## The run that came with a level someone else built.
+static func _maker_run(info: Dictionary) -> GhostRun:
+	if not info.get("has_run", false):
+		return null
+	if not _loaded.has(info.path):
+		_loaded[info.path] = GhostRun.from_dict(MyLevels.read(info.id).get("maker_run"))
+	var found: GhostRun = _loaded[info.path]
 	return found if found != null and found.stamp == stamp_of(info) else null
 
 
@@ -88,6 +110,8 @@ static func total(who: String, levels: Array) -> Dictionary:
 
 
 static func name_of(who: String) -> String:
+	if who == "maker":
+		return Game.level.get("author", "") if Game.level.get("author", "") != "" else "The maker"
 	return "Nobody" if who == "" else CREATORS.get(who, BOTS.get(who, "Your best"))
 
 

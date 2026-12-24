@@ -83,9 +83,10 @@ func _on_finished(_ticks: int, is_best: bool) -> void:
 		items.append({"label": "Try again", "act": func() -> void:
 			room.restart()
 			room.hold_until_release()})
-		items.append({"label": "Race my best", "act": func() -> void: Game.play(get_tree(), _trial.info, "best")})
-		items.append({"label": "Watch my best", "act": func() -> void: Game.play(get_tree(), _trial.info, "best", true)})
-	items.append({"label": "Map", "act": _to_map})
+		if Records.run_of("best", _trial.info) != null:
+			items.append({"label": "Race my best", "act": func() -> void: Game.play(get_tree(), _trial.info, "best")})
+			items.append({"label": "Watch my best", "act": func() -> void: Game.play(get_tree(), _trial.info, "best", true)})
+	items.append({"label": Game.exit_name(), "act": _to_map})
 	_list.show_items(items, 0, 0.6)
 
 
@@ -123,7 +124,8 @@ func _draw_face() -> void:
 		PixelLetters.draw_centered(_face, "WATCHING    LEFT / RIGHT  SPEED %sX    ESC  LEAVE" % String.num(_trial.pace), Vector2(middle, view.y - 14), 1.0, Color.WHITE)
 	elif _trial.phase == TimeTrial.Phase.READY:
 		PixelLetters.draw_shaded(_face, _trial.info.name.to_upper(), Vector2(12, 10), 1.5, Color.WHITE)
-		PixelLetters.draw_centered(_face, "THE CLOCK STARTS WHEN YOU MOVE", Vector2(middle, view.y - 14), 1.0, Color(1, 1, 1, 0.6 + 0.4 * sin(_shown * 4.0)))
+		var hint := "TAB  BACK TO BUILDING" if Game.is_building else "THE CLOCK STARTS WHEN YOU MOVE"
+		PixelLetters.draw_centered(_face, hint, Vector2(middle, view.y - 14), 1.0, Color(1, 1, 1, 0.6 + 0.4 * sin(_shown * 4.0)))
 
 
 ## The whole run on top, this level under it.
@@ -167,7 +169,7 @@ func _draw_finish(view: Vector2, middle: float) -> void:
 		if _old_best > 0:
 			_line(middle, y, "YOUR BEST BEFORE", _old_best)
 			y += 14.0
-		for who: String in Records.CREATORS.keys() + Records.BOTS.keys():
+		for who: String in ["maker"] + Records.CREATORS.keys() + Records.BOTS.keys():
 			var run := Records.run_of(who, _trial.info)
 			if run != null:
 				_line(middle, y, Records.name_of(who).to_upper(), run.ticks)

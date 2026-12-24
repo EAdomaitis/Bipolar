@@ -28,7 +28,7 @@ static func _load() -> Dictionary:
 	# Levels finished before this file existed left a best run behind.
 	if DirAccess.dir_exists_absolute(Records.folder):
 		for file in DirAccess.get_files_at(Records.folder):
-			if file.ends_with(".json"):
+			if file.ends_with(".json") and not file.begins_with("my_"):
 				_data.finished[file.get_basename()] = true
 	return _data
 
@@ -49,7 +49,7 @@ static func _save() -> void:
 
 
 static func finish(info: Dictionary) -> void:
-	if info.has("id") and not info.get("is_lab", false):
+	if info.has("id") and not info.get("is_lab", false) and not Game.is_custom(info):
 		_mark("finished", info.id)
 
 

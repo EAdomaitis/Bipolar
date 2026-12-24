@@ -152,13 +152,18 @@ func _finish() -> void:
 	_room.player.stop()
 	_hold_world(true)
 	Progress.finish(info)
-	var is_best := Records.offer(info, run)
+	# A run that began partway through is only for trying things out.
+	var is_best := false if Game.start_at.is_finite() else Records.offer(info, run)
 	if Speedrun.is_on():
 		is_best = Speedrun.finish_level()
 		if Speedrun.is_over():
 			Achievements.add("speedrun")
 			if Speedrun.world == "":
 				Achievements.add("speedrun_game")
+	if Game.is_custom(info):
+		_is_clean = false
+		_is_all_flow = false
+		_is_unhurt = false
 	if _is_clean:
 		Achievements.add_level("clean", info.id)
 	if _is_all_flow:

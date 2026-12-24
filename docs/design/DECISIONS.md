@@ -8,6 +8,12 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-24 | **The level editor is in,** under Build on the title. It shows the real level while you build, saves by itself, and Tab switches between building and playing. | "Continue making the game." It is what "Make something I can't beat" needs. | SpankyMcCracken's goal; the design is Claude's, to test | PRODUCTION_ROADMAP M6 |
+| 2026-12-24 | A level can only be shared **after its maker beats it**. It is shared as one line of text, with the maker's ghost inside to race. | Proves it can be done, needs no website or accounts, and gives a time to beat. | Claude, to confirm | scripts/editor/my_levels.gd |
+| 2026-12-24 | Placing a **boss** puts down its whole room, copied from the game's own level. One boss for each level. | Every fight needs its doors, moths or lantern, or it cannot be won. | Claude, to test | scripts/editor/level_draft.gd |
+| 2026-12-24 | Players can **build on a copy of any game level they have finished**. | The quickest way to learn, without giving later worlds away. | Claude, to confirm | scripts/ui/my_levels_page.gd |
+| 2026-12-24 | Magma floors and lava move, and attacks sound much heavier. | "Bullets sound like little baby pellets." | SpankyMcCracken; the design is Claude's | scripts/pieces, tools/build_sounds.py |
+| 2026-12-24 | Shorts: black and white letters, floor lights on the beat, **no screen shake or zoom pulse**. Videos are paused for now. | The pulse "was going to make people throw up". | SpankyMcCracken | tools/video |
 | 2026-12-24 | **Waterfalls are redrawn,** frozen and flowing: folds, icicles, a frozen splash, frost that spreads from the shot, and cracks before it thaws. | "Frozen waterfall art looks bad." | SpankyMcCracken; the design is Claude's | scripts/pieces/waterfall.gd |
 | 2026-12-24 | **Speedruns, Claude times and achievements are in,** under Records on the title. | Reasons to come back after the last boss. | SpankyMcCracken's ideas; the rules are Claude's | GAME_DESIGN |
 | 2026-12-24 | **A bot's times are always labelled as a bot's,** and never count as a creator's. | Players should know what they race. | Claude | GAME_DESIGN |

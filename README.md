@@ -6,7 +6,7 @@ A free 2D action platformer about speed, momentum and temperature, by **SpankyLa
 You play Kelvin, who shifts between Ice State, Flow State and Fire State. Temperature is his health, his
 power and his way through each puzzle: too cold or too hot, and he's gone.
 
-**Status:** early prototype. Tutorial Island's eight levels and the first two of Frost Citadel are playable, each with a timer and a ghost to race.
+**Status:** test version. Every world, nine bosses and a level editor are playable, and each level has a timer and ghosts to race.
 
 ## Play the prototype
 1. Install [Godot 4.8](https://godotengine.org/download).
@@ -36,9 +36,24 @@ Pick a song under **Music** on the title screen or the pause menu. It shows who 
 To use your own music, press **Choose song** in the arena's panel or drop a WAV, MP3 or OGG file onto
 the window.
 
+## Build your own levels
+Pick **Build** on the title. Choose a part on the left and click or drag in the level. What you see is the real level.
+
+| Key or mouse | Action |
+|---|---|
+| Click, drag | Pick a thing, or move it. White squares change its size or reach |
+| Right click | Remove a thing, or put the part in your hand away |
+| W A S D, arrows, or Space + drag | Move the view |
+| Wheel, + and - | Zoom |
+| Tab | Play it, and Tab again to come back |
+| Shift + Tab | Play from where the mouse is |
+| Ctrl or Cmd + Z, C, V, D | Undo, copy, paste, make a copy |
+
+Beat your level, and you can copy its code: one line of text to send to anyone, with your ghost inside for them to race.
+They add it under **Build > Add a level from a code**. A level is only data and can never run code.
+
 ## Where we're headed
-A handful of polished levels first, then a level editor so anyone can build and share their
-own. See the [roadmap](docs/design/PRODUCTION_ROADMAP.md) and
+Make something SpankyMcCracken can't beat. See the [roadmap](docs/design/PRODUCTION_ROADMAP.md) and
 [decision log](docs/design/DECISIONS.md).
 
 ## How it's made

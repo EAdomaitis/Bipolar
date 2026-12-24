@@ -38,6 +38,8 @@ source for the music video, using MinkyBoodle's track.
 
 ### M6. Level editor
 Build, play and share levels inside the game.
+**Built** on 2026-12-24, waiting for feedback: every ground piece, danger, puzzle, enemy and boss, undo, trying a level
+from any point, and sharing by code. Mouse and keyboard only. Still to do: a place to find other people's levels, and touch.
 **Done when:** a new player can make and share a small level without help.
 
 ### M7. More levels and community content

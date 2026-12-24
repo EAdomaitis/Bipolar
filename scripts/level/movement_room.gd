@@ -34,6 +34,10 @@ var trial: TimeTrial
 var pause_menu: PauseMenu
 var _out_left := 0.0
 
+## Set both before adding the room to see it without playing it, as the level editor does.
+var given: LevelData
+var guest_music: MusicReactor
+
 @onready var player: Player = $Player
 @onready var lab: MovementLab = $MovementLab
 @onready var music: MusicReactor = $Music
@@ -45,12 +49,15 @@ func _ready() -> void:
 	Options.load_saved()
 	if not Game.level.is_empty():
 		level_path = Game.level_path(Game.level)
-	level = LevelData.load_file(level_path)
+	level = given if given != null else LevelData.load_file(level_path)
 	if level == null:
 		set_physics_process(false)
 		set_process(false)
 		return
-	if picked_world != NO_PICK:
+	if guest_music != null:
+		$Music.queue_free()
+		music = guest_music
+	if picked_world != NO_PICK and given == null and not Game.is_custom():
 		level.theme = picked_world
 	$Level.build(level)
 	$ReboundField.build(level, player)
@@ -104,6 +111,9 @@ func _ready() -> void:
 	$KelvinArt.reactor = music
 	_backdrop.reactor = music
 	scenery = SceneryTheme.dress(self, level, music)
+	if given != null:
+		_hold_still()
+		return
 	music.play_saved()
 	if level.enemies.any(func(e: Dictionary) -> bool: return e.arena.size.x > 0.0):
 		var bar := BossBar.new()
@@ -124,6 +134,29 @@ func _ready() -> void:
 		_camera.global_position = _camera_target()
 		music.seek(_carried.song)
 	_carried = {}
+
+
+## Only for looking at: nothing moves, listens to keys or makes a sound. Lights still follow the music.
+func _hold_still() -> void:
+	if meter != null:
+		meter.get_parent().hide()
+	$PathPreview.hide()
+	lab.hide()
+	lab.process_mode = Node.PROCESS_MODE_DISABLED
+	set_process(false)
+	set_process_unhandled_input(false)
+	for node in find_children("*", "", true, false) + [self]:
+		node.set_physics_process(false)
+	player.global_position = level.spawn
+	player.facing = 1
+	$KelvinArt.forced_pose = &"idle"
+
+
+## The editor moves the camera itself.
+func look_from(at: Vector2) -> void:
+	_backdrop.scroll = at
+	if scenery != null:
+		scenery.scroll = at
 
 
 func _set_up_level() -> void:
@@ -155,6 +188,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("pause") and pause_menu != null:
 		get_viewport().set_input_as_handled()
 		pause_menu.open()
+	elif Game.is_building and Game.is_custom() and event.is_action_pressed("toggle_lab"):
+		get_viewport().set_input_as_handled()
+		Game.leave_level(get_tree())
 	elif trial != null:
 		return # The rest is for practice only.
 	elif event.is_action_pressed("next_world"):
@@ -211,7 +247,7 @@ func _on_files_dropped(files: PackedStringArray) -> void:
 
 
 func restart() -> void:
-	_respawn_at = level.spawn
+	_respawn_at = Game.start_at if Game.start_at.is_finite() and Game.is_custom() else level.spawn
 	$ReboundField.start_over()
 	vents.start_over()
 	_send_back()

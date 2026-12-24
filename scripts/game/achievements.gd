@@ -40,11 +40,13 @@ static func _load() -> Dictionary:
 
 
 static func save() -> void:
+	# Read what is there first. Opening the file to write empties it.
+	var text := JSON.stringify(_load())
 	var file := FileAccess.open(path(), FileAccess.WRITE)
 	if file == null:
 		push_warning("Could not save achievements")
 		return
-	file.store_string(JSON.stringify(_load()))
+	file.store_string(text)
 
 
 static func add(what: String, much := 1) -> void:

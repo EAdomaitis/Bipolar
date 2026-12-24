@@ -24,6 +24,13 @@ The move grabs a target, absorbs its element and launches Kelvin in a chosen dir
 Suggested: Thermal Sling, or "sling" for short. Docs keep saying rebound until
 SpankyMcCracken chooses.
 
+## Level editor
+
+### E1. Where shared levels live
+Levels are shared as text codes, by chat or comments. Suggested: later, a page on spankylabs.com where people post codes and
+SpankyMcCracken records attempts. It would need someone to check what gets posted.
+Needed before: inviting the public to send levels.
+
 ## Going public
 
 ### L4. Tip jar link
