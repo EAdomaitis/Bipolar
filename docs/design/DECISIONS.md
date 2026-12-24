@@ -8,6 +8,7 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-23 | **Not decided, for later: the fire world explores moving upward.** Ideas: Fire State rides steam vents, speeding up all the way like an ice slide in reverse and flying out of the top; fire charge spots that blast him upward at once. Either must feel smooth and fast, never a slow float. Nothing is built, and the ice world comes first. | The game is fast, and rising heat sounds slow. | SpankyMcCracken's ideas; the speeding-up steam is Claude's | This log |
 | 2026-12-23 | **Enemies hover at one of two heights:** where a standing shot always lands, or about the peak of a jump. | Shots should not slip under or over by luck. | SpankyMcCracken; the exact numbers are Claude's | MOVEMENT_AND_COMBAT |
 | 2026-12-23 | **Levels can run any way:** left to right, right to left, a climb or a descent. | More variety. | SpankyMcCracken | GAME_DESIGN |
 | 2026-12-23 | The ground light is lower and dimmer, with **no hard edges**, and the map bounces far less. | It looked cool but was too much. | SpankyMcCracken | ART_AND_ANIMATION |
