@@ -8,6 +8,8 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-23 | The first **creator times** are MinkyBoodle's, on all six tutorial levels. | The game needs someone to race. | SpankyMcCracken | data/records |
+| 2026-12-23 | **Controller buttons can be changed** in Settings > Controls, beside the keys. The stick, Esc and Start stay fixed. | Everyone should be able to play their own way, and always be able to move and pause. | SpankyMcCracken; what stays fixed is Claude's | MOVEMENT_AND_COMBAT |
 | 2026-12-23 | **Rebound is on S** on the keyboard, instead of A. It stays on B on a controller. | SpankyMcCracken prefers it. | SpankyMcCracken | MOVEMENT_AND_COMBAT |
 | 2026-12-23 | **Controls match Hollow Knight's defaults**, on keyboard and controller: arrows, Z jump, X shoot, C dash, A rebound. WASD, Shift, and Up or Space to jump are gone. | Players of the genre already know this layout. | SpankyMcCracken; rebound on the focus button is Claude's | MOVEMENT_AND_COMBAT |
 | 2026-12-23 | The browser version uses the simple single-threaded build, keeps a fixed screen shape and waits for a click before starting. | It runs on any host, hides nothing at the edges, and browsers are silent until a click. | Claude | RELEASE_PLAN |

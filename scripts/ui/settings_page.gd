@@ -4,11 +4,16 @@ extends Node2D
 
 signal closed
 
+const PICK := "PICK ONE, THEN PRESS ITS NEW KEY OR CONTROLLER BUTTON"
+## Letters across, so the keys and the buttons line up in two columns.
+const KEY_WIDE := 10
+const BUTTON_WIDE := 11
+
 var _list := MenuList.new()
 var _music: MusicReactor
 var _heading := "SETTINGS"
 var _note := ""
-## The action waiting for a new key, or "".
+## The action waiting for a new key or button, or "".
 var _waiting := ""
 
 
@@ -81,20 +86,20 @@ func _switch(label: String, key: String, after := Callable()) -> Dictionary:
 
 func _show_controls(first := 0) -> void:
 	_heading = "CONTROLS"
-	_note = "PICK ONE, THEN PRESS ITS NEW KEY"
+	_note = PICK
 	_waiting = ""
 	var items: Array[Dictionary] = []
 	for action: String in Options.ACTIONS:
 		items.append({"label": Options.ACTIONS[action],
-			"value": func() -> String: return "Press a key" if _waiting == action else Options.key_names(action),
+			"value": func() -> String: return "Press a key or button" if _waiting == action else Options.key_names(action).rpad(KEY_WIDE) + Options.button_name(action).rpad(BUTTON_WIDE),
 			"act": func() -> void:
 				_waiting = action
-				_note = "ESC TO CANCEL"})
+				_note = "ESC OR START TO CANCEL"})
 	items.append({"label": "Put them all back", "act": func() -> void:
 		Options.reset_keys()
-		_note = "ALL KEYS ARE BACK TO NORMAL"})
+		_note = "ALL KEYS AND BUTTONS ARE BACK TO NORMAL"})
 	items.append({"label": "Back", "act": func() -> void: _show_main(9)})
-	_list.position = Vector2(0, 50)
+	_list.position = Vector2(0, 54)
 	_list.row = 17.0
 	_list.letter = 1.5
 	_list.show_items(items, first)
@@ -115,12 +120,17 @@ func _show_erase() -> void:
 
 ## Catches the new key before anything else can act on it.
 func _input(event: InputEvent) -> void:
-	if _waiting == "" or not is_visible_in_tree() or not event is InputEventKey or not event.pressed or event.is_echo():
+	if _waiting == "" or not is_visible_in_tree():
+		return
+	if Options.button_code(event) >= 0 and event.is_pressed():
+		_take_button(Options.button_code(event))
+		return
+	if not event is InputEventKey or not event.pressed or event.is_echo():
 		return
 	get_viewport().set_input_as_handled()
 	var action := _waiting
 	_waiting = ""
-	_note = "PICK ONE, THEN PRESS ITS NEW KEY"
+	_note = PICK
 	if event.physical_keycode == KEY_ESCAPE:
 		return
 	if event.physical_keycode in [KEY_ENTER, KEY_KP_ENTER]:
@@ -131,6 +141,18 @@ func _input(event: InputEvent) -> void:
 		_note = "THAT KEY IS ALREADY " + taken.to_upper()
 
 
+func _take_button(code: int) -> void:
+	get_viewport().set_input_as_handled()
+	var action := _waiting
+	_waiting = ""
+	_note = PICK
+	if code in [JOY_BUTTON_START, JOY_BUTTON_GUIDE]:
+		return
+	var taken := Options.set_button(action, code)
+	if taken != "":
+		_note = "THAT BUTTON IS ALREADY " + taken.to_upper()
+
+
 func _process(_delta: float) -> void:
 	queue_redraw()
 
@@ -138,4 +160,9 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	draw_rect(Rect2(-200, 6, 400, 262), Color(0.05, 0.03, 0.12, 0.72))
 	PixelLetters.draw_centered(self, _heading, Vector2(0, 14), 3.0, Color.WHITE)
+	if _heading == "CONTROLS":
+		var column := PixelLetters.width("A".repeat(KEY_WIDE), _list.letter)
+		var left := _list.wide * 0.5 - PixelLetters.width("A".repeat(KEY_WIDE + BUTTON_WIDE), _list.letter)
+		PixelLetters.draw_shaded(self, "KEYBOARD", Vector2(left, 40), 1.0, MenuList.QUIET)
+		PixelLetters.draw_shaded(self, "CONTROLLER", Vector2(left + column, 40), 1.0, MenuList.QUIET)
 	PixelLetters.draw_centered(self, _note, Vector2(0, 250 if _heading != "ERASE YOUR TIMES?" else 74), 1.0, KelvinState.BRIGHT[KelvinState.FIRE])

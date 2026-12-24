@@ -26,7 +26,7 @@ power and his way through each puzzle: too cold or too hot, and he's gone.
 | M | | Music on or off |
 
 The layout follows Hollow Knight, with rebound on S, or B on a controller. Enter, Space or Z picks things in menus.
-Change the keys in **Settings > Controls**.
+Change the keys and controller buttons in **Settings > Controls**.
 
 The **Experimental Arena**, left of Tutorial Island on the world map, has every slider and more keys: **Tab** shows or
 hides the sliders, **T** changes the look, and **V** changes Kelvin's state.

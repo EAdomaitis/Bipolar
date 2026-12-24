@@ -120,15 +120,19 @@ func _test_options() -> void:
 	check(Options.set_key("jump", KEY_I) == "" and Options.key_names("jump") == "I", "so can jump")
 	check(Options.fill_keys("JUMP {jump} {nope}") == "JUMP I {nope}", "signs show the player's own keys")
 	check(InputMap.action_get_events("jump").any(func(e: InputEvent) -> bool: return e is InputEventJoypadButton), "and the controller button stays")
+	check(Options.set_button("dash", JOY_BUTTON_X) == "Shoot", "a controller button in use is refused")
+	check(Options.set_button("dash", JOY_BUTTON_RIGHT_SHOULDER) == "" and Options.button_name("dash") == "RB" and Options.key_names("dash") == "L", "dash can move to another button, and keeps its key")
+	check(Options.set_button("move_left", Options.TRIGGERS + JOY_AXIS_TRIGGER_RIGHT) == "" and Options.button_name("move_left") == "RT", "a freed trigger can be used")
+	check(InputMap.action_get_events("move_left").any(func(e: InputEvent) -> bool: return e is InputEventJoypadMotion and e.axis == JOY_AXIS_LEFT_X), "the stick always moves him")
 	var path := "user://test_options_%d.json" % OS.get_process_id()
 	Options.switches.show_timer = false
 	Options.save(path)
 	Options.reset_keys()
-	check(Options.key_names("jump") == "Z" and Options.key_names("dash") == "C", "all keys can be put back")
+	check(Options.key_names("jump") == "Z" and Options.key_names("dash") == "C" and Options.button_name("dash") == "RT" and Options.button_name("move_left") == "D-PAD LEFT", "all keys can be put back")
 	Options.switches.show_timer = true
 	Options._is_loaded = false
 	Options.load_saved(path)
-	check(not Options.switches.show_timer and Options.key_names("dash") == "L", "settings and keys are saved")
+	check(not Options.switches.show_timer and Options.key_names("dash") == "L" and Options.button_name("dash") == "RB", "settings, keys and buttons are saved")
 	Options.reset_keys()
 	Options.switches.show_timer = true
 	DirAccess.remove_absolute(path)
@@ -224,6 +228,21 @@ func _test_screens() -> void:
 		Input.parse_input_event(motion)
 		await process_frame
 		await process_frame
+	var page := SettingsPage.new()
+	room.pause_menu._root.add_child(page)
+	page.setup(room.music)
+	page._show_controls(5)
+	room.pause_menu._list.visible = false
+	await button(JOY_BUTTON_A)
+	check(page._waiting == "dash", "A picks an action to change")
+	await button(JOY_BUTTON_START)
+	check(page._waiting == "" and paused and Options.button_name("dash") == "RT", "Start cancels")
+	await button(JOY_BUTTON_A)
+	await button(JOY_BUTTON_LEFT_SHOULDER)
+	check(Options.button_name("dash") == "LB" and page._waiting == "", "the next button pressed is its new one")
+	Options.reset_keys()
+	page.free()
+	room.pause_menu._list.visible = true
 	check(room.pause_menu._list.picked == 1, "one push of the stick moves one line")
 	await button(JOY_BUTTON_B)
 	check(not paused, "and B goes back")

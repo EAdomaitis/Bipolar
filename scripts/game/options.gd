@@ -9,6 +9,14 @@ const ACTIONS := {
 	"move_left": "Move left", "move_right": "Move right", "jump": "Jump", "move_down": "Down", "aim_up": "Aim up",
 	"dash": "Dash", "attack": "Shoot", "rebound": "Rebound", "reset_room": "Restart",
 }
+## Triggers are numbered from here, after all the buttons.
+const TRIGGERS := 1000
+const BUTTON_NAMES := {
+	JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y", JOY_BUTTON_BACK: "BACK",
+	JOY_BUTTON_LEFT_STICK: "L STICK", JOY_BUTTON_RIGHT_STICK: "R STICK", JOY_BUTTON_LEFT_SHOULDER: "LB", JOY_BUTTON_RIGHT_SHOULDER: "RB",
+	JOY_BUTTON_DPAD_UP: "D-PAD UP", JOY_BUTTON_DPAD_DOWN: "D-PAD DOWN", JOY_BUTTON_DPAD_LEFT: "D-PAD LEFT", JOY_BUTTON_DPAD_RIGHT: "D-PAD RIGHT",
+	TRIGGERS + JOY_AXIS_TRIGGER_LEFT: "LT", TRIGGERS + JOY_AXIS_TRIGGER_RIGHT: "RT",
+}
 
 ## Things that are either on or off.
 static var switches := {"fullscreen": false, "show_timer": true, "show_trace": true, "effects": true}
@@ -17,6 +25,8 @@ static var shake := 100.0
 static var sounds := 70.0
 ## Action name to key code. Only the main key changes. Any others keep working.
 static var keys := {}
+## Action name to controller button. See button_code().
+static var buttons := {}
 static var _is_loaded := false
 static var _defaults := {}
 
@@ -42,15 +52,19 @@ static func load_saved(path := save_path) -> void:
 			for action: Variant in data.keys:
 				if action in ACTIONS and data.keys[action] is float:
 					keys[action] = int(data.keys[action])
-	for action: String in keys:
-		_apply_key(action)
+		if data.get("buttons") is Dictionary:
+			for action: Variant in data.buttons:
+				if action in ACTIONS and data.buttons[action] is float and _is_button(data.buttons[action]):
+					buttons[action] = int(data.buttons[action])
+	for action: String in ACTIONS:
+		_apply(action)
 	apply_window()
 
 
 static func save(path := save_path) -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file != null:
-		file.store_string(JSON.stringify(switches.merged({"shake": shake, "sounds": sounds, "keys": keys}), "\t"))
+		file.store_string(JSON.stringify(switches.merged({"shake": shake, "sounds": sounds, "keys": keys, "buttons": buttons}), "\t"))
 
 
 static func apply_window() -> void:
@@ -64,30 +78,87 @@ static func apply_window() -> void:
 
 ## Gives an action a new main key. Returns the name of another action already using it, or "".
 static func set_key(action: String, code: Key) -> String:
-	for other: String in ACTIONS:
-		if other != action and InputMap.action_get_events(other).any(func(e: InputEvent) -> bool: return e is InputEventKey and e.physical_keycode == code):
-			return ACTIONS[other]
-	keys[action] = int(code)
-	_apply_key(action)
-	return ""
+	var event := InputEventKey.new()
+	event.physical_keycode = code
+	var taken := _user_of(event, action)
+	if taken == "":
+		keys[action] = int(code)
+		_apply(action)
+	return taken
+
+
+## The same for a controller button or trigger, numbered as button_code() does.
+static func set_button(action: String, code: int) -> String:
+	var taken := _user_of(_button_event(code), action)
+	if taken == "":
+		buttons[action] = code
+		_apply(action)
+	return taken
 
 
 static func reset_keys() -> void:
 	keys.clear()
+	buttons.clear()
 	for action: String in ACTIONS:
-		_set_events(action, _defaults[action])
+		_apply(action)
 
 
-static func _apply_key(action: String) -> void:
-	var event := InputEventKey.new()
-	event.physical_keycode = keys[action] as Key
-	_set_events(action, [event] + _defaults[action].slice(1))
+static func _user_of(event: InputEvent, except: String) -> String:
+	for other: String in ACTIONS:
+		if other != except and InputMap.action_has_event(other, event):
+			return ACTIONS[other]
+	return ""
 
 
-static func _set_events(action: String, events: Array) -> void:
+## The usual controls, with the player's own key and button in place of the main ones.
+static func _apply(action: String) -> void:
+	var own_key := keys.has(action)
+	var own_button := buttons.has(action)
 	InputMap.action_erase_events(action)
-	for event: InputEvent in events:
+	for event: InputEvent in _defaults[action]:
+		if own_key and event is InputEventKey:
+			event = InputEventKey.new()
+			event.physical_keycode = keys[action] as Key
+			own_key = false
+		elif own_button and button_code(event) >= 0:
+			event = _button_event(buttons[action])
+			own_button = false
 		InputMap.action_add_event(action, event)
+
+
+## One number for any controller button or trigger, or -1. The stick always moves Kelvin, so it does not count.
+static func button_code(event: InputEvent) -> int:
+	if event is InputEventJoypadButton:
+		return event.button_index
+	if event is InputEventJoypadMotion and event.axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]:
+		return TRIGGERS + event.axis
+	return -1
+
+
+static func _is_button(code: float) -> bool:
+	return (code >= 0.0 and code < JOY_BUTTON_MAX) or int(code) in [TRIGGERS + JOY_AXIS_TRIGGER_LEFT, TRIGGERS + JOY_AXIS_TRIGGER_RIGHT]
+
+
+static func _button_event(code: int) -> InputEvent:
+	if code >= TRIGGERS:
+		var pull := InputEventJoypadMotion.new()
+		pull.axis = (code - TRIGGERS) as JoyAxis
+		pull.axis_value = 1.0
+		pull.device = -1
+		return pull
+	var event := InputEventJoypadButton.new()
+	event.button_index = code as JoyButton
+	event.device = -1
+	return event
+
+
+## An action's main controller button, by its Xbox name.
+static func button_name(action: String) -> String:
+	for event in InputMap.action_get_events(action):
+		var code := button_code(event)
+		if code >= 0:
+			return BUTTON_NAMES.get(code, "BUTTON %d" % code)
+	return ""
 
 
 ## Signs name actions in braces, such as {jump}, so they always show the player's own key.

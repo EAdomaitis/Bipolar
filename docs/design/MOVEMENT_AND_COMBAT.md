@@ -14,7 +14,7 @@ All physical tuning values are draft parameters, not locked. Target: 60 physics 
 | reset_room | R | Back | Restart |
 | pause | Esc | Start | Pause |
 
-The layout matches Hollow Knight's defaults, with rebound on S (its focus button, B, on a controller). Keyboard keys can be changed in Settings.
+The layout matches Hollow Knight's defaults, with rebound on S (its focus button, B, on a controller). Keys and controller buttons can be changed in Settings; the stick always moves, and Esc and Start always pause.
 The controller has not been tried by hand yet. Signs in levels name actions in braces, such as `{jump}`, and show the player's own key.
 
 ## Movement foundation
