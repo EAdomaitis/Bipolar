@@ -6,6 +6,10 @@ extends RefCounted
 
 const CENTER_DEPTH := 0.55
 const HANG_DEPTH := 0.7
+## How far decorations and crystals fade into the air behind them, from 0 to 1.
+const DECOR_FADE := 0.38
+const CRYSTAL_FADE := 0.36
+const AIR_DARK := 0.55
 
 ## `art` starts each image's name: <art>_sky, _middle, _stone, _center, _reach, _hang, _decor and,
 ## if it has them, _decor2 (eight more decorations, with their glow in `lights2`) and _front. Colors darken the art so Kelvin and anything glowing stand out.
@@ -81,7 +85,12 @@ static func dress(room: MovementRoom, level: LevelData, music: MusicReactor) -> 
 	plants.modulate = world.get("stone_tint", Color.WHITE)
 	plants.setup(level, music)
 	room.add_child(plants)
-	room.move_child(plants, room.get_node("Crystals").get_index())
+	room.move_child(plants, stone.get_index())
+	plants.material = _distance(world, DECOR_FADE)
+	var crystals: Node2D = room.get_node("Crystals")
+	crystals.material = _distance(world, CRYSTAL_FADE)
+	crystals.position.y = SceneryPlants.BEHIND
+	room.move_child(crystals, stone.get_index())
 	var lights: StageLights = room.get_node("StageLights")
 	lights.edge_strength = 0.4
 	lights.plants = plants.plants
@@ -117,6 +126,15 @@ static func dress(room: MovementRoom, level: LevelData, music: MusicReactor) -> 
 	polish.reactor = music
 	polish.climate = room.climate
 	return backdrop
+
+
+static func _distance(world: Dictionary, fade: float) -> ShaderMaterial:
+	var look := ShaderMaterial.new()
+	look.shader = preload("res://scripts/effects/distance.gdshader")
+	var air: Color = world.haze * AIR_DARK
+	look.set_shader_parameter("air", Vector3(air.r, air.g, air.b))
+	look.set_shader_parameter("fade", fade)
+	return look
 
 
 ## Just the scenery behind a level. Menus use it too.

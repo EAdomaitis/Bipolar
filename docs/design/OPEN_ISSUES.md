@@ -61,7 +61,8 @@ identical files. Suggested: keep the 05_Brand copy as a reference.
 
 ### A5. Decorations must not look like hazards or targets
 Ember Sanctum has harmless braziers and Frost Citadel has harmless icicles. Real fire and spikes must
-look clearly different, for example with a bright outline and motion.
+look clearly different, for example with a bright outline and motion. Decorations and crystals now fade into the
+background (2026-12-23), so hazards can be the bright ones.
 Needed before: hazards.
 
 ## Setup

@@ -20,8 +20,11 @@ var sway_amount := 1.0
 var reactor: MusicReactor
 ## Which plants are awake. Null keeps them all half lit.
 var wakes: WakeField
-const ASLEEP := Color(0.50, 0.50, 0.64)
-const AWAKE := Color(1.42, 1.42, 1.42)
+## Never brighter than drawn, so a decoration is not mistaken for something to use.
+const ASLEEP := Color(0.46, 0.46, 0.58)
+const AWAKE := Color(0.86, 0.86, 0.92)
+## Standing pieces are rooted this far behind the ground's edge, which covers their feet.
+const BEHIND := 3.0
 var _time := 0.0
 
 
@@ -106,7 +109,7 @@ func _draw() -> void:
 		var sway := (sin(_time * 1.1 + plant.at.x * 0.008 + plant.phase * 0.25) * (0.04 + light * 0.05) - (wakes.lean[i] if wakes != null else 0.0) * (-1.0 if is_hanging else 1.0)) * loose
 		var side := -1.0 if plant.flip else 1.0
 		# Lean from the root, so the base stays planted.
-		draw_set_transform_matrix(Transform2D(Vector2(side, 0) * SCALE, Vector2(sway, 1.0) * SCALE, plant.at))
+		draw_set_transform_matrix(Transform2D(Vector2(side, 0) * SCALE, Vector2(sway, 1.0) * SCALE, plant.at + Vector2(0, 0.0 if is_hanging else BEHIND)))
 		draw_texture_rect_region(sheets[plant.kind / PER_SHEET], Rect2(-CELL * 0.5, 0.0 if is_hanging else -CELL, CELL, CELL),
 				Rect2(plant.kind % PER_SHEET * CELL, 0, CELL, CELL), tint)
 	draw_set_transform_matrix(Transform2D.IDENTITY)

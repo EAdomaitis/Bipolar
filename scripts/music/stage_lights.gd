@@ -10,6 +10,9 @@ const MAX_SPARKS := 220
 const MOTES := 80
 const EDGE_STEP := 48.0
 const EDGE_TALL := 15.0
+## Decorations only hint at light. Bright glows are for things Kelvin can use.
+const PLANT_GLOW := 0.4
+const CRYSTAL_GLOW := 0.4
 
 var level: LevelData
 var reactor: MusicReactor
@@ -137,7 +140,7 @@ func _draw() -> void:
 			var up := 20.0 if SceneryPlants.hangs(plant.kind) else -18.0
 			var light := reactor.flow.light_at(plant.at.x)
 			var awake := wakes.glow[i] if wakes != null else 0.0
-			_blob(plant.at + Vector2(0, up), 26.0 + light * 8.0 + awake * 22.0, plant_lights[plant.kind], (light * 0.14 + awake * (0.32 + light * 0.20)) * strength)
+			_blob(plant.at + Vector2(0, up), 26.0 + light * 8.0 + awake * 22.0, plant_lights[plant.kind], (light * 0.14 + awake * (0.32 + light * 0.20)) * strength * PLANT_GLOW)
 	for spark in _sparks:
 		var part: float = spark.age / spark.life
 		var fade := sin(PI * sqrt(part))
@@ -217,6 +220,7 @@ func _draw_crystal(crystal: Dictionary, awake: float, strength: float) -> void:
 	var color := _crystal_color(crystal)
 	var light := reactor.flow.light_at(crystal.at.x)
 	var size: float = crystal.size
+	strength *= CRYSTAL_GLOW
 	var base: Vector2 = crystal.at
 	_blob(base + Vector2(0, -size * 0.45), size * (1.8 + light * 0.5 + awake * 0.6), color, (0.14 + light * 0.34 + awake * 0.20) * strength)
 	_blob(base + Vector2(0, -size * 0.6), size * 0.7, Color(1, 0.92, 1), (0.02 + light * 0.12 + awake * 0.10) * strength)
