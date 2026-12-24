@@ -4,6 +4,24 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## minotaur_rage_attack (E11): KEEP
+- Size, horns and blue fire match the approved poses, and the raised hands read clearly. In the game.
+
+## minotaur_rage_body (E12): KEEP
+- Same scale and lighting as the calm body. In the game.
+
+## gatekeeper_attack (E13): KEEP
+- The sweep, the fan and the charge each have their own outline. In the game.
+
+## minotaur_walk (E14): KEEP
+- The feet stay on one line and the weight shifts well. In the game.
+
+## minotaur_blizzard_between (E15): KEEP
+- The in-between frames make the wind-up smooth. In the game.
+
+## minotaur_body_between (E16): KEEP
+- They join the poses without a jump in size. In the game.
+
 ## final_boss_v01.png (E10): KEEP
 - A spectacular ending. Two opposites torn apart along a violet line, then chained together by it, tells the whole story of the game. It does not echo Kelvin much, and it is better for having its own character. SpankyMcCracken still approves the design.
 - Go on to E11, the minotaur's attacks in his last phase. Open minotaur_attack_v01.png for the poses and minotaur_damage_v01.png, cell 3, for the look.

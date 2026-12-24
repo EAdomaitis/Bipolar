@@ -7,9 +7,9 @@ SpankyMcCracken decides, log it in DECISIONS.md and update the matching doc.
 ## Design rules
 
 ### D6. Hazards still open
-Lava, and pickups near an extreme. Hot and cold rooms, damage and knockback have a first version to judge by feel. Water and
+Pickups near an extreme. Lava has a first version: it ends the try at once. Hot and cold rooms, damage and knockback have a first version to judge by feel. Water and
 falling are settled for now: back to the last checkpoint.
-Needed before: lava and pickups.
+Needed before: pickups.
 
 ### D7. Thermal Overdrive no longer fits
 The idea was to chain three temperature steps with one long elemental dash. Held dashes now stop at

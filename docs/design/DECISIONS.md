@@ -8,6 +8,11 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-24 | **Speedruns, Claude times and achievements are in,** under Records on the title. | Reasons to come back after the last boss. | SpankyMcCracken's ideas; the rules are Claude's | GAME_DESIGN |
+| 2026-12-24 | **A bot's times are always labelled as a bot's,** and never count as a creator's. | Players should know what they race. | Claude | GAME_DESIGN |
+| 2026-12-24 | **The rest of the game is built** in one go: jungle, fire and astral worlds, the fortress and the final boss. Layouts, fights and names are Claude's. | SpankyMcCracken wanted the whole game to test. | SpankyMcCracken; the content is Claude's until played | GAME_DESIGN, ENEMY_DESIGN |
+| 2026-12-24 | **A fast fall into a portal comes out as a fast, level flight.** Small portals only let shots through. | Falling should feel like a way to go, not a pause. | Claude | GAME_DESIGN |
+| 2026-12-24 | **The four worlds' clouds lift together** after Tutorial Island. | One after another made players wait. | Claude | GAME_DESIGN |
 | 2026-12-24 | **Jungle, fire and astral enemy and boss designs approved,** and the minotaur's poses, damage and blue fire look. | SpankyMcCracken reviewed them. | SpankyMcCracken | ENEMY_DESIGN, FROST_CITADEL |
 | 2026-12-24 | **Neon parts of bosses glow to the beat,** like the ground. Warnings stay brighter. | Ties the big fights to the music. | SpankyMcCracken; the warning rule is Claude's | ENEMY_DESIGN |
 | 2026-12-24 | **The final boss's attacks arm Kelvin:** a hit from one half lets him hurt the other. One shared health bar. Replaces hurting both near Flow State. | It turns the temperature bar into the fight. | SpankyMcCracken's idea, left to Claude; to be tested roughly first | ENEMY_DESIGN |

@@ -74,14 +74,14 @@ Super Metroid's bosses are the reference for structure, not for characters or ar
 - **The neon parts of bosses glow to the beat,** like the ground's edge (decided). Warnings stay brighter than the beat.
 
 ### The other worlds
-SpankyMcCracken approved the jungle, fire and astral designs (E7 to E9) on 2026-12-24. How each one fights is still Claude's
-proposal. Every fight has to work with level shots, because Kelvin cannot shoot up or down.
+SpankyMcCracken approved the jungle, fire and astral designs (E7 to E9) on 2026-12-24. All of them are now **built**. How each one
+fights is Claude's version and waits for feel feedback. Every fight works with level shots, because Kelvin cannot shoot up or down.
 | World | Enemies | Mini-boss | Boss |
 |---|---|---|---|
-| **Luminous Wilds** (puzzles) | **Bulb snail:** its seed pod opens for fire and closes for ice, so it is a moving platform you set. **Vine puppet:** hangs from a vine. Burn the vine and it falls, along with the way across | **The Lockjaw:** a plant with three heads, each beaten by a different state in the right order | **The Rootmother:** her roots are the room. Burning one opens a path and removes a platform, and freezing her waterfalls makes the climb to her heart |
-| **Ember Sanctum** (up) | **Cinder bat:** hangs from ceilings and drops as you rise. **Kettle crab:** its steam lifts you if you time it | **The Bellows:** a furnace golem whose breath heats the floor. Sprint on it, blast up level with its open lid, and shoot in from the side | **The Magma Wyrm:** chases you up a shaft. The whole fight is a climb |
-| **Astral Ruins** (combat) | **Star turret:** rings of slow shots with gaps to weave through. **Linked twins:** both must fall within a moment of each other | **The Mirror Knight:** shots that enter the portal in its face come out behind you | **The Astronomer:** six hands, each with its own pattern of shots, and portals that let you send them back |
-| **The Equinox** (all) | A mix from every world | | **The Imbalance:** half ice, half fire, pulling itself apart. It splits in two. See below |
+| **Luminous Wilds** | **Bulb snail:** fire opens its pod, and the pod throws you up. **Vine puppet:** hangs from a string and drops cold seeds. Burning it also burns whatever hangs on the same string, such as a bridge | **The Lockjaw:** three mouths open in turn, purple, blue, orange. Each only feels its own state, and two moths change yours | **The Rootmother:** only fire burns away her bark. Then everything hurts her until it grows back. Her roots come up through the floor |
+| **Ember Sanctum** | **Cinder bat:** hangs, dives, then hovers to catch its breath. **Kettle crab:** stand over its steam and it lifts you | **The Bellows:** an iron furnace with a weak grate high in his head. Ride the steam and shoot in from the side. He leaps from wall to wall | **The Magma Wyrm:** only ice hurts him. He dives into the floor and comes up elsewhere, and his fire keeps heating you |
+| **Astral Ruins** | **Star turret:** rings of slow stars with gaps, ice and fire in turn. **Linked twins:** one throws ice, one fire. A fallen twin comes back unless the other falls soon after | **The Mirror Knight:** his shield always faces you. Shoot the other way, and the portals bring the shot round behind him | **The Astronomer:** six hands, each with its own pattern. What he throws goes through the portals and comes back to him |
+| **The Equinox** | A mix from every world | | **The Imbalance:** half ice, half fire. See below |
 
 ### The Imbalance: hurt one half with the other (SpankyMcCracken's idea, Claude's details)
 - **Its own attacks arm you.** A hit from the fire half pushes Kelvin one step toward Fire State, and Fire State hurts the ice
@@ -91,7 +91,9 @@ proposal. Every fight has to work with level shots, because Kelvin cannot shoot 
   purpose, uses it, then dodges that half or lets the other one bring him back.
 - **Fair to read:** each half has one slow, bright attack that is easy to catch on purpose, and faster ones to avoid. A half
   glows when Kelvin can hurt it.
-- Try it as a rough test before any more art is drawn. SpankyMcCracken was not certain about it.
+- **A safe way in:** launching off one of the big slow orbs also gives you its state.
+- **Built.** It starts split in two and joins into one body partway through. SpankyMcCracken was not certain about the rule, so it is the
+  first thing to judge.
 
 ## Open questions
 - Do drones appear in every level, with one or two local enemies added in each?

@@ -45,7 +45,7 @@ Hot and cold rooms shift temperature over time. Open decisions: lava, and rules 
 Later thermal capacity upgrade: seven points, with two additional playable states (deep ice / inferno) inside the new terminal extremes. Reuse existing inputs. Potential Thermal Overdrive threshold: reach three consecutive safe temperature increments using a continuous elemental dash after the upgrade, then trigger enhanced velocity. Treat this as a future experiment rather than current milestone. Additional moves (double jumps, stronger abilities, etc.) are deferred until movement feels excellent.
 
 ## Screens and maps
-Title screen: Start, Settings, Music, About the Creator, Quit. Start opens the **world map**, where Kelvin walks between worlds. Each
+Title screen: Start, Records, Settings, Music, About the Creator, Quit. **Records** holds level times, speedruns and achievements. Start opens the **world map**, where Kelvin walks between worlds. Each
 world opens its own smaller map of levels. Symbols there show what each level is about: platforming, combat, puzzle or boss.
 Maps and levels are plain data (`data/worlds.json` and `data/levels/`), ready for the later editor.
 
@@ -56,8 +56,10 @@ Maps and levels are plain data (`data/worlds.json` and `data/levels/`), ready fo
 3. **The floating fortress** comes down from the sky once all four are beaten. It combines every world's key mechanic and everything
    built so far. Its working name is **The Equinox** (Claude's).
 4. **The Experimental Arena** rises from the sea only after the fortress is beaten.
-5. **The endgame is time.** Beating the game adds **Level times** to the title: every level in one list, your time beside the creator's,
+5. **The endgame is time.** Beating the game adds **Level times** to Records: every level in one list, your time beside the creator's,
    with totals for each world and for the whole game. The aim is to beat the creators.
+
+All of it is built (2026-12-24): 53 timed levels and 9 bosses. It waits for feel feedback.
 
 While the game is being built, **Settings > Open everything** opens all of it. Before release it should go, or be hidden.
 Progress is kept apart from best times, so changing a level or erasing times never locks a world again.
@@ -84,8 +86,23 @@ Both draw the line he took, in the color of his state, thicker where dash was he
 SpankyMcCracken's and MinkyBoodle's best runs ship with the game once they have set them (`tools/publish_times.py`).
 All timed levels use the Blazing speed.
 
+**Claude times:** every level also ships with a run by the test bot, shown as "Claude (a bot)" and never as a person or a creator. It can be
+raced and watched like any ghost. The bot plays to finish, not to be fast, but it never hesitates, so it is quicker than the first creator
+times. After changing a level, make its run again: `RECORD=1 LEVELS=<ids>` with `tests/test_levels.gd`.
+
+## Speedruns
+Records > Speedrun plays one beaten world, or the whole beaten game, back to back.
+- One clock counts all play, with falls and restarts. It waits at the start of each level until Kelvin moves.
+- The next level starts by itself. Each goal is a split, compared with your best run and with Claude's times.
+- The best run is saved. It stops counting when any of its levels change.
+
+## Achievements
+Thirty, listed in `data/achievements.json`: worlds and bosses beaten, enemies beaten, moves used, levels finished without a fall or without
+leaving Flow State, creator times beaten (1, 5, every level), Claude times beaten (1, 25, every level) and speedruns. They show in the corner
+when won, and erasing times keeps them. "Something We Can't Beat" needs a creator time on every level, so it cannot be won until we set them all.
+
 ## Levels
-The worlds and what each is about are in "The shape of the game" above. Frost Citadel is being built first; see FROST_CITADEL.md.
+The worlds and what each is about are in "The shape of the game" above. Frost Citadel is described in FROST_CITADEL.md.
 **Every world after the tutorial has ten levels** (decided): four fairly straightforward ones, a combat-focused mini-boss, four harder
 ones that mix the world's mechanics, and an epic boss. Bosses must be a real challenge, with clear cues that make them fair.
 Stage selection should support independent loading and restarting. Aim for short playable stages at first; every level is also a time trial.

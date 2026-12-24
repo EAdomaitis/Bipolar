@@ -2,7 +2,7 @@
 Updated: 2026-12-24
 
 The first full world. SpankyMcCracken set its shape: ten levels, a combat mini-boss at 5, harder mixes at 6 to 9, and a
-giant minotaur at 10. Levels 1, 2 and 4 are built. Everything marked *proposed* is Claude's and waits for feedback.
+giant minotaur at 10. **All ten levels are built** (2026-12-24). The details are Claude's and wait for feel feedback.
 
 **Direction (decided):** this world is about movement and mostly goes **down**: slopes, slides and long launches.
 
@@ -16,29 +16,29 @@ tint and thick snow. The rest are ordinary air.
 | **Warden** | A robot that hovers in place. Plates on its left and right stop every shot, flame and dash. It cannot be rebounded. Ice that arrives on a slant freezes it for 6 seconds, and then you can stand on it | Built, with its own art |
 | **Frost vent** | A grate that blows cold on a steady beat, with a hiss and a glow half a second before. A blast cools you one step: a trap when you are cold, a free way into Ice State when you are not | Built |
 | **Ice shard** | The Ice State charge. It bursts on whatever it hits, and four pieces fly out diagonally | Built |
-| **Icicles** | Hang from the ceiling, shake for half a second when you pass, then drop. A shot drops them early. Once stuck in the floor they are a step | Proposed |
-| **Cracking ice** | A floor that breaks shortly after you land on it, and grows back | Proposed |
-| **Mirror block** | A shard that hits it leaves again at a right angle | Proposed |
-| **Snow hopper** | A small animal in a snow shell. It leaps at where you were. Fire melts the shell, and then it can be rebounded | Proposed |
-| **Frost lancer** | A robot that aims a thin blue line, waits, then fires an icicle along it. The icicle can be rebounded | Proposed |
+| **Icicles** | Hang from the ceiling, shake for half a second when you pass, then drop. A shot drops them early. Once stuck in the floor they are a step | Built |
+| **Cracking ice** | A floor that breaks shortly after you land on it, and grows back | Built |
+| **Mirror block** | A shard that hits it leaves again at a right angle | Built |
+| **Snow hopper** | A small animal in a snow shell. It leaps at where you were. Fire melts the shell, and then it can be rebounded | Built |
+| **Frost lancer** | A robot that aims a thin blue line, waits, then fires an icicle along it. The icicle can be rebounded | Built |
 | **Ice slide** | Water running down a 45 degree slope. In Ice State it freezes under Kelvin and he slides, faster and faster. The lip at the bottom launches him, and jumping right at the lip sends him about a third farther. In other states he wades slowly, up or down | Built, with its own art. Used in Icefall Bridge, with a practice room beside the arena. SpankyMcCracken's idea |
-| **Fire lantern** | A flame locked in ice. Melt or break the ice and it heats you one step, then takes time to relight | Proposed, needed for the boss |
+| **Fire lantern** | A flame locked in ice. Melt or break the ice and it heats you one step, then takes time to relight | Built |
 
 ## Ten levels
 | # | Level | Focus | Cold? | What it is about |
 |---|---|---|---|---|
-| 1 | **The Frozen Gate** (built) | Platforming | No | Vents on a beat, a skate across water, a climb past a vent, a chain of moths |
-| 2 | **The Warden's Gap** (built) | Puzzle | No | A warden over a gap too wide to jump. Climb, freeze it from above, use it as a step. Then one shot has to freeze two |
-| 3 | The Cold Barracks | Combat | No | Rooms of drones, hoppers and lancers. Freeze one to reach the others |
-| 4 | **Icefall Bridge** (built) | Platforming | **Yes** | The first storm, and four ice slides down a mountain: two right, two left. The storm gives you Ice State, the slides need it, and a dash saves you from freezing. A perfect jump off the second slide reaches a high road. Falling icicles can join later |
+| 1 | **The Frozen Gate** | Platforming | No | Vents on a beat, a skate across water, a climb past a vent, a chain of moths |
+| 2 | **The Warden's Gap** | Puzzle | No | A warden over a gap too wide to jump. Climb, freeze it from above, use it as a step. Then one shot has to freeze two |
+| 3 | **The Cold Barracks** | Combat | No | Rooms of drones, hoppers and lancers. Freeze one to reach the others |
+| 4 | **Icefall Bridge** | Platforming | **Yes** | The first storm, and four ice slides down a mountain: two right, two left. The storm gives you Ice State, the slides need it, and a dash saves you from freezing. A perfect jump off the second slide reaches a high road.  |
 | 5 | **The Gatekeeper** | Mini-boss | No | See below |
-| 6 | Hall of Slants | Puzzle | No | Bounce shards off mirror blocks to freeze wardens you cannot see from the ledge |
-| 7 | Avalanche | Platforming | **Yes** | A wall of snow follows you over cracking ice. Never stop |
-| 8 | The Stolen Forge | Combat | One hot half | Flame drones in an ice palace. The fight crosses between hot and cold air |
-| 9 | The Long Dark | Puzzle | **Yes** | Everything together while the storm cools you. Vents and lanterns decide your state |
+| 6 | **Hall of Slants** | Puzzle | No | Bounce shards off mirror blocks to freeze wardens you cannot see from the ledge |
+| 7 | **Avalanche** | Platforming | **Yes** | A wall of snow follows you over cracking ice. Never stop |
+| 8 | **The Stolen Forge** | Combat | **Yes**, until the slide | Hoppers and lancers between fire lanterns. Reach the next flame before the cold wins |
+| 9 | **The Long Dark** | Puzzle | **Yes** | Everything together while the storm cools you. Vents and lanterns decide your state |
 | 10 | **The Minotaur** | Boss | From phase 2 | See below |
 
-## The Gatekeeper (level 5, proposed)
+## The Gatekeeper (level 5)
 A warden the size of a door, in a small square room. It teaches the two things the last boss needs: reading a warning, and
 hitting from the right side.
 - **Its plates turn.** They cover left and right, then top and bottom. The open sides glow before each turn.
@@ -92,6 +92,5 @@ as you stay clean. Taking fire twice overheats you, so you cannot store it.
 - A checkpoint sits right outside the door.
 
 ## Questions for SpankyMcCracken
-1. Which proposed enemies and traps should be built first? Claude suggests icicles, then the snow hopper.
-2. Phase 2 makes the room cold, which makes Fire State fade. Is that the right kind of hard, or too much?
-3. Should the lantern be the only fire, or should a flame drone fly in during phase 3?
+1. Phase 2 makes the room cold, which makes Fire State fade. Is that the right kind of hard, or too much?
+2. Should the lantern be the only fire, or should a flame drone fly in during phase 3?

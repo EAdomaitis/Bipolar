@@ -48,6 +48,10 @@ the seven-step meter and Overdrive, and community-made enemies, power-ups and ar
 Title screen, world map, Tutorial Island, settings, About the Creator, and time trials with ghosts. Charged attacks, and the first two
 levels of Frost Citadel (FROST_CITADEL.md).
 
+On 2026-12-24 SpankyMcCracken asked for the complete game to test: all four worlds, the fortress, nine bosses, speedruns, Claude times
+and achievements. All of it is built and a bot can finish every level. **Next:** play it, judge the feel, and set creator times.
+Until that is done it is a test version, not v1.0.
+
 See RELEASE_PLAN.md for where and how the game goes public.
 
 ## Checkpoints and updates
