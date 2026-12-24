@@ -28,6 +28,18 @@ long-term direction; if the two differ on what to make next, follow this file.
 These six images cover all of Kelvin's movement in his Flow State (purple). Files named "balance" are Flow State. Claude checks each
 draft, and SpankyMcCracken approves it and updates the status.
 
+## Slide batch
+**Status: READY.** One image, then stop and wait for Claude's KEEP.
+
+Canvas 1536 x 1024, two rows of four equal cells, one pose centered in each. Nothing touches or crosses its cell's edges. Flat #00FF00
+background, no green in the art. No scenery, ice, snow, spray, shadow, glow, speed lines, text or grid lines.
+**This is Kelvin in Flow State (purple).** The guide is 01_Art/Sprites/Drafts/kelvin_flow_dash_wall_v01.png. Match its Kelvin exactly:
+same drawn size, pixel size, outline, face, hair, scarf, outfit and colors, facing right in side view. Hands are empty.
+
+| ID | What to draw, left to right, top row then bottom row | File |
+|---|---|---|
+| S1 | **Ice slide.** He rides ice on his own two boots like a snowboarder with no board. Draw him as if the ground were level: the game tilts him to the slope. 1 dropping into the slide, knees bending, arms coming up; 2, 3 and 4 one smooth loop of the **main slide**: a low, wide surfer's crouch, both boots flat on the ground, front knee bent, chest leaning forward, front hand reaching ahead, back hand trailing low behind, only the scarf and hair moving between the three; 5 and 6 braking: leaning well back, front heel dug in, back hand almost touching the ground, only the scarf different; 7 springing off the end, back leg stretched, front knee high, one arm thrown up; 8 flying: long, stretched and joyful, arms spread, scarf streaming behind. In 1 to 6 the soles are level and at the same height in the cell | 01_Art/Sprites/Drafts/kelvin_flow_slide_v01.png |
+
 ## Impact batch
 **Status: DONE.** All three are in the game. One image per reply, in this order, waiting for Claude's KEEP each time. Every image: 1536 x 1024, flat #00FF00
 background, no green in the art, no scenery, text, grid lines or soft glow (the game adds glow). Chunky pixel art with the same pixel

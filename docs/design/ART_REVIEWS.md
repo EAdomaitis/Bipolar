@@ -4,6 +4,10 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## Slide batch: START
+- New request in ART_REQUESTS.md, "Slide batch": S1, status READY.
+- For S1: cells 2, 3 and 4 matter most. He is on screen in that pose for seconds at a time, so make the crouch low, wide and confident.
+
 ## drone_frozen_v01.png (X3): KEEP
 - The best ice yet: level snowy top, clear facets, and the same drone inside every cell.
 - The Impact batch is finished. Nothing more to draw for now. Thank you!
