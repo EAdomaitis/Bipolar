@@ -38,7 +38,7 @@ Hot and cold rooms shift temperature over time. Open decisions: lava, and rules 
 - Flow State (purple, default): quicker run/dash, sprint while dash is held, ground/air dash.
 - Ice: ice-skating dash on ground/water; temporary ice stepping surfaces later.
 - Fire: fire propulsion dash that burns thorns and melts ice.
-- Every state shoots the same small, free shots.
+- Every state shoots small, free shots in its own look, and has its own free charged attack (MOVEMENT_AND_COMBAT.md).
 - Elemental Rebound (working name): a mid-air launch off an enemy or projectile. Kelvin grabs a nearby target, the player picks a direction, and he shoots off that way. The player aims and launches off a compatible enemy or projectile, absorbing one unit of the target's element and potentially redirecting it. An original move inspired by directional rebound mechanics. Combat encounters can be traversal puzzles.
 
 ## Progression
@@ -46,8 +46,9 @@ Later thermal capacity upgrade: seven points, with two additional playable state
 
 ## Screens and maps
 Title screen: Start, Settings, About the Creator, Quit. Start opens the **world map**, where Kelvin walks between worlds. Each
-world opens its own smaller map of levels. The worlds so far are **Tutorial Island** (six levels that teach every move), four "coming
-soon" worlds, and the **Experimental Arena**, which has every slider and practice key and no timer.
+world opens its own smaller map of levels. The worlds so far are **Tutorial Island** (eight levels: movement first, then
+combat and a puzzle), **Frost Citadel** (two of its ten levels are open), three "coming soon" worlds, and the **Experimental Arena**, which has every slider and practice key and no timer.
+Symbols on a level map show what each level is about: platforming, combat, puzzle or boss.
 Maps and levels are plain data (`data/worlds.json` and `data/levels/`), ready for the later editor.
 
 ## Time trials and ghosts
@@ -62,9 +63,11 @@ All timed levels use the Blazing speed.
 ## Levels
 - 00 Thermal Nexus: reusable test arena (movement, ice, fire, rebound, combination modules).
 - 01 Ember Sanctum: volcano, heat hazards, burn obstacles, fire propulsion.
-- 02 Frost Citadel: ice palace, freezing, skating, timed pickups.
+- 02 Frost Citadel: ice palace, freezing, skating. Being built first; see FROST_CITADEL.md.
 - 03 Luminous Wilds: glowing forest, shifting states, fire/ice environmental puzzles.
 - 04 Astral Ruins: purple crystal ruins, fast traversal and advanced rebound chains.
+**Every world after the tutorial has ten levels** (decided): four fairly straightforward ones, a combat-focused mini-boss, four harder
+ones that mix the world's mechanics, and an epic boss. Bosses must be a real challenge, with clear cues that make them fair.
 Stage selection should support independent loading and restarting. Aim for short playable stages at first; every level is also a time trial.
 
 ## Milestones

@@ -33,6 +33,10 @@ it fires, and back down as it cools. It takes four shots. A Fire dash destroys i
 - Light one end of a long line of thorns, and the fire travels to a place you cannot reach.
 - The tempting mistake is shooting it first. A drone that a puzzle needs comes back after 6 seconds.
 
+## The warden (idea by SpankyMcCracken, built)
+A robot hovering over a gap that cannot be absorbed. Plates block anything that comes at it level, so it has to be frozen by
+a piece of an ice shard from above or below. Frozen, it is a step across. It uses the drone's art in cold colors for now.
+
 ## What every enemy needs
 1. **A use for movement.** It gives Kelvin a launch, a path or a reason to move.
 2. **One clear job.** Players can tell what it does from its outline.
@@ -60,8 +64,8 @@ Not everything alive should attack.
 - **Gecko (N7):** climbs walls that Kelvin can climb, so it teaches without text.
 - **Floating sprout (N7):** drifts slowly and could be a natural rebound target.
 
-## Bosses (direction decided, no designs yet)
-There are two groups for now: **regular enemies** and **bosses**. Mini-bosses are undecided.
+## Bosses (first designs in FROST_CITADEL.md)
+Every world has a combat-focused **mini-boss** at level 5 and an epic **boss** at level 10 (decided).
 Super Metroid's bosses are the reference for structure, not for characters or arenas.
 - Each boss has its own arena, designed together with the fight.
 - The layout gives players interesting ways to move, dodge and set up attacks.
@@ -69,4 +73,4 @@ Super Metroid's bosses are the reference for structure, not for characters or ar
 
 ## Open questions
 - Do drones appear in every level, with one or two local enemies added in each?
-- Should a frozen or cold drone exist, as the ice partner to this one?
+- Which of the ice world's proposed enemies come first? See FROST_CITADEL.md.

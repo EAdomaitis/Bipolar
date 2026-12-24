@@ -18,7 +18,7 @@ const WORLDS := {
 		"edge": Color("9a5cff"), "platform": Color("4fd8f0"), "motes": [Color("9a5cff"), Color("4fd8f0"), Color("ff6fd8")],
 		"lights": [Color("2f8f8a"), Color("3f9fb0"), Color("a86bff"), Color("4fd8f0"), Color("b07cff"), Color("6fe6f5"), Color("9a5cff"), Color("e89cf0")],
 		"lights2": [Color("c9a0ff"), Color("4fd8d8"), Color("6a5a9a"), Color("c08aff"), Color("6fc8ff"), Color("d8a8f0"), Color("5fe0ff"), Color("b98aff")],
-		"below": Color("0c1626"), "shine": 0.50, "ripple": 0.45,
+		"cap": [Color("3f9c86"), Color("173f45")], "below": Color("0c1626"), "shine": 0.50, "ripple": 0.45,
 	},
 	"ember_sanctum": {
 		"art": "ember", "sky_tint": Color(0.92, 0.86, 0.92), "light_at": Vector2(300, 294), "light_radius": 46.0,
@@ -28,7 +28,7 @@ const WORLDS := {
 		"edge": Color("ff8a3c"), "platform": Color("ffc266"), "motes": [Color("ff7a2e"), Color("ffb84d"), Color("e8452c")],
 		"lights": [Color("ff7a2e"), Color("ff7a2e"), Color("ff8a3c"), Color("ff8a3c"), Color("5a2418"), Color("c24a20"), Color("7a2020"), Color("ff9a45")],
 		"lights2": [Color("ff7a2e"), Color("ff7a2e"), Color("a85a28"), Color("5a3030"), Color("a03028"), Color("a86a30"), Color("ffa040"), Color("7a3a28")],
-		"crystals": [Color("ff7a2e"), Color("ffb84d"), Color("e8452c")], "below": Color("1c1218"), "shine": 0.38, "ripple": 0.15, "mist": 0.07, "center_gap": 2.0,
+		"crystals": [Color("ff7a2e"), Color("ffb84d"), Color("e8452c")], "cap": [Color("6a4a4a"), Color("2a1a20")], "below": Color("1c1218"), "shine": 0.38, "ripple": 0.15, "mist": 0.07, "center_gap": 2.0,
 	},
 	"frost_citadel": {
 		"art": "frost", "sky_tint": Color(0.86, 0.84, 0.92), "light_at": Vector2(215, 160), "light_radius": 60.0,
@@ -38,7 +38,7 @@ const WORLDS := {
 		"edge": Color("8fd8ff"), "platform": Color("ffb3d4"), "motes": [Color("dff4ff"), Color("8ff0ff"), Color("ffb3d4")],
 		"lights": [Color("ff9ecb"), Color("ff9ecb"), Color("6fd8ff"), Color("6fd8ff"), Color("4a7fc0"), Color("ffb3d4"), Color("6fb8e8"), Color("5a90d0")],
 		"lights2": [Color("8fc8ff"), Color("8fc8ff"), Color("7fd0ff"), Color("6a90d0"), Color("6fb8e8"), Color("8fb8e8"), Color("ffb3d4"), Color("ffb3d4")],
-		"crystals": [Color("5aa8ff"), Color("8ff0ff"), Color("ff9ecb")], "below": Color("0a1430"), "shine": 0.70, "ripple": 0.20, "reach_base": -146.0, "reach_x": 182.0,
+		"crystals": [Color("5aa8ff"), Color("8ff0ff"), Color("ff9ecb")], "cap": [Color("e4f3ff"), Color("7fb0e4")], "below": Color("0a1430"), "shine": 0.70, "ripple": 0.20, "reach_base": -146.0, "reach_x": 182.0,
 	},
 	"astral_ruins": {
 		"art": "astral", "sky_tint": Color(0.88, 0.84, 0.90), "light_at": Vector2(315, 276), "light_radius": 80.0,
@@ -48,7 +48,7 @@ const WORLDS := {
 		"edge": Color("ffd98a"), "platform": Color("ff9fb8"), "motes": [Color("ffe2a0"), Color("ff9fb8"), Color("fff4e0")],
 		"lights": [Color("ffcf7a"), Color("ffcf7a"), Color("ff8aa8"), Color("ff8aa8"), Color("6a4050"), Color("c08a90"), Color("ffe6c0"), Color("ffe0a0")],
 		"lights2": [Color("ffcf7a"), Color("c0a0ff"), Color("ffe6c0"), Color("ffcf7a"), Color("ff9ec8"), Color("ffcf7a"), Color("c0a0ff"), Color("ff9ec8")],
-		"crystals": [Color("ffcf5a"), Color("f08aa8"), Color("ffa88a")], "below": Color("1e0f22"), "shine": 0.60, "ripple": 0.10, "center_gap": 1.5,
+		"crystals": [Color("ffcf5a"), Color("f08aa8"), Color("ffa88a")], "cap": [Color("e8c8a0"), Color("8a6480")], "below": Color("1e0f22"), "shine": 0.60, "ripple": 0.10, "center_gap": 1.5,
 		"reach_base": 34.0, "reach_x": 150.0, "stone_tint": Color(0.78, 0.74, 0.82),
 	},
 }
@@ -68,6 +68,7 @@ static func dress(room: MovementRoom, level: LevelData, music: MusicReactor) -> 
 	stone.sheet = _art(world, "stone")
 	stone.level = level
 	stone.shade = world.below
+	stone.cap = world.cap
 	stone.modulate = world.get("stone_tint", Color.WHITE)
 	room.add_child(stone)
 	room.move_child(stone, room.get_node("Level").get_index())
@@ -114,6 +115,7 @@ static func dress(room: MovementRoom, level: LevelData, music: MusicReactor) -> 
 	plants.wakes = wakes
 	lights.follow(wakes)
 	polish.reactor = music
+	polish.climate = room.climate
 	return backdrop
 
 

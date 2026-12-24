@@ -1,0 +1,118 @@
+{
+ "name": "Charged Up",
+ "theme": "luminous_wilds",
+ "spawn": [80, 304],
+ "goal": [3160, 304],
+ "bounds": [0, -560, 3320, 416],
+ "solids": [
+  [0, -560, 16, 864],
+  [0, 304, 2080, 112],
+  [2280, 176, 300, 240],
+  [2580, 304, 740, 112],
+  [3304, -560, 16, 864]
+ ],
+ "platforms": [],
+ "ice_walls": [
+  [1290, 304],
+  [1400, 304]
+ ],
+ "checkpoints": [
+  [300, 304],
+  [980, 304],
+  [1700, 304],
+  [2400, 176]
+ ],
+ "targets": [
+  {
+   "type": "float",
+   "at": [1100, 215],
+   "element": "fire",
+   "look": "moth"
+  },
+  {
+   "type": "float",
+   "at": [1790, 215],
+   "element": "ice",
+   "look": "moth"
+  }
+ ],
+ "enemies": [
+  {
+   "kind": "drone",
+   "at": [560, 276],
+   "roam": 20
+  },
+  {
+   "kind": "drone",
+   "at": [630, 276],
+   "roam": 20
+  },
+  {
+   "kind": "drone",
+   "at": [700, 276],
+   "roam": 20
+  },
+  {
+   "kind": "drone",
+   "at": [1530, 272],
+   "roam": 40
+  },
+  {
+   "kind": "drone",
+   "at": [2180, 262],
+   "roam": 8,
+   "returns": true
+  },
+  {
+   "kind": "drone",
+   "at": [2780, 270],
+   "roam": 40
+  },
+  {
+   "kind": "drone",
+   "at": [2900, 262],
+   "roam": 40
+  },
+  {
+   "kind": "drone",
+   "at": [3000, 272],
+   "roam": 40
+  }
+ ],
+ "crystals": [
+  [60, 304, 30],
+  [360, 304, 24],
+  [960, 304, 28],
+  [1660, 304, 30],
+  [2320, 176, 26],
+  [2620, 304, 30],
+  [3230, 304, 40]
+ ],
+ "signs": [
+  [
+   210,
+   200,
+   "HOLD {attack}, THEN LET GO\nA CHARGE COSTS NO HEAT OR COLD"
+  ],
+  [
+   560,
+   180,
+   "FLOW STATE\nIT GOES RIGHT THROUGH THEM"
+  ],
+  [
+   1240,
+   170,
+   "FIRE STATE\nA FLAME THAT MELTS ICE"
+  ],
+  [
+   1900,
+   170,
+   "ICE STATE\nFREEZE IT, THEN STAND ON IT"
+  ],
+  [
+   2760,
+   190,
+   "ALL OF THEM"
+  ]
+ ]
+}

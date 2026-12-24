@@ -78,6 +78,7 @@ func setup(target: Player) -> void:
 	player.respawned.connect(stop)
 	var note := func(what: String) -> Callable: return func(_ignored: Variant = null) -> void: _since[what] = 0.0
 	player.attack.fired.connect(note.call("shot"))
+	player.attack.charged.connect(note.call("shot"))
 	player.wall_jumped.connect(note.call("wall"))
 	player.dashed.connect(note.call("dash"))
 	player.landed.connect(func(air_time: float) -> void:
@@ -140,6 +141,8 @@ func _process(delta: float) -> void:
 	_change = move_toward(_change, 1.0, delta / CHANGE_TIME)
 	for what: String in _since:
 		_since[what] += delta
+	if player.attack.is_busy:
+		_since.shot = KICK_TIME # His arm stays out while the fire pours.
 	var speed := absf(player.velocity.x)
 	if _was_fast and speed < 60.0 and player.is_on_floor():
 		_since.stop = 0.0

@@ -1,29 +1,61 @@
 class_name CombatField
 extends Node2D
-## Enemies, Kelvin's shots and enemy flames: who hits whom. CombatEffects draws it.
+## Enemies, everything Kelvin fires, and enemy flames: who hits whom. CombatEffects draws it.
 
 signal hit(at: Vector2)
 signal killed(enemy: Enemy)
 signal shot_ended(shot: Shot)
+signal burst(at: Vector2)
+signal froze(enemy: Enemy)
+## Something bounced off an armored side.
+signal blocked(at: Vector2)
+
+## PELLET is a tap. BOLT is the Flow charge: it goes through every enemy. SHARD is the Ice charge: it
+## bursts on whatever it meets and throws four CHIPs on the slant, which freeze what they touch.
+enum Kind { PELLET, BOLT, SHARD, CHIP }
 
 class Shot:
+	var kind := Kind.PELLET
+	var element := KelvinState.FLOW
 	var position := Vector2.ZERO
-	var side := 1
+	var way := Vector2.RIGHT
 	var flown := 0.0
 	var is_over := false
+	## Enemies it has met already and will not hit again.
+	var met: Array[Enemy] = []
 
 const HAND := 14.0
-const SHOT_RADIUS := 5.0
-## About half a screen. Past this a shot is gone and the next can be fired.
-const SHOT_RANGE := 340.0
+const RADIUS := {Kind.PELLET: 5.0, Kind.BOLT: 11.0, Kind.SHARD: 9.0, Kind.CHIP: 6.0}
+const SPEED := {Kind.BOLT: 640.0, Kind.SHARD: 430.0, Kind.CHIP: 430.0}
+const DAMAGE := {Kind.PELLET: 1.0, Kind.BOLT: 3.0, Kind.SHARD: 1.0, Kind.CHIP: 0.0}
+const CHIP_REACH := 230.0
+const SLANTS: Array[Vector2] = [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]
+const FREEZE_TIME := 6.0
+## The Fire charge: how long it pours, how far, how fast it gets there, and what it does each beat.
+const FLAME_TIME := 0.8
+const FLAME_REACH := 140.0
+const FLAME_GROW := 560.0
+const FLAME_HALF := 13.0
+const FLAME_BEAT := 0.1
+const FLAME_DAMAGE := 0.8
 const RETURN_TIME := 6.0
 const BODY := Vector2(16, 40)
+## The top of a frozen enemy.
+const PERCH := Vector2(42, 10)
 
 ## Every kind of enemy, by the name level files use.
-var kinds := {"drone": Drone}
+var kinds := {"drone": Drone, "warden": Warden}
 var enemies: Array[Enemy] = []
 var shots: Array[Shot] = []
 var player: Player
+## What the player can see, from the room. Shots fly until they leave it.
+var view := Callable()
+## The fire he is pouring out, or an empty area.
+var flame := Rect2()
+var _flame_left := 0.0
+var _flame_length := 0.0
+var _flame_beat := 0.0
+var _perches: Array[StaticBody2D] = []
 var _thermal: ThermalField
 
 
@@ -37,14 +69,32 @@ func build(level: LevelData, target_player: Player, thermal: ThermalField) -> vo
 		enemy.return_time = RETURN_TIME if data.returns else INF
 		enemy.reset()
 		enemies.append(enemy)
-	player.attack.fired.connect(_fire)
+		_perches.append(_perch())
+	player.attack.fired.connect(func() -> void: _fire(Kind.PELLET, player.temperature.state()))
+	player.attack.charged.connect(_release)
 	player.respawned.connect(start_over)
+
+
+## Solid only from above, so it can never trap him, and only while its enemy is frozen.
+func _perch() -> StaticBody2D:
+	var shape := RectangleShape2D.new()
+	shape.size = PERCH
+	var collider := CollisionShape2D.new()
+	collider.shape = shape
+	collider.one_way_collision = true
+	var body := StaticBody2D.new()
+	body.collision_layer = 0
+	body.add_child(collider)
+	add_child(body)
+	return body
 
 
 func start_over() -> void:
 	shots.clear()
+	_stop_flame()
 	for enemy in enemies:
 		enemy.reset()
+	_set_perches()
 
 
 ## Thorns do not block an enemy's view, only solid ground and ice do.
@@ -66,14 +116,38 @@ func hand() -> Vector2:
 	return player.chest() + Vector2(player.attack_side() * HAND, 0.0)
 
 
-## A recorded run shoots through this too.
-func _fire() -> void:
+## A recorded run shoots through these too. A shot starts inside him, so nothing right in front is ever skipped.
+func _fire(kind: Kind, element: StringName) -> void:
+	_add(kind, element, player.chest(), Vector2(player.attack_side(), 0))
+	_count_shots()
+
+
+func _release(element: StringName) -> void:
+	match element:
+		KelvinState.FIRE:
+			_flame_left = FLAME_TIME
+			_flame_length = 0.0
+			_flame_beat = 0.0
+			player.attack.is_busy = true
+		KelvinState.ICE:
+			_fire(Kind.SHARD, element)
+		_:
+			_fire(Kind.BOLT, element)
+
+
+func _add(kind: Kind, element: StringName, at: Vector2, way: Vector2, met: Array[Enemy] = []) -> void:
 	var shot := Shot.new()
-	# It starts inside him, so nothing right in front is ever skipped.
-	shot.position = player.chest()
-	shot.side = player.attack_side()
+	shot.kind = kind
+	shot.element = element
+	shot.position = at
+	shot.way = way
+	shot.met = met
 	shots.append(shot)
-	player.attack.shots_out = shots.size()
+
+
+## Only taps count toward the limit.
+func _count_shots() -> void:
+	player.attack.shots_out = shots.filter(func(s: Shot) -> bool: return s.kind == Kind.PELLET).size()
 
 
 func _physics_process(delta: float) -> void:
@@ -84,10 +158,20 @@ func _physics_process(delta: float) -> void:
 		_update_enemy(enemy, step)
 		if player.is_out:
 			return
-	for shot in shots:
+	_pour(step)
+	# A burst adds chips to the list, and they start flying in the next step.
+	for shot: Shot in shots.duplicate():
 		_move_shot(shot, step)
 	shots = shots.filter(func(s: Shot) -> bool: return not s.is_over)
-	player.attack.shots_out = shots.size()
+	_count_shots()
+	_set_perches()
+
+
+func _set_perches() -> void:
+	for i in enemies.size():
+		var is_solid := enemies[i].frozen > 0.0 and not enemies[i].is_gone
+		_perches[i].position = enemies[i].position + Vector2(0, PERCH.y * 0.5 - 12.0)
+		_perches[i].set_collision_layer_value(Player.ONE_WAY_LAYER, is_solid)
 
 
 func _update_enemy(enemy: Enemy, step: float) -> void:
@@ -97,7 +181,13 @@ func _update_enemy(enemy: Enemy, step: float) -> void:
 		if enemy.rest <= 0.0:
 			enemy.reset()
 		return
-	enemy.update(step, player, self)
+	if enemy.frozen > 0.0:
+		enemy.frozen -= step
+		if enemy.frozen <= 0.0:
+			enemy.frozen = 0.0
+			enemy.wake()
+	else:
+		enemy.update(step, player, self)
 	var body := Rect2(player.global_position - Vector2(BODY.x * 0.5, BODY.y), BODY)
 	if enemy.flame.size.x > 0.0:
 		_thermal.burn(enemy.flame.grow_individual(4, -6, 4, -6), enemy.side)
@@ -106,38 +196,99 @@ func _update_enemy(enemy: Enemy, step: float) -> void:
 			return
 	if enemy.position.distance_to(enemy.position.clamp(body.position, body.end)) >= enemy.radius * 0.8:
 		return
-	if player.is_burning():
+	if player.is_burning() and not enemy.blocks(Vector2(player.facing, 0)):
 		damage(enemy, enemy.health)
-	else:
+	elif enemy.frozen <= 0.0:
 		player.hurt(enemy.position, KelvinState.FLOW) # A bump only knocks him back.
+
+
+## Fire keeps coming out of his hand for a moment, wherever he goes.
+func _pour(step: float) -> void:
+	if _flame_left <= 0.0:
+		return
+	_flame_left -= step
+	if _flame_left <= 0.0 or player.is_aiming_rebound:
+		_stop_flame()
+		return
+	var way := player.attack_side()
+	var from := hand()
+	_flame_length = minf(_flame_length + FLAME_GROW * step, open_distance(player.chest(), Vector2(way, 0), FLAME_REACH + HAND) - HAND)
+	flame = Rect2(from, Vector2.ZERO).expand(from + Vector2(way * maxf(_flame_length, 1.0), 0)).grow_individual(0, FLAME_HALF, 0, FLAME_HALF)
+	_thermal.burn(flame.grow_individual(4, -4, 4, -4), way)
+	_flame_beat -= step
+	if _flame_beat > 0.0:
+		return
+	_flame_beat += FLAME_BEAT
+	for enemy in enemies:
+		if enemy.is_gone or enemy.position.distance_to(enemy.position.clamp(flame.position, flame.end)) > enemy.radius:
+			continue
+		if enemy.blocks(Vector2(way, 0)):
+			blocked.emit(enemy.position - Vector2(way * enemy.radius, 0))
+		else:
+			damage(enemy, FLAME_DAMAGE)
+
+
+func _stop_flame() -> void:
+	_flame_left = 0.0
+	flame = Rect2()
+	player.attack.is_busy = false
 
 
 func _move_shot(shot: Shot, step: float) -> void:
 	var from := shot.position
-	var far := player.tuning.blast_speed * step
-	var to := from + Vector2(shot.side * far, 0)
+	var far: float = SPEED.get(shot.kind, player.tuning.blast_speed) * step
+	var to := from + shot.way * far
 	var wall := _ray(from, to, Player.SOLID_BIT | Player.THORN_BIT)
 	if not wall.is_empty():
 		to = wall.position
-	var struck: Enemy = null
-	var nearest := INF
-	for enemy in enemies:
-		if enemy.is_gone:
-			continue
-		var close := Geometry2D.get_closest_point_to_segment(enemy.position, from, to)
-		if close.distance_to(enemy.position) <= SHOT_RADIUS + enemy.radius and absf(enemy.position.x - from.x) < nearest:
-			nearest = absf(enemy.position.x - from.x)
-			struck = enemy
 	shot.position = to
 	shot.flown += far
-	if struck != null:
-		shot.position = Vector2(struck.position.x - shot.side * struck.radius * 0.7, shot.position.y)
-		damage(struck, 1.0)
-	if struck != null or not wall.is_empty():
+	for enemy in _in_path(shot, from, to):
+		shot.met.append(enemy)
+		var at := enemy.position - shot.way * enemy.radius * 0.7
+		if enemy.blocks(shot.way):
+			blocked.emit(at)
+			_end(shot, at)
+			return
+		if shot.kind in [Kind.SHARD, Kind.CHIP]:
+			freeze(enemy)
+		if DAMAGE[shot.kind] > 0.0:
+			damage(enemy, DAMAGE[shot.kind])
+		if shot.kind != Kind.BOLT:
+			_end(shot, at)
+			return
+	if not wall.is_empty():
+		_end(shot, to - shot.way * 3.0)
+	elif shot.kind == Kind.CHIP and shot.flown > CHIP_REACH or view.is_valid() and not view.call().has_point(to):
 		shot.is_over = true
+
+
+## Enemies touched on the way from one point to another, nearest first.
+func _in_path(shot: Shot, from: Vector2, to: Vector2) -> Array[Enemy]:
+	var found := enemies.filter(func(e: Enemy) -> bool:
+		return not e.is_gone and e not in shot.met \
+				and Geometry2D.get_closest_point_to_segment(e.position, from, to).distance_to(e.position) <= RADIUS[shot.kind] + e.radius)
+	found.sort_custom(func(a: Enemy, b: Enemy) -> bool: return from.distance_squared_to(a.position) < from.distance_squared_to(b.position))
+	return found
+
+
+func _end(shot: Shot, at: Vector2) -> void:
+	shot.is_over = true
+	shot.position = at
+	if shot.kind != Kind.SHARD:
 		shot_ended.emit(shot)
-	elif shot.flown > SHOT_RANGE:
-		shot.is_over = true
+		return
+	burst.emit(at)
+	for slant in SLANTS:
+		_add(Kind.CHIP, shot.element, at, slant.normalized(), shot.met.duplicate())
+
+
+func freeze(enemy: Enemy) -> void:
+	enemy.frozen = FREEZE_TIME
+	enemy.warning = 0.0
+	enemy.cooling = 0.0
+	enemy.flame = Rect2()
+	froze.emit(enemy)
 
 
 func damage(enemy: Enemy, amount: float) -> void:
@@ -154,6 +305,7 @@ func damage(enemy: Enemy, amount: float) -> void:
 func remove(enemy: Enemy) -> void:
 	enemy.is_gone = true
 	enemy.warning = 0.0
+	enemy.frozen = 0.0
 	enemy.flame = Rect2()
 	enemy.rest = enemy.return_time
 	killed.emit(enemy)

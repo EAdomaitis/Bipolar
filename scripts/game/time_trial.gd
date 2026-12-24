@@ -50,6 +50,7 @@ func setup(room: MovementRoom, level_info: Dictionary, ghost: GhostView) -> void
 	player.dashed.connect(func(_way: int) -> void: _note("dash"))
 	player.rebounded.connect(func(way: Vector2) -> void: _note("rebound", roundi(rad_to_deg(way.angle()))))
 	player.attack.fired.connect(func() -> void: _note("shot"))
+	player.attack.charged.connect(func(element: StringName) -> void: _note("charge", KelvinState.ALL.find(element)))
 	room.thermal.burned.connect(func(kind: StringName, index: int) -> void: _note(kind, index))
 	room.combat.killed.connect(func(enemy: Enemy) -> void: _note("kill", room.combat.enemies.find(enemy)))
 
@@ -74,7 +75,7 @@ func is_holding() -> bool:
 
 
 func _hold_world(is_held: bool) -> void:
-	for node: Node in [_room.get_node("ReboundField"), _room.combat, _room.climate]:
+	for node: Node in [_room.get_node("ReboundField"), _room.combat, _room.climate, _room.vents]:
 		node.set_physics_process(not is_held)
 
 
@@ -163,6 +164,8 @@ func _replay(event: Array) -> void:
 			player.dashed.emit(player.facing)
 		"shot":
 			player.attack.fired.emit()
+		"charge":
+			player.attack.charged.emit(KelvinState.ALL[clampi(number, 0, KelvinState.ALL.size() - 1)])
 		"rebound":
 			var way := Vector2.from_angle(deg_to_rad(number))
 			var target := player.rebound_field.nearest(player.chest(), 120.0)

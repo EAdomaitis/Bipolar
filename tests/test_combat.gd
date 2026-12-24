@@ -37,6 +37,8 @@ func _initialize() -> void:
 func _run() -> void:
 	_test_data()
 	await _test_shots()
+	await _test_charges()
+	await _test_warden()
 	await _test_drone()
 	await _test_thorns()
 	await _test_climate()
@@ -129,6 +131,98 @@ func _test_shots() -> void:
 	room = _room({}, func(s: int) -> String: return "rs" + ("a" if s % 6 < 3 else ""), 3, Vector2(-1500, 0))
 	await steps(90)
 	check(absf(room.player.velocity.x - room.player.tuning.sprint_speed) < 1.0, "shooting never slows a sprint")
+	room.free()
+
+
+## Held long enough to charge fully, then let go.
+func _charge(s: int) -> String:
+	return "a" if s >= 3 and s < 55 else ""
+
+
+func _test_charges() -> void:
+	var room := _room({"enemies": [drone(290, -20)]}, func(s: int) -> String: return "a" if s == 3 else "")
+	room.combat.enemies[0].home.x = 700.0
+	await steps(40)
+	check(room.combat.shots.size() == 1 and room.combat.shots[0].flown > 380.0, "a shot keeps going past half a screen")
+	await steps(60)
+	check(room.combat.shots.is_empty(), "and is gone once it leaves the screen")
+	room.free()
+	for case: Array in [[2, KelvinState.ICE], [3, KelvinState.FLOW], [4, KelvinState.FIRE]]:
+		room = _room({}, func(s: int) -> String: return "a" if s == 3 else "", case[0])
+		await steps(10)
+		check(room.combat.shots[0].element == case[1], "in %s State his shots are %s" % [case[1], case[1]])
+		room.free()
+	for case: Array in [[30, 0], [55, 1]]:
+		room = _room({}, func(s: int) -> String: return "a" if s >= 3 and s < case[0] else "")
+		var sent := [0]
+		room.player.attack.charged.connect(func(_e: StringName) -> void: sent[0] += 1)
+		await steps(70)
+		check(sent[0] == case[1], "holding for %d steps lets go %d charged attacks" % [case[0] - 3, case[1]])
+		room.free()
+	for step: int in [2, 3, 4]:
+		room = _room({}, _charge, step)
+		await steps(120)
+		check(room.player.temperature.step == step, "a charge at step %d costs no temperature" % step)
+		room.free()
+
+	room = _room({"enemies": [drone(230, -20), drone(290, -20)]}, _charge)
+	for enemy in room.combat.enemies:
+		enemy.frozen = 9.0
+	await steps(90)
+	check(room.combat.enemies[0].is_gone and room.combat.enemies[1].health == 1.0, "a Flow charge goes through one enemy and hits the next")
+	room.free()
+
+	room = _room({"enemies": [drone(110, -20)], "ice_walls": [[190, 0]], "thorns": [[130, -200, 16, 16]]}, _charge, 4)
+	room.combat.enemies[0].frozen = 9.0
+	await steps(110)
+	check(room.combat.enemies[0].is_gone, "a Fire charge melts through a drone")
+	check(not room.thermal.walls[0].is_gone, "but reaches only so far")
+	check(room.combat.flame.size.x == 0.0 and not room.player.attack.is_busy, "and burns out")
+	room.free()
+	room = _room({"ice_walls": [[120, 0]]}, _charge, 4)
+	await steps(90)
+	check(room.thermal.walls[0].is_gone and room.player.temperature.step == 4, "it burns an ice wall for free")
+	room.free()
+
+	# A block to hit, and drones on each slant from it.
+	room = _room({"solids": [FLOOR, [300, -60, 40, 60]], "enemies": [drone(200, -118), drone(120, -20)]}, _charge, 2)
+	room.combat.enemies[1].home = Vector2(-600, -20)
+	room.combat.enemies[1].position = room.combat.enemies[1].home
+	var bursts := [0]
+	room.combat.burst.connect(func(_at: Vector2) -> void: bursts[0] += 1)
+	await steps(130)
+	check(bursts[0] == 1, "an Ice charge bursts on what it hits")
+	check(room.combat.enemies[0].frozen > 0.0 and room.combat.enemies[0].health == 4.0, "and its slanted pieces freeze a drone it was not aimed at, without harm")
+	check(room.combat.enemies[1].frozen == 0.0, "but not one out of their way")
+	room.free()
+
+	room = _room({"enemies": [drone(100, -60)]}, func(_s: int) -> String: return "", 3, Vector2(100, -140))
+	room.combat.freeze(room.combat.enemies[0])
+	await steps(40)
+	check(room.player.is_on_floor() and absf(room.player.global_position.y + 72.0) < 1.0, "Kelvin can stand on a frozen drone (%.1f)" % room.player.global_position.y)
+	check(room.player.temperature.step == 3, "and it cannot hurt him")
+	await steps(int(CombatField.FREEZE_TIME * 60.0))
+	check(room.combat.enemies[0].frozen == 0.0 and room.player.global_position.y > -20.0, "until it thaws and drops him")
+	room.free()
+
+
+func _test_warden() -> void:
+	var warden := [{"kind": "warden", "at": [160, -20]}]
+	for step: int in [2, 3, 4]:
+		var room := _room({"enemies": warden.duplicate(true)}, func(s: int) -> String: return _charge(s) if s < 60 else ("a" if s % 6 < 3 else ""), step)
+		var pings := [0]
+		room.combat.blocked.connect(func(_at: Vector2) -> void: pings[0] += 1)
+		await steps(150)
+		check(pings[0] > 3 and room.combat.enemies[0].health == room.combat.enemies[0].max_health and room.combat.enemies[0].frozen == 0.0, "at step %d nothing that comes straight at a warden gets through" % step)
+		room.free()
+	var room := _room({"enemies": warden.duplicate(true)}, func(s: int) -> String: return "rs" if s > 3 else "", 4)
+	await steps(40)
+	check(not room.combat.enemies[0].is_gone and room.player.global_position.x < 160.0, "not even a Fire dash")
+	room.free()
+	room = _room({"enemies": [{"kind": "warden", "at": [160, -20]}]}, func(_s: int) -> String: return "", 2)
+	room.combat._add(CombatField.Kind.CHIP, KelvinState.ICE, Vector2(240, -100), Vector2(-1, 1).normalized())
+	await steps(30)
+	check(room.combat.enemies[0].frozen > 0.0, "but ice from a slant freezes it")
 	room.free()
 
 

@@ -31,6 +31,11 @@ func reset() -> void:
 	side = -1
 
 
+func wake() -> void:
+	doing = Doing.PATROL
+	_wait = PAUSE
+
+
 func update(step: float, player: Player, field: CombatField) -> void:
 	_clock += step
 	_wait -= step

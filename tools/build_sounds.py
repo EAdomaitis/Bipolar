@@ -127,6 +127,15 @@ def sounds():
         "finish": (echo(mix(*[(fade(tone(f, f, 0.7, "soft"), fall=0.22), 0.45, i * 0.09) for i, f in enumerate((523, 659, 784, 1047, 1319))], (bells((2093, 2637), 0.09, 0.25), 0.3, 0.4)), 0.16, 0.3, 2), 0.50),
         "menu_move": (fade(tone(660, 700, 0.045, "soft")), 0.16),
         "menu_pick": (bells((784, 1175), 0.05, 0.08, "soft"), 0.28),
+        # New ones go at the end, so the noise in those above never changes.
+        "charge_ready": (mix((fade(tone(700, 1400, 0.14, "sine", 0.6), 0.01), 0.6, 0), (bells((1568, 2349), 0.04, 0.07), 0.4, 0.05)), 0.26),
+        "bolt": (mix((fade(tone(900, 140, 0.3, "saw", 0.6)), 0.7, 0), (fade(noise(0.2, 400, 5000)), 0.4, 0), (fade(tone(120, 50, 0.24)), 0.8, 0)), 0.46),
+        "flamethrower": (flame(0.8), 0.48),
+        "shard": (mix((fade(noise(0.3, 2500, 9000, 1500, 6000), 0.01), 0.5, 0), (bells((1760, 2217, 2637), 0.05, 0.09), 0.5, 0), (fade(tone(300, 620, 0.2, "soft")), 0.4, 0)), 0.42),
+        "shard_burst": (mix((crackle(0.35, 150, 2200, 9500), 0.9, 0), (bells((2637, 2093, 3136), 0.03, 0.09), 0.4, 0), (fade(tone(260, 80, 0.2)), 0.6, 0)), 0.48),
+        "enemy_freeze": (mix((bells((2093, 1760, 1397), 0.05, 0.16), 0.6, 0), (fade(noise(0.35, 3500, 11000), 0.03), 0.4, 0)), 0.42),
+        "blocked": (mix((fade(tone(1900, 1750, 0.18), fall=0.05), 0.6, 0), (fade(tone(3050, 2950, 0.14), fall=0.035), 0.4, 0), (fade(noise(0.03, 2000, 9000)), 0.4, 0)), 0.34),
+        "vent": (mix((fade(noise(0.9, 900, 6000, 1500, 9000), 0.03, power=0.6), 0.9, 0), (fade(tone(420, 300, 0.6), 0.02), 0.15, 0)), 0.34),
     }
 
 

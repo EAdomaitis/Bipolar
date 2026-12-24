@@ -53,6 +53,7 @@ const BLOOM := 0.42
 const BLOOM_BREATH := 0.30
 
 var reactor: MusicReactor
+var climate: ClimateField
 var _finish: ShaderMaterial
 
 
@@ -83,5 +84,8 @@ static func _shader(code: Shader, values: Dictionary) -> ShaderMaterial:
 
 func _process(_delta: float) -> void:
 	visible = Options.switches.effects
+	if visible and climate != null:
+		_finish.set_shader_parameter("heat", climate.heat)
+		_finish.set_shader_parameter("cold", climate.cold)
 	if visible and reactor != null:
 		_finish.set_shader_parameter("bloom", BLOOM + BLOOM_BREATH * reactor.flow.light_at(reactor.flow.center.x))

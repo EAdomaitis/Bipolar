@@ -21,9 +21,9 @@
     "..........................",
     "..........................",
     "...#*####*####....##*##...",
-    "..##1++2++3###...##6####..",
-    "..#*##*###+*##...#*+##*#..",
-    "...#######+####..##+####..",
+    "..##1++2++3###...##6++7#..",
+    "..#*##*###+*##...#*+##+#..",
+    "...#######+####..##+##8#..",
     "....#*####4++5==++++##....",
     ".....########...####......",
     "......#*##........*.......",
@@ -33,17 +33,48 @@
     ".........................."
    ],
    "levels": [
-    {"id": "first_steps", "name": "First Steps", "file": "movement_room", "about": "Run, jump, dash"},
-    {"id": "rebound", "name": "Rebound", "file": "rebound_room", "about": "Launch off anything that floats"},
-    {"id": "temperature", "name": "Hot and Cold", "file": "temperature_room", "about": "Skate on ice, burn with fire"},
-    {"id": "drones", "name": "Thorns and Drones", "file": "combat_room", "about": "Shoot it, or use it"},
-    {"id": "magma", "name": "Magma Chamber", "file": "magma_room", "about": "The room heats you up"},
-    {"id": "whiteout", "name": "Whiteout", "file": "blizzard_room", "about": "The storm cools you down"}
+    {"id": "first_steps", "focus": "platforming", "name": "First Steps", "file": "movement_room", "about": "Run, jump, dash"},
+    {"id": "rebound", "focus": "platforming", "name": "Rebound", "file": "rebound_room", "about": "Launch off anything that floats"},
+    {"id": "temperature", "focus": "platforming", "name": "Hot and Cold", "file": "temperature_room", "about": "Skate on ice, burn with fire"},
+    {"id": "drones", "focus": "combat", "name": "Thorns and Drones", "file": "combat_room", "about": "Shoot it, or use it"},
+    {"id": "magma", "focus": "platforming", "name": "Magma Chamber", "file": "magma_room", "about": "The room heats you up"},
+    {"id": "whiteout", "focus": "platforming", "name": "Whiteout", "file": "blizzard_room", "about": "The storm cools you down"},
+    {"id": "charged", "focus": "combat", "name": "Charged Up", "file": "charge_room", "about": "Hold the attack, then let go"},
+    {"id": "angles", "focus": "puzzle", "name": "Cold Angles", "file": "angle_room", "about": "Straight ahead is not the only way"}
    ]
   },
   {"id": "wilds", "name": "Luminous Wilds", "theme": "luminous_wilds", "about": "Coming soon", "levels": []},
   {"id": "ember", "name": "Ember Sanctum", "theme": "ember_sanctum", "about": "Coming soon", "levels": []},
-  {"id": "frost", "name": "Frost Citadel", "theme": "frost_citadel", "about": "Coming soon", "levels": []},
+  {
+   "id": "frost", "name": "Frost Citadel", "theme": "frost_citadel", "about": "The first levels are open",
+   "map": [
+    "..........................",
+    "..........................",
+    "..........................",
+    "...#*####...*######.#*###.",
+    ".#++++4+++==++5+++#.###0#.",
+    ".#3#######..####*+#.#*#+#.",
+    ".#++++##*#...####6#####+#.",
+    ".##*#2#*##...#++++##*##+#.",
+    ".#1+++##*#...#+########9#.",
+    ".##*######...#7++++8++++#.",
+    ".............###*#####*##.",
+    "..........................",
+    ".........................."
+   ],
+   "levels": [
+    {"id": "frost_gate", "focus": "platforming", "name": "The Frozen Gate", "file": "frost_gate", "about": "Mind the vents"},
+    {"id": "frost_gap", "focus": "puzzle", "name": "The Warden's Gap", "file": "frost_gap", "about": "It will not move. Use it"},
+    {"id": "frost_barracks", "focus": "combat", "name": "The Cold Barracks", "about": "Robots in every hall"},
+    {"id": "frost_bridge", "focus": "platforming", "name": "Icefall Bridge", "about": "The first storm"},
+    {"id": "frost_gatekeeper", "focus": "boss", "name": "The Gatekeeper", "about": "Mini-boss"},
+    {"id": "frost_mirror", "focus": "puzzle", "name": "Hall of Slants", "about": "Every wall is a mirror"},
+    {"id": "frost_avalanche", "focus": "platforming", "name": "Avalanche", "about": "Do not stop"},
+    {"id": "frost_forge", "focus": "combat", "name": "The Stolen Forge", "about": "Fire kept in the ice"},
+    {"id": "frost_dark", "focus": "puzzle", "name": "The Long Dark", "about": "Everything at once, and cold"},
+    {"id": "frost_minotaur", "focus": "boss", "name": "The Minotaur", "about": "Boss"}
+   ]
+  },
   {"id": "astral", "name": "Astral Ruins", "theme": "astral_ruins", "about": "Coming soon", "levels": []},
   {"id": "arena", "name": "Experimental Arena", "theme": "astral_ruins", "about": "Every slider, no timer",
    "levels": [{"id": "arena", "name": "Experimental Arena", "file": "arena", "about": "Every slider, no timer", "is_lab": true}]}

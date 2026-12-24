@@ -9,6 +9,7 @@ const SCALE := 0.5
 const PER_SHEET := 8
 const STANDING := 6
 const CLEAR_OF_CRYSTAL := 26.0
+const CLEAR_OF_VENT := 44.0
 const SPACING := Vector2(58.0, 150.0)
 
 ## Each: {"at": root position, "kind": 0-7 on the first sheet, 8-15 on the second, "flip": bool, "phase": float}
@@ -71,13 +72,16 @@ static func _plant(at: Vector2, kind: int, rng: RandomNumberGenerator) -> Dictio
 	return {"at": at, "kind": kind, "flip": rng.randi() % 2 == 0, "phase": rng.randf() * TAU}
 
 
-## True where a plant has room: nothing solid above it, and no crystal in the same spot.
+## True where a plant has room: nothing solid above it, and no crystal or frost vent in the same spot.
 static func _is_open(level: LevelData, at: Vector2) -> bool:
 	for rect in level.solids:
 		if rect.grow_individual(10.0, 0.0, 10.0, 0.0).has_point(at - Vector2(0, 8)):
 			return false
 	for crystal in level.crystals:
 		if crystal.at.distance_to(at) < CLEAR_OF_CRYSTAL:
+			return false
+	for vent in level.vents:
+		if vent.at.distance_to(at) < CLEAR_OF_VENT:
 			return false
 	return true
 

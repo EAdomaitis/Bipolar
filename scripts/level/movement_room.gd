@@ -8,6 +8,8 @@ extends Node2D
 const FALL_MARGIN := 60.0
 const DEATH_TIME := 0.9
 const SPLASH_TIME := 0.35
+## Shots fly on until they are this far off screen. The camera trails a little behind Kelvin.
+const SHOT_MARGIN := 80.0
 const ROOMS := ["movement_room", "rebound_room", "temperature_room", "combat_room"]
 
 ## The world picked with T, kept while changing rooms. NO_PICK uses the level's own.
@@ -23,6 +25,7 @@ var meter: TemperatureMeter
 var thermal: ThermalField
 var combat: CombatField
 var climate: ClimateField
+var vents: VentField
 var sounds: SoundBoard
 ## Only in levels opened from the map: the clock, the ghost and the menus.
 var trial: TimeTrial
@@ -57,12 +60,17 @@ func _ready() -> void:
 	move_child(thermal, $KelvinArt.get_index())
 	combat = CombatField.new()
 	combat.build(level, player, thermal)
+	combat.view = func() -> Rect2: return Rect2(_camera_target() - get_viewport_rect().size * 0.5, get_viewport_rect().size).grow(SHOT_MARGIN)
 	add_child(combat)
 	move_child(combat, $KelvinArt.get_index())
 	var effects := CombatEffects.new()
 	effects.setup(combat, thermal)
 	add_child(effects)
 	move_child(effects, $Camera.get_index())
+	vents = VentField.new()
+	vents.build(level, player)
+	add_child(vents)
+	move_child(vents, $KelvinArt.get_index())
 	climate = ClimateField.new()
 	climate.build(level, player)
 	add_child(climate)
@@ -70,7 +78,7 @@ func _ready() -> void:
 	thermal.fell_in.connect(func() -> void: _take_out(SPLASH_TIME))
 	player.temperature.changed.connect(_on_temperature_changed)
 	player.temperature.died.connect(_on_died)
-	if not level.water.is_empty() or not level.ice_walls.is_empty() or not level.enemies.is_empty() or not level.climates.is_empty() or level.targets.any(func(t: Dictionary) -> bool: return t.element != KelvinState.FLOW):
+	if not level.water.is_empty() or not level.ice_walls.is_empty() or not level.enemies.is_empty() or not level.climates.is_empty() or not level.vents.is_empty() or level.targets.any(func(t: Dictionary) -> bool: return t.element != KelvinState.FLOW):
 		_show_meter()
 	$PathPreview.setup(player)
 	if load_saved_settings:
@@ -186,6 +194,7 @@ func _on_files_dropped(files: PackedStringArray) -> void:
 func restart() -> void:
 	_respawn_at = level.spawn
 	$ReboundField.start_over()
+	vents.start_over()
 	_send_back()
 	if trial != null:
 		trial.reset()

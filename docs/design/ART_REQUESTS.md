@@ -28,6 +28,18 @@ long-term direction; if the two differ on what to make next, follow this file.
 These six images cover all of Kelvin's movement in his Flow State (purple). Files named "balance" are Flow State. Claude checks each
 draft, and SpankyMcCracken approves it and updates the status.
 
+## Frost Citadel batch 2
+**Status: READY.** One image per reply, in this order, waiting for Claude's KEEP each time.
+Every image: flat #00FF00 background, no green in the art, no scenery, shadow, glow, text or grid lines. Pixel art with the same pixel size,
+dark outline and shading as frost_stone_v01.png. Original designs only.
+
+| ID | What to draw | Canvas | File |
+|---|---|---|---|
+| W1 | **Warden.** A hovering guard robot, side view, facing right. A round body of dark steel and ice, with one heavy curved plate on its left and one on its right, and nothing over its top or bottom. Six equal cells in two rows of three: hover 1, hover 2, plates flash as they block, hit, frozen solid with a flat top, broken | 1536 x 1024 | 01_Art/Sprites/Drafts/warden_v01.png |
+| W2 | **Rounded wall edges**, one row for each world in this order: Luminous Wilds, Ember Sanctum, Frost Citadel, Astral Ruins. In each row: a worn left edge, a worn right edge, a rounded top left corner, a rounded top right corner, a ragged underside. Match each world's own _stone_v01.png. Big soft stones, moss, ash, snow or gold dust spilling over the corners, never a straight cut | 1536 x 1024 | 01_Art/Tilesets/wall_edges_v01.png |
+| W3 | **Minotaur concept.** A giant minotaur made of cracked ice and dark stone, standing, seen from the side facing left, with neon glowing blue eyes. His right hand is raised and holds a ball of swirling snow. Heavy horns, thick arms, broad readable outline. Kelvin (K1) stands beside him for scale, about a sixth of his height | 1536 x 1024 | 01_Art/Concepts/minotaur_v01.png |
+| W4 | **Trap and prop pieces**, eight equal cells in two rows of four: frost vent grate, the same vent glowing, a hanging icicle, the icicle stuck in the ground, a mirror block of polished ice, a cracked ice floor tile, a lantern with a flame locked in ice, the same lantern lit | 1536 x 1024 | 01_Art/Tilesets/frost_traps_v01.png |
+
 ## Moves batch
 **Status: DONE. All six were kept on 2026-12-23 and are in the game.** SpankyMcCracken approved them all, once Claude added clearer warning phases to the drone's core in tools/build_effects.py. One image per reply, in this
 order, waiting for Claude's KEEP each time, as in the batches below. This batch replaces requests K4, K5 and K6.

@@ -6,7 +6,7 @@ A free 2D action platformer about speed, momentum and temperature, by **SpankyLa
 You play Kelvin, who shifts between Ice State, Flow State and Fire State. Temperature is his health, his
 power and his way through each puzzle: too cold or too hot, and he's gone.
 
-**Status:** early prototype. Tutorial Island's six levels are playable, each with a timer and a ghost to race.
+**Status:** early prototype. Tutorial Island's eight levels and the first two of Frost Citadel are playable, each with a timer and a ghost to race.
 
 ## Play the prototype
 1. Install [Godot 4.8](https://godotengine.org/download).
@@ -20,7 +20,7 @@ power and his way through each puzzle: too cold or too hot, and he's gone.
 | C | Right trigger | Tap to dash, hold to sprint. In Ice State, hold to skate over water. In Fire State, burn through ice walls |
 | Down + jump | Down + A | Drop through thin platforms |
 | S | B | Rebound: hold near a floating target or moth to aim with the arrows or stick, release to launch |
-| X | X | Shoot. Three shots at a time, so get close and tap fast |
+| X | X | Shoot. Three shots at a time, so get close and tap fast. Hold and let go for a charged attack, different in each state |
 | Esc | Start | Pause |
 | R | Back | Restart |
 | M | | Music on or off |

@@ -35,6 +35,16 @@ static func level_path(info: Dictionary) -> String:
 	return "res://data/levels/%s.json" % info.file
 
 
+## False for a level that is only planned so far. The map shows it, but it cannot be opened.
+static func is_built(info: Dictionary) -> bool:
+	return info.has("file")
+
+
+## A world's levels that can be played.
+static func built_levels(id: String) -> Array:
+	return world(id).get("levels", []).filter(is_built)
+
+
 static func is_lab() -> bool:
 	return level.get("is_lab", false)
 
@@ -44,7 +54,7 @@ static func next_level() -> Dictionary:
 	var levels: Array = world(place).get("levels", [])
 	for i in levels.size() - 1:
 		if levels[i].id == level.get("id"):
-			return levels[i + 1]
+			return levels[i + 1] if is_built(levels[i + 1]) else {}
 	return {}
 
 

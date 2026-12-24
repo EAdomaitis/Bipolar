@@ -7,8 +7,10 @@ const NAMES: Array[StringName] = [
 	&"jump", &"wall_jump", &"land", &"dash", &"dash_ice", &"dash_fire", &"shot", &"hit", &"aim", &"rebound",
 	&"to_ice", &"to_fire", &"to_flow", &"hurt", &"overheat", &"freeze", &"splash", &"ice_break", &"thorn",
 	&"drone_charge", &"drone_flame", &"drone_break", &"finish", &"menu_move", &"menu_pick",
+	&"charge_ready", &"bolt", &"flamethrower", &"shard", &"shard_burst", &"enemy_freeze", &"blocked", &"vent",
 ]
 const CHANGES := {KelvinState.ICE: &"to_ice", KelvinState.FIRE: &"to_fire", KelvinState.FLOW: &"to_flow"}
+const CHARGES := {KelvinState.ICE: &"shard", KelvinState.FIRE: &"flamethrower", KelvinState.FLOW: &"bolt"}
 const BUS := &"Sounds"
 const VOICES := 14
 ## Farther than this from Kelvin, a sound cannot be heard.
@@ -27,6 +29,7 @@ var _player: Player
 var _combat: CombatField
 ## Each enemy's voice while it charges or fires, so it can be cut short.
 var _enemy_voices := {}
+var _was_ready := false
 var _rng := RandomNumberGenerator.new()
 
 
@@ -68,6 +71,11 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	if _player != null:
+		var is_ready := _player.attack.charge >= 1.0
+		if is_ready and not _was_ready:
+			play(&"charge_ready", Vector2.INF, 0.0)
+		_was_ready = is_ready
 	if _combat != null:
 		_follow_enemies()
 
@@ -117,6 +125,10 @@ func follow(room: MovementRoom) -> void:
 	_player.rebounded.connect(func(_way: Vector2) -> void: play(&"rebound"))
 	_player.was_hurt.connect(func(_element: StringName) -> void: play(&"hurt"))
 	_player.attack.fired.connect(func() -> void: play(&"shot"))
+	_player.attack.charged.connect(func(element: StringName) -> void: play(CHARGES[element]))
+	_combat.burst.connect(func(at: Vector2) -> void: play(&"shard_burst", at))
+	_combat.froze.connect(func(enemy: Enemy) -> void: play(&"enemy_freeze", enemy.position))
+	_combat.blocked.connect(func(at: Vector2) -> void: play(&"blocked", at))
 	var was := [_player.temperature.state()]
 	_player.temperature.changed.connect(func(step: int, cause: StringName) -> void:
 		var state := KelvinState.at_step(step)
@@ -130,6 +142,7 @@ func follow(room: MovementRoom) -> void:
 			play(&"ice_break", room.thermal.walls[index].box.get_center())
 		else:
 			play(&"thorn", room.thermal.thorns[index].box.get_center(), 0.15))
+	room.vents.blew.connect(func(at: Vector2) -> void: play(&"vent", at))
 	_combat.hit.connect(func(at: Vector2) -> void: play(&"hit", at))
 	_combat.killed.connect(func(enemy: Enemy) -> void: play(&"drone_break", enemy.position))
 	if room.trial != null:

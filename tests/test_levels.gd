@@ -19,7 +19,6 @@ func check(ok: bool, what: String) -> void:
 
 func _open(info: Dictionary, rival := "", watch := false) -> MovementRoom:
 	Game.level = info
-	Game.place = "tutorial"
 	Game.rival = rival
 	Game.is_watching = watch
 	var room: MovementRoom = load(Game.LEVEL_SCENE).instantiate()
@@ -31,7 +30,7 @@ func _open(info: Dictionary, rival := "", watch := false) -> MovementRoom:
 func _run() -> void:
 	Records.folder = "user://test_levels_%d" % OS.get_process_id()
 	var wanted := OS.get_environment("LEVELS")
-	for info: Dictionary in Game.world("tutorial").levels:
+	for info: Dictionary in Game.built_levels("tutorial") + Game.built_levels("frost"):
 		if wanted != "" and info.id not in wanted.split(","):
 			continue
 		await _test_level(info)

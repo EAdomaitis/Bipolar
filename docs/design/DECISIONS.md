@@ -8,6 +8,13 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-23 | **Shots cross the whole screen** and look like Kelvin's state. | Asked for after playing. | SpankyMcCracken | MOVEMENT_AND_COMBAT |
+| 2026-12-23 | **Charged attacks are back and free:** a flamethrower in Fire, a bursting shard that freezes in Ice. The Flow bolt, damage, times and the frozen enemy as a step are working choices. | The states should fight differently, and freezing from an angle makes good puzzles. | SpankyMcCracken; the Flow bolt and numbers are Claude's | MOVEMENT_AND_COMBAT |
+| 2026-12-23 | **Every world after the tutorial has ten levels,** with a mini-boss at 5 and a boss at 10. The ice world comes first, and its boss is an ice minotaur that only fire hurts. | Gives each world a shape and a goal. | SpankyMcCracken | FROST_CITADEL |
+| 2026-12-23 | Not every ice level is cold. Hot and cold rooms get their own **tint, particles, shimmer or frost**. | Players must see at once when the air is working against them. | SpankyMcCracken | MOVEMENT_AND_COMBAT |
+| 2026-12-23 | Map symbols show **platforming, combat, puzzle or boss**. | Players can see what is coming. | SpankyMcCracken | GAME_DESIGN |
+| 2026-12-23 | Walls get **worn, rounded outlines** drawn from the same stone art. What Kelvin stands on and touches is unchanged. | They looked cut off. | SpankyMcCracken; the method is Claude's | ART_AND_ANIMATION |
+| 2026-12-23 | Charge times and damage are fixed in the code, not sliders. | A new slider would clear every saved time. | Claude | MOVEMENT_AND_COMBAT |
 | 2026-12-23 | The first **creator times** are MinkyBoodle's, on all six tutorial levels. | The game needs someone to race. | SpankyMcCracken | data/records |
 | 2026-12-23 | **Controller buttons can be changed** in Settings > Controls, beside the keys. The stick, Esc and Start stay fixed. | Everyone should be able to play their own way, and always be able to move and pause. | SpankyMcCracken; what stays fixed is Claude's | MOVEMENT_AND_COMBAT |
 | 2026-12-23 | **Rebound is on S** on the keyboard, instead of A. It stays on B on a controller. | SpankyMcCracken prefers it. | SpankyMcCracken | MOVEMENT_AND_COMBAT |

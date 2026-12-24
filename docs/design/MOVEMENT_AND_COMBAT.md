@@ -47,9 +47,17 @@ State index 1..5. Initial state 3. Only 2, 3 and 4 are playable. **Flow State (3
 
 ## Attacks and damage
 **Built (Thorns and Drones level), adjustable in the arena's "Attacks" sliders:**
-- Every state fires the same small shot straight ahead. Up to three can be on screen, and a shot that hits frees the next one,
-  so fast tapping up close does the most damage.
-- Shots are free. Only dashing uses temperature. There are no charged shots for now.
+- **Tap** fires a small shot straight ahead that keeps going until it leaves the screen. It looks like his state: a violet pulse,
+  an icicle or a fireball. The damage is the same. Up to three can be in the air, and one that hits frees the next, so fast
+  tapping up close does the most damage.
+- **Hold for 0.55 s, then let go** for a charged attack. It costs no temperature:
+  - **Flow:** a heavy bolt that goes through every enemy in line. Three damage.
+  - **Fire:** a flamethrower for 0.8 s with a short reach. It also burns thorns and melts ice walls.
+  - **Ice:** a spinning shard that bursts on whatever it hits and sends four pieces out diagonally. The pieces freeze enemies
+    for 6 s without hurting them. A frozen enemy cannot attack, and its top is a step to stand on.
+- Only charged Fire burns things, and only shard pieces freeze. Small shots do neither.
+- **Wardens** block everything that arrives level, from either side. Ice from a slant gets through.
+- Shots are free. Only dashing uses temperature.
 - **Damage is temperature.** A flame heats him one step and knocks him back, and he cannot be hit again for 1 s. Touching a
   drone only knocks him back.
 - After a rebound nothing can hit him for 0.35 s. A Fire dash burns drones it touches.
@@ -58,6 +66,9 @@ State index 1..5. Initial state 3. Only 2, 3 and 4 are playable. **Flow State (3
 **Built (Magma Chamber and Whiteout levels).** A hot room moves Kelvin one step hotter every 3.5 s, and a cold room one step
 colder. The bar's marker slides so players can see it coming. Two steps from Flow State is deadly. Ways to fight it: dash with
 the element, absorb the opposite one, or in the cold, let a drone heat you.
+**How to tell:** a hot room has a warm tint, embers and air that shimmers. A cold one has a blue tint, thick snow and frost creeping in
+from the edges of the screen. Ordinary rooms have none of these, whatever world they are in.
+**Frost vents** blow a blast of cold on a steady beat. Each one cools him a step.
 
 ## Rebound (working name)
 Detect valid targets near Kelvin (enemy/projectile); telegraph target eligibility. On action, aim directional launch using movement inputs. On confirmation, apply launch velocity and one thermal unit in the target's element direction, consuming or redirecting the target based on target type. Give brief controllable momentum recovery and test air-dash refresh. Preserve clear risk: absorption at a near-death state can be dangerous. Diagonal aim is forgiving: direction keys can be pressed one after the other, and a key released just before launch still counts. Time-slow/aim window and projectiles' redirection rules are experiments, not final.

@@ -2,7 +2,7 @@ class_name MapScreen
 extends Node2D
 ## The overworld and each world's own map. Kelvin walks from square to square along the paths.
 ## Maps are rows of letters in worlds.json: . sea, # land, * land with scenery, + path,
-## = bridge, and 1 to 9 for the places he can go.
+## = bridge, and 1 to 9 then 0 for the places he can go. Each level shows what it is about.
 
 const TILE := 24.0
 const TOP := 11.0
@@ -18,6 +18,13 @@ const LAND := {
 }
 const DECOR := {"luminous_wilds": "wilds", "ember_sanctum": "ember", "frost_citadel": "frost", "astral_ruins": "astral"}
 const DONE := Color("ffd27a")
+## What a level is about: its symbol in rows of pixels, its color and its name.
+const FOCUS := {
+	"platforming": {"icon": ["...#...", "..###..", ".#####.", "...#...", ".#.#.#.", "..###..", "...#..."], "color": Color("7fe6b0"), "name": "PLATFORMING"},
+	"combat": {"icon": ["#.....#", ".#...#.", "..#.#..", "...#...", "..#.#..", "##...##", "##...##"], "color": Color("ff8a70"), "name": "COMBAT"},
+	"puzzle": {"icon": [".###...", "#...#..", "#...#..", ".###...", "..#....", "..###..", "..##..."], "color": Color("7fd4ff"), "name": "PUZZLE"},
+	"boss": {"icon": ["#.....#", "##...##", ".#####.", ".#.#.#.", ".#####.", "..###..", "..#.#.."], "color": Color("ff6fd8"), "name": "BOSS"},
+}
 
 var _stage := MenuStage.new()
 var _face := Node2D.new()
@@ -64,8 +71,9 @@ func _read_map(theme: String) -> void:
 	for y in _rows.size():
 		for x in _rows[y].length():
 			var letter: String = _rows[y][x]
-			if letter.is_valid_int() and int(letter) >= 1 and int(letter) <= _places.size():
-				_spots[int(letter) - 1] = Vector2i(x, y)
+			var number := 10 if letter == "0" else int(letter)
+			if letter.is_valid_int() and number <= _places.size():
+				_spots[number - 1] = Vector2i(x, y)
 	for y in _rows.size():
 		for x in _rows[y].length():
 			var spot := Vector2i(x, y)
@@ -134,11 +142,11 @@ func choose() -> void:
 	if index < 0:
 		return
 	var here: Dictionary = _places[index]
-	if is_level_map():
+	if is_level_map() and Game.is_built(here):
 		_show_card(here)
 	elif here.has("map"):
 		Game.open_map(get_tree(), here.id)
-	elif here.levels.size() == 1:
+	elif here.has("levels") and here.levels.size() == 1:
 		Game.play(get_tree(), here.levels[0])
 	else:
 		_note = "%s IS STILL BEING BUILT" % here.name.to_upper()
@@ -236,32 +244,47 @@ func _draw_decor(spot: Vector2i) -> void:
 
 
 func _is_open(index: int) -> bool:
-	return is_level_map() or not _places[index].levels.is_empty()
+	return Game.is_built(_places[index]) if is_level_map() else not _places[index].levels.is_empty()
 
 
 func _is_done(index: int) -> bool:
 	if is_level_map():
-		return Records.run_of("best", _places[index]) != null
-	var levels: Array = _places[index].levels
+		return Game.is_built(_places[index]) and Records.run_of("best", _places[index]) != null
+	var levels: Array = _places[index].levels.filter(Game.is_built)
 	return not levels.is_empty() and levels.all(func(info: Dictionary) -> bool: return Records.run_of("best", info) != null)
 
 
 func _draw_place(index: int) -> void:
 	var at := _spot_middle(_spots[index])
 	var is_done := _is_done(index)
-	var color := DONE if is_done else Color.WHITE if _is_open(index) else Color("8b84a8")
+	var focus: Dictionary = FOCUS.get(_places[index].get("focus", ""), {})
+	var color: Color = DONE if is_done else Color("8b84a8") if not _is_open(index) else focus.get("color", Color.WHITE)
 	var here := _spots[index] == _at
 	var size := 19.0 + (2.0 * sin(_time * 5.0) if here else 0.0)
 	var box := Rect2(at - Vector2(size, size) * 0.5, Vector2(size, size))
 	_face.draw_rect(box.grow(2.0), Color("140c28"))
 	_face.draw_rect(box, color)
 	_face.draw_rect(box.grow(-2.5), Color("2c1f55") if _is_open(index) else Color("3a3454"))
-	var mark := str(index + 1) if is_level_map() else "" if _is_open(index) else "?"
+	if not focus.is_empty():
+		_draw_icon(focus.icon, at - Vector2(5.25, 5.25), 1.5, color)
+		var number := str(index + 1)
+		var tag := at + Vector2(8, -13)
+		_face.draw_rect(Rect2(tag - Vector2(2, 2), Vector2(PixelLetters.width(number, 1.0) + 4, 11)), Color("140c28"))
+		PixelLetters.draw(_face, number, tag, 1.0, Color.WHITE)
+		return
+	var mark := "" if _is_open(index) else "?"
 	PixelLetters.draw(_face, mark, at - Vector2(PixelLetters.width(mark, 1.5) * 0.5, 5.0), 1.5, color)
 	if mark == "":
 		# A tiny half ice, half fire gate marks a world that is open.
 		_face.draw_arc(at, 5.0, PI * 0.5, PI * 1.5, 12, KelvinState.COLORS[KelvinState.ICE], 2.0)
 		_face.draw_arc(at, 5.0, -PI * 0.5, PI * 0.5, 12, KelvinState.COLORS[KelvinState.FIRE], 2.0)
+
+
+func _draw_icon(rows: Array, at: Vector2, size: float, color: Color) -> void:
+	for y in rows.size():
+		for x in rows[y].length():
+			if rows[y][x] == "#":
+				_face.draw_rect(Rect2(at + Vector2(x, y) * size, Vector2(size, size)), color)
 
 
 func _draw_kelvin() -> void:
@@ -290,12 +313,29 @@ func _draw_words(view: Vector2) -> void:
 		var here: Dictionary = _places[index]
 		PixelLetters.draw_centered(_face, here.name.to_upper(), Vector2(middle, bar + 7), 2.0, Color.WHITE)
 		PixelLetters.draw_centered(_face, _summary(here), Vector2(middle, bar + 26), 1.0, KelvinState.BRIGHT[KelvinState.ICE])
+	if is_level_map():
+		_draw_legend(middle)
 	PixelLetters.draw_centered(_face, "ARROWS  WALK     ENTER OR Z  OPEN     ESC  BACK", Vector2(middle, view.y - 13), 1.0, Color("8f86b8"))
+
+
+## What the symbols on this map mean.
+func _draw_legend(middle: float) -> void:
+	var shown := FOCUS.keys().filter(func(id: String) -> bool: return _places.any(func(p: Dictionary) -> bool: return p.get("focus", "") == id))
+	var wide := 0.0
+	for id: String in shown:
+		wide += PixelLetters.width(FOCUS[id].name, 1.0) + 30.0
+	var x := middle - (wide - 18.0) * 0.5
+	for id: String in shown:
+		_draw_icon(FOCUS[id].icon, Vector2(x, 29), 1.0, FOCUS[id].color)
+		PixelLetters.draw_shaded(_face, FOCUS[id].name, Vector2(x + 11, 29), 1.0, FOCUS[id].color)
+		x += PixelLetters.width(FOCUS[id].name, 1.0) + 30.0
 
 
 func _summary(here: Dictionary) -> String:
 	if not is_level_map():
 		return here.about.to_upper()
+	if not Game.is_built(here):
+		return "COMING SOON     " + here.about.to_upper()
 	var best := Records.run_of("best", here)
 	return here.about.to_upper() + ("     YOUR BEST  " + GhostRun.time_text(best.ticks) if best != null else "")
 

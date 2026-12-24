@@ -1,14 +1,20 @@
 class_name ClimateField
 extends Node2D
 ## Hot and cold rooms. They pull Kelvin's temperature one step at a time, and dashing pushes back.
-## A hot room glows from below and throws embers. A cold one is a blizzard.
+## A hot room glows from below, throws embers and makes the air shimmer. A cold one is a blizzard
+## that frosts the edges of the picture. ScenePolish draws the shimmer and the frost.
 
 const FADE := 90.0
 const HOT := Color(1.0, 0.32, 0.08)
 const COLD := Color(0.62, 0.84, 1.0)
-const EMBERS_PER_SECOND := 26.0
-const FLAKES_PER_SECOND := 34.0
+const EMBERS_PER_SECOND := 44.0
+const FLAKES_PER_SECOND := 60.0
+## Seconds for the look to come and go as Kelvin walks in and out.
+const CHANGE_TIME := 0.9
 
+## How strongly it shows right now, 0 to 1.
+var heat := 0.0
+var cold := 0.0
 var _zones: Array[Dictionary] = []
 var _player: Player
 var _fire := Flames.new()
@@ -54,6 +60,9 @@ func _process(delta: float) -> void:
 	if _zones.is_empty():
 		return
 	_time += delta
+	var here: String = zone_at(_player.chest()).get("kind", "")
+	heat = move_toward(heat, float(here == "hot"), delta / CHANGE_TIME)
+	cold = move_toward(cold, float(here == "cold"), delta / CHANGE_TIME)
 	var view := _view()
 	for zone in _zones:
 		var seen: Rect2 = zone.area.intersection(view)

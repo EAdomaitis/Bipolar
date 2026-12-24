@@ -76,9 +76,9 @@ func jump(held := "rs", steps := 22, over := INF) -> void:
 
 
 ## Wall jumps up between two walls until his feet are above `to`.
-func climb(to: float) -> void:
+func climb(to: float, past := INF) -> void:
 	var count := 0
-	while room.player.global_position.y > to:
+	while room.player.global_position.y > to and x() < past:
 		var player := room.player
 		var side := player.wall_side if player.wall_side != 0 else player.facing
 		var can_jump := player.is_on_floor() or player.wall_side != 0 or player.velocity.y < 0.0
@@ -124,12 +124,59 @@ func shoot(index: int) -> void:
 			return
 
 
+## Turns to face `way` ("l" or "r"), then holds the attack until it is charged and lets go.
+func charge(way := "r", held := "") -> void:
+	while room.player.facing != (1 if way == "r" else -1):
+		keys = way
+		if not await _step():
+			return
+	await wait(3)
+	await until(func() -> bool: return room.player.attack.charge >= 1.0, "a" + held)
+	await wait(2)
+
+
 ## Waits for something to become true.
 func until(is_true: Callable, held := "") -> void:
 	while not is_true.call():
 		keys = held
 		if not await _step():
 			return
+
+
+## Walks into an upright frost vent on purpose and waits there for its cold.
+func cross_vent(at: float) -> void:
+	await go(at, "")
+	await until(func() -> bool: return in_state(KelvinState.ICE))
+
+
+## Waits at `from` until every vent there leaves enough time, then runs past them to `to`.
+func pass_vents(from: float, to: float, which: Array) -> void:
+	await go(from, "")
+	var field := room.vents
+	await until(func() -> bool: return which.all(func(i: int) -> bool:
+		var vent := field.vents[i]
+		var far := absf(vent.at.x - x())
+		var wait := field.wait_of(vent)
+		return wait > far / 300.0 + 0.15 or (wait <= 0.0 and wait + vent.lasts < maxf(far - 25.0, 0.0) / 500.0)))
+	await go(to)
+
+
+## Drops off a ledge behind him, runs up and jumps a gap, landing at each of `spots` in turn.
+## A jump that would fall short gets a dash in the air.
+func leap(back: float, edge: float, spots: Array) -> void:
+	await go(back, "")
+	await until(func() -> bool: return room.player.is_on_floor())
+	await go(edge)
+	for spot: float in spots:
+		await until(func() -> bool: return room.player.is_on_floor())
+		await wait(1, "rs")
+		await wait(18, "rsj")
+		await wait(2, "rj")
+		var held := "rs" if spot - x() > 130.0 else "r"
+		while not room.player.is_on_floor():
+			keys = held if x() < spot - 6.0 else ""
+			if not await _step():
+				return
 
 
 func in_state(state: StringName) -> bool:
@@ -214,7 +261,6 @@ func play(id: String) -> void:
 			await grab("r", "rs", false)
 			await until(func() -> bool: return room.player.is_on_floor(), "r")
 			for index: int in [6, 7]:
-				await go(room.combat.enemies[index].position.x - 110.0, "")
 				await shoot(index)
 			await go(room.combat.enemies[9].position.x - 110.0)
 			await shoot(9)
@@ -231,10 +277,12 @@ func play(id: String) -> void:
 			await shoot(1)
 			await go(2565)
 			await jump()
+			await go(2760, "")
+			await until(func() -> bool: return room.combat.enemies[2].position.x > 3040.0)
 			await go(2825)
 			await jump()
 			await go(3065)
-			await until(func() -> bool: return room.player.is_on_floor(), "r")
+			await jump()
 			await go(3270)
 			await grab("r")
 			await go(4250)
@@ -258,4 +306,86 @@ func play(id: String) -> void:
 			await grab("ru", "rs", true, 60.0)
 			await until(func() -> bool: return room.player.is_on_floor(), "r")
 			await go(4480)
+		"charged":
+			await go(380, "")
+			while not room.combat.enemies[0].is_gone or not room.combat.enemies[1].is_gone or not room.combat.enemies[2].is_gone:
+				await charge()
+				if has_given_up:
+					return
+			await go(1010)
+			await grab("r", "r")
+			await until(func() -> bool: return room.player.is_on_floor(), "r")
+			await go(1200, "")
+			await charge()
+			await wait(50)
+			await go(1310, "")
+			await charge()
+			await wait(50)
+			await shoot(3)
+			await go(1700)
+			await grab("r", "r")
+			await until(func() -> bool: return room.player.is_on_floor(), "")
+			await go(1900, "")
+			await charge()
+			await until(func() -> bool: return room.combat.enemies[4].frozen > 0.0)
+			await go(2075, "")
+			await jump("r", 22, 2180)
+			await jump("r", 22)
+			await go(2640, "")
+			for index: int in [5, 6, 7]:
+				await until(func() -> bool: return room.player.is_on_floor())
+				await shoot(index)
+			await go(3200)
+		"angles":
+			await cross_vent(225.0)
+			await until(func() -> bool: return room.player.is_on_floor())
+			await go(250, "")
+			await jump("r", 22, 350)
+			await jump("r", 22, 445)
+			await go(565, "")
+			await charge()
+			await until(func() -> bool: return room.combat.enemies[0].frozen > 0.0)
+			await leap(280.0, 565.0, [760.0, 1030.0])
+			await cross_vent(1355.0)
+			await until(func() -> bool: return room.player.is_on_floor())
+			await go(1420, "")
+			await go(2380)
+		"frost_gate":
+			await pass_vents(330.0, 560.0, [0, 1])
+			await go(645)
+			await grab("r")
+			await go(1560)
+			await pass_vents(1630.0, 1860.0, [2, 3])
+			await go(2085, "")
+			await until(func() -> bool: return room.vents.wait_of(room.vents.vents[4]) > 1.9)
+			await climb(30.0, 2136.0)
+			await until(func() -> bool: return room.player.is_on_floor(), "r")
+			await pass_vents(2370.0, 2480.0, [5])
+			await go(2670)
+			await grab("ru")
+			await grab("ru", "rs", false)
+			await grab("r", "rs", false)
+			await until(func() -> bool: return room.player.is_on_floor(), "r")
+			await go(3410)
+			await grab("r")
+			await go(3820)
+			await shoot(0)
+			await go(4220)
+		"frost_gap":
+			await go(350, "")
+			await grab("u", "r")
+			await until(func() -> bool: return room.player.is_on_floor(), "r")
+			await go(605, "")
+			await charge()
+			await until(func() -> bool: return room.combat.enemies[0].frozen > 0.0)
+			await leap(400.0, 620.0, [790.0, 1100.0])
+			await pass_vents(1240.0, 1350.0, [0])
+			await go(1490, "")
+			await grab("u", "r")
+			await until(func() -> bool: return room.player.is_on_floor(), "r")
+			await go(1785, "")
+			await charge()
+			await until(func() -> bool: return room.combat.enemies[2].frozen > 0.0)
+			await leap(1540.0, 1760.0, [1937.0, 2203.0, 2400.0])
+			await go(2860)
 	keys = ""

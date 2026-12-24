@@ -17,7 +17,6 @@ config/icon="res://icon.svg"
 
 [audio]
 
-; Browsers use "Sample" unless told otherwise, and then the game cannot hear its own music.
 general/default_playback_type.web=0
 
 [display]

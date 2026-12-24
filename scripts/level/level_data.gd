@@ -7,7 +7,7 @@ const MAX_ITEMS := 5000
 const MAX_COORDINATE := 100000.0
 
 ## Enemies a level can use.
-const ENEMIES := ["drone"]
+const ENEMIES := ["drone", "warden"]
 
 ## Rooms that pull his temperature.
 const CLIMATES := ["hot", "cold"]
@@ -38,6 +38,8 @@ var ice_walls: Array[Vector2] = []
 var thorns: Array[Rect2] = []
 ## {"area", "kind": "hot" or "cold", "every": seconds per step}.
 var climates: Array[Dictionary] = []
+## Frost vents: {"at", "way": up, down, left or right, "reach", "every", "lasts", "offset": seconds}.
+var vents: Array[Dictionary] = []
 ## Where the level ends. INF means it has no end.
 var goal := Vector2.INF
 ## {"kind", "at", "roam": distance it wanders to each side, "returns": comes back after a while}.
@@ -111,6 +113,10 @@ static func from_dict(data: Dictionary) -> LevelData:
 			var every := _numbers([item.get("every", 4.0)], 1)
 			if not n.is_empty() and n[2] > 0.0 and n[3] > 0.0 and not every.is_empty():
 				level.climates.append({"area": Rect2(n[0], n[1], n[2], n[3]), "kind": item.kind, "every": maxf(every[0], 0.5)})
+	for item: Variant in _items(data, "vents"):
+		var vent := _vent(item)
+		if not vent.is_empty():
+			level.vents.append(vent)
 	var goal_values := _numbers(data.get("goal"), 2)
 	if not goal_values.is_empty():
 		level.goal = Vector2(goal_values[0], goal_values[1])
@@ -131,6 +137,18 @@ static func _enemy(item: Variant) -> Dictionary:
 	var roam := _numbers([item.get("roam", 50.0)], 1)
 	return {"kind": item.kind, "at": Vector2(at[0], at[1]), "roam": 50.0 if roam.is_empty() else maxf(roam[0], 1.0),
 			"returns": item.get("returns") == true}
+
+
+static func _vent(item: Variant) -> Dictionary:
+	if not item is Dictionary or not item.get("way") in VentField.WAYS:
+		return {}
+	var at := _numbers(item.get("at"), 2)
+	var times := _numbers([item.get("reach", 90.0), item.get("every", 2.6), item.get("lasts", 0.9), item.get("offset", 0.0)], 4)
+	if at.is_empty() or times.is_empty():
+		return {}
+	var every := clampf(times[1], 1.0, 60.0)
+	return {"at": Vector2(at[0], at[1]), "way": item.way, "reach": clampf(times[0], 10.0, 600.0), "every": every,
+			"lasts": clampf(times[2], 0.2, every - 0.6), "offset": times[3]}
 
 
 static func _add_thorns(level: LevelData, area: Rect2) -> void:

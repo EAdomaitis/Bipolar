@@ -105,7 +105,7 @@ func _physics_process(delta: float) -> void:
 	_update_timers(delta)
 	if _try_rebound():
 		return
-	attack.update(delta, controls, tuning)
+	attack.update(delta, controls, tuning, temperature.state())
 	if _stun_left <= 0.0:
 		_try_dash()
 	_use_element(delta)

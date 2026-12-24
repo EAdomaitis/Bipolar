@@ -37,6 +37,7 @@ func _run() -> void:
 	_test_rules()
 	await _test_moves()
 	await _test_world()
+	await _test_vents()
 	await _test_death()
 	await _test_whole_room()
 	print("%d checks, %d failed" % [_checks, _failures])
@@ -199,6 +200,35 @@ func _test_world() -> void:
 		room.free()
 	var bad := LevelData.from_dict({"spawn": [0, 0], "bounds": [0, 0, 9, 9], "water": ["x", [1, 2, -3, 4], [0, 0, 5, 5]], "ice_walls": [[1], [2, 3]], "targets": [{"at": [5, 5], "element": "lava"}]})
 	check(bad.water.size() == 1 and bad.ice_walls.size() == 1 and bad.targets[0].element == KelvinState.FLOW, "broken water, walls and elements in a level file are skipped")
+
+
+func _test_vents() -> void:
+	var none := func(_s: int) -> String: return ""
+	var up := {"at": [0, 0], "way": "up", "reach": 90, "every": 2.0, "lasts": 0.8}
+	var room := _room({"solids": [FLOOR], "vents": [up]}, none, Vector2.ZERO)
+	var blasts := [0]
+	room.vents.blew.connect(func(_at: Vector2) -> void: blasts[0] += 1)
+	await steps(60)
+	check(room.player.temperature.step == 3, "a resting vent does nothing")
+	await steps(25)
+	check(room.player.temperature.step == 2 and blasts[0] == 1, "its blast cools him one step")
+	await steps(200)
+	check(blasts[0] >= 2, "and it blows again on the beat")
+	room.vents.start_over()
+	check(absf(room.vents.wait_of(room.vents.vents[0]) - 1.2) < 0.01, "going back starts the beat over")
+	room.free()
+	room = _room({"solids": [FLOOR], "platforms": [[-50, -100, 100]], "vents": [up]}, none, Vector2(0, -100))
+	await steps(90)
+	check(room.player.temperature.step == 3, "it does not reach further than its blast")
+	room.free()
+	room = _room({"solids": [FLOOR], "vents": [up, {"at": [1, 2], "way": "sideways"}, {"at": "x", "way": "up"}, 7]}, none, Vector2(-500, 0))
+	check(room.level.vents.size() == 1, "broken vents in a level file are left out")
+	room.free()
+	# Heat: the look follows the room he is in.
+	room = _room({"solids": [FLOOR], "climates": [{"kind": "hot", "area": [-2000, -900, 4000, 1200]}]}, none, Vector2(-500, 0))
+	await steps(90)
+	check(room.climate.heat == 1.0 and room.climate.cold == 0.0, "a hot room looks hot")
+	room.free()
 
 
 func _test_death() -> void:

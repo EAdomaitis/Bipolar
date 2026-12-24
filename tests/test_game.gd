@@ -72,11 +72,14 @@ func _test_catalog() -> void:
 	for world: Dictionary in Game.catalog().worlds:
 		check(SceneryTheme.has_art(world.theme), "%s has a look" % world.name)
 		for info: Dictionary in world.levels:
+			check(world.levels.size() == 1 or MapScreen.FOCUS.has(info.get("focus", "")), "%s says what it is about" % info.name)
 			check(not ids.has(info.id), "%s has its own id" % info.name)
 			ids[info.id] = true
+			if not Game.is_built(info):
+				continue
 			var level := LevelData.load_file(Game.level_path(info))
 			check(level != null and (level.goal != Vector2.INF or info.get("is_lab", false)), "%s loads, and ends" % info.name)
-	for map: Array in [["", Game.catalog().worlds.size()], ["tutorial", Game.world("tutorial").levels.size()]]:
+	for map: Array in [["", Game.catalog().worlds.size()], ["tutorial", Game.world("tutorial").levels.size()], ["frost", Game.world("frost").levels.size()]]:
 		Game.place = map[0]
 		var screen := MapScreen.new()
 		root.add_child(screen)

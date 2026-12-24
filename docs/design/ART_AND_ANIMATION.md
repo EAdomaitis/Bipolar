@@ -36,6 +36,8 @@ Only generate the first two or three clips before evaluating the scale and fit, 
 - Tilesets: solid ground, corners/ledges, walls, one-way floating platforms.
 - Separate backgrounds: distant scenery, midground, foreground particles and plants.
 - Interactive assets: crystals, barriers (intact/burning/destroyed), water and lava overlays, pickups, checkpoints.
+- Walls are never cut straight. scripts/level/stone_shape.gd gives every block worn stones, rounded corners and a hanging underside, and
+  each world spills its own moss, ash, snow or dust over the corners. Tops stay flat, and collisions do not change.
 - Fire is ragged, always-moving flame with no hard edges. Ice is snowflakes in twelve different designs. Both are made by tools/build_effects.py.
 - Light is added by the game, not painted into the art: reflections and glow in scripts/level/scene_polish.gd, light shafts and mist in scripts/effects/air.gdshader. Each world sets its own `shine`, `ripple` and `mist` in scripts/level/scenery_theme.gd. Marble and ice reflect most, Ember stone least. The top edge of the ground is never blurred, so the place to stand stays sharp.
 - Anything new that glows must ask `WorldBreath.light_at(x)` (scripts/music/world_breath.gd) how bright to be, and never react to the raw music. That keeps the world one system. Things Kelvin can wake go in WakeField (scripts/level/wake_field.gd).

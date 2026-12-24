@@ -9,7 +9,7 @@ const TICKS := 60.0
 const MAX_SAMPLES := 18000
 const MAX_EVENTS := 20000
 const POSES: Array[StringName] = [&"idle", &"run", &"rise", &"fall", &"dash", &"wall", &"coil", &"launch"]
-const EVENTS := ["jump", "dash", "rebound", "shot", "wall", "thorn", "kill"]
+const EVENTS := ["jump", "dash", "rebound", "shot", "charge", "wall", "thorn", "kill"]
 
 ## Identifies the level file and speed rules. A run made with others does not count.
 var stamp := ""
