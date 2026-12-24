@@ -77,6 +77,23 @@
   },
   {"id": "astral", "name": "Astral Ruins", "theme": "astral_ruins", "about": "Coming soon", "levels": []},
   {"id": "arena", "name": "Experimental Arena", "theme": "astral_ruins", "about": "Every slider, no timer",
-   "levels": [{"id": "arena", "name": "Experimental Arena", "file": "arena", "about": "Every slider, no timer", "is_lab": true}]}
+   "map": [
+    "..........................",
+    "..........................",
+    "..........................",
+    ".....##*###....###*##.....",
+    "....#*###&#....#*#####....",
+    "....##1+++++==+++++2##....",
+    "....*######....####*##....",
+    ".....##*##......#*###.....",
+    "..........................",
+    "..........................",
+    "..........................",
+    "..........................",
+    ".........................."
+   ],
+   "levels": [
+    {"id": "arena", "name": "Experimental Arena", "file": "arena", "about": "Every slider, no timer", "is_lab": true},
+    {"id": "slides", "name": "Ice Slides", "file": "slide_room", "about": "Race down, jump at the lip", "is_lab": true}]}
  ]
 }

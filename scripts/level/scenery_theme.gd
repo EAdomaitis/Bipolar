@@ -73,6 +73,8 @@ static func dress(room: MovementRoom, level: LevelData, music: MusicReactor) -> 
 	stone.level = level
 	stone.shade = world.below
 	stone.edges = _art(world, "edges")
+	room.slides.sheet = stone.sheet
+	room.slides.modulate = world.get("stone_tint", Color.WHITE)
 	stone.modulate = world.get("stone_tint", Color.WHITE)
 	room.add_child(stone)
 	room.move_child(stone, room.get_node("Level").get_index())

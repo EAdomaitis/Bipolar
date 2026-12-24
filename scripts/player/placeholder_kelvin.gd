@@ -58,7 +58,7 @@ func _process(delta: float) -> void:
 		return
 	_time += delta
 	_squash = _squash.lerp(Vector2.ONE, 1.0 - exp(-14.0 * delta))
-	if player.is_on_floor():
+	if player.is_on_floor() or player.ride != null:
 		_run_phase += absf(player.velocity.x) * delta * 0.075
 	_update_ghosts(delta)
 	_update_dust(delta)
@@ -71,7 +71,7 @@ func _update_ghosts(delta: float) -> void:
 		ghost.age += delta
 	_ghosts = _ghosts.filter(func(g: Dictionary) -> bool: return g.age < GHOST_LIFE)
 	_ghost_wait -= delta
-	var is_fast := player.is_dashing or player.is_sprinting or (not player.is_on_floor() and player.velocity.length() > 400.0)
+	var is_fast := player.is_dashing or player.is_sprinting or (player.is_sliding() and player.ride_speed > 350.0) or (not player.is_on_floor() and player.velocity.length() > 400.0)
 	if is_fast and not player.is_aiming_rebound and _ghost_wait <= 0.0:
 		_ghost_wait = 0.028 if player.is_dashing else 0.06
 		_ghosts.append({"at": player.global_position, "facing": player.facing,
@@ -102,6 +102,10 @@ func _pose() -> StringName:
 		return &"dash"
 	if player.is_wall_sliding:
 		return &"wall"
+	if player.is_sliding():
+		return &"slide"
+	if player.ride != null:
+		return &"run" if absf(player.ride_speed) > 40.0 else &"idle"
 	if not player.is_on_floor():
 		return &"rise" if player.velocity.y < 0.0 else &"fall"
 	return &"run" if absf(player.velocity.x) > 12.0 else &"idle"

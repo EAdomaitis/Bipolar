@@ -47,7 +47,7 @@ Later thermal capacity upgrade: seven points, with two additional playable state
 ## Screens and maps
 Title screen: Start, Settings, About the Creator, Quit. Start opens the **world map**, where Kelvin walks between worlds. Each
 world opens its own smaller map of levels. The worlds so far are **Tutorial Island** (eight levels: movement first, then
-combat and a puzzle), **Frost Citadel** (two of its ten levels are open), three "coming soon" worlds, and the **Experimental Arena**, which has every slider and practice key and no timer.
+combat and a puzzle), **Frost Citadel** (two of its ten levels are open), three "coming soon" worlds, and the **Experimental Arena**, which has every slider and practice key and no timer. The arena has a small map of its own, with a second room for ice slides.
 Symbols on a level map show what each level is about: platforming, combat, puzzle or boss.
 Maps and levels are plain data (`data/worlds.json` and `data/levels/`), ready for the later editor.
 

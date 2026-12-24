@@ -72,7 +72,7 @@ func _test_catalog() -> void:
 	for world: Dictionary in Game.catalog().worlds:
 		check(SceneryTheme.has_art(world.theme), "%s has a look" % world.name)
 		for info: Dictionary in world.levels:
-			check(world.levels.size() == 1 or MapScreen.FOCUS.has(info.get("focus", "")), "%s says what it is about" % info.name)
+			check(info.get("is_lab", false) or (world.levels.size() == 1 or MapScreen.FOCUS.has(info.get("focus", ""))), "%s says what it is about" % info.name)
 			check(not ids.has(info.id), "%s has its own id" % info.name)
 			ids[info.id] = true
 			if not Game.is_built(info):

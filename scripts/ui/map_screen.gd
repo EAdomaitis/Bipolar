@@ -191,7 +191,10 @@ func choose() -> void:
 		return
 	var here: Dictionary = _places[index]
 	if is_level_map() and Game.is_built(here):
-		_show_card(here)
+		if here.get("is_lab", false):
+			Game.play(get_tree(), here)
+		else:
+			_show_card(here)
 	elif here.has("map"):
 		Game.open_map(get_tree(), here.id)
 	elif here.has("levels") and here.levels.size() == 1:

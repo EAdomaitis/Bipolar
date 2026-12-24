@@ -115,6 +115,8 @@ func follow(room: MovementRoom) -> void:
 	_player = room.player
 	_combat = room.combat
 	_player.jumped.connect(func() -> void: play(&"jump"))
+	_player.slide_started.connect(func() -> void: play(&"dash_ice"))
+	_player.slid_off.connect(func(is_perfect: bool) -> void: play(&"rebound" if is_perfect else &"jump"))
 	_player.wall_jumped.connect(func(_side: int) -> void: play(&"wall_jump"))
 	_player.landed.connect(func(air: float) -> void:
 		if air > LAND_AIR:

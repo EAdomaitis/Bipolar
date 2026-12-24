@@ -40,6 +40,9 @@ var thorns: Array[Rect2] = []
 var climates: Array[Dictionary] = []
 ## Frost vents: {"at", "way": up, down, left or right, "reach", "every", "lasts", "offset": seconds}.
 var vents: Array[Dictionary] = []
+## Ice slides: {"at": top, "way": 1 right or -1 left, "drop": how far down its lowest point is,
+## "lip": degrees it points up at the end, "base": where the stone under it stops}.
+var slides: Array[Dictionary] = []
 ## Where the level ends. INF means it has no end.
 var goal := Vector2.INF
 ## {"kind", "at", "roam": distance it wanders to each side, "returns": comes back after a while}.
@@ -117,6 +120,10 @@ static func from_dict(data: Dictionary) -> LevelData:
 		var vent := _vent(item)
 		if not vent.is_empty():
 			level.vents.append(vent)
+	for item: Variant in _items(data, "slides"):
+		var slide := _slide(item)
+		if not slide.is_empty():
+			level.slides.append(slide)
 	var goal_values := _numbers(data.get("goal"), 2)
 	if not goal_values.is_empty():
 		level.goal = Vector2(goal_values[0], goal_values[1])
@@ -149,6 +156,19 @@ static func _vent(item: Variant) -> Dictionary:
 	var every := clampf(times[1], 1.0, 60.0)
 	return {"at": Vector2(at[0], at[1]), "way": item.way, "reach": clampf(times[0], 10.0, 600.0), "every": every,
 			"lasts": clampf(times[2], 0.2, every - 0.6), "offset": times[3]}
+
+
+static func _slide(item: Variant) -> Dictionary:
+	if not item is Dictionary or not item.get("way") in ["right", "left"]:
+		return {}
+	var at := _numbers(item.get("at"), 2)
+	var sizes := _numbers([item.get("drop", 200.0), item.get("lip", 35.0)], 2)
+	if at.is_empty() or sizes.is_empty():
+		return {}
+	var drop := clampf(sizes[0], 60.0, 4000.0)
+	var base := _numbers([item.get("base", at[1] + drop + 90.0)], 1)
+	return {"at": Vector2(at[0], at[1]), "way": 1 if item.way == "right" else -1, "drop": drop,
+			"lip": clampf(sizes[1], 0.0, 60.0), "base": at[1] + drop + 90.0 if base.is_empty() else maxf(base[0], at[1] + drop + 24.0)}
 
 
 static func _add_thorns(level: LevelData, area: Rect2) -> void:

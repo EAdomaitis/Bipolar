@@ -50,7 +50,7 @@ func _show_list(first: int) -> void:
 			_room().restart()},
 		{"label": "Settings", "act": _open_settings},
 		{"label": "Music", "act": _open_music},
-		{"label": "Map", "act": func() -> void: Game.open_map(get_tree(), "" if Game.is_lab() else Game.place)},
+		{"label": "Map", "act": func() -> void: Game.open_map(get_tree(), Game.place)},
 	], first)
 	_root.queue_redraw()
 

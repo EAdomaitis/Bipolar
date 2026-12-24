@@ -111,9 +111,9 @@ func die(step: int) -> void:
 		effect.state = KelvinState.FLOW # No more flames once he is gone.
 
 
-## The look a recorded run saves.
+## The look a recorded run saves. Runs have no picture of their own for sliding.
 func pose() -> StringName:
-	return _pose()
+	return &"dash" if _pose() == &"slide" else _pose()
 
 
 func _draw() -> void:
@@ -224,6 +224,8 @@ static func frame_for(pose: StringName, phase: float, time: float, fall := 0.0, 
 			return [DASH_WALL, 6, 1]
 		&"leap":
 			return [DASH_WALL, 7, 1]
+		&"slide":
+			return [SHOOT, 0, 1] if is_aiming else [DASH_WALL, 3, 1]
 		&"coil":
 			return [REBOUND, 0, 1]
 	return [REBOUND, 1, 1]
@@ -237,7 +239,8 @@ func _draw_figure(at: Vector2, side: int, phase: float, pose: StringName, squash
 	var is_ghost := tint.a > 0.0
 	var picked := frame_for(pose if is_ghost else _moment(pose), phase, _time, player.velocity.y, 9.0 if is_ghost else _since.shot)
 	side *= picked[2]
-	draw_set_transform(at, 0.0, Vector2(squash.x * side, squash.y) * SCALE)
+	var lean := player.velocity.angle() if pose == &"slide" and player.velocity.x >= 0.0 else (-player.velocity).angle() if pose == &"slide" else 0.0
+	draw_set_transform(at, lean * 0.65, Vector2(squash.x * side, squash.y) * SCALE)
 	if is_flipping() and not is_ghost:
 		# Turn forward around his middle, quickest at the start.
 		var turn := TAU * (1.0 - pow(1.0 - _flip, 1.6)) * side

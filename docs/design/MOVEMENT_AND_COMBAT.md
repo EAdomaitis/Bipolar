@@ -62,6 +62,11 @@ State index 1..5. Initial state 3. Only 2, 3 and 4 are playable. **Flow State (3
   up, level with Kelvin at the peak of a full jump. Drones over a gap may differ, because they are stepping stones.
   `tests/test_combat.gd` checks every level. Three older drones still sit wrong (two in Thorns and Drones, one in the
   Magma level), because moving them would clear those levels' creator times.
+- **Ice slides** (`scripts/level/slide_field.gd`): Ice State alone starts the slide, with no key to hold, and sliding does not use
+  up ice. Hold back to brake. A jump partway keeps the speed and lands on the ice again. A slide with a 320 px drop reaches
+  about 830 px/s and throws him about 890 px, or 1,220 px with a jump within about 0.1 s of the lip. Dashing waits until he is off the
+  slope, and a dash in the air never slows him. The numbers are fixed in that file, because a new slider would clear every
+  saved time. In a level file: `"slides": [{"at": [x, y], "way": "right", "drop": 320, "lip": 35, "base": y}]`.
 - **Damage is temperature.** A flame heats him one step and knocks him back, and he cannot be hit again for 1 s. Touching a
   drone only knocks him back.
 - After a rebound nothing can hit him for 0.35 s. A Fire dash burns drones it touches.

@@ -11,6 +11,9 @@ signal respawned
 signal rebound_started
 signal rebounded(direction: Vector2)
 signal was_hurt(element: StringName)
+signal slide_started
+## Off the lip of an ice slide. `is_perfect` when he jumped right at it.
+signal slid_off(is_perfect: bool)
 
 const SOLID_LAYER := 1
 const ONE_WAY_LAYER := 2
@@ -48,6 +51,13 @@ var rebound_field: ReboundField
 var rebound_target: ReboundField.Target
 var rebound_direction := Vector2.UP
 
+## Set by the room, like the rebound field. While `ride` is set he is on that slope: `ride_at` pixels down it,
+## moving `ride_speed` along it.
+var slide_field: SlideField
+var ride: SlideField.Slope
+var ride_at := 0.0
+var ride_speed := 0.0
+
 var last_jump_height := 0.0
 var last_jump_distance := 0.0
 var last_air_time := 0.0
@@ -72,6 +82,13 @@ var _aim_age := Vector2.ZERO
 var _glide_left := 0.0
 var _from_rebound := false
 var _touching_side := 0
+var _from_slide := false
+var _is_coasting := false
+var _lip_boost := false
+var _lip_left := 0.0
+var _dash_carry := 0.0
+## How much gravity pulls while he flies from a slide. Only a launch off the lip floats.
+var _flight := 1.0
 var _from_wall_jump := false
 var _drop_left := 0.0
 var _air_dash_ready := true
@@ -106,6 +123,15 @@ func _physics_process(delta: float) -> void:
 	if _try_rebound():
 		return
 	attack.update(delta, controls, tuning, temperature.state())
+	if ride != null:
+		_ride_slope(delta)
+		return
+	var was_grounded := is_on_floor()
+	_move(delta)
+	_catch_slope(delta, was_grounded)
+
+
+func _move(delta: float) -> void:
 	if _stun_left <= 0.0:
 		_try_dash()
 	_use_element(delta)
@@ -141,6 +167,7 @@ func hurt(from: Vector2, element: StringName) -> bool:
 	_from_wall_jump = false
 	_from_rebound = false
 	_glide_left = 0.0
+	_leave_slope()
 	_sprint_ready = controls.dash_held
 	was_hurt.emit(element)
 	temperature.absorb(element)
@@ -165,6 +192,7 @@ func attack_side() -> int:
 ## Takes Kelvin out of play until he respawns.
 func stop() -> void:
 	is_out = true
+	_leave_slope()
 	velocity = Vector2.ZERO
 	is_dashing = false
 	is_sprinting = false
@@ -204,6 +232,7 @@ func respawn(at: Vector2) -> void:
 	_stun_left = 0.0
 	_is_hurt = false
 	attack.reset()
+	_leave_slope()
 	set_collision_mask_value(WATER_LAYER, false)
 	temperature.set_step(Temperature.START)
 	global_position = at
@@ -263,6 +292,7 @@ func _try_rebound() -> bool:
 		return false
 	rebound_target = target
 	is_aiming_rebound = true
+	_leave_slope()
 	is_dashing = false
 	is_wall_sliding = false
 	_rebound_buffer_left = 0.0
@@ -338,6 +368,7 @@ func _update_timers(delta: float) -> void:
 	_safe_left -= delta
 	_is_hurt = _is_hurt and _safe_left > 0.0
 	_stun_left -= delta
+	_lip_left -= delta
 	_jump_buffer_left = tuning.jump_buffer if controls.jump_pressed else _jump_buffer_left - delta
 	_dash_buffer_left = tuning.jump_buffer if controls.dash_pressed else _dash_buffer_left - delta
 	_rebound_buffer_left = tuning.jump_buffer if controls.rebound_pressed else _rebound_buffer_left - delta
@@ -363,6 +394,8 @@ func _update_timers(delta: float) -> void:
 		_air_dash_ready = true
 		_from_wall_jump = false
 		_from_rebound = false
+		_is_coasting = _is_coasting or _from_slide
+		_from_slide = false
 	else:
 		_coyote_left -= delta
 		if wall_side != 0:
@@ -415,6 +448,10 @@ func _try_dash() -> void:
 	_can_cut_jump = false
 	is_dashing = true
 	is_sprinting = false
+	# A dash after a launch never slows him down.
+	_dash_carry = absf(velocity.x) if _from_slide and signf(velocity.x) == facing else 0.0
+	_from_slide = false
+	_is_coasting = false
 	_glide_left = 0.0
 	_from_rebound = false
 	_sprint_ready = true
@@ -430,6 +467,11 @@ func _end_dash() -> void:
 
 func _try_jump() -> void:
 	if not controls.jump_pressed and _jump_buffer_left <= 0.0:
+		return
+	if _lip_left > 0.0:
+		_lip_left = 0.0
+		_jump_buffer_left = 0.0
+		_boost_launch()
 		return
 	if is_on_floor() and controls.down and _drop_through_platform():
 		_jump_buffer_left = 0.0
@@ -451,6 +493,7 @@ func _try_jump() -> void:
 		_wall_push_left = tuning.wall_push_time
 		_shaft_assist_left = _time_to_opposite_wall(side)
 		_from_wall_jump = true
+		_from_slide = false
 		_last_wall_side = side
 		_air_dash_ready = true
 		_from_rebound = false
@@ -492,7 +535,7 @@ func _move_dashing(delta: float) -> void:
 	is_wall_sliding = false
 	# The last step may be shorter, so the dash covers exactly its set distance.
 	var step_share := clampf(_dash_left / delta, 0.0, 1.0)
-	velocity = Vector2(facing * tuning.dash_speed * step_share, 0.0)
+	velocity = Vector2(facing * maxf(tuning.dash_speed, _dash_carry) * step_share, 0.0)
 	move_and_slide()
 	_dash_left -= delta
 	if is_on_wall():
@@ -500,10 +543,11 @@ func _move_dashing(delta: float) -> void:
 		velocity.x = 0.0
 	elif _dash_left <= 0.0001:
 		_end_dash()
-		var exit_speed := tuning.dash_speed
+		var exit_speed := maxf(tuning.dash_speed, _dash_carry)
 		if is_on_floor():
 			exit_speed = minf(exit_speed, _held_speed() if controls.dash_held else tuning.run_speed)
 		velocity.x = facing * exit_speed
+		_from_slide = _dash_carry > 0.0
 
 
 func _move_normally(delta: float) -> void:
@@ -516,7 +560,11 @@ func _move_normally(delta: float) -> void:
 
 	# Half of gravity before the move and half after gives exact jump heights.
 	var gravity := tuning.rise_gravity() if velocity.y < 0.0 else tuning.fall_gravity()
-	velocity.y = minf(velocity.y + gravity * delta * 0.5, tuning.max_fall_speed)
+	if _from_slide:
+		gravity *= _flight
+	# After a jump off a fast slide he may fall faster, or he would outrun the slope and never land on it.
+	var fastest := SlideField.TOP_SPEED if _from_slide and _flight == 1.0 else tuning.max_fall_speed
+	velocity.y = minf(velocity.y + gravity * delta * 0.5, fastest)
 	is_wall_sliding = not is_on_floor() and velocity.y > 0.0 \
 			and wall_side != 0 and (int(controls.move) == wall_side or _is_gripping_wall())
 	if is_wall_sliding:
@@ -526,7 +574,7 @@ func _move_normally(delta: float) -> void:
 		_nudge_around_corner(velocity.y * delta)
 	move_and_slide()
 	if not is_on_floor() and not is_wall_sliding:
-		velocity.y = minf(velocity.y + gravity * delta * 0.5, tuning.max_fall_speed)
+		velocity.y = minf(velocity.y + gravity * delta * 0.5, fastest)
 
 
 ## Speed while dash stays held. Flow State is always the fastest.
@@ -549,6 +597,9 @@ func _steer(delta: float) -> void:
 		return
 	if _is_gripping_wall():
 		return
+	if _from_slide and not is_on_floor():
+		_steer_launch(delta)
+		return
 	# With no direction held, a wall jump keeps carrying Kelvin across.
 	if move == 0.0 and (_from_wall_jump or _from_rebound) and not is_on_floor():
 		return
@@ -566,12 +617,143 @@ func _steer(delta: float) -> void:
 		rate = _rate(tuning.run_speed, tuning.stop_time)
 		if not is_on_floor():
 			rate = tuning.momentum_loss
+		elif _is_coasting:
+			rate = SlideField.COAST
 	else:
 		rate = _rate(tuning.run_speed, tuning.accel_time)
+	_is_coasting = _is_coasting and move != 0.0 and absf(velocity.x) > top_speed and signf(velocity.x) == move
 	var keeps_momentum := move != 0.0 and absf(velocity.x) > top_speed and signf(velocity.x) == move
 	if not is_on_floor() and not keeps_momentum:
 		rate *= tuning.air_control
 	velocity.x = move_toward(velocity.x, target, rate * delta)
+
+
+## After a launch he keeps his speed unless he steers against it.
+func _steer_launch(delta: float) -> void:
+	if controls.move != 0.0 and signf(velocity.x) != controls.move:
+		velocity.x = move_toward(velocity.x, 0.0, SlideField.AIR_BRAKE * delta)
+	if absf(velocity.x) <= tuning.run_speed:
+		_from_slide = false
+
+
+func is_sliding() -> bool:
+	return ride != null and temperature.state() == KelvinState.ICE
+
+
+## In the air after a slide.
+func is_flying() -> bool:
+	return _from_slide and not is_on_floor()
+
+
+func _leave_slope() -> void:
+	ride = null
+	_from_slide = false
+	_is_coasting = false
+	_lip_boost = false
+	_lip_left = 0.0
+
+
+## Lands on a slope, or steps onto its top from level ground.
+func _catch_slope(delta: float, was_grounded: bool) -> void:
+	if slide_field == null or is_out or is_aiming_rebound or ride != null:
+		return
+	var found := slide_field.under(global_position, 30.0 + velocity.length() * delta * 2.0, was_grounded and velocity.y >= 0.0)
+	if found.is_empty():
+		return
+	var way: Vector2 = found.slope.along(found.far)
+	# Still on his way up and off it.
+	if not found.steps_on and velocity.dot(Vector2(-way.y, way.x) * found.slope.way) < -1.0:
+		return
+	ride = found.slope
+	ride_at = found.far
+	ride_speed = velocity.dot(way)
+	if is_dashing:
+		_end_dash()
+	is_sprinting = false
+	is_wall_sliding = false
+	_can_cut_jump = false
+	_from_wall_jump = false
+	_from_rebound = false
+	_from_slide = false
+	_is_coasting = false
+	_glide_left = 0.0
+	_lip_boost = false
+	_air_dash_ready = true
+	global_position = ride.point(ride_at)
+	if not was_grounded:
+		landed.emit(_air_time)
+	_air_time = 0.0
+	if is_sliding():
+		slide_started.emit()
+
+
+## On a slope he follows its line exactly, so every slide at the same speed ends the same way.
+## Ice is not used up while he slides. Dashing waits until he is off.
+func _ride_slope(delta: float) -> void:
+	var is_icy := is_sliding()
+	var down := ride.along(ride_at)
+	if controls.jump_pressed or _jump_buffer_left > 0.0:
+		_jump_buffer_left = 0.0
+		if is_icy and ride.length - ride_at < maxf(ride_speed, SlideField.START_SPEED) * SlideField.LIP_EARLY:
+			_lip_boost = true
+		else:
+			_go_off(Vector2(down.x * ride_speed, 0.0), is_icy)
+			_flight = 1.0
+			_launch(tuning.jump_height)
+			jumped.emit()
+			move_and_slide()
+			return
+	if is_icy:
+		var pull := SlideField.PULL * maxf(down.y, 0.0) / sqrt(0.5)
+		if controls.move == -ride.way:
+			pull -= SlideField.BRAKE
+		ride_speed = clampf(ride_speed + pull * delta, SlideField.START_SPEED, SlideField.TOP_SPEED)
+		facing = ride.way
+	else:
+		ride_speed = move_toward(ride_speed, controls.move * ride.way * SlideField.WADE_SPEED + 30.0 * down.y, 1400.0 * delta)
+		if controls.move != 0.0:
+			facing = int(controls.move)
+	ride_at += ride_speed * delta
+	if ride_at >= ride.length:
+		var at := ride.points[-1]
+		var way := ride.along(ride.length)
+		var is_perfect := _lip_boost
+		global_position = at
+		_go_off(way * ride_speed, is_icy)
+		_flight = SlideField.FLIGHT
+		if is_icy and is_perfect:
+			_boost_launch()
+		elif is_icy:
+			_lip_left = SlideField.LIP_LATE
+			slid_off.emit(false)
+		move_and_slide()
+	elif ride_at < 0.0:
+		var top := ride.points[0]
+		var way := ride.way
+		_go_off(Vector2(-way * absf(ride_speed), 10.0), false)
+		global_position = top + Vector2(-way * 2.0, -0.5)
+		move_and_slide()
+	else:
+		global_position = ride.point(ride_at)
+		velocity = ride.along(ride_at) * ride_speed
+
+
+func _go_off(speed: Vector2, is_launch: bool) -> void:
+	_leave_slope()
+	velocity = speed
+	_from_slide = is_launch
+	_sprint_ready = controls.dash_held
+	_coyote_left = 0.0
+	_can_cut_jump = false
+	_air_time = 0.0
+	_was_on_floor = false
+	takeoff_position = global_position
+	_peak_y = global_position.y
+
+
+func _boost_launch() -> void:
+	velocity *= SlideField.LIP_BOOST
+	slid_off.emit(true)
 
 
 func _rate(speed: float, time: float) -> float:

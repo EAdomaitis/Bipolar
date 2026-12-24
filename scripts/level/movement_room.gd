@@ -26,6 +26,7 @@ var thermal: ThermalField
 var combat: CombatField
 var climate: ClimateField
 var vents: VentField
+var slides: SlideField
 var sounds: SoundBoard
 ## Only in levels opened from the map: the clock, the ghost and the menus.
 var trial: TimeTrial
@@ -67,6 +68,10 @@ func _ready() -> void:
 	effects.setup(combat, thermal)
 	add_child(effects)
 	move_child(effects, $Camera.get_index())
+	slides = SlideField.new()
+	slides.build(level, player)
+	add_child(slides)
+	move_child(slides, thermal.get_index())
 	vents = VentField.new()
 	vents.build(level, player)
 	add_child(vents)
@@ -78,7 +83,7 @@ func _ready() -> void:
 	thermal.fell_in.connect(func() -> void: _take_out(SPLASH_TIME))
 	player.temperature.changed.connect(_on_temperature_changed)
 	player.temperature.died.connect(_on_died)
-	if not level.water.is_empty() or not level.ice_walls.is_empty() or not level.enemies.is_empty() or not level.climates.is_empty() or not level.vents.is_empty() or level.targets.any(func(t: Dictionary) -> bool: return t.element != KelvinState.FLOW):
+	if not level.water.is_empty() or not level.ice_walls.is_empty() or not level.enemies.is_empty() or not level.climates.is_empty() or not level.vents.is_empty() or not level.slides.is_empty() or level.targets.any(func(t: Dictionary) -> bool: return t.element != KelvinState.FLOW):
 		_show_meter()
 	$PathPreview.setup(player)
 	if load_saved_settings:
@@ -265,6 +270,9 @@ func _camera_target() -> Vector2:
 	var half := get_viewport_rect().size * 0.5
 	var panel := MovementLab.WIDTH if lab.is_open() else 0.0
 	var target := player.global_position + Vector2(player.velocity.x * 0.18 + panel * 0.5, -50.0)
+	# Look where a slide is taking him.
+	if player.ride != null or player.is_flying():
+		target.y += player.velocity.y * 0.15
 	target.x = clampf(target.x, level.bounds.position.x + half.x,
 			maxf(level.bounds.end.x - half.x + panel, level.bounds.position.x + half.x))
 	target.y = clampf(target.y, level.bounds.position.y + half.y,
