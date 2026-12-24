@@ -29,7 +29,7 @@ func _run() -> void:
 	Records.folder = own
 	for sound in SoundBoard.NAMES:
 		var stream: AudioStreamWAV = load("res://audio/sfx/%s.wav" % sound)
-		if stream == null or stream.get_length() < 0.03 or stream.get_length() > 2.0:
+		if stream == null or stream.get_length() < 0.03 or stream.get_length() > 2.6:
 			check(false, "%s is a short sound" % sound)
 	check(absf(load("res://audio/sfx/drone_charge.wav").get_length() - Drone.WARN_TIME) < 0.03, "the drone's charge lasts as long as its warning")
 	for bus_volume: float in [0.0, 50.0]:

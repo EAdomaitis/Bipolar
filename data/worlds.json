@@ -84,14 +84,14 @@
    "levels": [
     {"id": "frost_gate", "focus": "platforming", "name": "The Frozen Gate", "file": "frost_gate", "about": "Mind the vents"},
     {"id": "frost_gap", "focus": "puzzle", "name": "The Warden's Gap", "file": "frost_gap", "about": "It will not move. Use it"},
-    {"id": "frost_barracks", "focus": "combat", "name": "The Cold Barracks", "about": "Robots in every hall"},
+    {"id": "frost_barracks", "focus": "combat", "name": "The Cold Barracks", "file": "frost_barracks", "about": "Robots in every hall"},
     {"id": "frost_bridge", "focus": "platforming", "name": "Icefall Bridge", "file": "frost_bridge", "about": "The first storm"},
-    {"id": "frost_gatekeeper", "focus": "boss", "name": "The Gatekeeper", "about": "Mini-boss"},
-    {"id": "frost_mirror", "focus": "puzzle", "name": "Hall of Slants", "about": "Every wall is a mirror"},
-    {"id": "frost_avalanche", "focus": "platforming", "name": "Avalanche", "about": "Do not stop"},
-    {"id": "frost_forge", "focus": "combat", "name": "The Stolen Forge", "about": "Fire kept in the ice"},
-    {"id": "frost_dark", "focus": "puzzle", "name": "The Long Dark", "about": "Everything at once, and cold"},
-    {"id": "frost_minotaur", "focus": "boss", "name": "The Minotaur", "about": "Boss"}],
+    {"id": "frost_gatekeeper", "focus": "boss", "name": "The Gatekeeper", "file": "frost_gatekeeper", "about": "Mini-boss"},
+    {"id": "frost_mirror", "focus": "puzzle", "name": "Hall of Slants", "file": "frost_mirror", "about": "Every wall is a mirror"},
+    {"id": "frost_avalanche", "focus": "platforming", "name": "Avalanche", "file": "frost_avalanche", "about": "Do not stop"},
+    {"id": "frost_forge", "focus": "combat", "name": "The Stolen Forge", "file": "frost_forge", "about": "Fire kept in the ice"},
+    {"id": "frost_dark", "focus": "puzzle", "name": "The Long Dark", "file": "frost_dark", "about": "Everything at once, and cold"},
+    {"id": "frost_minotaur", "focus": "boss", "name": "The Minotaur", "file": "frost_minotaur", "about": "Boss"}],
    "after": ["tutorial"]
   },
   {

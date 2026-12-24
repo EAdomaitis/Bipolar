@@ -92,8 +92,20 @@ func setup(field: CombatField, thermal: ThermalField) -> void:
 		_thermal.shake = maxf(_thermal.shake, 0.3)
 		_ring(enemy.position, KelvinState.FIRE, 42.0)
 		_flames.burst(enemy.position, 26, 260.0, 34.0)
-		_wrecks.append({"at": enemy.position, "velocity": Vector2(-enemy.side * 60.0, -150.0), "side": enemy.side, "age": 0.0, "is_warden": enemy is Warden})
+		if enemy is Warden or enemy is Drone:
+			_wrecks.append({"at": enemy.position, "velocity": Vector2(-enemy.side * 60.0, -150.0), "side": enemy.side, "age": 0.0, "is_warden": enemy is Warden})
 		_burst(enemy.position, KelvinState.FLOW, 18, 240.0))
+	field.threat_ended.connect(func(threat: Threats.Threat) -> void: _burst(threat.position, threat.element, 5, 130.0))
+	field.slammed.connect(func(at: Vector2) -> void:
+		_thermal.shake = maxf(_thermal.shake, 0.55)
+		_burst(at, KelvinState.FLOW, 14, 260.0))
+	field.killed.connect(func(enemy: Enemy) -> void:
+		if enemy.is_boss:
+			_thermal.shake = 1.2
+			for i in 5:
+				_ring(enemy.body().get_center(), KelvinState.ALL[i % 3], 60.0 + i * 34.0)
+				_flames.burst(enemy.body().get_center(), 26, 200.0 + i * 70.0, 40.0)
+				_snow.burst(enemy.body().get_center(), 10, 180.0 + i * 60.0, 16.0))
 	field.shot_ended.connect(func(shot: CombatField.Shot) -> void:
 		if shot.kind == CombatField.Kind.BOLT:
 			_impact(shot.position)
@@ -148,7 +160,7 @@ func _process(delta: float) -> void:
 		if enemy.frozen <= 0.0 or enemy.is_gone:
 			_snow.burst(enemy.position, 14, 190.0, 12.0)
 			_burst(enemy.position, KelvinState.ICE, 14, 210.0)
-			if not enemy.is_gone and enemy is not Warden:
+			if not enemy.is_gone and enemy is Drone:
 				_breaking[enemy] = 0.0
 	_iced = _field.enemies.filter(func(e: Enemy) -> bool: return e.frozen > 0.0 and not e.is_gone)
 	for impact in _impacts:
@@ -207,7 +219,7 @@ func _draw() -> void:
 	if _player == null:
 		return
 	for enemy in _field.enemies:
-		if enemy.is_gone:
+		if enemy.is_gone or not (enemy is Warden or enemy is Drone):
 			continue
 		if enemy is Warden:
 			_draw_warden(enemy)

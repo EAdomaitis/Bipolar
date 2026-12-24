@@ -12,6 +12,8 @@ var is_reached := false:
 			_snow.burst(CENTER, 16, 220.0, 16.0)
 			_fire.burst(CENTER, 24, 280.0, 28.0)
 		is_reached = value
+## Shut while a boss still stands.
+var is_open := true
 var _time := 0.0
 var _pop := 0.0
 var _fire := Flames.new()
@@ -37,6 +39,11 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if not is_open:
+		draw_arc(CENTER, RADIUS, 0, TAU, 48, Color(0.55, 0.5, 0.7, 0.5), 3.0)
+		draw_line(CENTER + Vector2(-9, -9), CENTER + Vector2(9, 9), Color(0.8, 0.75, 0.95, 0.6), 2.0)
+		draw_line(CENTER + Vector2(9, -9), CENTER + Vector2(-9, 9), Color(0.8, 0.75, 0.95, 0.6), 2.0)
+		return
 	var ice: Color = KelvinState.COLORS[KelvinState.ICE]
 	var fire: Color = KelvinState.COLORS[KelvinState.FIRE]
 	var flow: Color = KelvinState.COLORS[KelvinState.FLOW]

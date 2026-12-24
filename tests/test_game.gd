@@ -113,7 +113,8 @@ func _test_progress() -> void:
 	_finish_all(["tutorial"])
 	check(["wilds", "ember", "frost", "astral"].all(func(id: String) -> bool: return Progress.is_unlocked(Game.world(id))), "finishing it opens the four worlds around it")
 	_finish_all(["frost"])
-	check(not Progress.is_beaten(Game.world("frost")) and not Progress.is_beaten(Game.world("wilds")), "a world with levels still to be built cannot be beaten")
+	var unfinished := {"id": "x", "levels": [{"id": "first_steps", "file": "movement_room"}, {"id": "not_yet"}]}
+	check(Progress.is_beaten(Game.world("frost")) and not Progress.is_beaten(unfinished), "a world with levels still to be built cannot be beaten")
 	check(not Progress.is_unlocked(Game.world("fortress")) and not Progress.is_unlocked(Game.world("arena")) and not Progress.is_game_beaten(), "so the fortress and the arena stay away")
 	Progress._from = ""
 	check(Progress.has_finished(Game.world("tutorial").levels[3]), "progress is saved and read back")

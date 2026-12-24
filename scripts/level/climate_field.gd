@@ -16,6 +16,7 @@ const CHANGE_TIME := 0.9
 var heat := 0.0
 var cold := 0.0
 var _zones: Array[Dictionary] = []
+var _own := 0
 var _player: Player
 var _fire := Flames.new()
 var _snow := Snowflakes.new()
@@ -25,11 +26,18 @@ var _rng := RandomNumberGenerator.new()
 
 
 func build(level: LevelData, player: Player) -> void:
-	_zones = level.climates
+	_zones = level.climates.duplicate()
+	_own = _zones.size()
+	player.respawned.connect(func() -> void: _zones.resize(_own))
 	_player = player
 	_rng.seed = 8
 	add_child(_fire)
 	add_child(_snow)
+
+
+## Weather that a boss brings. It is gone when Kelvin starts again.
+func add_zone(area: Rect2, kind: String, every: float) -> void:
+	_zones.append({"area": area, "kind": kind, "every": every})
 
 
 ## The zone at a point, or an empty dictionary.

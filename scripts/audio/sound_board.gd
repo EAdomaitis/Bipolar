@@ -8,6 +8,7 @@ const NAMES: Array[StringName] = [
 	&"to_ice", &"to_fire", &"to_flow", &"hurt", &"overheat", &"freeze", &"splash", &"ice_break", &"thorn",
 	&"drone_charge", &"drone_flame", &"drone_break", &"finish", &"menu_move", &"menu_pick",
 	&"charge_ready", &"bolt", &"flamethrower", &"shard", &"shard_burst", &"enemy_freeze", &"blocked", &"vent",
+	&"boss_warn", &"boss_wake", &"boss_fall", &"slam", &"switch", &"gate", &"portal", &"award",
 ]
 const CHANGES := {KelvinState.ICE: &"to_ice", KelvinState.FIRE: &"to_fire", KelvinState.FLOW: &"to_flow"}
 const CHARGES := {KelvinState.ICE: &"shard", KelvinState.FIRE: &"flamethrower", KelvinState.FLOW: &"bolt"}
@@ -147,6 +148,19 @@ func follow(room: MovementRoom) -> void:
 	room.vents.blew.connect(func(at: Vector2) -> void: play(&"vent", at))
 	_combat.hit.connect(func(at: Vector2) -> void: play(&"hit", at))
 	_combat.killed.connect(func(enemy: Enemy) -> void: play(&"drone_break", enemy.position))
+	_combat.warned.connect(func(at: Vector2) -> void: play(&"boss_warn", at))
+	_combat.slammed.connect(func(at: Vector2) -> void: play(&"slam", at))
+	_combat.boss_woke.connect(func(_boss: Enemy) -> void: play(&"boss_wake", Vector2.INF, 0.0))
+	_combat.killed.connect(func(enemy: Enemy) -> void:
+		if enemy.is_boss:
+			play(&"boss_fall", Vector2.INF, 0.0))
+	var pieces := room.pieces
+	pieces.switched.connect(func(at: Vector2) -> void: play(&"switch", at))
+	pieces.opened.connect(func(at: Vector2) -> void: play(&"gate", at))
+	pieces.lit.connect(func(at: Vector2) -> void: play(&"thorn", at))
+	pieces.froze.connect(func(at: Vector2) -> void: play(&"enemy_freeze", at))
+	pieces.went_through.connect(func(at: Vector2) -> void: play(&"portal", at))
+	pieces.broke.connect(func(at: Vector2) -> void: play(&"ice_break", at))
 	if room.trial != null:
 		room.trial.finished.connect(func(_ticks: int, _best: bool) -> void: play(&"finish", Vector2.INF, 0.0))
 
@@ -157,7 +171,7 @@ func _follow_enemies() -> void:
 		var doing := &""
 		if not enemy.is_gone and enemy.flame.size.x > 0.0:
 			doing = &"drone_flame"
-		elif not enemy.is_gone and enemy.warning > 0.0:
+		elif enemy is Drone and not enemy.is_gone and enemy.warning > 0.0:
 			doing = &"drone_charge"
 		var now: Dictionary = _enemy_voices.get(enemy, {"doing": &"", "voice": null})
 		if doing == now.doing:

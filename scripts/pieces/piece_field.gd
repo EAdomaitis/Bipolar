@@ -1,0 +1,64 @@
+class_name PieceField
+extends Node2D
+## Holds a level's pieces and moves them. They slow down with everything else while Kelvin aims a rebound.
+
+signal switched(at: Vector2)
+signal opened(at: Vector2)
+signal lit(at: Vector2)
+signal froze(at: Vector2)
+signal went_through(at: Vector2)
+signal broke(at: Vector2)
+
+const KINDS := {
+	"icicle": "res://scripts/pieces/icicle.gd", "crack": "res://scripts/pieces/crack_floor.gd", "mirror": "res://scripts/pieces/mirror_block.gd",
+	"lantern": "res://scripts/pieces/fire_lantern.gd", "avalanche": "res://scripts/pieces/avalanche.gd", "switch": "res://scripts/pieces/shot_switch.gd",
+	"gate": "res://scripts/pieces/gate.gd", "portal": "res://scripts/pieces/portal.gd", "vine": "res://scripts/pieces/vine_bridge.gd",
+	"fuse": "res://scripts/pieces/fuse.gd", "waterfall": "res://scripts/pieces/waterfall.gd", "lava": "res://scripts/pieces/lava.gd",
+	"void": "res://scripts/pieces/void_pit.gd", "hot": "res://scripts/pieces/hot_floor.gd", "steam": "res://scripts/pieces/steam_vent.gd",
+}
+
+var pieces: Array[Piece] = []
+var _room: MovementRoom
+
+
+func build(level: LevelData, room: MovementRoom) -> void:
+	_room = room
+	for data in level.pieces:
+		var piece: Piece = load(KINDS[data.kind]).new()
+		piece.data = data
+		piece.room = room
+		piece.player = room.player
+		piece.field = self
+		piece.link = data.get("link", "")
+		add_child(piece)
+		pieces.append(piece)
+		piece.build()
+		piece.start_over()
+	room.player.respawned.connect(start_over)
+
+
+func start_over() -> void:
+	for piece in pieces:
+		piece.start_over()
+
+
+func trigger(link: String) -> void:
+	for piece in pieces:
+		if link != "" and piece.link == link:
+			piece.trigger()
+
+
+func burn(link: String) -> void:
+	for piece in pieces:
+		if link != "" and piece.link == link:
+			piece.burn()
+
+
+func _physics_process(delta: float) -> void:
+	if _room == null or _room.player.is_out:
+		return
+	var step := delta * (ReboundField.AIM_SPEED if _room.player.is_aiming_rebound else 1.0)
+	for piece in pieces:
+		piece.step(step)
+		if _room.player.is_out:
+			return

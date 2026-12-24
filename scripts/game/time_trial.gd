@@ -75,7 +75,7 @@ func is_holding() -> bool:
 
 
 func _hold_world(is_held: bool) -> void:
-	for node: Node in [_room.get_node("ReboundField"), _room.combat, _room.climate, _room.vents]:
+	for node: Node in [_room.get_node("ReboundField"), _room.combat, _room.climate, _room.vents, _room.pieces]:
 		node.set_physics_process(not is_held)
 
 
@@ -109,7 +109,8 @@ func _physics_process(_delta: float) -> void:
 	ticks += 1
 	_ghost.show_at(ticks)
 	var offset := player.global_position - goal.position
-	if not player.is_out and absf(offset.x) < GOAL_REACH.x and absf(offset.y) < GOAL_REACH.y:
+	goal.is_open = _room.combat.is_goal_open()
+	if not player.is_out and goal.is_open and absf(offset.x) < GOAL_REACH.x and absf(offset.y) < GOAL_REACH.y:
 		_finish()
 
 

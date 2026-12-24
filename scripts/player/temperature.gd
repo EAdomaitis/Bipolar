@@ -22,6 +22,7 @@ var _held := 0.0
 var _interval := 2.0
 var _is_carried := false
 var _drift := 0.0
+var _is_fed := false
 
 
 func state() -> StringName:
@@ -74,9 +75,24 @@ func hold(delta: float, interval: float) -> void:
 	if not is_acting():
 		return
 	_interval = maxf(interval, 0.1)
+	if _is_fed:
+		_is_fed = false
+		return
 	_held += delta
 	if _held >= _interval - 0.0001:
 		_settle()
+
+
+## For this step the power costs nothing. Hot floors call it.
+func feed() -> void:
+	_is_fed = is_acting()
+
+
+## Uses the power up at once and returns to Flow State.
+func spend() -> void:
+	if state() != KelvinState.FLOW and not is_dead():
+		_move_to(START, &"move")
+	element = KelvinState.FLOW
 
 
 ## Letting go. A short use still costs its one step.

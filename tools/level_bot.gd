@@ -188,11 +188,146 @@ func leap(back: float, edge: float, spots: Array) -> void:
 				return
 
 
+## Fights a boss until it falls. `most` is in seconds.
+func fight(index: int, most := 150.0) -> void:
+	var boss := room.combat.enemies[index]
+	var bot := BossBot.new(room, boss)
+	_limit = -int(most * 60.0)
+	while not boss.is_gone:
+		keys = bot.keys()
+		if OS.get_environment("TRACE") != "" and _limit % 20 == 0:
+			var p := room.player
+			print("      %5.1f %-7s t%.1f boss %4d,%4d hp %4.1f | him %4d,%4d %s keys %-4s plan %s" % [most + _limit / 60.0, boss.get("act"), boss.get("t"), boss.position.x, boss.position.y, boss.health, p.global_position.x, p.global_position.y, p.temperature.state(), keys, bot._plan()])
+		if not await _step() or _limit > 0:
+			print("      gave up: boss health %.1f of %.1f, hits %d, phase %s" % [boss.health, boss.max_health, bot.hits, boss.get("phase")])
+			has_given_up = true
+			return
+	print("      beaten after %d hits" % bot.hits)
+
+
 func in_state(state: StringName) -> bool:
 	return room.player.temperature.state() == state
 
 
+## Rides steam up until his feet are above `to`, staying near `middle`.
+func rise(to: float, middle: float) -> void:
+	var count := 0
+	while room.player.global_position.y > to and count < 900:
+		count += 1
+		keys = "" if absf(x() - middle) < 7.0 else "r" if x() < middle else "l"
+		if not await _step():
+			return
+
+
+## Sprints over a hot floor until he is fully charged or reaches `edge`, then blasts up past `to`.
+func blast(edge: float, to: float) -> void:
+	var way := "r" if edge > x() else "l"
+	var sign := 1.0 if way == "r" else -1.0
+	await until(func() -> bool: return (edge - x()) * sign <= 0.0, way + "s")
+	var count := 0
+	while room.player.global_position.y > to and count < 90:
+		count += 1
+		keys = way + "j"
+		if not await _step():
+			return
+
+
+## One jump onto a spot.
+func hop(spot: float) -> void:
+	await until(func() -> bool: return room.player.is_on_floor())
+	var far := absf(spot - x())
+	var way := "r" if spot > x() else "l"
+	var count := 0
+	while count < 4 or not room.player.is_on_floor():
+		var left := (spot - x()) * (1.0 if way == "r" else -1.0)
+		keys = (way if left > 5.0 else "") + ("s" if far > 125.0 and (count < 20 or left > 60.0) and left > 5.0 else "") + ("j" if count < 20 else "")
+		count += 1
+		if not await _step() or count > 200:
+			return
+
+
+## Fights everyone in a list inside an area.
+func clear(ids: Array, area: Array, most: float) -> void:
+	var space := Rect2(area[0], area[1], area[2], area[3])
+	_limit = -int(most * 60.0)
+	var bot: BossBot
+	while true:
+		var left := ids.filter(func(i: int) -> bool: return not room.combat.enemies[i].is_gone).map(func(i: int) -> Enemy: return room.combat.enemies[i])
+		if left.is_empty():
+			break
+		# It stays with one until that is beaten. Twins have to fall together, so it takes the healthier one.
+		if bot == null or bot.boss.is_gone or bot.boss is LinkedTwin:
+			left.sort_custom(func(a: Enemy, b: Enemy) -> bool:
+				if a.link != "" and a.link == b.link:
+					return a.health > b.health
+				return a.position.distance_to(room.player.global_position) < b.position.distance_to(room.player.global_position))
+			if bot == null or bot.boss != left[0]:
+				bot = BossBot.new(room, left[0], space)
+		keys = bot.keys()
+		if not await _step() or _limit > 0:
+			print("      gave up clearing: ", left.map(func(e: Enemy) -> String: return "%s %.1f at %s" % [e.get_script().get_global_name(), e.health, e.position.round()]))
+			has_given_up = true
+			return
+	_limit = 0
+
+
+## Follows a list of moves made by tools/level_kit.py.
+func follow(steps: Array) -> void:
+	for step: Array in steps:
+		if has_given_up:
+			return
+		_limit = 0
+		if OS.get_environment("STEPS") != "":
+			print("      ", step, "  at ", room.player.global_position.round(), " ", room.player.temperature.state())
+		match step[0]:
+			"go": await go(step[1], step[2])
+			"jump": await jump(step[1], int(step[2]), step[3] if step.size() > 3 else INF)
+			"hop": await hop(step[1])
+			"climb": await climb(step[1])
+			"rise": await rise(step[1], step[2])
+			"blast": await blast(step[1], step[2])
+			"land": await until(func() -> bool: return room.player.is_on_floor(), step[1])
+			"wait": await wait(int(step[1]), step[2] if step.size() > 2 else "")
+			"grab": await grab(step[1], step[2], step[3], step[4])
+			"shoot": await shoot(int(step[1]))
+			"charge": await charge(step[1])
+			"slide": await slide(step[1])
+			"state":
+				var wanted := StringName(step[1])
+				await until(func() -> bool: return in_state(wanted), step[2])
+			"frozen": await until(func() -> bool: return room.combat.enemies[step[1]].frozen > 0.0)
+			"switch":
+				var piece := room.pieces.pieces[step[1]]
+				var way: String = step[2]
+				var count := 0
+				while not piece.get("is_on") and not has_given_up:
+					count += 1
+					keys = way if room.player.facing != (1 if way == "r" else -1) else "a" if count % 20 < 4 else ""
+					if not await _step():
+						return
+			"tap":
+				await until(func() -> bool: return room.player.facing == (1 if step[1] == "r" else -1), step[1])
+				for i in int(step[2]):
+					await wait(3, "a")
+					await wait(int(step[3]) if step.size() > 3 else 12)
+			"open":
+				var gate := room.pieces.pieces[step[1]]
+				await until(func() -> bool: return gate.get("is_open"))
+			"piece":
+				# Waits until something about a piece is true, like a frozen waterfall.
+				var piece := room.pieces.pieces[step[1]]
+				await until(func() -> bool: return piece.call(step[2]) if piece.has_method(step[2]) else piece.get(step[2]), step[3] if step.size() > 3 else "")
+			"fight": await fight(int(step[1]), step[2])
+			"clear": await clear(step[1], step[2], step[3])
+			"vents": await pass_vents(step[1], step[2], step[3])
+
+
 func play(id: String) -> void:
+	var route := "res://tools/routes/%s.json" % id
+	if FileAccess.file_exists(route):
+		await follow(JSON.parse_string(FileAccess.get_file_as_string(route)))
+		keys = ""
+		return
 	match id:
 		"first_steps":
 			await go(622)

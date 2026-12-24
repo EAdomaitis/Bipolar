@@ -189,6 +189,33 @@ func attack_side() -> int:
 	return -wall_side if is_wall_sliding else facing
 
 
+## Throws him straight up so that he rises `height`. Used by hot floors, pods and steam.
+func blast_up(height: float) -> void:
+	_leave_slope()
+	if is_dashing:
+		_end_dash()
+	is_wall_sliding = false
+	_launch(height)
+	_can_cut_jump = false
+	_from_wall_jump = false
+	_from_rebound = false
+	_air_dash_ready = true
+	_dash_cooldown_left = 0.0
+
+
+## Puts him somewhere else at once, still moving. Portals use this.
+func carry_to(at: Vector2, speed: Vector2) -> void:
+	_leave_slope()
+	global_position = at
+	velocity = speed
+	is_wall_sliding = false
+	_coyote_left = 0.0
+	_can_cut_jump = false
+	if speed.x != 0.0:
+		facing = int(signf(speed.x))
+	takeoff_position = at
+
+
 ## Takes Kelvin out of play until he respawns.
 func stop() -> void:
 	is_out = true

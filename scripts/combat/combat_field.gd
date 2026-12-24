@@ -9,6 +9,11 @@ signal burst(at: Vector2)
 signal froze(enemy: Enemy)
 ## Something bounced off an armored side.
 signal blocked(at: Vector2)
+signal threat_ended(threat: Threats.Threat)
+signal boss_woke(boss: Enemy)
+## A boss is about to do something. SoundBoard plays the warning.
+signal warned(at: Vector2)
+signal slammed(at: Vector2)
 
 ## PELLET is a tap. BOLT is the Flow charge: it goes through every enemy. SHARD is the Ice charge: it
 ## bursts on whatever it meets and throws four CHIPs on the slant, which freeze what they touch.
@@ -44,7 +49,11 @@ const BODY := Vector2(16, 40)
 const PERCH_DEPTH := 10.0
 
 ## Every kind of enemy, by the name level files use.
-var kinds := {"drone": Drone, "warden": Warden}
+var kinds := {
+	"drone": Drone, "warden": Warden, "hopper": Hopper, "lancer": Lancer, "snail": Snail, "puppet": Puppet, "bat": CinderBat,
+	"crab": KettleCrab, "turret": StarTurret, "twin": LinkedTwin,
+	"gatekeeper": Gatekeeper, "minotaur": Minotaur, 
+}
 var enemies: Array[Enemy] = []
 var shots: Array[Shot] = []
 var player: Player
@@ -55,6 +64,15 @@ var flame := Rect2()
 var _flame_left := 0.0
 var _flame_length := 0.0
 var _flame_beat := 0.0
+## What enemies throw, and ground that only lasts a while.
+var threats := Threats.new()
+var blocks := BriefBlocks.new()
+## The room it belongs to. Bosses change its weather.
+var room: MovementRoom
+## Boss hits by fire dashes wait this long between them.
+const RAM_REST := 0.7
+const RAM_DAMAGE := 5.0
+var _ram_left := 0.0
 var _perches: Array[StaticBody2D] = []
 var _thermal: ThermalField
 
@@ -64,12 +82,18 @@ func build(level: LevelData, target_player: Player, thermal: ThermalField) -> vo
 	_thermal = thermal
 	for data in level.enemies:
 		var enemy: Enemy = kinds[data.kind].new()
+		enemy.field = self
 		enemy.home = data.at
+		enemy.arena = data.arena
+		enemy.link = data.link
 		enemy.roam = data.roam
 		enemy.return_time = RETURN_TIME if data.returns else INF
 		enemy.reset()
 		enemies.append(enemy)
 		_perches.append(_perch(enemy.perch.x))
+	threats.setup(self)
+	add_child(blocks)
+	add_child(threats)
 	player.attack.fired.connect(func() -> void: _fire(Kind.PELLET, player.temperature.state()))
 	player.attack.charged.connect(_release)
 	player.respawned.connect(start_over)
@@ -91,6 +115,9 @@ func _perch(wide: float) -> StaticBody2D:
 
 func start_over() -> void:
 	shots.clear()
+	threats.clear()
+	blocks.clear()
+	_ram_left = 0.0
 	_stop_flame()
 	for enemy in enemies:
 		enemy.reset()
@@ -158,6 +185,11 @@ func _physics_process(delta: float) -> void:
 		_update_enemy(enemy, step)
 		if player.is_out:
 			return
+	_ram_left -= step
+	threats.step(step)
+	blocks.step(step)
+	if player.is_out:
+		return
 	_pour(step)
 	# A burst adds chips to the list, and they start flying in the next step.
 	for shot: Shot in shots.duplicate():
@@ -169,7 +201,7 @@ func _physics_process(delta: float) -> void:
 
 func _set_perches() -> void:
 	for i in enemies.size():
-		var is_solid := enemies[i].frozen > 0.0 and not enemies[i].is_gone
+		var is_solid := enemies[i].is_perch() and not enemies[i].is_gone
 		_perches[i].position = enemies[i].position + Vector2(0, PERCH_DEPTH * 0.5 - enemies[i].perch.y)
 		_perches[i].set_collision_layer_value(Player.ONE_WAY_LAYER, is_solid)
 
@@ -189,18 +221,29 @@ func _update_enemy(enemy: Enemy, step: float) -> void:
 			enemy.wake()
 	else:
 		enemy.update(step, player, self)
+		if player.is_out:
+			return
+	if enemy.follow_grab():
+		remove(enemy)
+		return
 	var body := Rect2(player.global_position - Vector2(BODY.x * 0.5, BODY.y), BODY)
 	if enemy.flame.size.x > 0.0:
 		_thermal.burn(enemy.flame.grow_individual(4, -6, 4, -6), enemy.side)
 		if enemy.flame.intersects(body):
 			player.hurt(enemy.position, KelvinState.FIRE)
 			return
-	if enemy.position.distance_to(enemy.position.clamp(body.position, body.end)) >= enemy.radius * 0.8:
+	if not enemy.is_harmful or not enemy.is_awake or not enemy.meets(body, 0.8):
 		return
-	if player.is_burning() and not enemy.blocks(Vector2(player.facing, 0)):
+	if enemy.is_boss:
+		if player.is_burning() and _ram_left <= 0.0 and not enemy.blocks(Vector2(player.facing, 0)):
+			_ram_left = RAM_REST
+			damage(enemy, RAM_DAMAGE * enemy.takes(KelvinState.FIRE, -1))
+		if not enemy.is_gone:
+			player.hurt(enemy.position, enemy.touch)
+	elif player.is_burning() and not enemy.blocks(Vector2(player.facing, 0)):
 		damage(enemy, enemy.health)
 	elif enemy.frozen <= 0.0:
-		player.hurt(enemy.position, KelvinState.FLOW) # A bump only knocks him back.
+		player.hurt(enemy.position, enemy.touch)
 
 
 ## Fire keeps coming out of his hand for a moment, wherever he goes.
@@ -221,13 +264,14 @@ func _pour(step: float) -> void:
 		return
 	_flame_beat += FLAME_BEAT
 	for enemy in enemies:
-		if enemy.is_gone or enemy.position.distance_to(enemy.position.clamp(flame.position, flame.end)) > enemy.radius:
+		if enemy.is_gone or not enemy.is_awake or not enemy.meets(flame):
 			continue
-		if enemy.blocks(Vector2(way, 0)):
+		var share := enemy.takes(KelvinState.FIRE, -1)
+		if enemy.blocks(Vector2(way, 0)) or share <= 0.0:
 			enemy.guard = 1.0
-			blocked.emit(enemy.position - Vector2(way * enemy.radius, 0))
+			blocked.emit(_edge(enemy, player.chest()))
 		else:
-			damage(enemy, FLAME_DAMAGE)
+			damage(enemy, FLAME_DAMAGE * share)
 
 
 func _stop_flame() -> void:
@@ -247,16 +291,18 @@ func _move_shot(shot: Shot, step: float) -> void:
 	shot.flown += far
 	for enemy in _in_path(shot, from, to):
 		shot.met.append(enemy)
-		var at := enemy.position - shot.way * enemy.radius * 0.7
-		if enemy.blocks(shot.way):
+		var at := enemy.position - shot.way * enemy.radius * 0.7 if enemy.box.size.x <= 0.0 else _edge(enemy, from)
+		var share := enemy.takes(shot.element, shot.kind)
+		if enemy.blocks(shot.way) or share <= 0.0:
 			enemy.guard = 1.0
 			blocked.emit(at)
 			_end(shot, at)
 			return
-		if shot.kind in [Kind.SHARD, Kind.CHIP]:
+		if shot.kind in [Kind.SHARD, Kind.CHIP] and enemy.can_freeze:
 			freeze(enemy)
-		if DAMAGE[shot.kind] > 0.0:
-			damage(enemy, DAMAGE[shot.kind])
+		var harm: float = DAMAGE[shot.kind] * share + (enemy.chip_damage if shot.kind == Kind.CHIP else 0.0)
+		if harm > 0.0:
+			damage(enemy, harm, at)
 		if shot.kind != Kind.BOLT:
 			_end(shot, at)
 			return
@@ -269,8 +315,8 @@ func _move_shot(shot: Shot, step: float) -> void:
 ## Enemies touched on the way from one point to another, nearest first.
 func _in_path(shot: Shot, from: Vector2, to: Vector2) -> Array[Enemy]:
 	var found := enemies.filter(func(e: Enemy) -> bool:
-		return not e.is_gone and e not in shot.met \
-				and Geometry2D.get_closest_point_to_segment(e.position, from, to).distance_to(e.position) <= RADIUS[shot.kind] + e.radius)
+		return not e.is_gone and e.is_awake and e not in shot.met \
+				and e.is_near(Geometry2D.get_closest_point_to_segment(e.body().get_center(), from, to), RADIUS[shot.kind]))
 	found.sort_custom(func(a: Enemy, b: Enemy) -> bool: return from.distance_squared_to(a.position) < from.distance_squared_to(b.position))
 	return found
 
@@ -294,21 +340,42 @@ func freeze(enemy: Enemy) -> void:
 	froze.emit(enemy)
 
 
-func damage(enemy: Enemy, amount: float) -> void:
-	if enemy.is_gone:
+## The point of a big body closest to `from`.
+func _edge(enemy: Enemy, from: Vector2) -> Vector2:
+	var area := enemy.body()
+	return from.clamp(area.position, area.end)
+
+
+func damage(enemy: Enemy, amount: float, at := Vector2.INF) -> void:
+	if enemy.is_gone or amount <= 0.0:
 		return
 	enemy.flash = 1.0
 	enemy.health -= amount
 	if enemy.health > 0.0:
-		hit.emit(enemy.position)
+		hit.emit(enemy.position if at == Vector2.INF else at)
 	else:
 		remove(enemy)
 
 
 func remove(enemy: Enemy) -> void:
 	enemy.is_gone = true
+	enemy.drop_grab()
 	enemy.warning = 0.0
 	enemy.frozen = 0.0
 	enemy.flame = Rect2()
 	enemy.rest = enemy.return_time
+	enemy.fall()
 	killed.emit(enemy)
+
+
+## The boss Kelvin is fighting now, or null.
+func boss() -> Enemy:
+	for enemy in enemies:
+		if enemy.is_boss and enemy.is_awake and not enemy.is_gone:
+			return enemy
+	return null
+
+
+## Bosses, and enemies a level marks with "guards", keep its end closed.
+func is_goal_open() -> bool:
+	return enemies.all(func(e: Enemy) -> bool: return e.is_gone or not e.is_boss)

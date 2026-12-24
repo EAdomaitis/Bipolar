@@ -27,6 +27,7 @@ var combat: CombatField
 var climate: ClimateField
 var vents: VentField
 var slides: SlideField
+var pieces: PieceField
 var sounds: SoundBoard
 ## Only in levels opened from the map: the clock, the ghost and the menus.
 var trial: TimeTrial
@@ -60,10 +61,15 @@ func _ready() -> void:
 	add_child(thermal)
 	move_child(thermal, $KelvinArt.get_index())
 	combat = CombatField.new()
+	combat.room = self
 	combat.build(level, player, thermal)
 	combat.view = func() -> Rect2: return Rect2(_camera_target() - get_viewport_rect().size * 0.5, get_viewport_rect().size).grow(SHOT_MARGIN)
 	add_child(combat)
 	move_child(combat, $KelvinArt.get_index())
+	var foes := EnemyArt.new()
+	foes.setup(combat)
+	add_child(foes)
+	move_child(foes, $KelvinArt.get_index())
 	var effects := CombatEffects.new()
 	effects.setup(combat, thermal)
 	add_child(effects)
@@ -76,6 +82,10 @@ func _ready() -> void:
 	vents.build(level, player)
 	add_child(vents)
 	move_child(vents, $KelvinArt.get_index())
+	pieces = PieceField.new()
+	pieces.build(level, self)
+	add_child(pieces)
+	move_child(pieces, thermal.get_index())
 	climate = ClimateField.new()
 	climate.build(level, player)
 	add_child(climate)
@@ -83,7 +93,7 @@ func _ready() -> void:
 	thermal.fell_in.connect(func() -> void: _take_out(SPLASH_TIME))
 	player.temperature.changed.connect(_on_temperature_changed)
 	player.temperature.died.connect(_on_died)
-	if not level.water.is_empty() or not level.ice_walls.is_empty() or not level.enemies.is_empty() or not level.climates.is_empty() or not level.vents.is_empty() or not level.slides.is_empty() or level.targets.any(func(t: Dictionary) -> bool: return t.element != KelvinState.FLOW):
+	if not level.water.is_empty() or not level.ice_walls.is_empty() or not level.enemies.is_empty() or not level.climates.is_empty() or not level.vents.is_empty() or not level.slides.is_empty() or not level.pieces.is_empty() or level.targets.any(func(t: Dictionary) -> bool: return t.element != KelvinState.FLOW):
 		_show_meter()
 	$PathPreview.setup(player)
 	if load_saved_settings:
@@ -95,6 +105,10 @@ func _ready() -> void:
 	_backdrop.reactor = music
 	scenery = SceneryTheme.dress(self, level, music)
 	music.play_saved()
+	if level.enemies.any(func(e: Dictionary) -> bool: return e.arena.size.x > 0.0):
+		var bar := BossBar.new()
+		add_child(bar)
+		bar.setup(combat)
 	lab.setup(player, music, load_saved_settings)
 	get_window().files_dropped.connect(_on_files_dropped)
 	if not Game.level.is_empty():
@@ -270,11 +284,18 @@ func _camera_target() -> Vector2:
 	var half := get_viewport_rect().size * 0.5
 	var panel := MovementLab.WIDTH if lab.is_open() else 0.0
 	var target := player.global_position + Vector2(player.velocity.x * 0.18 + panel * 0.5, -50.0)
+	var bounds := level.bounds
+	var boss := combat.boss() if combat != null else null
+	if boss != null and boss.arena.has_point(player.global_position + Vector2(0, -4)):
+		# The whole fight stays in view.
+		bounds = boss.arena.grow_individual(0, 0, 0, 40)
+		if boss.arena.size.x > half.x * 2.0:
+			target.x = lerpf(target.x, boss.position.x, 0.25)
 	# Look where a slide is taking him.
 	if player.ride != null or player.is_flying():
 		target.y += player.velocity.y * 0.15
-	target.x = clampf(target.x, level.bounds.position.x + half.x,
-			maxf(level.bounds.end.x - half.x + panel, level.bounds.position.x + half.x))
-	target.y = clampf(target.y, level.bounds.position.y + half.y,
-			maxf(level.bounds.end.y - half.y, level.bounds.position.y + half.y))
+	target.x = clampf(target.x, bounds.position.x + half.x,
+			maxf(bounds.end.x - half.x + panel, bounds.position.x + half.x))
+	target.y = clampf(target.y, bounds.position.y + half.y,
+			maxf(bounds.end.y - half.y, bounds.position.y + half.y))
 	return target

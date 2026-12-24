@@ -33,7 +33,7 @@ class Mirror extends Node2D:
 		var left := maxf(rect.position.x, view.position.x)
 		var right := minf(rect.end.x, view.end.x)
 		var top := rect.position.y
-		if right <= left or top > view.end.y or top + tall < view.position.y:
+		if right - left < 0.5 or top > view.end.y or top + tall < view.position.y:
 			return
 		var look := Color(strength, wave, deep / 100.0)
 		draw_polygon(PackedVector2Array([Vector2(left, top), Vector2(right, top), Vector2(right, top + tall), Vector2(left, top + tall)]),

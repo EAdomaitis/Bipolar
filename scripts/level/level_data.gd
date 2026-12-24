@@ -7,7 +7,7 @@ const MAX_ITEMS := 5000
 const MAX_COORDINATE := 100000.0
 
 ## Enemies a level can use.
-const ENEMIES := ["drone", "warden"]
+const ENEMIES := ["drone", "warden", "hopper", "lancer", "snail", "puppet", "bat", "crab", "turret", "twin", "gatekeeper", "minotaur"]
 
 ## Rooms that pull his temperature.
 const CLIMATES := ["hot", "cold"]
@@ -47,6 +47,8 @@ var slides: Array[Dictionary] = []
 var goal := Vector2.INF
 ## {"kind", "at", "roam": distance it wanders to each side, "returns": comes back after a while}.
 var enemies: Array[Dictionary] = []
+## Everything in scripts/pieces, like gates, portals and lava: {"kind", and whatever that piece reads}.
+var pieces: Array[Dictionary] = []
 
 
 ## Returns null and reports an error when the file is missing or malformed.
@@ -106,6 +108,10 @@ static func from_dict(data: Dictionary) -> LevelData:
 		var enemy := _enemy(item)
 		if not enemy.is_empty():
 			level.enemies.append(enemy)
+	for item: Variant in _items(data, "pieces"):
+		var piece := _piece(item)
+		if not piece.is_empty():
+			level.pieces.append(piece)
 	for item: Variant in _items(data, "thorns"):
 		var n := _numbers(item, 4)
 		if not n.is_empty():
@@ -143,7 +149,32 @@ static func _enemy(item: Variant) -> Dictionary:
 		return {}
 	var roam := _numbers([item.get("roam", 50.0)], 1)
 	return {"kind": item.kind, "at": Vector2(at[0], at[1]), "roam": 50.0 if roam.is_empty() else maxf(roam[0], 1.0),
-			"returns": item.get("returns") == true}
+			"returns": item.get("returns") == true, "arena": _area(item.get("arena")), "link": str(item.get("link", "")).left(24)}
+
+
+static func _area(value: Variant) -> Rect2:
+	var n := _numbers(value, 4)
+	return Rect2() if n.is_empty() or n[2] <= 0.0 or n[3] <= 0.0 else Rect2(n[0], n[1], n[2], n[3])
+
+
+## A piece keeps only numbers, true or false, short names and lists of numbers. What they mean is up to the piece.
+static func _piece(item: Variant) -> Dictionary:
+	if not item is Dictionary or not PieceField.KINDS.has(item.get("kind")):
+		return {}
+	var piece := {}
+	for key: Variant in item.keys().slice(0, 24):
+		var value: Variant = item[key]
+		if value is bool:
+			piece[str(key)] = value
+		elif value is String:
+			piece[str(key)] = value.left(24)
+		elif value is Array:
+			var n := _numbers(value, value.size()) if value.size() <= 200 else PackedFloat64Array()
+			if not n.is_empty():
+				piece[str(key)] = n
+		elif not _numbers([value], 1).is_empty():
+			piece[str(key)] = float(value)
+	return piece
 
 
 static func _vent(item: Variant) -> Dictionary:
