@@ -57,6 +57,16 @@ func press(code: Key) -> void:
 		await process_frame
 
 
+func button(index: JoyButton) -> void:
+	for down: bool in [true, false]:
+		var event := InputEventJoypadButton.new()
+		event.button_index = index
+		event.pressed = down
+		Input.parse_input_event(event)
+		await process_frame
+		await process_frame
+
+
 func _test_catalog() -> void:
 	var ids := {}
 	for world: Dictionary in Game.catalog().worlds:
@@ -105,14 +115,16 @@ func _test_ghost_data() -> void:
 func _test_options() -> void:
 	Options._is_loaded = false
 	Options.load_saved("user://no_such_file.json")
-	check(Options.set_key("dash", KEY_J) == "Shoot", "a key in use is refused")
+	check(Options.set_key("dash", KEY_X) == "Shoot", "a key in use is refused")
 	check(Options.set_key("dash", KEY_L) == "" and Options.key_names("dash") == "L", "dash can move to another key")
-	check(Options.set_key("jump", KEY_I) == "" and Options.key_names("jump") == "I / W / UP", "only the main key changes")
+	check(Options.set_key("jump", KEY_I) == "" and Options.key_names("jump") == "I", "so can jump")
+	check(Options.fill_keys("JUMP {jump} {nope}") == "JUMP I {nope}", "signs show the player's own keys")
+	check(InputMap.action_get_events("jump").any(func(e: InputEvent) -> bool: return e is InputEventJoypadButton), "and the controller button stays")
 	var path := "user://test_options_%d.json" % OS.get_process_id()
 	Options.switches.show_timer = false
 	Options.save(path)
 	Options.reset_keys()
-	check(Options.key_names("jump") == "SPACE / W / UP" and Options.key_names("dash") == "SHIFT", "all keys can be put back")
+	check(Options.key_names("jump") == "Z" and Options.key_names("dash") == "C", "all keys can be put back")
 	Options.switches.show_timer = true
 	Options._is_loaded = false
 	Options.load_saved(path)
@@ -169,9 +181,9 @@ func _test_screens() -> void:
 	await press(KEY_ENTER)
 	check((current_scene as TitleScreen)._about != null, "About opens")
 	await press(KEY_ESCAPE)
-	await press(KEY_W)
-	await press(KEY_W)
-	await press(KEY_W)
+	await press(KEY_UP)
+	await press(KEY_UP)
+	await press(KEY_UP)
 	await press(KEY_ENTER)
 	await steps(5)
 	check(current_scene is MapScreen and Game.place == "", "Start opens the world map")
@@ -192,7 +204,7 @@ func _test_screens() -> void:
 	var room := current_scene as MovementRoom
 	check(room != null and room.trial != null and Game.level.id == "first_steps", "then plays")
 	check(not room.lab.visible and is_equal_approx(room.player.tuning.run_speed, Records.official_tuning().run_speed), "timed levels hide the sliders and use the official speed")
-	await press(KEY_C)
+	await press(KEY_V)
 	check(room.player.temperature.step == 3, "practice keys do nothing in them")
 	await press(KEY_ESCAPE)
 	check(paused and room.pause_menu.visible, "Esc pauses")
@@ -201,11 +213,25 @@ func _test_screens() -> void:
 	check(room.trial.ticks == before, "the clock stops while paused")
 	await press(KEY_ESCAPE)
 	check(not paused, "and Esc carries on")
+	await button(JOY_BUTTON_B)
+	check(not paused, "a controller's B does not pause")
+	await button(JOY_BUTTON_START)
+	check(paused and room.pause_menu.visible, "Start pauses")
+	for far: float in [0.2, 0.6, 0.8, 1.0, 0.7, 0.1]:
+		var motion := InputEventJoypadMotion.new()
+		motion.axis = JOY_AXIS_LEFT_Y
+		motion.axis_value = far
+		Input.parse_input_event(motion)
+		await process_frame
+		await process_frame
+	check(room.pause_menu._list.picked == 1, "one push of the stick moves one line")
+	await button(JOY_BUTTON_B)
+	check(not paused, "and B goes back")
 	Game.play(self, Game.world("arena").levels[0])
 	await steps(5)
 	room = current_scene
 	check(room.trial == null and room.lab.visible and room.lab.is_open() and room.pause_menu != null, "the arena has the sliders and no clock")
-	await press(KEY_C)
+	await press(KEY_V)
 	check(room.player.temperature.step != 3, "and the practice keys")
 	Game.open_title(self)
 	await steps(5)

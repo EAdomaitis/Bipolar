@@ -41,17 +41,17 @@
   [
    80,
    236,
-   "MOVE  A / D"
+   "MOVE  {move_left} / {move_right}"
   ],
   [
    330,
    236,
-   "DASH  SHIFT\nHOLD TO SPRINT"
+   "DASH  {dash}\nHOLD TO SPRINT"
   ],
   [
    560,
    236,
-   "JUMP  W / SPACE"
+   "JUMP  {jump}"
   ],
   [
    868,

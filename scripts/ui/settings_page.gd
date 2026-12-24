@@ -27,6 +27,7 @@ func open() -> void:
 
 
 func _back() -> void:
+	_waiting = ""
 	if _heading == "SETTINGS":
 		Options.save()
 		_music.settings.save()

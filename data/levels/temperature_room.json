@@ -126,7 +126,7 @@
   [
    390,
    216,
-   "HOLD SHIFT THE WHOLE WAY\nREBOUND OFF THE MOTH   K OR E"
+   "HOLD {dash} THE WHOLE WAY\nREBOUND OFF THE MOTH   {rebound}"
   ],
   [
    1370,
@@ -136,7 +136,7 @@
   [
    1640,
    216,
-   "KEEP HOLDING SHIFT TO BURN THROUGH"
+   "KEEP HOLDING {dash} TO BURN THROUGH"
   ],
   [
    2230,

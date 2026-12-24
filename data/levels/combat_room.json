@@ -128,7 +128,7 @@
   [
    220,
    216,
-   "SHOOT   J OR F"
+   "SHOOT   {attack}"
   ],
   [
    640,
@@ -153,7 +153,7 @@
   [
    3040,
    190,
-   "MOTHS NEVER HURT YOU\nREBOUND   K OR E"
+   "MOTHS NEVER HURT YOU\nREBOUND   {rebound}"
   ],
   [
    3600,

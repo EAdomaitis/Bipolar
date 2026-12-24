@@ -330,14 +330,29 @@ func _test_data() -> void:
 
 
 func _test_keys() -> void:
-	var expected := {"jump": [KEY_SPACE, KEY_W, KEY_UP], "dash": [KEY_SHIFT],
-			"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT], "move_down": [KEY_S, KEY_DOWN]}
+	var expected := {"move_left": [KEY_LEFT], "move_right": [KEY_RIGHT], "move_down": [KEY_DOWN], "aim_up": [KEY_UP],
+			"jump": [KEY_Z], "dash": [KEY_C], "attack": [KEY_X], "rebound": [KEY_A]}
 	for action: String in expected:
 		for code: Key in expected[action]:
 			var event := InputEventKey.new()
 			event.physical_keycode = code
 			event.pressed = true
 			check(event.is_action_pressed(action), "%s key triggers %s" % [OS.get_keycode_string(code), action])
+	var up := InputEventKey.new()
+	up.physical_keycode = KEY_UP
+	up.pressed = true
+	check(not up.is_action_pressed("jump"), "Up only aims")
+	var buttons := {"jump": JOY_BUTTON_A, "attack": JOY_BUTTON_X, "rebound": JOY_BUTTON_B, "pause": JOY_BUTTON_START, "move_left": JOY_BUTTON_DPAD_LEFT}
+	for action: String in buttons:
+		var button := InputEventJoypadButton.new()
+		button.button_index = buttons[action]
+		button.pressed = true
+		check(button.is_action_pressed(action), "controller button %d triggers %s" % [buttons[action], action])
+	for push: Array in [["dash", JOY_AXIS_TRIGGER_RIGHT, 1.0], ["move_left", JOY_AXIS_LEFT_X, -1.0], ["aim_up", JOY_AXIS_LEFT_Y, -1.0]]:
+		var motion := InputEventJoypadMotion.new()
+		motion.axis = push[1]
+		motion.axis_value = push[2]
+		check(motion.is_action_pressed(push[0]), "a controller's stick or trigger does %s" % push[0])
 
 
 func _test_sprites() -> void:

@@ -109,7 +109,7 @@ func _process(delta: float) -> void:
 	_note_left -= delta
 	_moved = minf(_moved + delta / STEP_TIME, 1.0)
 	if not _list.visible and _moved >= 1.0:
-		var way := Vector2i(int(Input.get_axis("move_left", "move_right")), int(Input.is_action_pressed("move_down")) - int(Input.is_action_pressed("aim_up")))
+		var way := Vector2i(int(signf(Input.get_axis("move_left", "move_right"))), int(Input.is_action_pressed("move_down")) - int(Input.is_action_pressed("aim_up")))
 		if way.x != 0 and can_walk(_at + Vector2i(way.x, 0)):
 			walk(Vector2i(way.x, 0))
 		elif way.y != 0:
@@ -122,7 +122,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("ui_accept"):
 		choose()
-	elif event.is_action_pressed("ui_cancel"):
+	elif event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
 		if is_level_map():
 			Game.open_map(get_tree())
 		else:
@@ -290,7 +290,7 @@ func _draw_words(view: Vector2) -> void:
 		var here: Dictionary = _places[index]
 		PixelLetters.draw_centered(_face, here.name.to_upper(), Vector2(middle, bar + 7), 2.0, Color.WHITE)
 		PixelLetters.draw_centered(_face, _summary(here), Vector2(middle, bar + 26), 1.0, KelvinState.BRIGHT[KelvinState.ICE])
-	PixelLetters.draw_centered(_face, "ARROWS OR WASD  WALK     ENTER  OPEN     ESC  BACK", Vector2(middle, view.y - 13), 1.0, Color("8f86b8"))
+	PixelLetters.draw_centered(_face, "ARROWS  WALK     ENTER OR Z  OPEN     ESC  BACK", Vector2(middle, view.y - 13), 1.0, Color("8f86b8"))
 
 
 func _summary(here: Dictionary) -> String:

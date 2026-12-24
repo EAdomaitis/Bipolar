@@ -90,6 +90,14 @@ static func _set_events(action: String, events: Array) -> void:
 		InputMap.action_add_event(action, event)
 
 
+## Signs name actions in braces, such as {jump}, so they always show the player's own key.
+static func fill_keys(text: String) -> String:
+	for action: String in ACTIONS:
+		if text.contains("{%s}" % action):
+			text = text.replace("{%s}" % action, key_names(action).get_slice(" / ", 0))
+	return text
+
+
 ## "A / LEFT" for a list of an action's keys.
 static func key_names(action: String) -> String:
 	var names: Array[String] = []

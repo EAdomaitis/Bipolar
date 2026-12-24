@@ -125,7 +125,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		restart()
 	elif event.is_action_pressed("toggle_music"):
 		music.toggle_pause()
-	elif event.is_action_pressed("ui_cancel") and pause_menu != null:
+	elif event.is_action_pressed("pause") and pause_menu != null:
 		get_viewport().set_input_as_handled()
 		pause_menu.open()
 	elif trial != null:
@@ -158,7 +158,7 @@ func next_world() -> void:
 	get_tree().reload_current_scene()
 
 
-## For practice: C puts Kelvin in the next state, powers included.
+## For practice: V puts Kelvin in the next state, powers included.
 func next_state() -> void:
 	if player.is_out:
 		return
@@ -191,7 +191,7 @@ func restart() -> void:
 		trial.reset()
 
 
-## After a menu, the key that closed it should not also make him jump.
+## After a menu, the key that closed it should not also make him jump or rebound.
 func hold_until_release() -> void:
 	player.set_physics_process(false)
 
@@ -221,7 +221,7 @@ func _on_temperature_changed(step: int, _cause: StringName) -> void:
 
 func _physics_process(delta: float) -> void:
 	if not player.is_physics_processing():
-		player.set_physics_process(not Input.is_action_pressed("ui_accept"))
+		player.set_physics_process(not (Input.is_action_pressed("ui_accept") or Input.is_action_pressed("ui_cancel")))
 		return
 	if trial != null and trial.is_holding():
 		return

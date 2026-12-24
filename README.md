@@ -13,22 +13,23 @@ power and his way through each puzzle: too cold or too hot, and he's gone.
 2. Download this repository and open `project.godot` in Godot.
 3. Press **F5**, or **Cmd+B** on a Mac.
 
-| Key | Action |
-|---|---|
-| A / D or arrows | Move |
-| W, Up or Space | Jump, or wall jump |
-| Shift | Tap to dash, hold to sprint. In Ice State, hold to skate over water. In Fire State, burn through ice walls |
-| Down + jump | Drop through thin platforms |
-| K or E | Rebound: hold near a floating target or moth to aim with the movement keys, release to launch |
-| J or F | Shoot. Three shots at a time, so get close and tap fast |
-| Esc | Pause |
-| R | Restart |
-| M | Music on or off |
+| Key | Xbox controller | Action |
+|---|---|---|
+| Left / Right | Left stick or D-pad | Move |
+| Z | A | Jump, or wall jump |
+| C | Right trigger | Tap to dash, hold to sprint. In Ice State, hold to skate over water. In Fire State, burn through ice walls |
+| Down + jump | Down + A | Drop through thin platforms |
+| A | B | Rebound: hold near a floating target or moth to aim with the arrows or stick, release to launch |
+| X | X | Shoot. Three shots at a time, so get close and tap fast |
+| Esc | Start | Pause |
+| R | Back | Restart |
+| M | | Music on or off |
 
+The layout follows Hollow Knight: rebound is on its focus button. Enter, Space or Z picks things in menus.
 Change the keys in **Settings > Controls**.
 
 The **Experimental Arena**, left of Tutorial Island on the world map, has every slider and more keys: **Tab** shows or
-hides the sliders, **T** changes the look, and **C** changes Kelvin's state.
+hides the sliders, **T** changes the look, and **V** changes Kelvin's state.
 
 Pick a song under **Music** on the title screen or the pause menu. It shows who made each one.
 

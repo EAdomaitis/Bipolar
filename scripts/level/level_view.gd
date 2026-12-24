@@ -74,7 +74,7 @@ func _draw_blocks() -> void:
 func _draw_signs() -> void:
 	var font := ThemeDB.fallback_font
 	for sign_data in level.signs:
-		var lines: PackedStringArray = sign_data.text.split("\n")
+		var lines: PackedStringArray = Options.fill_keys(sign_data.text).split("\n")
 		for i in lines.size():
 			var width := font.get_string_size(lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
 			var at: Vector2 = sign_data.at + Vector2(-width * 0.5, i * 11.0)

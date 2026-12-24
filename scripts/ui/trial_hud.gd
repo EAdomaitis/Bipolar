@@ -64,9 +64,12 @@ func _on_finished(_ticks: int, is_best: bool) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not _trial.is_watching or _trial.phase != TimeTrial.Phase.RUNNING:
 		return
-	if event.is_action_pressed("ui_left") or event.is_action_pressed("move_left"):
+	if event.is_echo():
+		return
+	var way := MenuList.direction_of(event)
+	if way == Vector2i.LEFT:
 		_trial.pace = maxf(_trial.pace * 0.5, 0.25)
-	elif event.is_action_pressed("ui_right") or event.is_action_pressed("move_right"):
+	elif way == Vector2i.RIGHT:
 		_trial.pace = minf(_trial.pace * 2.0, 4.0)
 
 

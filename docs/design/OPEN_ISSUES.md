@@ -49,7 +49,7 @@ bar. Neither matches Kelvin_Thermal_Meter_Master_v01.png. Do not copy HUD from t
 
 ### A2. Meter ends do not look lethal
 The end nodes also read as strong ice and fire
-rather than clearly deadly, which ART_AND_ANIMATION asks for. The bar itself is now in the game (press C).
+rather than clearly deadly, which ART_AND_ANIMATION asks for. The bar itself is now in the game (press V in the arena).
 
 ### A3. Kelvin's size varies between concept screens
 Do not take sprite scale from them. Choose one size from the movement prototype.

@@ -20,6 +20,8 @@ var row := ROW
 var letter := LETTER
 var _time := 0.0
 var _nudge := 0.0
+## Which way the stick was last pushed. A stick reports many times per push, and only the first counts.
+static var _stick := Vector2i.ZERO
 
 
 func show_items(new_items: Array[Dictionary], first := 0, hold := 0.0) -> void:
@@ -55,7 +57,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		adjust(way.x)
 	elif event.is_action_pressed("ui_accept"):
 		accept()
-	elif event.is_action_pressed("ui_cancel"):
+	elif event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
 		backed.emit()
 	else:
 		return
@@ -63,8 +65,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-## Arrow keys, WASD and whatever keys he moves with.
+## Arrow keys, a controller's stick or pad, and whatever keys he moves with.
 static func direction_of(event: InputEvent) -> Vector2i:
+	if event is InputEventJoypadMotion:
+		return _stick_push(event)
 	if event.is_action_pressed("ui_up", true) or event.is_action_pressed("aim_up", true):
 		return Vector2i.UP
 	if event.is_action_pressed("ui_down", true) or event.is_action_pressed("move_down", true):
@@ -74,6 +78,22 @@ static func direction_of(event: InputEvent) -> Vector2i:
 	if event.is_action_pressed("ui_right", true) or event.is_action_pressed("move_right", true):
 		return Vector2i.RIGHT
 	return Vector2i.ZERO
+
+
+static func _stick_push(event: InputEventJoypadMotion) -> Vector2i:
+	var axis := 0 if event.axis == JOY_AXIS_LEFT_X else 1
+	if event.axis not in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]:
+		return Vector2i.ZERO
+	var before := _stick[axis]
+	var far := absf(event.axis_value)
+	if far > 0.5:
+		_stick[axis] = int(signf(event.axis_value))
+	elif far < 0.3:
+		_stick[axis] = 0
+	var push := Vector2i.ZERO
+	if _stick[axis] != before:
+		push[axis] = _stick[axis]
+	return push
 
 
 func move(by: int) -> void:

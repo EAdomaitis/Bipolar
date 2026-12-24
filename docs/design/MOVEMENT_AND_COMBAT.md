@@ -3,16 +3,19 @@ Version 0.1 | 2026-12-21
 All physical tuning values are draft parameters, not locked. Target: 60 physics updates/s, keyboard/controller input abstraction; tune by feel.
 
 ## Input actions
-| Logical action | Initial keyboard suggestion | Behavior |
-|---|---|---|
-| move_left / move_right | A/D or arrows | Accelerate, decelerate, turn, air steering |
-| jump | Space, W or Up | Variable height; wall jump when eligible. While aiming a rebound, Up and W aim instead of jumping |
-| dash | Shift | Tap for short dash. Hold to sprint in Flow State, or for sustained elemental movement in Ice and Fire |
-| attack | J or F | Tap to shoot. Up to three shots at once |
-| rebound | K | Target and directional launch / elemental absorption |
-| reset_room | R | Development-only reset |
+| Logical action | Keyboard | Xbox controller | Behavior |
+|---|---|---|---|
+| move_left / move_right | Left / Right arrows | Left stick or D-pad | Accelerate, decelerate, turn, air steering |
+| jump | Z | A | Variable height; wall jump when eligible |
+| aim_up / move_down | Up / Down arrows | Left stick or D-pad | Aim a rebound. Down + jump drops through thin platforms |
+| dash | C | Right trigger | Tap for short dash. Hold to sprint in Flow State, or for sustained elemental movement in Ice and Fire |
+| attack | X | X | Tap to shoot. Up to three shots at once |
+| rebound | A | B | Target and directional launch / elemental absorption |
+| reset_room | R | Back | Restart |
+| pause | Esc | Start | Pause |
 
-Map to controller after first keyboard test. Don't lock player-facing key bindings yet.
+The layout matches Hollow Knight's defaults, with rebound on its focus button. Keyboard keys can be changed in Settings.
+The controller has not been tried by hand yet. Signs in levels name actions in braces, such as `{jump}`, and show the player's own key.
 
 ## Movement foundation
 - Coyote time and jump buffer: initial ~0.10 s each; tunable.
