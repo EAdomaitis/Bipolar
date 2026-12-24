@@ -29,7 +29,7 @@ These six images cover all of Kelvin's movement in his Flow State (purple). File
 draft, and SpankyMcCracken approves it and updates the status.
 
 ## Enemy and boss batch
-**Status: READY, after F1.** Ten images, one per reply, in this order, waiting for Claude's KEEP each time.
+**Status: READY, after F1.** Sixteen images, one per reply, in this order, waiting for Claude's KEEP each time.
 
 For every image: canvas **1536 x 1024**, flat #00FF00 background, no green in the art, no scenery, shadow, text or grid lines, no shots, wind or
 snow in the air (the game draws those). Chunky pixel art with the same pixel size, dark outline and shading as warden_v01.png.
@@ -47,7 +47,7 @@ One bright spot on each shows where it can be hurt.
 | E5 | **Minotaur, body.** Same rules as E4. 1 **stomp warning**: one leg lifted high, 2 stomp: hoof down, body bent low; 3 **charge warning**: head low, one hoof scraping back, eyes flaring; 4 and 5 charging, two galloping steps with horns forward, 6 stunned: leaning, one hand on his head, horns down | 01_Art/Sprites/Drafts/minotaur_body_v01.png |
 | E6 | **Minotaur, damage.** Same rules as E4. 1 hurt: the ice on his chest cracks and glows orange; 2 half his ice gone, blue fire showing through the gaps, standing; 3 almost all ice gone, a dark stone body wrapped in blue flame, roaring; 4 down on one knee, beaten, 5 cracking apart with light bursting out, 6 a heap of ice and stone with one broken horn on top | 01_Art/Sprites/Drafts/minotaur_damage_v01.png |
 
-**E7 to E10 are designs for SpankyMcCracken to approve.** Four equal cells in one row or two rows of two, one creature in each, drawn as large as it fits.
+**E7 to E10 are designs. SpankyMcCracken approved E7 to E9 on 2026-12-24.** Four equal cells in one row or two rows of two, one creature in each, drawn as large as it fits.
 
 | ID | What to draw | File |
 |---|---|---|
@@ -55,6 +55,24 @@ One bright spot on each shows where it can be hurt.
 | E8 | **Ember Sanctum, a volcano you climb.** 1 **Cinder bat**: a coal-black bat with ember wings that hangs from ceilings. 2 **Kettle crab**: a crab with an iron pot for a shell, steam bursting from its lid. 3 Mini-boss, **the Bellows**: a fat furnace golem whose whole chest is a bellows. 4 Boss, **the Magma Wyrm**: a long serpent of black rock with lava between its plates, rising straight up, jaws wide | 01_Art/Explorations/ember_enemies_v01.png |
 | E9 | **Astral Ruins, a storm of shots and portals.** 1 **Star turret**: a floating marble head with a ring of small stars around it. 2 **Linked twins**: two masked stone cherubs joined by a thread of light. 3 Mini-boss, **the Mirror Knight**: armor of polished gold with a portal where the face should be. 4 Boss, **the Astronomer**: a giant robed figure with a turning golden star map for a head and six floating hands | 01_Art/Explorations/astral_enemies_v01.png |
 | E10 | **The final boss, the Imbalance.** One creature in two states, two cells side by side. Left: a towering figure split down the middle, one half jagged blue ice, the other raging fire, held together by a cracked purple core and pulling itself apart. Right: the same being when it breaks into two, a slim ice queen and a hulking fire brute, still chained to each other by purple light | 01_Art/Explorations/final_boss_v01.png |
+
+**E11 and E12 go into the game.** They are the minotaur's last phase, when his ice is gone. The rules of E4 to E6 apply.
+
+| ID | What to draw | File |
+|---|---|---|
+| E11 | The same six poses in the same cells as minotaur_attack_v01.png, but he looks as in **cell 3 of minotaur_damage_v01.png**: bare dark stone wrapped in solid blue flame | 01_Art/Sprites/Drafts/minotaur_rage_attack_v01.png |
+| E12 | The same six poses in the same cells as minotaur_body_v01.png, in that same last-phase look | 01_Art/Sprites/Drafts/minotaur_rage_body_v01.png |
+
+**E13 to E16 go into the game.** They are the frames between the poses we have, so the big fights move smoothly. Two rows of three
+equal cells. Same creature, size, place in the cell and level feet as the sheet named in each row. Each cell is one step of a
+movement, so neighbors must look like the same motion a moment apart.
+
+| ID | What to draw, left to right, top row then bottom row | File |
+|---|---|---|
+| E13 | **The Gatekeeper's attacks**, as in gatekeeper_v01.png. 1 plates halfway through turning from the sides to the top and bottom, 2 **floor sweep warning**: sinking low, eye looking down; 3 floor sweep: tilted, lower plate swung out to the left; 4 **icicle fan warning**: plates spread wide, bars half open, eye bright; 5 icicle fan fired: thrown back a little, bars wide open; 6 stuck: tilted, one plate jammed as if in a wall, eye dizzy. Draw no icicles or wall | 01_Art/Sprites/Drafts/gatekeeper_attack_v01.png |
+| E14 | **The minotaur walking left**, as in minotaur_attack_v01.png cell 1. One full, heavy walk in six even steps, the last leading back into the first. His fists swing and his body dips when a hoof lands | 01_Art/Sprites/Drafts/minotaur_walk_v01.png |
+| E15 | **The minotaur between his blizzard poses.** Top row, low blizzard: 1 arm starting down from standing, 2 arm halfway through the sweep, 3 arm coming back to standing. Bottom row, high blizzard: 4 arm halfway up, 5 arm halfway down through the throw, 6 arm coming back to standing | 01_Art/Sprites/Drafts/minotaur_blizzard_between_v01.png |
+| E16 | **The minotaur between his body poses**, as in minotaur_body_v01.png. 1 leg halfway up before the stomp, 2 rising again after the stomp, 3 charge gallop with both front limbs gathered under him, 4 charge gallop stretched out, 5 hitting a wall: head thrown back, 6 shaking his head as he recovers | 01_Art/Sprites/Drafts/minotaur_body_between_v01.png |
 
 ## Fortress batch
 **Status: DONE. Kept on 2026-12-23 and in the game.**

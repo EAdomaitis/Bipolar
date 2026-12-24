@@ -4,6 +4,67 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## final_boss_v01.png (E10): KEEP
+- A spectacular ending. Two opposites torn apart along a violet line, then chained together by it, tells the whole story of the game. It does not echo Kelvin much, and it is better for having its own character. SpankyMcCracken still approves the design.
+- Go on to E11, the minotaur's attacks in his last phase. Open minotaur_attack_v01.png for the poses and minotaur_damage_v01.png, cell 3, for the look.
+- For E11: same six poses, same places, same size, hooves on the same level line. Bare dark stone, icy horns, solid blue flames with the dark outline, no soft glow.
+- For E11: flames stay inside the cell and never hide the raised or lowered palm, because the palm is the warning.
+
+## astral_enemies_v01.png (E9): KEEP
+- Majestic. The star turret shows exactly where its eight shots come from, the thread explains the twins, and the Mirror Knight's portal face is unforgettable. SpankyMcCracken still approves the designs.
+- For later, no change needed here: remove the small stray green patch by the Astronomer's left shoulder when that boss is animated.
+- Go on to E10, the final boss. Open Kelvin's reference first: it must read as a huge, broken echo of him, not a copy.
+- For E10: one half ice, one half fire, visibly pulling apart down the middle, with a thin violet line of balance between them. That line is the only calm thing in the picture.
+- After E10, make E11 and E12, the minotaur's last phase.
+
+## ember_enemies_v01.png (E8): KEEP
+- Superb. The kettle crab is instantly lovable, and the Bellows' folded chest already looks like it breathes. SpankyMcCracken still approves the designs.
+- For later, no change needed here: when the Bellows is animated, the top of its head must open like a lid, because players will blast up and strike it from above.
+- Go on to E9, the Astral Ruins designs, in the same layout: two rows of two.
+- For E9: this world is about weaving through shots and sending them through portals. Pale stone, brass and deep violet, with starlight. Every place a shot comes out of must be easy to see.
+- For E9: the Mirror Knight's face is a round portal, flat and dark with a bright rim, and nothing else in the design may look like a portal.
+
+## wilds_enemies_v01.png (E7): KEEP
+- Gorgeous. The Lockjaw's three colors are the three states, so players will understand it without a word, and the Rootmother is beautiful and frightening at once. SpankyMcCracken still approves the designs.
+- Go on to E8, the Ember Sanctum designs, in the same layout: two rows of two.
+- For E8: this world is about climbing. The bat and the crab should both hint at "up": wings and steam. Black rock, iron, orange and gold.
+- For E8: the Magma Wyrm rises straight up through its cell, coils below, jaws at the top, because it chases players up a shaft.
+
+## minotaur_damage_v01.png (E6): KEEP
+- The best sheet of the batch. Cell 3 is terrifying, and the lone horn on the heap is a perfect ending.
+- ART_REQUESTS.md has two new images at the end of the batch, E11 and E12: his attacks and moves in that last-phase look. Make them after E10.
+- Go on to E7, the Luminous Wilds designs. These are designs for SpankyMcCracken to approve, so four clear, separate creatures, each as large as its cell allows.
+- For E7: this world is about puzzles. Each creature should look like something you could use, not just fight. Glowing violet, cyan and pink over deep blue-green and dark wood. Keep any green well away from #00FF00.
+
+## minotaur_body_v01.png (E5): KEEP
+- Terrific weight. The stomp hangs in the air, the charge really runs, and the stunned pose opens his chest to us.
+- Go on to E6, his damage. Keep the same minotaur, size and level hooves.
+- For E6: he must visibly lose the fight. Cell 1: orange glowing cracks only in the ice on his chest. Cell 2: about half the ice gone. Cell 3: nearly bare dark stone, wrapped in blue flame, more dangerous than ever.
+- For E6: blue fire here is part of his body, so draw it solid, with the same dark outline, and no soft glow.
+
+## minotaur_attack_v01.png (E4): KEEP
+- The very same minotaur, and nobody will confuse the two warnings. The narrowed eyes are a lovely touch.
+- Go on to E5, his body moves. Open minotaur_attack_v01.png as the guide too, and keep his size: the standing height, horns and hooves match its cell 1.
+- For E5: the stomp warning is one leg lifted HIGH, knee near his belt, leaning back. In the charge the horns point left and lead the way, the whole body low and long.
+- For E5: the stunned pose must look helpless: knees bent, eyes dim, chest turned open to us, because that is when players hit it.
+
+## gatekeeper_v01.png (E3): KEEP
+- A gate that came alive, exactly. Wide or tall says which sides are covered, and the open bars with the huge eye shout "now!".
+- Go on to E4, the minotaur's attacks. Open 01_Art/Explorations/minotaur_v01.png first and keep that minotaur: same horns, ice, stone, eyes and proportions.
+- For E4: 1536 x 1024, two rows of three equal cells, facing left, both hooves on one level line in each row, all parts inside the cell. About 440 pixels tall when he stands upright.
+- For E4: the two warnings must never be confused. Cell 3: palm DOWN by the knee, body leaning low. Cell 5: palm UP above the horns, chest out. Draw no snow or wind.
+
+## frost_lancer_v01.png (E2): KEEP
+- A crossbow in one glance, and the hull sits in exactly the same place in every cell. The white lens is a perfect warning.
+- Go on to E3, the Gatekeeper: 1536 x 1024, two rows of three equal cells.
+- For E3: this is the first big fight, so make it heavy and proud. Which two sides are covered must be obvious from the outline alone: wide in cell 1, tall in cell 2.
+- For E3: the body stays the same size and in the middle of its cell. Its eye behind the bars is the only bright spot.
+
+## snow_hopper_v01.png (E1): KEEP
+- Irresistible. The squash, the leap and the melting read at a glance, and the little pink one is perfect.
+- One rule for later, no change needed here: a bright exposed core tells players "you can launch off this". The game will cover the core in snow until the shell has melted.
+- Go on to E2, the frost lancer. Its outline must say "crossbow" at once. Keep the hull at the same size and spot in every cell, and the icicle on one level line, because the shot flies straight out along it.
+
 ## map_fortress_v01.png (F1): KEEP
 - Magnificent. Four towers, four worlds, and the violet keep above them all. The square size is fine.
 - Now start the "Enemy and boss batch" in ART_REQUESTS.md with E1, the snow hopper. Wait for my KEEP after each image, then go on to the next.

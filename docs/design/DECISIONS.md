@@ -8,6 +8,10 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-24 | **Jungle, fire and astral enemy and boss designs approved,** and the minotaur's poses, damage and blue fire look. | SpankyMcCracken reviewed them. | SpankyMcCracken | ENEMY_DESIGN, FROST_CITADEL |
+| 2026-12-24 | **Neon parts of bosses glow to the beat,** like the ground. Warnings stay brighter. | Ties the big fights to the music. | SpankyMcCracken; the warning rule is Claude's | ENEMY_DESIGN |
+| 2026-12-24 | **The final boss's attacks arm Kelvin:** a hit from one half lets him hurt the other. One shared health bar. Replaces hurting both near Flow State. | It turns the temperature bar into the fight. | SpankyMcCracken's idea, left to Claude; to be tested roughly first | ENEMY_DESIGN |
+| 2026-12-24 | **No upward attack.** Fights are built so that level shots are enough. | All of Kelvin's attacks are level, apart from the slanted pieces of the ice shard. | Claude | FROST_CITADEL |
 | 2026-12-23 | **The shape of the whole game:** Tutorial Island in the middle, four clouded worlds, a fortress that comes down from the sky, then the arena and a list of level times. Ice goes down, fire goes up, astral is Flow State combat with portals, the jungle is puzzles. | Gives every world one clear identity and the game an ending and an endgame. | SpankyMcCracken; unlock details and the name The Equinox are Claude's | GAME_DESIGN |
 | 2026-12-23 | **Settings has "Open everything"** while the game is being built. | The map now hides worlds, and we still need to reach them. | Claude | GAME_DESIGN |
 | 2026-12-23 | **The minotaur's look is approved.** Enemy, mini-boss and boss art comes before the levels that use it. | Art takes the longest. | SpankyMcCracken | FROST_CITADEL, ART_REQUESTS |

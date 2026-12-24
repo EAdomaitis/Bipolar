@@ -1,5 +1,5 @@
 # Enemy design ideas
-Updated: 2026-12-23
+Updated: 2026-12-24
 
 **Status:** the moth and the first drone are built. The table holds Claude's ideas; the sections marked
 decided come from SpankyMcCracken.
@@ -71,14 +71,27 @@ Super Metroid's bosses are the reference for structure, not for characters or ar
 - The layout gives players interesting ways to move, dodge and set up attacks.
 - Each boss tests the moves its level taught, and the arena changes partway through the fight.
 
-### Proposed for the other worlds (Claude's, waiting for SpankyMcCracken)
-Design sheets are requested as E7 to E10 in ART_REQUESTS.md. Each creature serves its world's idea.
+- **The neon parts of bosses glow to the beat,** like the ground's edge (decided). Warnings stay brighter than the beat.
+
+### The other worlds
+SpankyMcCracken approved the jungle, fire and astral designs (E7 to E9) on 2026-12-24. How each one fights is still Claude's
+proposal. Every fight has to work with level shots, because Kelvin cannot shoot up or down.
 | World | Enemies | Mini-boss | Boss |
 |---|---|---|---|
 | **Luminous Wilds** (puzzles) | **Bulb snail:** its seed pod opens for fire and closes for ice, so it is a moving platform you set. **Vine puppet:** hangs from a vine. Burn the vine and it falls, along with the way across | **The Lockjaw:** a plant with three heads, each beaten by a different state in the right order | **The Rootmother:** her roots are the room. Burning one opens a path and removes a platform, and freezing her waterfalls makes the climb to her heart |
-| **Ember Sanctum** (up) | **Cinder bat:** hangs from ceilings and drops as you rise. **Kettle crab:** its steam lifts you if you time it | **The Bellows:** a furnace golem whose breath heats the floor. Sprint on it, then blast up to its open lid | **The Magma Wyrm:** chases you up a shaft. The whole fight is a climb |
+| **Ember Sanctum** (up) | **Cinder bat:** hangs from ceilings and drops as you rise. **Kettle crab:** its steam lifts you if you time it | **The Bellows:** a furnace golem whose breath heats the floor. Sprint on it, blast up level with its open lid, and shoot in from the side | **The Magma Wyrm:** chases you up a shaft. The whole fight is a climb |
 | **Astral Ruins** (combat) | **Star turret:** rings of slow shots with gaps to weave through. **Linked twins:** both must fall within a moment of each other | **The Mirror Knight:** shots that enter the portal in its face come out behind you | **The Astronomer:** six hands, each with its own pattern of shots, and portals that let you send them back |
-| **The Equinox** (all) | A mix from every world | | **The Imbalance:** half ice, half fire, pulling itself apart. It splits in two, and only staying near Flow State lets you hurt both |
+| **The Equinox** (all) | A mix from every world | | **The Imbalance:** half ice, half fire, pulling itself apart. It splits in two. See below |
+
+### The Imbalance: hurt one half with the other (SpankyMcCracken's idea, Claude's details)
+- **Its own attacks arm you.** A hit from the fire half pushes Kelvin one step toward Fire State, and Fire State hurts the ice
+  half. A hit from the ice half pushes him toward Ice State, which hurts the fire half. In Flow State he does no damage.
+- **Both halves share one health bar.**
+- **The risk is built in.** A second fire hit while in Fire State overheats him, and the same goes for ice. So he takes one hit on
+  purpose, uses it, then dodges that half or lets the other one bring him back.
+- **Fair to read:** each half has one slow, bright attack that is easy to catch on purpose, and faster ones to avoid. A half
+  glows when Kelvin can hurt it.
+- Try it as a rough test before any more art is drawn. SpankyMcCracken was not certain about it.
 
 ## Open questions
 - Do drones appear in every level, with one or two local enemies added in each?

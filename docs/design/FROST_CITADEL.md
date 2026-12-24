@@ -1,5 +1,5 @@
 # Frost Citadel: the ice world
-Updated: 2026-12-23
+Updated: 2026-12-24
 
 The first full world. SpankyMcCracken set its shape: ten levels, a combat mini-boss at 5, harder mixes at 6 to 9, and a
 giant minotaur at 10. Levels 1, 2 and 4 are built. Everything marked *proposed* is Claude's and waits for feedback.
@@ -42,6 +42,9 @@ tint and thick snow. The rest are ordinary air.
 A warden the size of a door, in a small square room. It teaches the two things the last boss needs: reading a warning, and
 hitting from the right side.
 - **Its plates turn.** They cover left and right, then top and bottom. The open sides glow before each turn.
+- **You never need to attack upward,** because every shot Kelvin has flies level (SpankyMcCracken asked). Plates on the top and
+  bottom leave its sides open: shoot it. Plates on its sides stop every level shot. Then you dodge and wait, or burst an ice
+  shard above or below it, so that a slanted piece gets in. Waiting is always enough to win. The shard is the faster way.
 - **It attacks in three ways,** each with its own color and sound beforehand: a floor sweep (jump), an icicle fan (stand in
   the gap between), and a charge across the room (climb a wall).
 - **After a charge it is stuck in the wall for two seconds.** That is the big opening.
@@ -53,6 +56,10 @@ hand. Only fire hurts him. His attacks make the platforms that lead up to a sour
 
 **His look:** minotaur_v01.png in 01_Art/Explorations, about six times as tall as Kelvin. SpankyMcCracken approved it.
 Watch his eye, his raised hand and the ice on his chest: warning, attack and weak spot.
+His poses, his damage and his blue fire look are approved too (2026-12-24).
+
+**Glow (decided by SpankyMcCracken):** the neon parts of a boss pulse to the beat, the way the ground's edge does. On him that
+is his eyes, the cracks in his body and the blue fire. A warning always outshines the beat, so the two are never confused.
 
 **Why it is hard:** a dash from Fire State drops you to Flow State, so the move players trust most costs them their weapon. You have
 to dodge by running, jumping and wall jumping. The Fire charge is free, so once you are hot you can keep hurting him for as long
