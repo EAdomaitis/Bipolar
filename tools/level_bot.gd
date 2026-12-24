@@ -219,6 +219,19 @@ func rise(to: float, middle: float) -> void:
 			return
 
 
+## Air dashes across to the next column of steam at `spot`, and rides it above `up`.
+func drift(spot: float, up: float) -> void:
+	var way := "r" if spot > x() else "l"
+	var count := 0
+	while absf(spot - x()) > 9.0 and (spot - x()) * (1.0 if way == "r" else -1.0) > 0.0 and count < 120:
+		keys = way + ("s" if count < 3 else "")
+		count += 1
+		if not await _step():
+			return
+	if is_finite(up):
+		await rise(up, spot)
+
+
 ## Sprints over a hot floor until he is fully charged or reaches `edge`, then blasts up past `to`.
 func blast(edge: float, to: float) -> void:
 	var way := "r" if edge > x() else "l"
@@ -227,7 +240,8 @@ func blast(edge: float, to: float) -> void:
 	var count := 0
 	while room.player.global_position.y > to and count < 90:
 		count += 1
-		keys = way + "j"
+		# Straight up through the hole.
+		keys = ("" if (x() - edge) * sign > 8.0 else way) + "j"
 		if not await _step():
 			return
 
@@ -285,6 +299,58 @@ func follow(steps: Array) -> void:
 			"hop": await hop(step[1])
 			"climb": await climb(step[1])
 			"rise": await rise(step[1], step[2])
+			"calm":
+				# A tapped dash brings him back to Flow.
+				for i in 6:
+					if in_state(KelvinState.FLOW):
+						break
+					await wait(2, step[1] + "s")
+					await wait(22, step[1])
+			"freeze":
+				# Ice shots until the water stands still.
+				var fall := room.pieces.pieces[step[1]]
+				var count := 0
+				while not fall.call("is_frozen") and not has_given_up:
+					count += 1
+					keys = step[2] if room.player.facing != (1 if step[2] == "r" else -1) else "a" if count % 16 < 4 else ""
+					if not await _step():
+						return
+			"douse":
+				# Ice shots until a fuse is out.
+				var fuse := room.pieces.pieces[step[1]]
+				var count := 0
+				while not fuse.get("is_out") and not has_given_up:
+					count += 1
+					keys = step[2] if room.player.facing != (1 if step[2] == "r" else -1) else "a" if count % 12 < 4 else ""
+					if not await _step():
+						return
+			"through":
+				# Until a portal has carried him off.
+				var last := room.player.global_position
+				while not has_given_up and room.player.global_position.distance_to(last) < 60.0:
+					last = room.player.global_position
+					keys = step[1]
+					if not await _step():
+						return
+			"over":
+				# A jump over something low, holding on until he is past it.
+				await wait(2, step[2])
+				var count := 0
+				while not has_given_up and (step[1] - x()) * (1.0 if step[2] == "r" else -1.0) > 0.0 and count < 200:
+					count += 1
+					keys = step[2] + ("j" if count % 40 < 24 else "")
+					if not await _step():
+						return
+				await until(func() -> bool: return room.player.is_on_floor())
+			"jump_to":
+				await wait(3, "j" + ("r" if step[1] > x() else "l"))
+				var towards := "r" if step[1] > x() else "l"
+				while absf(step[1] - x()) > 12.0 and not has_given_up:
+					keys = towards + "j"
+					if not await _step():
+						return
+				await rise(step[2], step[1])
+			"drift": await drift(step[1], step[2] if step.size() > 2 else INF)
 			"blast": await blast(step[1], step[2])
 			"land": await until(func() -> bool: return room.player.is_on_floor(), step[1])
 			"wait": await wait(int(step[1]), step[2] if step.size() > 2 else "")

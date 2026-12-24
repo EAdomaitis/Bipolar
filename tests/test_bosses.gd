@@ -4,6 +4,13 @@ extends SceneTree
 
 const ARENA := [0, 0, 760, 304]
 const LEVELS := {
+	"lockjaw": {"targets": [{"type": "float", "at": [200, 200], "element": "ice", "look": "moth"}, {"type": "float", "at": [560, 200], "element": "fire", "look": "moth"}]},
+	"rootmother": {"targets": [{"type": "float", "at": [150, 205], "element": "fire", "look": "moth"}, {"type": "float", "at": [610, 205], "element": "fire", "look": "moth"}]},
+	"bellows": {"pieces": [{"kind": "steam", "at": [60, 304], "reach": 122}, {"kind": "steam", "at": [380, 304], "reach": 122}, {"kind": "steam", "at": [700, 304], "reach": 122}]},
+	"wyrm": {"targets": [{"type": "float", "at": [245, 205], "element": "ice", "look": "moth"}, {"type": "float", "at": [515, 205], "element": "ice", "look": "moth"}]},
+	"mirror_knight": {"pieces": [{"kind": "portal", "a": [6, 270], "a_way": "right", "b": [754, 270], "b_way": "left"}]},
+	"astronomer": {"pieces": [{"kind": "portal", "a": [6, 270], "a_way": "right", "b": [754, 270], "b_way": "left"}]},
+	"imbalance": {"extra": [{"kind": "half", "at": [660, 304]}]},
 	"minotaur": {"pieces": [{"kind": "lantern", "at": [420, 104], "every": 7, "full": true}]},
 }
 
@@ -24,7 +31,7 @@ func check(ok: bool, what: String) -> void:
 func _run() -> void:
 	Records.folder = "user://test_bosses_%d" % OS.get_process_id()
 	var wanted := OS.get_environment("BOSSES")
-	for boss: String in ["gatekeeper", "minotaur"]:
+	for boss: String in ["gatekeeper", "minotaur", "lockjaw", "rootmother", "bellows", "wyrm", "mirror_knight", "astronomer", "imbalance"]:
 		if wanted == "" or boss in wanted.split(","):
 			await _fight(boss)
 	print("%d checks, %d failed" % [_checks, _failures])
@@ -36,6 +43,9 @@ func _fight(kind: String) -> void:
 			"solids": [[0, 304, 760, 96], [-16, -400, 16, 704], [760, -400, 16, 704]],
 			"enemies": [{"kind": kind, "at": [620, 304], "arena": ARENA}]}
 	data.merge(LEVELS.get(kind, {}))
+	data.enemies.append_array(data.get("extra", []))
+	if kind in ["lockjaw", "rootmother"]:
+		data.enemies[0].at = [380, 304]
 	var path := "user://test_boss_%s_%d.json" % [kind, OS.get_process_id()]
 	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(data))
 	Game.level = {}

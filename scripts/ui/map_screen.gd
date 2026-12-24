@@ -132,7 +132,15 @@ func is_arriving() -> bool:
 func _here(index: int) -> float:
 	if index not in _arriving:
 		return 1.0
-	return _arrival if index == _arriving[0] else 0.0
+	return _arrival if index in _coming() else 0.0
+
+
+## Every cloud lifts at once. The fortress and the arena each come alone.
+func _coming() -> Array[int]:
+	var first := _arrives(_arriving[0])
+	if first != "mist":
+		return [_arriving[0]]
+	return _arriving.filter(func(i: int) -> bool: return _arrives(i) == first)
 
 
 func _arrive(delta: float) -> void:
@@ -145,9 +153,10 @@ func _arrive(delta: float) -> void:
 	if kind == "sea":
 		_raise_land(index, smoothstep(0.0, 0.8, _arrival))
 	if _arrival >= 1.0:
-		_arriving.pop_front()
+		for i in _coming():
+			_arriving.erase(i)
+			Progress.see(_places[i].id)
 		_arrival = 0.0
-		Progress.see(_places[index].id)
 
 
 ## Lifts a world's island out of the sea: the shader turns heights into coast.
@@ -603,7 +612,7 @@ func _draw_words(view: Vector2) -> void:
 	_face.draw_rect(Rect2(0, bar, view.x, 52), Color(0.04, 0.02, 0.10, 0.82))
 	if is_arriving():
 		var coming: Dictionary = _places[_arriving[0]]
-		PixelLetters.draw_centered(_face, "%s HAS OPENED" % coming.name.to_upper() if _arrives(_arriving[0]) != "sky" else "SOMETHING IS COMING DOWN" if _arrival < LANDED else coming.name.to_upper(), Vector2(middle, bar + 14), 2.0, Color.WHITE)
+		PixelLetters.draw_centered(_face, "THE CLOUDS ARE LIFTING" if _coming().size() > 1 else "%s HAS OPENED" % coming.name.to_upper() if _arrives(_arriving[0]) != "sky" else "SOMETHING IS COMING DOWN" if _arrival < LANDED else coming.name.to_upper(), Vector2(middle, bar + 14), 2.0, Color.WHITE)
 	elif _note_left > 0.0:
 		PixelLetters.draw_centered(_face, _note, Vector2(middle, bar + 14), 1.5, DONE)
 	elif index >= 0:

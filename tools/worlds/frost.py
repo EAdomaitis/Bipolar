@@ -123,7 +123,9 @@ def forge():
     v.ground(300)
     v.sign(-160, "THE STOLEN FORGE")
     start = v.at(0)
-    v.climate("cold", 0, -900, 2300, 1500, 5.0)
+    v.climate("cold", 0, -900, 2300, 1050, 5.0)
+    # Below, it ends before the slide: the cold must not add to the ice moth there.
+    v.climate("cold", 1330, 150, 970, 450, 5.0)
     v.sign(120, "KEEP WARM")
     v.piece("lantern", at=v.at(250, -34), every=6)
     v.foe("hopper", 480, 340, -16, 90)

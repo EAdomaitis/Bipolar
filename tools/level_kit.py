@@ -13,7 +13,7 @@ FLASK = {"wilds": "void", "ember": "lava", "frost": "water", "astral": "void"}
 
 
 class Level:
-    def __init__(self, id, file, name, theme, y=0, thick=96, pit=None, way=1):
+    def __init__(self, id, file, name, theme, y=0, thick=96, pit=None, way=1, wall=520):
         self.id, self.file = id, file
         self.x, self.y, self.d = 80 if way > 0 else 4000, y, way
         self.thick = thick
@@ -29,7 +29,7 @@ class Level:
         self.tops = [y]
         # How much room there is over the floor, when another floor hangs above it.
         self.roof = None
-        self.solid(-16, -520, 16, 520 + thick)
+        self.solid(-16, -wall, 16, wall + thick)
 
     # Places, given forward and down from the cursor.
     def at(self, f, u=0):
@@ -131,6 +131,8 @@ class Level:
         """Rebound from one moth to the next over a pit: (forward, height, element, way to launch)."""
         w = w or spots[-1][0] + 125
         self.hazard(0, w, kind)
+        if any(s[2] != "flow" for s in spots):
+            self.steps.append(["calm", self.keys("f")])
         self.go(-14)
         for i, (f, u, element, aim) in enumerate(spots):
             self.moth(f, u, element)
@@ -154,7 +156,7 @@ class Level:
         self.solid(0, 0, 97, self.thick)
         self.solid(8, -h - 80, 32, h + 32)
         self.go(66, "")
-        self.do("climb", self.y - h - 18)
+        self.do("climb", self.y - h - 42)
         self.solid(96, -h, 40, h + self.thick)
         self.do("go", self.x + self.d * 116, "")
         self.do("land", "")
@@ -172,13 +174,13 @@ class Level:
     def up_turn(self, h, how, hole=130, **more):
         """Up through a hole at the end of a floor, then back the other way."""
         self.solid(0, 0, hole, self.thick)
-        self.solid(hole, -h - 260, 24, h + 260 + self.thick)
+        self.solid(hole, -h - 130, 24, h + 130 + self.thick)
         top = self.y - h
         back = self.x - self.d * 34
         if how == "shaft":
             self.solid(hole - 56 - 34, -h, 34, h - 48)
             self.go(hole - 26, "")
-            self.do("climb", top - 18)
+            self.do("climb", top - 42)
             back = self.x + self.d * (hole - 80)
         elif how == "steam":
             self.piece("steam", at=self.at(hole / 2), reach=h + 46, **more)
@@ -189,9 +191,9 @@ class Level:
             self.piece("hot", box=self.box(-wide + 50, 0, wide, 14)[:3], height=h + 70)
             self.do("blast", self.x + self.d * 45, top - 14)
         elif how == "moths":
-            for i in range(int(round(h / 118))):
-                self.moth(hole / 2 + (12 if i % 2 else -12), -104 - i * 116, more.get("element", "flow"))
-            count = int(round(h / 118))
+            count = -(-(h - 134) // 115) + 1
+            for i in range(count):
+                self.moth(hole / 2 + (12 if i % 2 else -12), -104 - i * (h - 134) / (count - 1), more.get("element", "flow"))
             self.go(hole / 2 - 40, "")
             for i in range(count):
                 self.do("grab", "u" if i < count - 1 else "bu", "f" if i == 0 else "", i == 0, 70)
@@ -262,8 +264,113 @@ class Level:
         self.roof = None
         self.ground(int(drop * 2.0) + 260)
 
-    def arena(self, kind, w=760, h=304, x=620, u=0, title=None):
-        """A boss room. It shuts while the boss fights."""
+    # Jungle puzzles.
+    def take(self, element, w=260, at=130):
+        """A moth to change state with. `w` has to leave room to land."""
+        self.steps.append(["calm", self.keys("f")])
+        self.moth(at, -86, element)
+        self.go(at - 80, "")
+        self.do("grab", "f", "f", True, 50)
+        self.do("land", "")
+        self.ground(max(w, at + 210))
+
+    def vine(self, w, link="", held="s"):
+        """A bridge that burns."""
+        self.hazard(0, w)
+        n = self.piece("vine", box=self.box(-2, 0, w + 4, 8)[:3], link=link)
+        self.go(w + 20, held)
+        self.move(w)
+        return n
+
+    def thorns(self, w=360, f=230, burn=True):
+        """A wall of dry thorns under stone. Fire clears it."""
+        self.data["thorns"].append(self.box(f, -112, 32, 112))
+        self.solid(f - 8, -112 - 150, 48, 150)
+        if burn:
+            self.go(f - 60, "")
+            self.do("charge", "f")
+            self.do("wait", 70)
+        self.ground(w)
+
+    def snail_lift(self, h=170):
+        """Fire opens the pod, and the pod throws him up to the next ground."""
+        self.enemy("snail", 190, -24, 24)
+        self.go(40, "")
+        self.do("tap", "f", 3, 14)
+        self.solid(0, 0, 280, self.thick)
+        self.solid(280, -h, 40, h + self.thick)
+        self.do("go", self.x + self.d * 304, "")
+        self.do("land", "")
+        self.move(280, -h)
+
+    def frozen_fall(self, h=190, stays=8):
+        """Freeze the falling water, then climb it before it thaws."""
+        self.solid(0, 0, 121, self.thick)
+        self.solid(8, -h - 80, 32, h + 32)
+        n = self.piece("waterfall", box=self.box(96, -h, 24, h), stays=stays)
+        self.go(-40, "")
+        self.steps.append(["freeze", n, self.keys("f")])
+        self.go(66, "")
+        self.do("climb", self.y - h - 24)
+        self.solid(120, -h, 40, h + self.thick)
+        self.do("go", self.x + self.d * 142, "")
+        self.do("land", "")
+        self.move(120, -h)
+
+    def fuse(self, f0, f1, u=-20, time=6, link="", starts=0):
+        return self.piece("fuse", path=self.at(f0, u) + self.at(f1, u), time=time, link=link, starts=self.at(starts)[0] - (0 if self.d > 0 else 260), starts_y=self.y)
+
+    # Astral puzzles.
+    def portal(self, w=420, up=0, hue=0.78):
+        """Walk in here, and come out past the pit."""
+        back, on = ("left", "right") if self.d > 0 else ("right", "left")
+        self.solid(0, -200, 24, 200 + self.thick)
+        self.hazard(24, w)
+        self.solid(24 + w, -up - 200, 24, 200 + up + self.thick)
+        self.piece("portal", a=self.at(-7, -31), a_way=back, b=self.at(24 + w + 31, -up - 31), b_way=on, hue=hue)
+        self.go(-70, "")
+        self.steps.append(["through", self.keys("f")])
+        self.move(24 + w + 24, -up)
+
+    def fling(self, w=195, fall=230, hue=0.55):
+        """Fall into the floor, and fly out of the wall."""
+        on = "right" if self.d > 0 else "left"
+        deep = 110
+        self.solid(0, fall, deep, self.thick)
+        self.solid(deep, -150, 24, 150 + fall + self.thick)
+        self.solid(deep, -150, 24, 90)
+        self.piece("portal", a=self.at(deep / 2, fall - 7), a_way="up", b=self.at(deep + 31, 10), b_way=on, hue=hue)
+        self.solid(deep, 40, 24 + 20, fall - 40 + self.thick)
+        self.hazard(deep + 44, w, deep=70)
+        self.go(deep / 2 - 14, "")
+        self.steps.append(["through", ""])
+        self.do("land", "f")
+        self.move(deep + 44 + w, 70)
+
+    def far_switch(self, w=520, needs="", stays=0):
+        """The star that opens the gate is sealed away. A portal leads a shot to it."""
+        on, back = ("right", "left") if self.d > 0 else ("left", "right")
+        link = "f%d" % len(self.data["pieces"])
+        # The niche floats over the way.
+        self.solid(150, -330, 200, 20)
+        self.solid(150, -230, 200, 20)
+        self.solid(150, -330, 20, 120)
+        self.solid(330, -330, 20, 120)
+        n = self.piece("switch", at=self.at(305, -266), link=link, stays=stays, needs=needs)
+        g = w - 60
+        self.piece("portal", a=self.at(g - 23, -31), a_way=back, b=self.at(177, -262), b_way=on, hue=0.45, small=True)
+        self.solid(g - 16, -62, 16, 62)
+        self.solid(g - 16, -330, 40, 200)
+        # The way on is over the portal's block.
+        self.piece("gate", box=self.box(g - 8, -130, 16, 68), link=link)
+        self.go(200, "")
+        self.steps.append(["switch", n, self.keys("f")])
+        self.go(g - 50, "")
+        self.steps.append(["over", self.x + self.d * (g + 30), self.keys("f")])
+        self.ground(w + 140)
+
+    def arena(self, kind, w=760, h=304, x=620, u=0, doors=False):
+        """A boss room. It shuts while the boss fights. `doors` puts portals over both ends."""
         self.checkpoint(-60)
         boss = self.enemy(kind, x, u, arena=self.box(0, -h, w, h))
         self.solid(-24, -h - 120, 24, h + 20)
@@ -271,6 +378,9 @@ class Level:
         self.solid(0, -h - 40, w, 40)
         self.solid(w, -h - 120, 24, h + 20)
         self.piece("gate", box=self.box(w + 4, -100, 16, 100), boss=boss, exit=True)
+        if doors:
+            ways = ("right", "left") if self.d > 0 else ("left", "right")
+            self.piece("portal", a=self.at(6, -34), a_way=ways[0], b=self.at(w - 6, -34), b_way=ways[1], hue=0.12, boss=boss)
         self.solid(0, 0, w, self.thick)
         self.go(60, "")
         self.steps.append(["fight", boss, 150])

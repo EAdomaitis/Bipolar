@@ -30,7 +30,10 @@ func _open(info: Dictionary, rival := "", watch := false) -> MovementRoom:
 func _run() -> void:
 	Records.folder = "user://test_levels_%d" % OS.get_process_id()
 	var wanted := OS.get_environment("LEVELS")
-	for info: Dictionary in Game.built_levels("tutorial") + Game.built_levels("frost"):
+	var levels := []
+	for world: String in ["tutorial", "wilds", "ember", "frost", "astral", "fortress"]:
+		levels.append_array(Game.built_levels(world))
+	for info: Dictionary in levels:
 		if wanted != "" and info.id not in wanted.split(","):
 			continue
 		await _test_level(info)

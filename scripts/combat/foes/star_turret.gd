@@ -1,6 +1,7 @@
 class_name StarTurret
 extends Enemy
 ## A marble head inside a ring of eight stars. Every star fires at once, slowly, so there is always a way between.
+## One ring is ice and the next is fire.
 ## "roam" sets how many rings it sends in a row: every 50 is one.
 
 const EVERY := 2.7
@@ -37,7 +38,7 @@ func update(step: float, player: Player, combat: CombatField) -> void:
 	_turn += step * 0.5
 	warning = clampf(1.0 - _left / 0.5, 0.0, 1.0)
 	if _left <= 0.0:
-		combat.threats.ring(position, 8, SPEED, _turn)
+		combat.threats.ring(position, 8, SPEED, _turn, KelvinState.ICE if _sent % 2 == 0 else KelvinState.FIRE)
 		_sent += 1
 		_left = 0.42 if _sent % maxi(int(roam / 50.0), 1) != 0 else EVERY
 

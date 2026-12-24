@@ -45,7 +45,8 @@
   {"at": [790, 330], "way": "left", "drop": 240, "base": 766}
  ],
  "climates": [
-  {"area": [300, -900, 2300, 1500], "kind": "cold", "every": 5}
+  {"area": [300, -900, 2300, 1050], "kind": "cold", "every": 5},
+  {"area": [1630, 150, 970, 450], "kind": "cold", "every": 5}
  ],
  "checkpoints": [
   [970, 0],

@@ -1,8 +1,8 @@
 class_name CinderBat
 extends Enemy
-## Hangs from a ceiling and dives when Kelvin comes near below. It carries fire, and he can launch off it in the air.
+## Hangs from a ceiling and dives when Kelvin comes near below, then hovers a moment to catch its breath. It carries fire, and he can launch off it in the air.
 
-enum Doing { HANG, WAKE, DIVE, RETURN }
+enum Doing { HANG, WAKE, DIVE, HOVER, RETURN }
 
 const SIGHT := Vector2(120, 240)
 const SPEED := 270.0
@@ -14,7 +14,7 @@ var _clock := 0.0
 
 
 func _init() -> void:
-	max_health = 2.0
+	max_health = 1.0
 	radius = 15.0
 	perch = Vector2(44, 14)
 	touch = KelvinState.FIRE
@@ -58,6 +58,12 @@ func update(step: float, player: Player, combat: CombatField) -> void:
 			position += _way * SPEED * step
 			side = 1 if _way.x > 0.0 else -1
 			if _left <= 0.0 or not combat.can_see(position, position + _way * 14.0):
+				doing = Doing.HOVER
+				_left = 1.1
+		Doing.HOVER:
+			position.y = move_toward(position.y, player.chest().y, 50.0 * step) + sin(_clock * 9.0) * 0.4
+			side = 1 if offset.x > 0.0 else -1
+			if _left <= 0.0:
 				doing = Doing.RETURN
 		Doing.RETURN:
 			position = position.move_toward(home, 150.0 * step)
@@ -68,6 +74,13 @@ func update(step: float, player: Player, combat: CombatField) -> void:
 
 
 func look() -> Dictionary:
-	var is_flying := doing in [Doing.DIVE, Doing.RETURN]
+	var is_flying := doing in [Doing.DIVE, Doing.HOVER, Doing.RETURN]
 	var flap := 1.0 + 0.32 * sin(_clock * 26.0) if is_flying else 1.0
 	return {"sheet": &"bat", "size": Vector2(flap, -1.0 if is_flying else 1.0), "tint": Color(1.6, 1.2, 1.0) if warning > 0.0 else Color.WHITE}
+
+
+func bot_plan(player: Player) -> Dictionary:
+	var from := 1.0 if player.global_position.x > position.x else -1.0
+	if doing in [Doing.HANG, Doing.WAKE, Doing.RETURN]:
+		return {"x": home.x + from * 85.0, "attack": ""}
+	return {"x": position.x + from * 90.0, "attack": "tap"}

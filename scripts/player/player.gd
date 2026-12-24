@@ -203,6 +203,16 @@ func blast_up(height: float) -> void:
 	_dash_cooldown_left = 0.0
 
 
+## Flies on without falling for a moment, as after a rebound.
+func glide(seconds: float) -> void:
+	_glide_left = seconds
+
+
+## Gives back the air dash, as landing does.
+func refresh_air() -> void:
+	_air_dash_ready = true
+
+
 ## Puts him somewhere else at once, still moving. Portals use this.
 func carry_to(at: Vector2, speed: Vector2) -> void:
 	_leave_slope()

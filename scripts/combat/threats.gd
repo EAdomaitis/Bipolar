@@ -180,6 +180,12 @@ func _draw_one(threat: Threat) -> void:
 			var out := way.orthogonal() * size * 0.8
 			draw_colored_polygon(PackedVector2Array([at + way * size * 2.0, at + out, at - way * size * 1.6, at - out]), Color(color, fade))
 			draw_colored_polygon(PackedVector2Array([at + way * size * 2.0, at + out * 0.8, at - way * size * 1.6]), Color(bright, fade))
+		&"hand":
+			var art: Dictionary = EnemySheets.ALL[&"hand"]
+			draw_line(Vector2(at.x, at.y), Vector2(at.x, at.y + 420.0), Color(1.0, 0.9, 0.55, 0.22 * float(threat.delay > 0.0)), 26.0)
+			draw_set_transform(at, PI * 0.5, Vector2(0.9, 0.9))
+			draw_texture_rect_region(art.art, Rect2(-art.foot, art.cell), Rect2(Vector2.ZERO, art.cell), Color(1, 1, 1, fade))
+			draw_set_transform(Vector2.ZERO)
 		&"star":
 			for i in 4:
 				var way := Vector2.from_angle(_time * 3.0 + TAU * i / 4.0)

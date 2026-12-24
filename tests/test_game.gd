@@ -159,7 +159,8 @@ func _test_opening() -> void:
 	await steps(5)
 	map = current_scene
 	var order := map._arriving.map(func(i: int) -> String: return map._places[i].id)
-	check(order == ["frost", "fortress", "arena"], "what has opened arrives one after another (%s)" % [order])
+	check(order == ["wilds", "ember", "frost", "astral", "fortress", "arena"], "everything that has opened arrives (%s)" % [order])
+	check(map._coming().size() == 4, "the four clouds lift together")
 	map._process(0.0)
 	await press(KEY_ENTER)
 	check(current_scene == map, "keys wait until it is over")
@@ -181,7 +182,7 @@ func _test_opening() -> void:
 	check(page != null and page.is_visible_in_tree(), "Level times opens from the title")
 	check(page.rows.filter(func(r: Dictionary) -> bool: return r.has("level")).size() == TimesPage.all_levels().size() and not TimesPage.all_levels().any(func(l: Dictionary) -> bool: return l.get("is_lab", false)), "it lists every timed level")
 	await press(KEY_RIGHT)
-	check(page.rows[page.picked].world.id == "frost" and page.rows[page.picked].has("level"), "right jumps to the next world")
+	check(page.rows[page.picked].world.id == "wilds" and page.rows[page.picked].has("level"), "right jumps to the next world")
 	await press(KEY_LEFT)
 	check(page.rows[page.picked].level.id == "first_steps", "and left goes back")
 	for i in page.rows.size() * 2:

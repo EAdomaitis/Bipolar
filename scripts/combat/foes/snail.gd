@@ -54,7 +54,7 @@ func update(step: float, player: Player, _combat: CombatField) -> void:
 		side = _way
 		return
 	var feet := player.global_position
-	if absf(feet.x - position.x) < 30.0 and feet.y > position.y - 34.0 and feet.y < position.y + 22.0 and player.velocity.y >= -20.0:
+	if absf(feet.x - position.x) < 30.0 and feet.y > position.y - 34.0 and feet.y < position.y + 27.0 and player.velocity.y >= -20.0:
 		player.blast_up(THROW)
 		_pop = 1.0
 

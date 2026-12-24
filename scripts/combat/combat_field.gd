@@ -52,7 +52,8 @@ const PERCH_DEPTH := 10.0
 var kinds := {
 	"drone": Drone, "warden": Warden, "hopper": Hopper, "lancer": Lancer, "snail": Snail, "puppet": Puppet, "bat": CinderBat,
 	"crab": KettleCrab, "turret": StarTurret, "twin": LinkedTwin,
-	"gatekeeper": Gatekeeper, "minotaur": Minotaur, 
+	"gatekeeper": Gatekeeper, "minotaur": Minotaur, "lockjaw": Lockjaw, "rootmother": Rootmother, "bellows": Bellows, "wyrm": MagmaWyrm,
+	"mirror_knight": MirrorKnight, "astronomer": Astronomer, "imbalance": Imbalance, "half": ImbalanceHalf,
 }
 var enemies: Array[Enemy] = []
 var shots: Array[Shot] = []
@@ -237,6 +238,7 @@ func _update_enemy(enemy: Enemy, step: float) -> void:
 	if enemy.is_boss:
 		if player.is_burning() and _ram_left <= 0.0 and not enemy.blocks(Vector2(player.facing, 0)):
 			_ram_left = RAM_REST
+			enemy.hit_at = player.chest()
 			damage(enemy, RAM_DAMAGE * enemy.takes(KelvinState.FIRE, -1))
 		if not enemy.is_gone:
 			player.hurt(enemy.position, enemy.touch)
@@ -266,6 +268,7 @@ func _pour(step: float) -> void:
 	for enemy in enemies:
 		if enemy.is_gone or not enemy.is_awake or not enemy.meets(flame):
 			continue
+		enemy.hit_at = player.chest()
 		var share := enemy.takes(KelvinState.FIRE, -1)
 		if enemy.blocks(Vector2(way, 0)) or share <= 0.0:
 			enemy.guard = 1.0
@@ -292,6 +295,7 @@ func _move_shot(shot: Shot, step: float) -> void:
 	for enemy in _in_path(shot, from, to):
 		shot.met.append(enemy)
 		var at := enemy.position - shot.way * enemy.radius * 0.7 if enemy.box.size.x <= 0.0 else _edge(enemy, from)
+		enemy.hit_at = to if enemy.box.size.x <= 0.0 else _edge(enemy, from)
 		var share := enemy.takes(shot.element, shot.kind)
 		if enemy.blocks(shot.way) or share <= 0.0:
 			enemy.guard = 1.0

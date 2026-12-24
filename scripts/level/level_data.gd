@@ -7,7 +7,8 @@ const MAX_ITEMS := 5000
 const MAX_COORDINATE := 100000.0
 
 ## Enemies a level can use.
-const ENEMIES := ["drone", "warden", "hopper", "lancer", "snail", "puppet", "bat", "crab", "turret", "twin", "gatekeeper", "minotaur"]
+const ENEMIES := ["drone", "warden", "hopper", "lancer", "snail", "puppet", "bat", "crab", "turret", "twin", "gatekeeper", "minotaur",
+		"lockjaw", "rootmother", "bellows", "wyrm", "mirror_knight", "astronomer", "imbalance", "half"]
 
 ## Rooms that pull his temperature.
 const CLIMATES := ["hot", "cold"]

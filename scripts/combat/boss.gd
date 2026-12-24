@@ -107,6 +107,34 @@ func warn(time: float) -> bool:
 	return true
 
 
+## Shots in a fan aimed at a point.
+func aimed(at: Vector2, from: Vector2, count: int, spread: float, speed: float, element := KelvinState.FLOW, look_ := &"orb", size := 6.0) -> void:
+	var way := (at - from).normalized()
+	for i in count:
+		field.threats.throw(from, way.rotated((i - (count - 1) * 0.5) * spread) * speed, element, look_, size)
+
+
+## Something falls from the ceiling at `x` after a sign.
+func drop(x: float, delay: float, element: StringName, look_ := &"icicle", size := 7.0) -> void:
+	var threat := field.threats.throw(Vector2(clampf(x, arena.position.x + 12.0, arena.end.x - 12.0), arena.position.y + 14.0), Vector2(0, 50), element, look_, size)
+	threat.delay = delay
+	threat.pull = 820.0
+
+
+## A jet out of the ground at `x` after a sign.
+func spout(x: float, delay: float, element: StringName, tall := 130.0) -> void:
+	for i in 4:
+		var threat := field.threats.throw(Vector2(clampf(x, arena.position.x + 14.0, arena.end.x - 14.0), ground() - 8.0), Vector2(0, -sqrt(2.0 * 900.0 * tall)), element, &"orb", 7.0)
+		threat.delay = delay + i * 0.07
+		threat.pull = 900.0
+		threat.life = threat.delay + 1.1
+		threat.hits_walls = false
+
+
+func slam(at: Vector2) -> void:
+	field.slammed.emit(at)
+
+
 func face(player: Player) -> void:
 	side = 1 if player.global_position.x > position.x else -1
 

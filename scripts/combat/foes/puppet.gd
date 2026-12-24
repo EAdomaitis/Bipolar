@@ -4,7 +4,7 @@ extends Enemy
 ## whole vine, and everything with the same link burns too, which is not always what you want.
 
 const SIGHT := 210.0
-const EVERY := 1.9
+const EVERY := 2.4
 const LONG := 62.0
 
 var _clock := 0.0
@@ -49,7 +49,7 @@ func update(step: float, player: Player, combat: CombatField) -> void:
 		_left = EVERY
 		warning = 0.0
 		for i: int in [-1, 0, 1]:
-			var seed := combat.threats.throw(position + Vector2(0, 20), Vector2(clampf(offset.x, -120, 120) * 0.8 + i * 55.0, -90.0), KelvinState.FLOW, &"orb", 5.0)
+			var seed := combat.threats.throw(position + Vector2(0, 20), Vector2(clampf(offset.x, -120, 120) * 0.8 + i * 55.0, -90.0), KelvinState.ICE, &"orb", 5.0)
 			seed.pull = 520.0
 
 
@@ -66,3 +66,9 @@ func draw_under(canvas: CanvasItem, _time: float) -> void:
 	var end := home + Vector2(sin(_swing()), cos(_swing())) * 28.0
 	canvas.draw_line(home, end, Color("16303c"), 7.0)
 	canvas.draw_line(home, end, Color("2f6f7d"), 3.5)
+
+
+## For the bot: jump shots from where the seeds do not reach.
+func bot_plan(player: Player) -> Dictionary:
+	var from := 1.0 if player.global_position.x > position.x else -1.0
+	return {"x": home.x + from * 200.0, "touch": Vector2(home.x + from * 200.0, position.y + 6.0), "attack": "tap"}

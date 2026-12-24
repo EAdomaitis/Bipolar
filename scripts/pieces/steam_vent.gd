@@ -33,6 +33,7 @@ func step(delta: float) -> void:
 	var feet := player.global_position
 	if strength() < 0.4 or absf(feet.x - _at.x) > HALF + 5.0 or feet.y > _at.y + 2.0 or feet.y < _at.y - _reach or player.is_aiming_rebound:
 		return
+	player.refresh_air()
 	var top: float = RISE[player.temperature.state()]
 	# It lets go softly near the top, so he bobs there instead of being thrown.
 	top *= clampf((feet.y - (_at.y - _reach)) / 50.0, 0.25, 1.0)

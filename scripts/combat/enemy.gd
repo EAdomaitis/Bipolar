@@ -39,6 +39,8 @@ var is_harmful := true
 ## Ice hurts what it cannot freeze.
 var can_freeze := true
 var chip_damage := 0.0
+## Where the attack it is judging now came in, and how it got there.
+var hit_at := Vector2.ZERO
 ## Where it fights, from the level file, and a name shared with things it belongs to.
 var arena := Rect2()
 var link := ""

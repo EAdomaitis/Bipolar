@@ -15,6 +15,7 @@ var hits := 0
 var _was := Vector2.ZERO
 var _speed := Vector2.ZERO
 var _tick := 0
+var _aimed := 0
 var _jump_left := 0
 var _was_jumping := false
 var _dash_wait := 0
@@ -35,8 +36,14 @@ func keys() -> String:
 	_speed = _speed.lerp((boss.position - _was) * 60.0, 0.5) if _was != Vector2.ZERO else Vector2.ZERO
 	_was = boss.position
 	if player.is_aiming_rebound:
-		return ("l" if boss.position.x < player.global_position.x else "r") if _tick % 40 < 34 else ""
+		_aimed += 1
+		return ("l" if player.global_position.x > arena.get_center().x else "r") + ("k" if _aimed < 9 else "")
+	_aimed = 0
 	var plan := _plan()
+	if plan.get("grab", false) and not player.is_on_floor():
+		var near := player.rebound_field.nearest(player.chest(), 56.0)
+		if near != null and near.position.distance_to(plan.touch) < 40.0:
+			return "k"
 	if _jump_left > 0:
 		_jump_left -= 1
 	var best := ""
@@ -80,7 +87,7 @@ func _plan() -> Dictionary:
 	var plan := {"x": x, "attack": "tap"}
 	var above := room.player.global_position.y - boss.body().end.y
 	if above > 30.0:
-		plan["up"] = boss.position.y + 22.0 # Too high for a level shot, so it jumps.
+		plan["touch"] = Vector2(x, boss.position.y + 6.0) # Too high for a level shot, so it jumps.
 	return plan
 
 
@@ -91,7 +98,7 @@ func _attack(plan: Dictionary) -> String:
 		return ""
 	var way: int = plan.get("face", 1 if boss.body().get_center().x > player.global_position.x else -1)
 	var turn := ""
-	if player.facing != way and player.is_on_floor() and absf(player.velocity.x) < 30.0:
+	if player.facing != way and absf(player.velocity.x) < 30.0:
 		turn = "r" if way > 0 else "l"
 	if what == "hold":
 		return turn + ("a" if player.attack.charge < 1.0 or player.facing != way else "")

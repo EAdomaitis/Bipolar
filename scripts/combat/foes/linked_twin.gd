@@ -22,6 +22,12 @@ func reset() -> void:
 	_left = 1.0 + fmod(home.x, 100.0) * 0.01
 
 
+## One twin throws ice and the other fire.
+func _element() -> StringName:
+	var other := partner()
+	return KelvinState.ICE if other == null or home.x < other.home.x else KelvinState.FIRE
+
+
 func partner() -> LinkedTwin:
 	for enemy in field.enemies:
 		if enemy is LinkedTwin and enemy != self and enemy.link == link:
@@ -42,7 +48,7 @@ func update(step: float, player: Player, combat: CombatField) -> void:
 	warning = clampf(1.0 - _left / 0.45, 0.0, 1.0)
 	if _left <= 0.0:
 		_left = EVERY
-		combat.threats.throw(position, offset.normalized() * 165.0, KelvinState.FLOW, &"star", 5.0)
+		combat.threats.throw(position, offset.normalized() * 165.0, _element(), &"star", 5.0)
 
 
 func fall() -> void:
