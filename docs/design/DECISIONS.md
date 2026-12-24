@@ -8,6 +8,7 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-24 | **Waterfalls are redrawn,** frozen and flowing: folds, icicles, a frozen splash, frost that spreads from the shot, and cracks before it thaws. | "Frozen waterfall art looks bad." | SpankyMcCracken; the design is Claude's | scripts/pieces/waterfall.gd |
 | 2026-12-24 | **Speedruns, Claude times and achievements are in,** under Records on the title. | Reasons to come back after the last boss. | SpankyMcCracken's ideas; the rules are Claude's | GAME_DESIGN |
 | 2026-12-24 | **A bot's times are always labelled as a bot's,** and never count as a creator's. | Players should know what they race. | Claude | GAME_DESIGN |
 | 2026-12-24 | **The rest of the game is built** in one go: jungle, fire and astral worlds, the fortress and the final boss. Layouts, fights and names are Claude's. | SpankyMcCracken wanted the whole game to test. | SpankyMcCracken; the content is Claude's until played | GAME_DESIGN, ENEMY_DESIGN |
