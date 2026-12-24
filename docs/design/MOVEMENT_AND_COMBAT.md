@@ -10,11 +10,11 @@ All physical tuning values are draft parameters, not locked. Target: 60 physics 
 | aim_up / move_down | Up / Down arrows | Left stick or D-pad | Aim a rebound. Down + jump drops through thin platforms |
 | dash | C | Right trigger | Tap for short dash. Hold to sprint in Flow State, or for sustained elemental movement in Ice and Fire |
 | attack | X | X | Tap to shoot. Up to three shots at once |
-| rebound | A | B | Target and directional launch / elemental absorption |
+| rebound | S | B | Target and directional launch / elemental absorption |
 | reset_room | R | Back | Restart |
 | pause | Esc | Start | Pause |
 
-The layout matches Hollow Knight's defaults, with rebound on its focus button. Keyboard keys can be changed in Settings.
+The layout matches Hollow Knight's defaults, with rebound on S (its focus button, B, on a controller). Keyboard keys can be changed in Settings.
 The controller has not been tried by hand yet. Signs in levels name actions in braces, such as `{jump}`, and show the player's own key.
 
 ## Movement foundation

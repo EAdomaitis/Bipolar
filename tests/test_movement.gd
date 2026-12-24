@@ -331,7 +331,7 @@ func _test_data() -> void:
 
 func _test_keys() -> void:
 	var expected := {"move_left": [KEY_LEFT], "move_right": [KEY_RIGHT], "move_down": [KEY_DOWN], "aim_up": [KEY_UP],
-			"jump": [KEY_Z], "dash": [KEY_C], "attack": [KEY_X], "rebound": [KEY_A]}
+			"jump": [KEY_Z], "dash": [KEY_C], "attack": [KEY_X], "rebound": [KEY_S]}
 	for action: String in expected:
 		for code: Key in expected[action]:
 			var event := InputEventKey.new()

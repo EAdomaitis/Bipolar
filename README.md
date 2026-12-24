@@ -19,13 +19,13 @@ power and his way through each puzzle: too cold or too hot, and he's gone.
 | Z | A | Jump, or wall jump |
 | C | Right trigger | Tap to dash, hold to sprint. In Ice State, hold to skate over water. In Fire State, burn through ice walls |
 | Down + jump | Down + A | Drop through thin platforms |
-| A | B | Rebound: hold near a floating target or moth to aim with the arrows or stick, release to launch |
+| S | B | Rebound: hold near a floating target or moth to aim with the arrows or stick, release to launch |
 | X | X | Shoot. Three shots at a time, so get close and tap fast |
 | Esc | Start | Pause |
 | R | Back | Restart |
 | M | | Music on or off |
 
-The layout follows Hollow Knight: rebound is on its focus button. Enter, Space or Z picks things in menus.
+The layout follows Hollow Knight, with rebound on S, or B on a controller. Enter, Space or Z picks things in menus.
 Change the keys in **Settings > Controls**.
 
 The **Experimental Arena**, left of Tutorial Island on the world map, has every slider and more keys: **Tab** shows or

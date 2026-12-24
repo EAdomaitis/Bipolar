@@ -8,6 +8,7 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-23 | **Rebound is on S** on the keyboard, instead of A. It stays on B on a controller. | SpankyMcCracken prefers it. | SpankyMcCracken | MOVEMENT_AND_COMBAT |
 | 2026-12-23 | **Controls match Hollow Knight's defaults**, on keyboard and controller: arrows, Z jump, X shoot, C dash, A rebound. WASD, Shift, and Up or Space to jump are gone. | Players of the genre already know this layout. | SpankyMcCracken; rebound on the focus button is Claude's | MOVEMENT_AND_COMBAT |
 | 2026-12-23 | The browser version uses the simple single-threaded build, keeps a fixed screen shape and waits for a click before starting. | It runs on any host, hides nothing at the edges, and browsers are silent until a click. | Claude | RELEASE_PLAN |
 | 2026-12-23 | The game has a **music page** with full credits. Each song is marked "Real artist" or "Made with AI", and each real artist can have a tip button. More artists can be added. | Players should know who made what, and be able to thank them. | SpankyMcCracken | songs/README |
