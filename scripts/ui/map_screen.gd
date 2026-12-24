@@ -265,7 +265,7 @@ func _draw_map() -> void:
 func _draw_landmark(index: int, foot: Vector2, tint: Color) -> void:
 	var size := LANDMARK * 0.5
 	# Everything on the map hops to the beat, standing on its own foot.
-	size *= Vector2(1.0 - 0.03 * _beat(), 1.0 + 0.09 * _beat())
+	size *= Vector2(1.0 - 0.01 * _beat(), 1.0 + 0.03 * _beat())
 	_face.draw_texture_rect_region(LANDMARKS, Rect2(foot - Vector2(size.x * 0.5, size.y), size), Rect2(Vector2(LANDMARK.x * index, 0), LANDMARK), tint)
 
 
@@ -349,7 +349,7 @@ func _draw_decor(spot: Vector2i) -> void:
 	var sheet: Texture2D = _sheets[path]
 	var size := SceneryPlants.CELL * 0.36
 	var foot := _spot_middle(spot) + Vector2(0, TILE * 0.4)
-	var tall := size * (1.0 + 0.22 * _beat())
+	var tall := size * (1.0 + 0.07 * _beat())
 	_face.draw_texture_rect_region(sheet, Rect2(foot - Vector2(size * 0.5, tall), Vector2(size, tall)), Rect2(pick % 6 * SceneryPlants.CELL, 0, SceneryPlants.CELL, SceneryPlants.CELL))
 
 
@@ -420,7 +420,7 @@ func _draw_icon(rows: Array, at: Vector2, size: float, color: Color) -> void:
 
 
 func _draw_kelvin() -> void:
-	var at := _spot_middle(Vector2(_from).lerp(Vector2(_at), _moved)) + Vector2(0, 4 - sin(_moved * PI) * 6.0 - (3.0 * _beat() if _moved >= 1.0 else 0.0))
+	var at := _spot_middle(Vector2(_from).lerp(Vector2(_at), _moved)) + Vector2(0, 4 - sin(_moved * PI) * 6.0 - (1.0 * _beat() if _moved >= 1.0 else 0.0))
 	var picked := KelvinSprites.frame_for(&"run" if _moved < 1.0 else &"idle", _time * 14.0, _time)
 	_face.draw_set_transform(at, 0.0, Vector2(1.4, 0.45))
 	_face.draw_circle(Vector2.ZERO, 8.0, Color(0, 0, 0, 0.35))

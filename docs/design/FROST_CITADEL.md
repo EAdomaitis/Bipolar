@@ -19,6 +19,7 @@ tint and thick snow. The rest are ordinary air.
 | **Mirror block** | A shard that hits it leaves again at a right angle | Proposed |
 | **Snow hopper** | A small animal in a snow shell. It leaps at where you were. Fire melts the shell, and then it can be rebounded | Proposed |
 | **Frost lancer** | A robot that aims a thin blue line, waits, then fires an icicle along it. The icicle can be rebounded | Proposed |
+| **Ice slide** | Water running down a 45 degree slope. In Ice State it freezes under Kelvin and he slides, gaining speed all the way down. A lip at the bottom launches him, and jumping right at the lip sends him farthest. In other states he sinks into it and wades | Proposed, SpankyMcCracken's idea |
 | **Fire lantern** | A flame locked in ice. Melt or break the ice and it heats you one step, then takes time to relight | Proposed, needed for the boss |
 
 ## Ten levels

@@ -9,10 +9,17 @@ const CYAN := Color("4fd8f0")
 const PINK := Color("ff6fd8")
 const MAX_SPARKS := 220
 const MOTES := 80
-const EDGE_STEP := 48.0
+const EDGE_STEP := 8.0
 const EDGE_TALL := 15.0
 ## How much taller the light on an edge leaps on a hard hit.
-const LEAP := 3.6
+const LEAP := 2.6
+## How much a hit brightens an edge, and the brightest it may ever get.
+const EDGE_PULSE := 1.2
+const EDGE_MOST := 0.60
+## How far in from each end the light is rounded off.
+const EDGE_ROUND := 34.0
+## How bright the light is at even steps from the ground up.
+const EDGE_FADE: Array[float] = [1.0, 0.58, 0.29, 0.10, 0.0]
 ## Decorations only hint at light. Bright glows are for things Kelvin can use.
 const PLANT_GLOW := 0.4
 const CRYSTAL_GLOW := 0.4
@@ -39,11 +46,13 @@ var _sparks: Array[Dictionary] = []
 var _time := 0.0
 ## How bright the song's highest sounds are, smoothed.
 var _sparkle := 0.0
+var _ends := {}
 
 
 func setup(data: LevelData, music: MusicReactor) -> void:
 	level = data
 	reactor = music
+	_find_ends()
 	var additive := CanvasItemMaterial.new()
 	additive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	material = additive
@@ -132,7 +141,7 @@ func _draw() -> void:
 	_draw_motes(view, strength)
 	if player != null and not player.is_out and Options.switches.effects:
 		var own: Color = KelvinState.COLORS[player.temperature.state()]
-		_blob(player.chest(), 70.0 + 34.0 * reactor.flow.pulse_at(player.global_position.x), own, (0.20 + 0.20 * reactor.flow.light_at(player.global_position.x)) * strength)
+		_blob(player.chest(), 70.0 + 24.0 * reactor.flow.pulse_at(player.global_position.x), own, (0.20 + 0.20 * reactor.flow.light_at(player.global_position.x)) * strength)
 	_draw_trail(view, strength)
 	for i in level.crystals.size():
 		if view.grow(80.0).has_point(level.crystals[i].at):
@@ -171,33 +180,55 @@ func _draw_edges(view: Rect2, strength: float) -> void:
 			_edge(rect, view, platform_color, strength * 1.15)
 
 
-## Each part of an edge has its own light, so each hit can be seen rolling along the ground.
+## Light standing on an edge: full in the middle, rounded away at both ends, thinning softly upward.
+## Drawn as one mesh of small pieces, so no straight side or corner ever shows.
 func _edge(rect: Rect2, view: Rect2, color: Color, strength: float) -> void:
 	var left := maxf(rect.position.x, view.position.x - EDGE_STEP)
 	var end := minf(rect.end.x, view.end.x + EDGE_STEP)
 	if end - left < 1.0:
 		return
-	var top := rect.position.y
-	var above := PackedVector2Array()
-	var below := PackedVector2Array()
-	var clear := PackedColorArray()
-	var lit := PackedColorArray()
-	var x := left
-	while true:
+	var points := PackedVector2Array()
+	var colors := PackedColorArray()
+	var indices := PackedInt32Array()
+	var columns := maxi(ceili((end - left) / EDGE_STEP), 2)
+	var rows := EDGE_FADE.size()
+	for i in columns + 1:
+		var x := lerpf(left, end, i / float(columns))
 		var pulse := reactor.flow.pulse_at(x)
-		above.append(Vector2(x, top - EDGE_TALL * (0.7 + pulse * LEAP)))
-		below.append(Vector2(x, top))
-		clear.append(Color(color, 0.0))
-		lit.append(Color(color, minf((0.04 + reactor.flow.light_at(x) * 0.07 + pulse * 1.9) * strength, 0.85)))
-		if x >= end:
-			break
-		# The last piece may be a little longer, so none is ever too thin to draw.
-		x = end if end - x < EDGE_STEP + 2.0 else x + EDGE_STEP
-	for i in above.size() - 1:
-		draw_polygon(PackedVector2Array([above[i], above[i + 1], below[i + 1], below[i]]), PackedColorArray([clear[i], clear[i + 1], lit[i + 1], lit[i]]))
-	for i in below.size() - 1:
-		var down := Vector2(0, 2)
-		draw_polygon(PackedVector2Array([below[i], below[i + 1], below[i + 1] + down, below[i] + down]), PackedColorArray([lit[i], lit[i + 1], lit[i + 1], lit[i]]))
+		var full := edge_shape(rect, x)
+		var tall := EDGE_TALL * (0.7 + pulse * LEAP) * lerpf(0.35, 1.0, full)
+		var light := minf((0.04 + reactor.flow.light_at(x) * 0.07 + pulse * EDGE_PULSE) * strength, EDGE_MOST) * full
+		for row in rows:
+			points.append(Vector2(x, rect.position.y - tall * row / (rows - 1.0)))
+			colors.append(Color(color, light * EDGE_FADE[row]))
+		if i > 0:
+			for row in rows - 1:
+				var at := i * rows + row
+				indices.append_array([at - rows, at - rows + 1, at, at, at - rows + 1, at + 1])
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), indices, points, colors)
+
+
+## 0 at the ends of an edge to 1 a little way in. Ground that carries on into more ground has no end there.
+func edge_shape(rect: Rect2, x: float) -> float:
+	var reach := minf(EDGE_ROUND, rect.size.x * 0.45)
+	var ends: Array = _ends.get(rect, [true, true])
+	var shape := 1.0
+	if ends[0]:
+		shape *= smoothstep(0.0, 1.0, (x - rect.position.x) / reach)
+	if ends[1]:
+		shape *= smoothstep(0.0, 1.0, (rect.end.x - x) / reach)
+	return shape
+
+
+## Remembers which edges really stop, and which run on into a neighbor at the same height.
+func _find_ends() -> void:
+	for rect in level.solids:
+		var ends := [true, true]
+		for other in level.solids:
+			if other != rect and is_equal_approx(other.position.y, rect.position.y):
+				ends[0] = ends[0] and not (other.position.x < rect.position.x and other.end.x >= rect.position.x - 1.0)
+				ends[1] = ends[1] and not (other.end.x > rect.end.x and other.position.x <= rect.end.x + 1.0)
+		_ends[rect] = ends
 
 
 func _draw_motes(view: Rect2, strength: float) -> void:

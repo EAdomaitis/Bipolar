@@ -58,6 +58,10 @@ State index 1..5. Initial state 3. Only 2, 3 and 4 are playable. **Flow State (3
 - Only charged Fire burns things, and only shard pieces freeze. Small shots do neither.
 - **Wardens** block everything that arrives level, from either side. Ice from a slant gets through.
 - Shots are free. Only dashing uses temperature.
+- **Enemy height:** a drone's middle sits about 28 to 36 px above the ground, so a standing shot always lands, or about 92 px
+  up, level with Kelvin at the peak of a full jump. Drones over a gap may differ, because they are stepping stones.
+  `tests/test_combat.gd` checks every level. Three older drones still sit wrong (two in Thorns and Drones, one in the
+  Magma level), because moving them would clear those levels' creator times.
 - **Damage is temperature.** A flame heats him one step and knocks him back, and he cannot be hit again for 1 s. Touching a
   drone only knocks him back.
 - After a rebound nothing can hit him for 0.35 s. A Fire dash burns drones it touches.

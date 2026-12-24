@@ -36,6 +36,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	_test_data()
+	_test_heights()
 	await _test_shots()
 	await _test_charges()
 	await _test_warden()
@@ -91,6 +92,33 @@ func _test_data() -> void:
 	var field := CombatField.new()
 	check(LevelData.ENEMIES.all(func(kind: String) -> bool: return field.kinds.has(kind)) and field.kinds.size() == LevelData.ENEMIES.size(), "every enemy a level can name exists")
 	field.free()
+
+
+## Drones hover where a shot from the ground, or from the top of a jump, always lands.
+func _test_heights() -> void:
+	var reach: float = CombatField.RADIUS[CombatField.Kind.PELLET] + Drone.new().radius - 3.0
+	var peak := 20.0 + MovementTuning.new().jump_height
+	# Moving these would clear the creator times on their levels, so they wait for SpankyMcCracken.
+	var waiting := ["combat_room 1560", "combat_room 3900", "magma_room 3020"]
+	var odd: Array[String] = []
+	for file in DirAccess.get_files_at("res://data/levels"):
+		var level := LevelData.load_file("res://data/levels/" + file)
+		for enemy in level.enemies:
+			if enemy.kind != "drone":
+				continue
+			var is_over_ground := false
+			var fits := false
+			for rect: Rect2 in level.solids + level.platforms:
+				var up: float = rect.position.y - enemy.at.y
+				if enemy.at.x < rect.position.x or enemy.at.x > rect.end.x or up < 0.0:
+					continue
+				is_over_ground = true
+				fits = fits or absf(up - 20.0) <= reach or absf(up - peak) <= reach
+			# Drones over a gap are stepping stones, placed for the jump instead.
+			if is_over_ground and not fits:
+				odd.append("%s %d" % [file.get_basename(), enemy.at.x])
+	odd.sort()
+	check(odd == waiting, "every drone is in reach from the ground or the top of a jump (except %s)" % [odd])
 
 
 func _test_shots() -> void:

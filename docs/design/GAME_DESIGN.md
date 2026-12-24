@@ -51,6 +51,10 @@ combat and a puzzle), **Frost Citadel** (two of its ten levels are open), three 
 Symbols on a level map show what each level is about: platforming, combat, puzzle or boss.
 Maps and levels are plain data (`data/worlds.json` and `data/levels/`), ready for the later editor.
 
+## Level directions
+Levels do not all have to run left to right. A level can go right to left, climb, drop, or turn around partway. Enemies face the
+way Kelvin comes from, and the camera should show more of the way ahead. No level does this yet.
+
 ## Time trials and ghosts
 Every level is timed from the first move to the gate at the end. The player's best run is saved on their computer. It can be:
 - **raced:** a see-through Kelvin runs it beside you

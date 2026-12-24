@@ -72,13 +72,13 @@
  "enemies": [
   {
    "kind": "drone",
-   "at": [1930, 266],
+   "at": [1930, 274],
    "roam": 70,
    "returns": true
   },
   {
    "kind": "drone",
-   "at": [3600, 268],
+   "at": [3600, 274],
    "roam": 50,
    "returns": true
   }
