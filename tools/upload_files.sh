@@ -4,7 +4,7 @@
 cd "$(dirname "$0")/../builds/files" || exit 1
 BUCKET=bipolar-files
 ADDRESS=https://files.spankylabs.com
-find . -type f ! -name ".*" | sed 's#^\./##' | while read -r file; do
+find game songs -type f ! -name ".*" | while read -r file; do
 	if [ "$(curl -s -o /dev/null -w '%{http_code}' -I "$ADDRESS/$file")" = 200 ]; then
 		echo "already there: $file"
 		continue

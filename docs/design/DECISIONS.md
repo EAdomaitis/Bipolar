@@ -8,6 +8,7 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-25 | **The game's big files and songs come from Cloudflare R2** at files.spankylabs.com. The website stays on GitHub Pages, and the domain's DNS moved from Porkbun to Cloudflare (Porkbun is still the registrar). | GitHub Pages allows about 100 GB a month, roughly 1,700 first visits. A streamer's crowd would pass that. R2 has no download fee. | SpankyMcCracken | `tools/host_files.py`, `tools/upload_files.sh` |
 | 2026-12-25 | **Beating any one of the four worlds opens Break the Targets, and a second one opens One-Room Riddles.** Each island rises alone. Replaces opening both right after Tutorial Island, which lasted an hour. | "The clouds lifting and two mini games unlocking at the same time seems weird" | SpankyMcCracken | `after_any` in `data/worlds.json` |
 | 2026-12-25 | **The clouds on the map are solid pixel clouds** that pull together, glow and burst, one world after the other, and each landmark jumps out. Before, see-through mist slowly faded. | "they slowly fade and I could barely tell" | SpankyMcCracken (asked for better), Claude (the design) | `scripts/ui/map_clouds.gd` |
 | 2026-12-25 | MinkyBoodle's music may be used in videos as well as in the game. | "Assume permission from my brother" | SpankyMcCracken | |
