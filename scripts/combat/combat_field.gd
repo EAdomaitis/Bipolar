@@ -54,8 +54,8 @@ const RETURN_TIME := 6.0
 const BODY := Vector2(16, 40)
 ## The top of a frozen enemy.
 const PERCH_DEPTH := 10.0
-## Its sides start this far below the top, so he never catches on the corner he lands on.
-const ICE_CORNER := 4.0
+## Feet this little below the top of the ice still make it: he is lifted onto it.
+const ICE_LIFT := 9.0
 
 ## Every kind of enemy, by the name level files use.
 var kinds := {
@@ -120,15 +120,15 @@ func _perch(wide: float) -> StaticBody2D:
 	return body
 
 
-## The sides of a frozen enemy, to slide down and wall jump from. Each is solid only from outside.
+## All of the ice as one block, so there is no gap at its corners to fall through.
 func _ice_wall(size: Vector2) -> StaticBody2D:
 	var body := StaticBody2D.new()
 	body.collision_layer = 0
-	for side: int in [-1, 1]:
-		var face := _one_way(size.y * 2.0 - ICE_CORNER)
-		face.rotation = side * PI / 2.0
-		face.position = Vector2(side * (size.x - PERCH_DEPTH) * 0.5, ICE_CORNER * 0.5)
-		body.add_child(face)
+	var shape := RectangleShape2D.new()
+	shape.size = Vector2(size.x, size.y * 2.0)
+	var collider := CollisionShape2D.new()
+	collider.shape = shape
+	body.add_child(collider)
 	add_child(body)
 	return body
 
@@ -232,6 +232,7 @@ func _physics_process(delta: float) -> void:
 		_move_shot(shot, step)
 	shots = shots.filter(func(s: Shot) -> bool: return not s.is_over)
 	_count_shots()
+	_help_onto_ice(step)
 	_set_perches()
 
 
@@ -241,8 +242,40 @@ func _set_perches() -> void:
 		_perches[i].position = enemies[i].position + Vector2(0, PERCH_DEPTH * 0.5 - enemies[i].perch.y)
 		_perches[i].set_collision_layer_value(Player.ONE_WAY_LAYER, is_solid)
 		_ice_walls[i].position = enemies[i].position
-		# On the ground he still walks past them, so a frozen enemy never shuts a corridor.
-		_ice_walls[i].set_collision_layer_value(Player.ONE_WAY_LAYER, is_solid and enemies[i].frozen > 0.0 and not player.is_on_floor())
+		_ice_walls[i].set_collision_layer_value(Player.ONE_WAY_LAYER, is_solid and enemies[i].frozen > 0.0 and _meets_ice(enemies[i]))
+
+
+## True while ice should stop him. On the ground he walks past it, so a frozen enemy never shuts a corridor.
+## From underneath he passes up through it, and it never closes on him while he is inside.
+func _meets_ice(enemy: Enemy) -> bool:
+	if player.is_on_floor():
+		return false
+	var body := Rect2(player.global_position - Vector2(BODY.x * 0.5, BODY.y), BODY)
+	var ice := _ice_box(enemy)
+	return body.position.y < ice.end.y and not body.grow(-1.0).intersects(ice)
+
+
+func _ice_box(enemy: Enemy) -> Rect2:
+	return Rect2(enemy.position - Vector2(enemy.perch.x * 0.5, enemy.perch.y), Vector2(enemy.perch.x, enemy.perch.y * 2.0))
+
+
+## Lifts him over the edge when his feet only just miss the top.
+func _help_onto_ice(step: float) -> void:
+	if player.is_on_floor() or player.velocity.y < 0.0 or player.is_aiming_rebound:
+		return
+	for enemy in enemies:
+		if enemy.frozen <= 0.0 or enemy.is_gone or not enemy.is_perch():
+			continue
+		var ice := _ice_box(enemy)
+		var feet := player.global_position
+		var low := feet.y - ice.position.y
+		var way := signf(enemy.position.x - feet.x)
+		var gap := absf(enemy.position.x - feet.x) - (ice.size.x + BODY.x) * 0.5
+		var is_coming := player.velocity.x * way > 0.0 or player.controls.move * way > 0.0
+		if low > 0.0 and low <= ICE_LIFT and is_coming and gap > -2.0 and gap <= absf(player.velocity.x) * step + 1.0 \
+				and not player.test_move(player.global_transform, Vector2(0, -low)):
+			player.global_position.y = ice.position.y - 0.05
+			player.velocity.y = 0.0
 
 
 func _update_enemy(enemy: Enemy, step: float) -> void:

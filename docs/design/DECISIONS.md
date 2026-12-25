@@ -8,6 +8,7 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-24 | A frozen enemy in the air is one solid block from the sides and above. Feet that miss its top by 9 pixels or less are lifted onto it. He still passes up through it from below, and walks past it on the ground. | "I jumped into the upper corner and fell through and that felt bad" | SpankyMcCracken | scripts/combat/combat_field.gd |
 | 2026-12-24 | **Nothing that affects Kelvin may look like decoration.** It has to move, glow or stand out from the background, and show it when it acts on him. | "Always think about intuition - a player needs to know something isn't a background decoration" | SpankyMcCracken | ART_AND_ANIMATION.md |
 | 2026-12-24 | Fire lanterns are a live fire in an iron bowl, on a pole or a chain, and the fire leaps to Kelvin when it lights him. | "The lanterns are blue and unanimated so it isn't intuitive" | SpankyMcCracken | scripts/pieces/fire_lantern.gd |
 | 2026-12-24 | **Fire melts thin ice at once**, and thin ice is drawn over the water as pale cracked slabs. A level never puts a fire right before thin ice, and gives a way to cool off if he arrives burning. | He could "run on the water while on fire, which should be death". It was thin ice that nobody could see. | SpankyMcCracken | scripts/pieces/crack_floor.gd, tools/worlds/frost.py, fortress.py |

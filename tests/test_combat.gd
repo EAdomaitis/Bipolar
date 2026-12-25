@@ -239,6 +239,28 @@ func _test_charges() -> void:
 		await steps(16)
 		check(kicks[0] == way[2], "and wall jumps away from it (%.0f)" % kicks[0])
 		icy.free()
+	# Every way of coming at a corner has to end on top or on the side, never inside.
+	var keys := [""]
+	var corner := _room({"enemies": [drone(0, -300)]}, func(_s: int) -> String: return keys[0], 3, Vector2(-400, 0))
+	var fell := 0
+	for way: float in [-1.0, 1.0]:
+		keys[0] = "r" if way > 0.0 else "l"
+		for speed: Vector2 in [Vector2(90, -80), Vector2(90, 200), Vector2(180, 60), Vector2(280, 400), Vector2(440, 200)]:
+			for low in range(-6, 14, 2):
+				corner.player.respawn(Vector2(-way * (31.0 + speed.x / 15.0), -322.0 + low - speed.y / 15.0))
+				corner.combat.enemies[0].frozen = 99.0
+				corner.combat._set_perches()
+				corner.player.velocity = Vector2(speed.x * way, speed.y)
+				for i in 20:
+					await physics_frame
+					var body := Rect2(corner.player.global_position - Vector2(8, 40), Vector2(16, 40)).grow(-1.5)
+					if corner.player.is_on_floor() or corner.player.is_wall_sliding:
+						break
+					if body.intersects(Rect2(-23, -322, 46, 44)):
+						fell += 1
+						break
+	check(fell == 0, "he never falls through the corner of a frozen drone (%d of 100)" % fell)
+	corner.free()
 	var past := _room({"enemies": [drone(100, -20)]}, func(_s: int) -> String: return "r")
 	past.combat.freeze(past.combat.enemies[0])
 	await steps(70)
