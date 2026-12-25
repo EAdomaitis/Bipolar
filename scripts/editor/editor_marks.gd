@@ -1,6 +1,6 @@
 class_name EditorMarks
 extends Node2D
-## Outlines, handles and labels over the level being built. Also marks things players never see, like checkpoints.
+## Outlines, handles and labels over the level being built. Also names things that are easy to miss, like checkpoints.
 
 const PICKED := Color("ffe07a")
 const HANDLE := 3.5
@@ -55,9 +55,7 @@ func _draw_unseen(draft: LevelDraft, ref: Array, thin: float) -> void:
 		"spawn":
 			_label("Start", area.position + Vector2(-4, -10), KelvinState.BRIGHT[KelvinState.FLOW])
 		"checkpoint":
-			var foot := Vector2(item[0], item[1])
-			draw_line(foot, foot + Vector2(0, -38), Color.WHITE, 2.0)
-			draw_colored_polygon(PackedVector2Array([foot + Vector2(1, -38), foot + Vector2(18, -31), foot + Vector2(1, -24)]), KelvinState.COLORS[KelvinState.FLOW])
+			_label("Checkpoint", area.position + Vector2(-16, -12), KelvinState.BRIGHT[KelvinState.FLOW])
 		"hot_room", "cold_room":
 			var color: Color = KelvinState.COLORS[KelvinState.FIRE if entry.id == "hot_room" else KelvinState.ICE]
 			draw_rect(area, Color(color, 0.05))

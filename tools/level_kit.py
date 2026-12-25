@@ -227,23 +227,25 @@ class Level:
         self.ground(w)
         self.go(10)
 
-    def gate(self, f, tall, **more):
-        """A gate with stone above it, so nobody goes over."""
+    def gate(self, f, tall, up=0, **more):
+        """A gate with stone above it, so nobody goes over. `up` raises it onto a block."""
         tall = min(tall, self.roof or tall)
-        n = self.piece("gate", box=self.box(f, -tall, 16, tall), **more)
+        n = self.piece("gate", box=self.box(f, -tall - up, 16, tall), **more)
+        tall += up
         top = self.roof or tall + 150
         if top > tall:
             self.solid(f - 8, -top, 32, top - tall)
         return n
 
-    def switch_gate(self, w, f, u, stays=0, gate=None, needs="", link=None, mirrors=()):
+    def switch_gate(self, w, f, u, stays=0, gate=None, needs="", link=None, mirrors=(), up=0):
         """A gate, and the switch that opens it. `mirrors` are (forward, height, lean) on the way there."""
         link = link or "g%d" % len(self.data["pieces"])
         n = self.piece("switch", at=self.at(f, u), link=link, stays=stays, needs=needs)
         for mf, mu, lean in mirrors:
-            self.piece("mirror", at=self.at(mf, mu), lean=lean if self.d > 0 else {"/": "\\", "\\": "/"}[lean])
+            hangs = {"hangs": True} if mu < -100 else {}
+            self.piece("mirror", at=self.at(mf, mu), lean=lean if self.d > 0 else {"/": "\\", "\\": "/"}[lean], **hangs)
         g = gate or w - 40
-        self.gate(g, 130, link=link)
+        self.gate(g, 130, up=up, link=link)
         return n
 
     def slide(self, drop=240, moth=True):
@@ -396,7 +398,16 @@ class Level:
         self.go(w - 60)
         self.write(w)
 
+    def _check_checkpoints(self):
+        """Kelvin comes back there, so each one needs ground under it and no wall in it."""
+        d = self.data
+        for x, y in d["checkpoints"]:
+            tops = [s for s in d["solids"] + d["platforms"] if abs(s[1] - y) < 4 and s[0] + 7 <= x <= s[0] + s[2] - 7]
+            walls = [s for s in d["solids"] if s[0] < x + 8 and s[0] + s[2] > x - 8 and s[1] < y - 2 and s[1] + s[3] > y - 40]
+            assert tops and not walls, f"{self.id}: nowhere to stand at the checkpoint {x}, {y}"
+
     def write(self, w):
+        self._check_checkpoints()
         d = self.data
         xs, ys, bottoms = [], [], []
         for s in d["solids"]:

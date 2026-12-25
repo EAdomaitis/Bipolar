@@ -100,7 +100,7 @@ const PARTS: Array[Dictionary] = [
 		"fields": [{"key": "time", "name": "Burns for", "pick": [2.0, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 15.0], "usual": 8.0}],
 		"about": "Lights when he passes, and burns what it is connected to"},
 	{"id": "mirror", "group": "Puzzle", "name": "Mirror", "key": "pieces", "match": {"kind": "mirror"}, "item": {"kind": "mirror", "at": [0, 0], "lean": "/"}, "form": "spot",
-		"fields": [{"key": "lean", "name": "Leans", "pick": ["/", "\\"]}],
+		"fields": [{"key": "lean", "name": "Leans", "pick": ["/", "\\"]}, {"key": "hangs", "name": "Hangs", "pick": [false, true], "usual": false}],
 		"about": "Turns every shot by a right angle"},
 	{"id": "bullseye", "group": "Puzzle", "name": "Target", "key": "pieces", "match": {"kind": "bullseye"}, "item": {"kind": "bullseye", "at": [0, 0]}, "form": "spot",
 		"fields": [{"key": "breaks", "name": "Must break", "pick": [false, true], "usual": false}, {"key": "needs", "name": "Breaks from", "pick": ["", "flow", "ice", "fire"], "usual": ""},

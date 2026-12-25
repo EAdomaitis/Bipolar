@@ -27,7 +27,7 @@
   [4080, -710, 16, 616]
  ],
  "checkpoints": [
-  [1100, 0],
+  [1320, 0],
   [2320, 0],
   [2920, -190]
  ],
@@ -44,7 +44,7 @@
   {"kind": "vine", "box": [1078, 0, 204], "link": ""},
   {"kind": "switch", "at": [1880, -170], "link": "g5", "stays": 0, "needs": "fire"},
   {"kind": "mirror", "at": [2100, -20], "lean": "/"},
-  {"kind": "mirror", "at": [2100, -170], "lean": "\\"},
+  {"kind": "mirror", "at": [2100, -170], "lean": "\\", "hangs": true},
   {"kind": "gate", "box": [2260, -130, 16, 130], "link": "g5"},
   {"kind": "waterfall", "box": [2816, -190, 24, 190], "stays": 8},
   {"kind": "switch", "at": [3290, -380], "link": "g10", "stays": 2.8, "needs": ""},

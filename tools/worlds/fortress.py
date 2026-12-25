@@ -121,7 +121,7 @@ def everything():
     v.go(120, "")
     v.do("switch", n, v.keys("f"))
     v.ground(780)
-    v.checkpoint(20)
+    v.checkpoint(-50)
     v.fling()
     v.ground(460)
     v.checkpoint(-160)

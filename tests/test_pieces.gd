@@ -100,6 +100,9 @@ func _run() -> void:
 	await _test_switches()
 	await _test_bullseye()
 	await _test_breaking()
+	await _test_ramps()
+	await _test_checkpoints()
+	await _test_doors()
 	await _test_portals()
 	await _test_fire()
 	await _test_ice()
@@ -167,6 +170,70 @@ func _test_bullseye() -> void:
 	room.combat._add(CombatField.Kind.SHARD, KelvinState.ICE, Vector2(100, -200), Vector2.RIGHT)
 	check(await soon(func() -> bool: return enemy().frozen > 0.0, 90), "an ice charge bursts on a target, and a piece flies down to the right")
 	check(room.combat.enemies[1].frozen == 0.0, "nothing goes straight through it")
+
+
+func _test_ramps() -> void:
+	for way: Array in [["r", "/", 100.0, 200.0], ["l", "\\", 300.0, 200.0], ["rs", "/", 60.0, 200.0]]:
+		await open({"pieces": [{"kind": "mirror", "at": [way[3], -20], "lean": way[1]}]})
+		var bot := LevelBot.new(room)
+		room.player.controls = bot
+		room.player.respawn(Vector2(way[2], 0))
+		bot.keys = way[0]
+		var top := 0.0
+		var sign := 1.0 if way[0].begins_with("r") else -1.0
+		var count := 0
+		var walls := 0
+		while (room.player.global_position.x - way[3]) * sign < 60.0 and count < 200:
+			count += 1
+			await steps(1)
+			top = minf(top, room.player.global_position.y)
+			walls += int(room.player.is_wall_sliding)
+		check(top < -36.0 and top > -46.0 and count < 200 and walls == 0, "he runs up a mirror and off its back ('%s', top %.0f, %d steps)" % [way[0], top, count])
+
+
+func _test_checkpoints() -> void:
+	await open({"checkpoints": [[200, 0], [340, 0]]})
+	var spinners := room.spinners
+	check(spinners.posts.size() == 2 and not spinners.posts[0].is_lit, "a checkpoint waits dark")
+	var rang := [0]
+	spinners.passed.connect(func(_at: Vector2) -> void: rang[0] += 1)
+	var spins := []
+	for speed: float in [2.0, 8.0]:
+		spinners.start_over()
+		room.player.is_puppet = true
+		room.player.global_position = Vector2(170, -60)
+		await steps(3)
+		while room.player.global_position.x < 215.0:
+			room.player.global_position.x += speed
+			await steps(1)
+		await steps(1)
+		spins.append(absf(spinners.posts[0].spin))
+	check(rang[0] == 2 and spinners.posts[0].is_lit and spinners.current == 0, "flying past above it sets it off")
+	check(spins[1] > spins[0] * 1.5, "and the faster he is, the faster it spins (%s)" % [spins])
+	check(room._respawn_at == Vector2(200, 0), "and he comes back there")
+	await steps(420)
+	check(absf(wrapf(spinners.posts[0].angle, -PI * 0.5, PI * 0.5)) < 0.05, "it settles level")
+	var odd: Array[String] = []
+	for file in DirAccess.get_files_at("res://data/levels"):
+		var level := LevelData.load_file("res://data/levels/" + file)
+		for at in level.checkpoints:
+			if not level.can_stand(at):
+				odd.append("%s %s" % [file, at])
+	check(odd.is_empty(), "every checkpoint in the game has ground under it %s" % [odd])
+	var drop := LevelData.from_dict({"spawn": [0, 0], "bounds": [-500, -500, 900, 500], "solids": [[-400, 0, 500, 60]], "checkpoints": [[140, 0]]})
+	check(drop.can_stand(drop.footing(drop.checkpoints[0])), "one a player put over a drop moves to the ground beside it")
+
+
+func _test_doors() -> void:
+	await open({"enemies": [{"kind": "drone", "at": [200, -32], "roam": 1}, {"kind": "hopper", "at": [260, -16], "roam": 1}], "pieces": [
+		{"kind": "switch", "at": [150, -200], "link": "d"}, {"kind": "switch", "at": [250, -200], "link": "d", "needs": "ice"},
+		{"kind": "gate", "box": [-60, -100, 16, 100], "link": "d"}, {"kind": "gate", "box": [-100, -100, 16, 100], "guards": [0, 1]}]})
+	await steps(3)
+	check(piece(2)._keys.size() == 2 and piece(2)._slots(2, 11.0).size() == 2, "a yellow door has a slot for each switch")
+	check(piece(3)._guarding().size() == 2, "a red door has one for each enemy")
+	room.combat._add(CombatField.Kind.PELLET, KelvinState.FLOW, Vector2(110, -200), Vector2.RIGHT)
+	await steps(40)
+	check(piece(2)._filled[0] == 1.0 and piece(2)._filled[1] == 0.0 and not piece(2).is_open, "hitting one switch fills one slot")
 
 
 func _test_breaking() -> void:

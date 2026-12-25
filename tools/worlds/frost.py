@@ -50,11 +50,12 @@ def mirror():
     v.sign(-120, "HALL OF SLANTS")
     # One mirror: up to a star over the door.
     v.sign(110, "MIRRORS TURN YOUR SHOTS", -150)
-    n = v.switch_gate(520, 330, -210, mirrors=[(330, -20, "/")])
-    v.go(150, "")
-    v.do("switch", n, v.keys("f"))
+    # The mirror is a ramp up to a raised door, so a shot on the run opens it just in time to jump through.
+    v.switch_gate(520, 440, -215, mirrors=[(440, -20, "/")], up=40)
+    v.solid(460, -40, 60, 40)
+    v.go(130, "")
+    v.do("wait", 4, "fa")
     v.ground(520)
-    v.checkpoint(20)
     v.pit(170)
     # Up, then back over his head.
     n = v.switch_gate(560, 120, -170, mirrors=[(360, -20, "/"), (360, -170, "\\")])
@@ -70,7 +71,7 @@ def mirror():
     v.go(120, "")
     v.do("switch", n, v.keys("f"))
     v.ground(760)
-    v.checkpoint(20)
+    v.checkpoint(-50)
     v.ledges(420, [(130, -40, 60), (280, -40, 60)])
     v.checkpoint()
     # Two stars for one door.

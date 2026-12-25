@@ -7,7 +7,8 @@
  "solids": [
   [-16, -520, 16, 616],
   [0, 0, 260, 96],
-  [732, -280, 32, 150],
+  [732, -320, 32, 150],
+  [720, -40, 60, 40],
   [260, 0, 520, 96],
   [780, 80, 170, 16],
   [1462, -280, 32, 150],
@@ -36,22 +37,21 @@
   {"at": [1840, 0], "way": "right", "drop": 320, "base": 516}
  ],
  "checkpoints": [
-  [800, 0],
   [980, 0],
   [3413, 360],
-  [4493, 360],
+  [4423, 360],
   [4923, 360]
  ],
  "targets": [
   {"type": "float", "at": [1680, -85], "element": "ice", "look": "moth"}
  ],
  "pieces": [
-  {"kind": "switch", "at": [590, -210], "link": "g0", "stays": 0, "needs": ""},
-  {"kind": "mirror", "at": [590, -20], "lean": "/"},
-  {"kind": "gate", "box": [740, -130, 16, 130], "link": "g0"},
+  {"kind": "switch", "at": [700, -215], "link": "g0", "stays": 0, "needs": ""},
+  {"kind": "mirror", "at": [700, -20], "lean": "/"},
+  {"kind": "gate", "box": [740, -170, 16, 130], "link": "g0"},
   {"kind": "switch", "at": [1070, -170], "link": "g3", "stays": 0, "needs": ""},
   {"kind": "mirror", "at": [1310, -20], "lean": "/"},
-  {"kind": "mirror", "at": [1310, -170], "lean": "\\"},
+  {"kind": "mirror", "at": [1310, -170], "lean": "\\", "hangs": true},
   {"kind": "gate", "box": [1470, -130, 16, 130], "link": "g3"},
   {"kind": "switch", "at": [3963, 170], "link": "g7", "stays": 2.6, "needs": ""},
   {"kind": "mirror", "at": [3963, 340], "lean": "/"},

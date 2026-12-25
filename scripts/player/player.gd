@@ -23,6 +23,11 @@ const ONE_WAY_LAYER := 2
 const WATER_LAYER := 4
 ## Thorns stop Kelvin and his shots, but enemies can see through them.
 const THORN_LAYER := 5
+## Slanted blocks he can run up. Shots do not touch this layer, because a mirror turns them itself.
+const RAMP_LAYER := 6
+## Reaches down far enough to stay on a ramp while running down it.
+const RAMP_SNAP := 14.0
+const FLAT_SNAP := 3.0
 const SOLID_BIT := 1 << (SOLID_LAYER - 1)
 const THORN_BIT := 1 << (THORN_LAYER - 1)
 const DROP_THROUGH_TIME := 0.18
@@ -102,6 +107,7 @@ var _skate_left := 0.0
 var _safe_left := 0.0
 var _stun_left := 0.0
 var _is_hurt := false
+var _touch := KinematicCollision2D.new()
 var _air_time := 0.0
 var _peak_y := 0.0
 
@@ -112,6 +118,9 @@ func _init() -> void:
 
 func _ready() -> void:
 	set_collision_mask_value(THORN_LAYER, true)
+	set_collision_mask_value(RAMP_LAYER, true)
+	floor_max_angle = deg_to_rad(50.0)
+	floor_constant_speed = true
 
 
 func _physics_process(delta: float) -> void:
@@ -466,9 +475,15 @@ func _is_gripping_wall() -> bool:
 			and (_from_wall_jump or velocity.y > 0.0)
 
 
+## True while he stands on something slanted.
+func is_on_ramp() -> bool:
+	return is_on_floor() and get_floor_normal().y > -0.9
+
+
 func _find_wall() -> int:
 	for side: int in [facing, -facing]:
-		if test_move(global_transform, Vector2(side * 2.0, 0.0)):
+		# A ramp is not a wall.
+		if test_move(global_transform, Vector2(side * 2.0, 0.0), _touch) and absf(_touch.get_normal().x) > 0.8:
 			return side
 	return 0
 
@@ -620,6 +635,7 @@ func _move_normally(delta: float) -> void:
 	if is_wall_sliding:
 		velocity.y = minf(velocity.y, tuning.wall_slide_speed)
 		facing = wall_side
+	floor_snap_length = RAMP_SNAP if is_on_ramp() else FLAT_SNAP
 	if velocity.y < 0.0:
 		_nudge_around_corner(velocity.y * delta)
 	move_and_slide()

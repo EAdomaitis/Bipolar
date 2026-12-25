@@ -260,3 +260,23 @@ static func _numbers(value: Variant, count: int) -> PackedFloat64Array:
 			return PackedFloat64Array()
 		result.append(n)
 	return result
+
+
+## True when Kelvin can stand there: ground under both feet and no wall in his body.
+func can_stand(at: Vector2) -> bool:
+	var body := Rect2(at + Vector2(-8, -40), Vector2(16, 38))
+	if solids.any(func(s: Rect2) -> bool: return s.intersects(body)):
+		return false
+	return [-7.0, 7.0].all(func(foot: float) -> bool:
+		return (solids + platforms).any(func(s: Rect2) -> bool:
+			return absf(s.position.y - at.y) < 4.0 and at.x + foot >= s.position.x and at.x + foot <= s.end.x))
+
+
+## The nearest place beside `at` where he can stand, or `at` itself when there is none.
+func footing(at: Vector2) -> Vector2:
+	for far in range(0, 200, 5):
+		for way: int in [-1, 1]:
+			var place := at + Vector2(far * way, 0)
+			if can_stand(place):
+				return place
+	return at

@@ -154,6 +154,11 @@ func follow(room: MovementRoom) -> void:
 	_combat.killed.connect(func(enemy: Enemy) -> void:
 		if enemy.is_boss:
 			play(&"boss_fall", Vector2.INF, 0.0))
+	room.spinners.passed.connect(func(at: Vector2) -> void:
+		play(&"dash", at)
+		var voice := play(&"switch", at, 0.0)
+		if voice != null:
+			voice.pitch_scale = 0.75)
 	var pieces := room.pieces
 	pieces.switched.connect(func(at: Vector2) -> void: play(&"switch", at))
 	pieces.opened.connect(func(at: Vector2) -> void: play(&"gate", at))

@@ -6,6 +6,7 @@ extends Node2D
 @export var load_saved_settings := true
 
 const FALL_MARGIN := 60.0
+const CHECKPOINT_REACH := 190.0
 const DEATH_TIME := 0.9
 const SPLASH_TIME := 0.35
 ## Shots fly on until they are this far off screen. The camera trails a little behind Kelvin.
@@ -20,6 +21,7 @@ static var _carried := {}
 
 var level: LevelData
 var _respawn_at := Vector2.ZERO
+var spinners: CheckpointSpinners
 var scenery: SceneryBackdrop
 var meter: TemperatureMeter
 var thermal: ThermalField
@@ -60,6 +62,13 @@ func _ready() -> void:
 	if picked_world != NO_PICK and given == null and not Game.is_custom():
 		level.theme = picked_world
 	$Level.build(level)
+	# A level someone built may have a checkpoint over a drop. While it is being built, it shows as placed.
+	if given == null:
+		for i in level.checkpoints.size():
+			level.checkpoints[i] = level.footing(level.checkpoints[i])
+	spinners = CheckpointSpinners.new()
+	spinners.build(level.checkpoints, level.theme, player)
+	spinners.passed.connect(func(at: Vector2) -> void: _respawn_at = at)
 	$ReboundField.build(level, player)
 	$KelvinArt.setup(player)
 	$AbsorbEffect.setup(player, $KelvinArt)
@@ -85,6 +94,8 @@ func _ready() -> void:
 	slides.build(level, player)
 	add_child(slides)
 	move_child(slides, thermal.get_index())
+	add_child(spinners)
+	move_child(spinners, thermal.get_index())
 	vents = VentField.new()
 	vents.build(level, player)
 	add_child(vents)
@@ -248,6 +259,7 @@ func _on_files_dropped(files: PackedStringArray) -> void:
 
 func restart() -> void:
 	_respawn_at = Game.start_at if Game.start_at.is_finite() and Game.is_custom() else level.spawn
+	spinners.start_over()
 	$ReboundField.start_over()
 	vents.start_over()
 	pieces.mend()
@@ -298,15 +310,19 @@ func _physics_process(delta: float) -> void:
 	if player.global_position.y > level.bounds.end.y + FALL_MARGIN:
 		_send_back()
 	elif player.is_on_floor():
+		var reached := _respawn_at
 		for point in level.checkpoints:
 			var offset := player.global_position - point
-			if absf(offset.x) < 190.0 and absf(offset.y) < 4.0:
-				_respawn_at = point
+			if absf(offset.x) < CHECKPOINT_REACH and absf(offset.y) < 4.0:
+				reached = point
+		_respawn_at = reached
 
 
 func _process(delta: float) -> void:
 	if meter != null:
 		meter.lean = player.temperature.shown_lean()
+	# His body is a box, so on a slant its corner touches first. The picture stands lower, with its feet on the ramp.
+	$KelvinArt.position.y = lerpf($KelvinArt.position.y, 7.0 if player.is_on_ramp() else 0.0, 1.0 - exp(-28.0 * delta))
 	# He blinks while nothing can hit him.
 	$KelvinArt.self_modulate.a = 0.35 if player.is_blinking() and Engine.get_process_frames() % 10 < 5 else 1.0
 	_camera.offset = Vector2(sin(thermal.shake * 71.0), cos(thermal.shake * 57.0)) * thermal.shake * 5.0 * Options.shake / 100.0

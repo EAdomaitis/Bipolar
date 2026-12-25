@@ -49,6 +49,8 @@ Only generate the first two or three clips before evaluating the scale and fit, 
 - The world map is drawn by scripts/ui/map_screen.gd over a sea and coast shader (scripts/effects/map.gdshader). Each world has one landmark, from map_landmarks_v01.png. Worlds that are not open yet are darker, under mist. In `data/worlds.json`, `&` places a landmark.
 - A frozen drone uses drone_frozen_v01.png: frost, ice, glint, cracks, burst. Kelvin stands on the flat snowy top, so the solid step and the picture must stay at the same height.
 - The first drone is design D from drone_designs_v01.png (decided 2026-12-23).
+- Doors and switches: yellow belongs to switches, red to enemies, and a door always shows what is left. Drawn by code in scripts/pieces/gate_art.gd.
+- Checkpoints: one build for every world, with its own colors and bar ends (LOOKS in scripts/level/checkpoint_spinners.gd).
 - Rebounds: gold always means "you can rebound off this" (outline, circling sparks, trail, arrowheads in reach). Never use gold like that on anything else. Code: scripts/rebound/rebound_glow.gd.
 - Enemies: reusable drone base with ice/fire cores and projectile variants; idle/motion, shoot, absorb/rebound, defeat.
 - FX: emissive maps, flame jets, ice track, purple afterimages, projectile glow, transformations and impact effects. Prefer separate alpha and/or grayscale masks for programmable glow.
