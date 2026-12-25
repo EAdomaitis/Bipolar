@@ -247,13 +247,13 @@ func _paste() -> void:
 	if OS.has_feature("web"):
 		var pasted: Variant = JavaScriptBridge.eval("window.prompt('Type or paste the level code here')", true)
 		if pasted is String:
-			_take_in(pasted)
+			take_in(pasted)
 		return
 	var copied := DisplayServer.clipboard_get()
 	if not MyLevels.from_code(copied).is_empty():
-		_take_in(copied)
+		take_in(copied)
 	else:
-		_ask("Type the level's code", Online.pretty(Online.code_in(copied)) if Online.code_in(copied) != "" else "", _take_in)
+		_ask("Type the level's code", Online.pretty(Online.code_in(copied)) if Online.code_in(copied) != "" else "", take_in)
 
 
 ## Fetches a shared level and shows it.
@@ -270,10 +270,11 @@ func get_shared(code: String) -> void:
 func _on_files_dropped(files: PackedStringArray) -> void:
 	var file := FileAccess.open(files[0], FileAccess.READ)
 	if file != null and file.get_length() <= MyLevels.MAX_BYTES:
-		_take_in(file.get_as_text())
+		take_in(file.get_as_text())
 
 
-func _take_in(text: String) -> void:
+## Adds a level from a short code, a long one, or what an AI wrote, and shows it.
+func take_in(text: String) -> void:
 	if Online.code_in(text) != "":
 		get_shared(Online.code_in(text))
 		return

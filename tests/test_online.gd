@@ -231,13 +231,13 @@ func _test_screens() -> void:
 	title._name_page.closed.emit()
 	title._open_build()
 	var page: MyLevelsPage = title._build
-	page._take_in("abc-def-gh2")
+	page.take_in("abc-def-gh2")
 	await frames(4)
 	check(page._title == "SHORT", "typing a code opens the level (%s)" % page._title)
 	var id: String = MyLevels.all().filter(func(i: Dictionary) -> bool: return Online.board_of(i) != "")[0].id
 	page._share(id)
 	check(page._big == "ABC-DEF-GH2" and page._list.items[0].label == "Copy the code" and page._list.position.y + page._list.items.size() * page._list.row < 332.0, "the share page shows the code large")
-	page._take_in("ZZZZZZZZZ")
+	page.take_in("ZZZZZZZZZ")
 	await frames(4)
 	check(page._note == "NO LEVEL HAS THAT CODE", "a wrong code says so")
 	Options.switches.open_all = false

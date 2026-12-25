@@ -37,6 +37,7 @@ var _name_page: NamePage
 var _board: BoardPage
 ## The level a shared link asked for, until it is opened.
 static var link_code := _code_from_link()
+static var pasted_level := _level_from_page()
 var _kelvin := Standing.new()
 var _hero := Node2D.new()
 ## Most of the fire burns behind the name, so it stays easy to read.
@@ -209,6 +210,20 @@ static func _code_from_link() -> String:
 	return Online.code_in(found) if found is String and found.contains("level=") else ""
 
 
+## A level the player pasted on the website's level page. It waits in the browser, and is taken once.
+static func _level_from_page() -> String:
+	if not OS.has_feature("web"):
+		return ""
+	var found: Variant = JavaScriptBridge.eval("(() => { try { if (!/[?&]paste=/.test(location.search)) return ''; const t = localStorage.getItem('bipolar-paste') || ''; localStorage.removeItem('bipolar-paste'); return t; } catch (e) { return ''; } })()", true)
+	return found if found is String else ""
+
+
+func _open_pasted() -> void:
+	_open_build()
+	_build.take_in(pasted_level)
+	pasted_level = ""
+
+
 func _open_link() -> void:
 	_open_build()
 	_build.get_shared(link_code)
@@ -240,7 +255,9 @@ func _input(event: InputEvent) -> void:
 		needs_click = false
 		get_viewport().set_input_as_handled()
 		_show_list()
-		if link_code != "":
+		if pasted_level != "":
+			_open_pasted()
+		elif link_code != "":
 			_open_link()
 
 

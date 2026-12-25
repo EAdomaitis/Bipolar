@@ -392,5 +392,8 @@ func _test_page() -> void:
 	page._show_sources()
 	check(page._list.items.size() >= 7, "every world is there once it is open")
 	Options.switches.open_all = false
-	page._take_in("nonsense")
+	page.take_in("nonsense")
 	check(page._note.begins_with("NO LEVEL CODE"), "nonsense is turned away kindly")
+	TitleScreen.pasted_level = 'Here it is:\n```json\n{"name":"FROM AN AI","spawn":[60,0],"goal":[500,0],"solids":[[0,0,600,96]]}\n```\nTo play it: copy the whole block'
+	title._open_pasted()
+	check(TitleScreen.pasted_level == "" and MyLevels.all().any(func(i: Dictionary) -> bool: return i.name == "FROM AN AI") and title._build._note.begins_with("GOT IT"), "a level pasted on the website is ready to play (%s)" % title._build._note)
