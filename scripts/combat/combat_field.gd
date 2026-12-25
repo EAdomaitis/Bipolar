@@ -19,6 +19,9 @@ signal slammed(at: Vector2)
 ## bursts on whatever it meets and throws four CHIPs on the slant, which freeze what they touch.
 enum Kind { PELLET, BOLT, SHARD, CHIP }
 
+## How far a shot flies before the way it is drawn meets the way it really goes.
+const JOIN := 150.0
+
 class Shot:
 	var kind := Kind.PELLET
 	var element := KelvinState.FLOW
@@ -32,11 +35,20 @@ class Shot:
 	## What was on screen when it was fired. A charged shot is not lost when he runs the other way.
 	var seen := Rect2()
 
+	## From where it really starts to his palm. It is only drawn that far off, and soon joins its true path.
+	var from_palm := Vector2.ZERO
+
 	## Where to draw it.
 	func shown_at() -> Vector2:
-		return Smooth.between(was_at, position)
+		return drawn(Smooth.between(was_at, position))
+
+	func drawn(at: Vector2) -> Vector2:
+		var part := clampf(flown / JOIN, 0.0, 1.0)
+		return at + from_palm * (1.0 - part * part * (3.0 - 2.0 * part))
 
 const HAND := 14.0
+## A charge is held a little further out, so it never hides him.
+const CHARGE_AHEAD := 13.0
 const RADIUS := {Kind.PELLET: 5.0, Kind.BOLT: 11.0, Kind.SHARD: 9.0, Kind.CHIP: 6.0}
 const SPEED := {Kind.BOLT: 640.0, Kind.SHARD: 430.0, Kind.CHIP: 430.0}
 const DAMAGE := {Kind.PELLET: 1.0, Kind.BOLT: 3.0, Kind.SHARD: 1.0, Kind.CHIP: 0.0}
@@ -191,7 +203,14 @@ func _ray(from: Vector2, to: Vector2, mask: int) -> Dictionary:
 
 
 ## Where to draw his hand.
-func shown_hand() -> Vector2:
+## Asks his picture where his palm is. Only for drawing: what a shot hits never depends on it.
+var palm := Callable()
+
+
+## Just in front of his palm.
+func shown_hand(ahead := 4.0) -> Vector2:
+	if palm.is_valid():
+		return palm.call() + Vector2(player.attack_side() * ahead, 0.0)
 	return player.shown_chest() + Vector2(player.attack_side() * HAND, 0.0)
 
 
@@ -202,6 +221,7 @@ func hand() -> Vector2:
 ## A recorded run shoots through these too. A shot starts inside him, so nothing right in front is ever skipped.
 func _fire(kind: Kind, element: StringName) -> void:
 	_add(kind, element, player.chest(), Vector2(player.attack_side(), 0))
+	shots[-1].from_palm = shown_hand(4.0 if kind == Kind.PELLET else CHARGE_AHEAD) - player.shown_chest()
 	_count_shots()
 
 

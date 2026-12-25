@@ -54,6 +54,12 @@ const SHEETS := {
 const AIM_TIME := 0.28
 const KICK_TIME := 0.07
 const LAND_TIME := 0.16
+## Where his palm is in each shooting picture, in the picture's own pixels. A new sheet needs its own.
+const PALMS: Array[Vector2] = [Vector2(95, 47), Vector2(92, 47), Vector2(96, 45), Vector2(96, 53), Vector2(101, 70), Vector2(102, 70), Vector2(115, 58), Vector2(106, 69)]
+const RUN_PALM := Vector2(101, 57)
+## With an arm thrown up in a rebound, and curled up with his hands in front of him.
+const LAUNCH_PALM := Vector2(106, 18)
+const CURLED_PALM := Vector2(90, 62)
 const BRAKE_TIME := 0.12
 const WALL_KICK_TIME := 0.16
 const DROP_IN_TIME := 0.12
@@ -155,6 +161,23 @@ func _draw() -> void:
 		draw_texture_rect(ICE_BLOCK, Rect2(player.shown_at() - Vector2(18, 50), Vector2(36, 54)), false, Color(1, 1, 1, 0.8))
 
 
+## Where his palm is on screen when he shoots, whatever he is doing. Shots and charges are drawn from here.
+func palm() -> Vector2:
+	var pose := _pose()
+	var picked := frame_for(_moment(pose), _run_phase, _time, player.velocity.y, KICK_TIME)
+	var at := CURLED_PALM
+	if picked[0] == SHOOT:
+		at = PALMS[picked[1]]
+	elif picked[0] == RUN_SHOOT:
+		at = RUN_PALM
+	elif picked[0] == REBOUND and picked[1] == 1:
+		at = LAUNCH_PALM
+	var out := (at - FOOT) * SCALE * Vector2(player.attack_side(), 1)
+	if pose == &"slide":
+		out = out.rotated(player.velocity.angle() if player.velocity.x >= 0.0 else (-player.velocity).angle())
+	return player.shown_at() + position + out
+
+
 func is_flipping() -> bool:
 	return _flip < 1.0
 
@@ -171,8 +194,8 @@ func _process(delta: float) -> void:
 	_change = move_toward(_change, 1.0, delta / CHANGE_TIME)
 	for what: String in _since:
 		_since[what] += delta
-	if player.attack.is_busy:
-		_since.shot = KICK_TIME # His arm stays out while the fire pours.
+	if player.attack.is_busy or player.attack.charge > 0.0:
+		_since.shot = KICK_TIME # His arm stays out while the fire pours, and while he charges.
 	var speed := absf(player.velocity.x)
 	if _was_fast and speed < 60.0 and player.is_on_floor():
 		_since.stop = 0.0

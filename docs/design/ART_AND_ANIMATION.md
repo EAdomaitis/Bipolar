@@ -8,6 +8,8 @@ Use SpankyLabs for studio splash screens and shared creative identity; Bipolar r
 Original high-detail retro side-scroller pixel art, charcoal armor and elemental hair/scarf/gauntlets/boots. Same silhouette, collision footprint and scale in all three states. Bioluminescent cyan/violet plants, crystal blooms, layered parallax backgrounds, appropriate colored trails. Original characters/enemies/levels only. Concept screens are visual targets, not baked playable art.
 
 ## HUD (single source of truth)
+**Since 2026-12-25:** the bar is a glass tube of moving ice, violet energy or fire between the master picture's two crystals, and Kelvin's face in his state's colors is the marker. It is drawn in `scripts/ui/temperature_meter.gd`. A new shooting picture for Kelvin also needs its palm point in `KelvinSprites.PALMS`.
+
 The old five dots on a line are replaced by a visually designed, horizontal thermometer-like track with five spaced checkpoints. Ice crystal/frost effects at left endpoint and flame effects at right endpoint, purple center. Outer endpoints visually indicate lethal extremes. Active node gets a bright ring or marker. Unframed Kelvin portrait, matching preferred Fire screen; name and current state label (ICE STATE, FLOW STATE or FIRE STATE). Use one reusable transparent master meter PNG across every scene. Portraits, dynamic labels, active marker and effects are independently layered. Do not ask AI to redraw the full HUD for every screenshot. 5 and future 7 checkpoints are separate master artwork layouts rather than arbitrarily stretching current art. UI art in 01_Art/UI.
 
 ## Asset convention (proposed)

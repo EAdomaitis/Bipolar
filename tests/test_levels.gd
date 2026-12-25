@@ -64,6 +64,7 @@ func _test_level(info: Dictionary) -> void:
 	var is_done := room.trial.phase == TimeTrial.Phase.DONE
 	check(is_done, "%s: a bot finishes it (%s, x %.0f, y %.0f)" % [info.name, GhostRun.time_text(room.trial.ticks), player.global_position.x, player.global_position.y])
 	print("      ", ", ".join(log))
+	print("      twitches stopped: %d" % bot.turns_refused)
 	var end := player.global_position
 	var ticks := room.trial.ticks
 	var burned := room.thermal.thorns.map(func(t: ThermalField.Thorn) -> bool: return t.is_lit)

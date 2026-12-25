@@ -62,9 +62,9 @@ func setup(field: CombatField, thermal: ThermalField) -> void:
 	_player.attack.charged.connect(func(element: StringName) -> void:
 		_muzzle = 1.0
 		if element == KelvinState.FLOW:
-			_blast.leave(_field.hand(), _player.attack_side())
+			_blast.leave(_field.shown_hand(), _player.attack_side())
 		else:
-			_ring(_field.hand(), element, 26.0)
+			_let_go(_field.shown_hand(), element)
 		_thermal.shake = maxf(_thermal.shake, 0.3))
 	field.burst.connect(func(at: Vector2) -> void:
 		_snow.bloom(at, 70.0)
@@ -96,6 +96,17 @@ func setup(field: CombatField, thermal: ThermalField) -> void:
 		if enemy is Warden or enemy is Drone:
 			_wrecks.append({"at": enemy.position, "velocity": Vector2(-enemy.side * 60.0, -150.0), "side": enemy.side, "age": 0.0, "is_warden": enemy is Warden})
 		_burst(enemy.position, KelvinState.FLOW, 18, 240.0))
+	field.blocks.rose.connect(func(area: Rect2) -> void:
+		var foot := Vector2(area.get_center().x, area.end.y)
+		ice.chips(foot - Vector2(0, 6), 9, 260.0, 6.0, area.end.y, Vector2(area.size.x * 0.5, 4))
+		ice.puff(foot - Vector2(0, 6), 5, 90.0, 20.0)
+		ice.puff(Vector2(foot.x, area.position.y), 3, 50.0, 14.0)
+		_snow.burst(Vector2(foot.x, area.position.y), 5, 120.0, 8.0))
+	field.blocks.broke.connect(func(area: Rect2) -> void:
+		var middle := area.get_center()
+		ice.chips(middle, 12 + int(area.size.y / 8.0), 190.0, 12.0, area.end.y, area.size * 0.42)
+		ice.puff(middle, 6, 80.0, 24.0)
+		_snow.burst(middle, 8, 140.0, 10.0))
 	field.threat_ended.connect(_end_threat)
 	field.slammed.connect(func(at: Vector2) -> void:
 		_thermal.shake = maxf(_thermal.shake, 0.55)
@@ -109,8 +120,8 @@ func setup(field: CombatField, thermal: ThermalField) -> void:
 				_snow.burst(enemy.body().get_center(), 10, 180.0 + i * 60.0, 16.0))
 	field.shot_ended.connect(func(shot: CombatField.Shot) -> void:
 		if shot.kind == CombatField.Kind.BOLT:
-			_land(shot.position, shot.way, true)
-		_burst(shot.position, shot.element, 5, 120.0))
+			_land(shot.drawn(shot.position), shot.way, true)
+		_burst(shot.drawn(shot.position), shot.element, 5, 120.0))
 
 
 ## Where something dropped from here would come to rest, if there is a floor near.
@@ -162,7 +173,7 @@ func _process(delta: float) -> void:
 		_trail(shot, step)
 	var is_ready := _player.attack.charge >= 1.0
 	if is_ready and not _was_ready:
-		_ring(_field.hand(), _player.temperature.state(), 20.0)
+		_flare(_charge_at(), _player.temperature.state())
 	_was_ready = is_ready
 	for wreck in _wrecks:
 		wreck.age += step
@@ -195,10 +206,24 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## The charge is full: it goes off like a small star at his hand.
+func _flare(at: Vector2, state: StringName) -> void:
+	_blast.flare()
+	match state:
+		KelvinState.ICE:
+			_snow.burst(at, 9, 130.0, 8.0)
+			_snow.bloom(at, 46.0)
+			ice.chips(at, 6, 150.0, 4.0)
+		KelvinState.FIRE:
+			_flames.burst(at, 14, 190.0, 18.0)
+		_:
+			_blast.plasma.burst(at, 14, 190.0, 18.0)
+
+
 ## What his state is made of is drawn in: violet fire, snow or flames.
 func _gather(step: float) -> void:
 	var charge := _player.attack.charge
-	var at := _field.shown_hand()
+	var at := _charge_at()
 	if _player.temperature.state() == KelvinState.FLOW:
 		_blast.charge_sparks(at, charge, step)
 	elif _rng.randf() < step * 34.0 * charge:
@@ -266,7 +291,7 @@ func _draw() -> void:
 	for shot in _field.shots:
 		_draw_shot(shot)
 	if _muzzle > 0.0 and not _player.is_out:
-		draw_circle(_field.shown_hand(), 8.0 * _muzzle, Color(KelvinState.BRIGHT[_player.temperature.state()], _muzzle))
+		_draw_muzzle(_field.shown_hand(), _player.attack_side(), _player.temperature.state())
 	_draw_charge()
 
 
@@ -400,13 +425,43 @@ func _draw_shard(shot: CombatField.Shot) -> void:
 	draw_circle(at, 3.6, Color.WHITE)
 
 
+## A flash in the shape of what he fired: spikes thrown forward from his palm, gone in a moment.
+func _draw_muzzle(at: Vector2, side: float, state: StringName) -> void:
+	var color: Color = KelvinState.COLORS[state]
+	FlowBlast.light(self, at, 26.0 * _muzzle, Color(color, 0.8 * _muzzle))
+	for i in 5:
+		var way := Vector2(side, 0).rotated((i - 2) * 0.52)
+		var long := (17.0 if i == 2 else 12.0 if i % 2 == 1 else 7.0) * (0.45 + 0.75 * _muzzle)
+		var out := way.orthogonal() * 2.6 * _muzzle
+		if out.length() > 0.3:
+			draw_colored_polygon(PackedVector2Array([at + out, at + way * long, at - out]), Color(KelvinState.BRIGHT[state].lerp(Color.WHITE, 0.5), _muzzle))
+	FlowBlast.light(self, at, 8.0 * _muzzle, Color.WHITE)
+
+
+## A charged shot of ice or fire leaves his palm.
+func _let_go(at: Vector2, state: StringName) -> void:
+	var side := float(_player.attack_side())
+	for i in 10:
+		var way := Vector2(side, 0).rotated(_rng.randf_range(-0.9, 0.9)) * _rng.randf_range(90.0, 260.0)
+		if state == KelvinState.FIRE:
+			_flames.add(at, way, _rng.randf_range(0.15, 0.32), _rng.randf_range(12.0, 24.0), 40.0)
+		else:
+			_snow.add(at, way, _rng.randf_range(0.3, 0.7), _rng.randf_range(6.0, 11.0))
+	if state == KelvinState.ICE:
+		_snow.bloom(at, 52.0)
+
+
+func _charge_at() -> Vector2:
+	return _field.shown_hand(CombatField.CHARGE_AHEAD)
+
+
 ## Energy gathers at his hand while he charges. The shot itself only appears when he lets go.
 func _draw_charge() -> void:
 	var charge := _player.attack.charge
 	if charge <= 0.0 or _player.is_out:
 		return
 	var state := _player.temperature.state()
-	_blast.draw_charge(self, _field.shown_hand(), charge, _player.attack_side(), KelvinState.COLORS[state], KelvinState.BRIGHT[state])
+	_blast.draw_charge(self, _charge_at(), charge, _player.attack_side(), state)
 
 
 ## Which picture of the ice to show: frost creeps on, the block closes, light runs over it, then it cracks.

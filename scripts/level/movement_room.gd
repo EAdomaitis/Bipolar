@@ -83,6 +83,7 @@ func _ready() -> void:
 	move_child(thermal, $KelvinArt.get_index())
 	combat = CombatField.new()
 	combat.room = self
+	combat.palm = $KelvinArt.palm
 	combat.build(level, player, thermal)
 	combat.view = func() -> Rect2: return Rect2(_camera_target() - get_viewport_rect().size * 0.5, get_viewport_rect().size).grow(SHOT_MARGIN)
 	add_child(combat)

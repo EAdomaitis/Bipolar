@@ -134,6 +134,31 @@ func _test_shots() -> void:
 	var far_count: int = most[1]
 	check(room.combat.shots.all(func(s: CombatField.Shot) -> bool: return s.position.y == room.player.chest().y), "shots fly straight ahead")
 	room.free()
+	# Every shot is drawn leaving his palm, whatever he is doing, and still flies where it always did.
+	for how: String in ["", "r", "l"]:
+		room = _room({}, func(s: int) -> String: return how + ("a" if s % 20 < 2 and s > 10 else ""))
+		var gaps: Array[float] = []
+		var art: KelvinSprites = room.get_node("KelvinArt")
+		room.player.attack.fired.connect(func() -> void:
+			var shot: CombatField.Shot = room.combat.shots[-1]
+			gaps.append(shot.drawn(room.player.shown_chest()).distance_to(art.palm()))
+			gaps.append(0.0 if shot.position == room.player.chest() else 99.0))
+		for i in 60:
+			await physics_frame
+		check(gaps.size() > 2 and gaps.max() < 6.0, "a shot leaves his palm (%s)" % ("standing" if how == "" else "running " + how))
+		room.free()
+	var art := KelvinSprites.frame_for(&"idle", 0.0, 0.0, 0.0, KelvinSprites.KICK_TIME)
+	check(KelvinSprites.PALMS.size() == KelvinSprites.SHOOT.get_width() / int(KelvinSprites.CELL.x) and art[0] == KelvinSprites.SHOOT, "every shooting picture says where his palm is")
+	var blocks := BriefBlocks.new()
+	var seen := []
+	blocks.rose.connect(func(_a: Rect2) -> void: seen.append("rose"))
+	blocks.broke.connect(func(_a: Rect2) -> void: seen.append("broke"))
+	blocks.add(Rect2(0, 0, 54, 84), 0.5)
+	blocks.step(0.3)
+	blocks.step(0.3)
+	check(seen == ["rose", "broke"] and blocks.count() == 0, "an ice pillar rises, stands and shatters")
+	check((Minotaur.LOW_ICE + Minotaur.HIGH_ICE).all(func(v: Vector3) -> bool: return Vector2(v.z, v.y) in BriefBlocks.SIZES), "every pillar has a picture of its own size")
+	blocks.free()
 	room = _room({"ice_walls": [[50, 0]]}, mash)
 	var near := [0]
 	room.player.attack.fired.connect(func() -> void: near[0] += 1)

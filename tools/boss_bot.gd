@@ -19,6 +19,14 @@ var _aimed := 0
 var _jump_left := 0
 var _was_jumping := false
 var _dash_wait := 0
+## The way it is running, and for how long. Changing its mind costs more the sooner it does it.
+var _way := 0
+var _ran := 99
+## How strongly it sticks to the way it is running. TURN_COST tries another value, to look for a faster Claude time.
+## Steps left of standing still to shoot after turning to face the boss.
+var _planted := 0
+const PLANT := 14
+var turn_cost := float(OS.get_environment("TURN_COST")) if OS.has_environment("TURN_COST") else 45.0
 
 
 func _init(target: MovementRoom, enemy: Enemy, space := Rect2()) -> void:
@@ -48,6 +56,7 @@ func keys() -> String:
 		_jump_left -= 1
 	var best := ""
 	var least := INF
+	var stay := _cost("", plan, LOOK)
 	for move in MOVES:
 		if move.contains("j") and not player.is_on_floor() and _jump_left <= 0:
 			continue
@@ -56,9 +65,20 @@ func keys() -> String:
 		var cost := INF
 		for lasts: float in ([0.12, 0.3, LOOK] if move.contains("l") or move.contains("r") else [LOOK]):
 			cost = minf(cost, _cost(move, plan, lasts))
+		var way := int(move.contains("r")) - int(move.contains("l"))
+		if way == -_way and way != 0:
+			cost += turn_cost * maxf(1.0 - _ran / 30.0, 0.0) + 8.0
 		if cost < least:
 			least = cost
 			best = move
+	# He has turned to shoot: only a coming hit moves him off the spot.
+	if _planted > 0:
+		_planted -= 1
+		if stay < 250.0 and not best.contains("j"):
+			best = ""
+	var chosen := int(best.contains("r")) - int(best.contains("l"))
+	_ran = _ran + 1 if chosen == _way or chosen == 0 else 0
+	_way = chosen if chosen != 0 else _way
 	if best.contains("j") and player.is_on_floor():
 		_jump_left = 20
 	if best.contains("s"):
@@ -71,7 +91,13 @@ func keys() -> String:
 	_was_jumping = held.contains("j")
 	var attack := _attack(plan)
 	if attack.contains("l") or attack.contains("r"):
-		held = held.replace("l", "").replace("r", "") # Turning round comes first.
+		if chosen != 0 and stay >= 250.0:
+			attack = attack.replace("l", "").replace("r", "") # Getting away comes first.
+		else:
+			held = held.replace("l", "").replace("r", "")
+			_planted = PLANT
+			_way = 1 if attack.contains("r") else -1
+			_ran = 0
 	return held + attack
 
 

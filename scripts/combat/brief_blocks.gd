@@ -1,9 +1,20 @@
 class_name BriefBlocks
 extends Node2D
-## Ledges that attacks leave behind and that melt again. Solid only from above, so they never trap Kelvin.
+## Ice pillars that attacks leave behind and that break again. Solid only from above, so they never trap Kelvin.
+## They burst up out of the floor, crack to say their time is nearly up, and shatter.
+
+signal rose(area: Rect2)
+signal broke(area: Rect2)
 
 const RISE_TIME := 0.18
-const SIGN_TIME := 1.2
+const SIGN_TIME := 1.6
+## Made by tools/build_ledges.py: one picture for each size, two picture pixels to a game pixel.
+const ART := preload("res://art/sprites/ice_ledges.png")
+const CELL := Vector2(184, 284)
+## How far down its picture the surface he stands on is.
+const TOP := 24.0
+const SIZES: Array[Vector2] = [Vector2(58, 42), Vector2(54, 84), Vector2(54, 122), Vector2(60, 64), Vector2(56, 122)]
+const CRACK := Color("0e1c52")
 
 var _all: Array[Dictionary] = []
 var _time := 0.0
@@ -34,6 +45,7 @@ func add(area: Rect2, life: float, element := KelvinState.ICE) -> void:
 	body.add_child(collider)
 	add_child(body)
 	_all.append({"area": area, "life": life, "age": 0.0, "body": body, "element": element})
+	rose.emit(area)
 
 
 func has_at(area: Rect2) -> bool:
@@ -56,6 +68,7 @@ func step(delta: float) -> void:
 		block.age += delta
 		if block.age >= block.life:
 			block.body.queue_free()
+			broke.emit(block.area)
 	_all = _all.filter(func(b: Dictionary) -> bool: return b.age < b.life)
 
 
@@ -67,50 +80,90 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	for block in _all:
-		var left: float = block.life - block.age
-		var grow := minf(block.age / RISE_TIME, 1.0)
-		var area: Rect2 = block.area
-		area.position.y = lerpf(area.end.y, area.position.y, grow)
-		area.size.y *= grow
-		if left < SIGN_TIME:
-			area.position.x += sin(_time * 60.0) * 1.4 * (1.0 - left / SIGN_TIME)
-		var fade := clampf(left * 4.0, 0.0, 1.0)
-		var color: Color = KelvinState.COLORS[block.element]
-		var bright: Color = KelvinState.BRIGHT[block.element]
-		_ice(area, color, bright, fade)
+		_pillar(block)
+	draw_set_transform(Vector2.ZERO)
 
 
-## A jagged block: flat on top where he stands, with facets and splinters down its sides.
-func _ice(area: Rect2, color: Color, bright: Color, fade: float) -> void:
-	var a := area.position
-	var b := area.end
-	var wide := area.size.x
-	var tall := area.size.y
-	var seed := area.position.x * 0.37
-	var outline := PackedVector2Array([a, Vector2(b.x, a.y), Vector2(b.x - 3.0, a.y + minf(9.0, tall * 0.4))])
-	var count := int(tall / 22.0)
-	for i in count:
-		var y := a.y + 14.0 + i * 22.0
-		outline.append(Vector2(b.x + 2.0 + 4.0 * sin(seed + i * 2.3), minf(y + 6.0, b.y)))
-		outline.append(Vector2(b.x - 5.0, minf(y + 13.0, b.y)))
-	outline.append(Vector2(b.x + 5.0, b.y))
-	outline.append(Vector2(a.x - 5.0, b.y))
-	for i in range(count - 1, -1, -1):
-		var y := a.y + 14.0 + i * 22.0
-		outline.append(Vector2(a.x + 5.0, minf(y + 13.0, b.y)))
-		outline.append(Vector2(a.x - 2.0 - 4.0 * sin(seed + i * 1.7), minf(y + 6.0, b.y)))
-	outline.append(Vector2(a.x + 3.0, a.y + minf(9.0, tall * 0.4)))
-	if tall < 4.0:
+## The picture made for this size, or the nearest one stretched to fit.
+func _picture(size: Vector2) -> int:
+	var best := 0
+	for i in SIZES.size():
+		if SIZES[i].distance_to(size) < SIZES[best].distance_to(size):
+			best = i
+	return best
+
+
+func _pillar(block: Dictionary) -> void:
+	var area: Rect2 = block.area
+	var left: float = block.life - block.age
+	var age: float = block.age
+	var worn := clampf(1.0 - left / SIGN_TIME, 0.0, 1.0)
+	var base := Vector2(area.get_center().x, area.end.y)
+	# Up fast, a little too far, and back.
+	var grow := minf(age / RISE_TIME, 1.0)
+	grow = 1.0 - pow(1.0 - grow, 2.0)
+	var stretch := 1.0
+	if age > RISE_TIME:
+		stretch += 0.07 * sin((age - RISE_TIME) * 26.0) * exp(-(age - RISE_TIME) * 9.0)
+	if worn > 0.0:
+		# It shivers in fits, harder each time.
+		base.x += sin(_time * 74.0) * 1.5 * worn * float(fmod(left, 0.4) > 0.16)
+	var index := _picture(area.size)
+	var fit := area.size / SIZES[index]
+	var tall := (SIZES[index].y * 2.0 + TOP) * grow
+	# Light from inside the ice, so it stands out from the frozen hall behind it.
+	FlowBlast.light(self, base - Vector2(0, area.size.y * 0.5 * grow), area.size.y * 0.55 + 34.0, Color(0.35, 0.75, 1.0, 0.34))
+	draw_set_transform(base, 0.0, Vector2(0.5 * fit.x * (2.0 - stretch), 0.5 * fit.y * stretch))
+	var from := Rect2(CELL.x * index, 0, CELL.x, tall)
+	var flash := maxf(1.0 - age / 0.35, 0.0)
+	draw_texture_rect_region(ART, Rect2(-CELL.x * 0.5, -tall, CELL.x, tall), from, Color.WHITE.lerp(Color(2.6, 2.6, 2.6), flash))
+	if grow < 1.0:
 		return
-	var shades := PackedColorArray()
-	for point in outline:
-		shades.append(Color(bright.lerp(color.darkened(0.55), clampf((point.y - a.y) / maxf(tall, 1.0), 0.0, 1.0)), 0.86 * fade))
-	draw_polygon(outline, shades)
-	var middle := Vector2(a.x + wide * (0.5 + 0.18 * sin(seed)), a.y + tall * 0.55)
-	for corner: Vector2 in [a, Vector2(b.x, a.y), Vector2(a.x + wide * 0.45, a.y), Vector2(b.x, b.y), Vector2(a.x, b.y)]:
-		draw_line(corner, middle, Color(1, 1, 1, 0.28 * fade), 1.5)
-	draw_colored_polygon(PackedVector2Array([a + Vector2(4, 4), Vector2(a.x + wide * 0.45, a.y + 4), middle]), Color(1, 1, 1, 0.22 * fade))
-	var edge := outline.duplicate()
-	edge.append(outline[0])
-	draw_polyline(edge, Color(0.05, 0.12, 0.34, 0.9 * fade), 2.0)
-	draw_rect(Rect2(a - Vector2(1, 0), Vector2(wide + 2.0, 3)), Color(1, 1, 1, fade))
+	var wide := SIZES[index].x
+	var high := SIZES[index].y * 2.0
+	_gleam(area, wide, high)
+	if worn > 0.0:
+		_cracks(area, wide, high, worn)
+
+
+## A band of light that slides down across it now and then.
+func _gleam(area: Rect2, wide: float, high: float) -> void:
+	var part := fposmod(_time * 0.42 + area.position.x * 0.013, 1.0) * 2.6
+	if part >= 1.0:
+		return
+	var y := -high + 26.0 + part * (high - 30.0)
+	for band: Vector2 in [Vector2(0, 9), Vector2(14, 3)]:
+		var a := y + band.x
+		var points := PackedVector2Array()
+		for corner: Vector2 in [Vector2(-wide + 7, a + 16), Vector2(wide - 7, a - 16), Vector2(wide - 7, a - 16 + band.y), Vector2(-wide + 7, a + 16 + band.y)]:
+			points.append(Vector2(corner.x, clampf(corner.y, -high + 24.0, -8.0)))
+		if points[3].y - points[0].y > 1.0 and points[2].y - points[1].y > 1.0:
+			draw_colored_polygon(points, Color(1, 1, 1, 0.38 * sin(PI * part)))
+
+
+## Cracks run down from where he stands, further and wider until it breaks.
+func _cracks(area: Rect2, wide: float, high: float, worn: float) -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = int(area.position.x) * 31 + int(area.size.y)
+	for i in 4:
+		var spot := Vector2(lerpf(-wide * 0.7, wide * 0.7, (i + dice.randf() * 0.6) / 4.0), -high + 10.0)
+		var points := PackedVector2Array([spot])
+		var steps := 9
+		for k in steps:
+			spot += Vector2(dice.randf_range(-13, 13), (high - 18.0) / steps)
+			spot.x = clampf(spot.x, -wide + 9.0, wide - 9.0)
+			if float(k) / steps < worn * 1.15 - i * 0.08:
+				points.append(spot)
+				if dice.randf() < 0.4:
+					var branch := spot + Vector2(dice.randf_range(-16, 16), dice.randf_range(4, 14))
+					branch.x = clampf(branch.x, -wide + 6.0, wide - 6.0)
+					draw_line(spot, branch, Color(CRACK, 0.8), 1.6)
+		if points.size() > 1:
+			draw_polyline(points, Color(CRACK, 0.95), 2.0 + 2.0 * worn)
+			draw_set_transform_matrix(draw_offset(area))
+			draw_polyline(points, Color(1, 1, 1, 0.55), 1.2)
+			draw_set_transform_matrix(draw_offset(area, 0.0))
+
+
+func draw_offset(area: Rect2, by := 1.0) -> Transform2D:
+	return Transform2D(0.0, Vector2(0.5, 0.5), 0.0, Vector2(area.get_center().x + by, area.end.y))

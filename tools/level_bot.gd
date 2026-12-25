@@ -9,6 +9,14 @@ var room: MovementRoom
 var has_given_up := false
 var _before := ""
 var _limit := 0
+## Which way he last turned, and how many steps ago. Nobody turns round many times a second, so the bot may not either.
+var _way := 0.0
+var _since_turn := 99
+var turns_refused := 0
+const TURN_WAIT := 10
+## One quick correction is human. A second one this soon after it is a twitch.
+const QUICK_WAIT := 45
+var _since_quick := 99
 
 
 func _init(target: MovementRoom) -> void:
@@ -18,7 +26,7 @@ func _init(target: MovementRoom) -> void:
 
 
 func poll() -> void:
-	move = float(keys.contains("r")) - float(keys.contains("l"))
+	move = _steady(float(keys.contains("r")) - float(keys.contains("l")))
 	up = keys.contains("u")
 	down = keys.contains("d")
 	jump_held = keys.contains("j")
@@ -30,6 +38,24 @@ func poll() -> void:
 	attack_held = keys.contains("a")
 	attack_pressed = attack_held and not _before.contains("a")
 	_before = keys
+
+
+## Turning is free, and so is one quick change of mind. After that he stands still until he has had time to mean it.
+## In a rebound the direction is his aim, not his feet.
+func _steady(wanted: float) -> float:
+	_since_turn += 1
+	_since_quick += 1
+	if wanted == 0.0 or room.player.is_aiming_rebound:
+		return wanted
+	if wanted == -_way:
+		if _since_turn < TURN_WAIT:
+			if _since_quick < QUICK_WAIT:
+				turns_refused += 1
+				return 0.0
+			_since_quick = 0
+		_since_turn = 0
+	_way = wanted
+	return wanted
 
 
 func x() -> float:

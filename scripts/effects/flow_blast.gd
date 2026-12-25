@@ -23,6 +23,7 @@ const WAVE_LIFE := 0.42
 const FIRE_EVERY := 5.0
 const LAND_LIFE := 0.5
 const MAX_SPARKS := 160
+const FLARE_LIFE := 0.26
 
 static var _glow: GradientTexture2D
 
@@ -33,6 +34,7 @@ var _landings: Array[Dictionary] = []
 var _sparks: Array[Dictionary] = []
 var _time := 0.0
 var _fed := 0.0
+var _flare_age := FLARE_LIFE
 var _rng := RandomNumberGenerator.new()
 
 
@@ -101,6 +103,7 @@ func _scatter(at: Vector2, way: Vector2, count: int, spread: float) -> void:
 ## Keeps up with every charged shot in the air.
 func follow(shots: Array, step: float) -> void:
 	_time += step
+	_flare_age += step
 	var flying := {}
 	for shot: CombatField.Shot in shots:
 		if shot.kind != CombatField.Kind.BOLT or shot.is_over:
@@ -253,33 +256,170 @@ func _draw_landing(landing: Dictionary) -> void:
 		_draw_lightning(at, 5, 58.0 * size, 1.0 - part)
 
 
-## Energy gathers at his hand: threads wind in, rings close on one point, and once ready it crackles. Nothing that
-## looks like the shot itself shows before he lets go.
-func draw_charge(canvas: CanvasItem, at: Vector2, charge: float, side: float, color := VIOLET, bright := PINK) -> void:
+## How many pieces a charge is built from. Each one arrives and locks in, so how full it is can be read at a glance.
+const PIECES := {KelvinState.ICE: 6, KelvinState.FIRE: 7, KelvinState.FLOW: 5}
+
+
+func flare() -> void:
+	_flare_age = 0.0
+
+
+## The charge at his hand is built piece by piece from what his state is made of: ice shards that lock into a star,
+## fire that catches tongue by tongue, or comets that fall into orbit. Once it is full it comes alive.
+func draw_charge(canvas: CanvasItem, at: Vector2, charge: float, side: float, state := KelvinState.FLOW) -> void:
+	var color: Color = KelvinState.COLORS[state]
 	var is_ready := charge >= 1.0
 	var beat := sin(_time * 32.0)
-	light(canvas, at, 20.0 + 32.0 * charge + (beat * 6.0 if is_ready else 0.0), Color(color, 0.25 + 0.4 * charge))
-	for i in 8:
-		var part := fposmod(_time * (1.5 + charge) + i / 8.0, 1.0)
-		var points := PackedVector2Array()
-		for k in 8:
-			var far := clampf(part + k * 0.04, 0.0, 1.0)
-			points.append(at + Vector2.from_angle(TAU * i / 8.0 + far * 4.2 * side) * lerpf(26.0 + 16.0 * charge, 2.0, far * far))
-		draw_on(canvas, points, Color(bright.lerp(WHITE, part), part * (0.35 + 0.65 * charge)), color)
-	# Rings close in, faster as it fills.
-	for i in 2:
-		var part := fposmod(_time * (1.6 + 1.4 * charge) + i * 0.5, 1.0)
-		canvas.draw_arc(at, lerpf(30.0, 3.0, part), 0.0, TAU, 32, Color(bright, 0.7 * part * charge), 0.6 + 1.4 * part)
-	# A glint where it all meets.
-	var long := (5.0 + 8.0 * charge) * (1.0 + 0.25 * beat)
-	for i in 4:
-		var way := Vector2.from_angle(TAU * i / 4.0 + _time * 1.5 * side)
-		canvas.draw_line(at, at + way * long * (1.0 if i % 2 == 0 else 0.6), Color(WHITE, 0.4 + 0.6 * charge), 1.4)
-	light(canvas, at, 4.0 + 6.0 * charge, WHITE)
+	light(canvas, at, 18.0 + 34.0 * charge + (beat * 5.0 if is_ready else 0.0), Color(color, 0.3 + 0.4 * charge))
+	match state:
+		KelvinState.ICE:
+			_ice_star(canvas, at, charge, side)
+		KelvinState.FIRE:
+			_sun(canvas, at, charge, side)
+		_:
+			_orbits(canvas, at, charge, side)
 	if is_ready:
-		_draw_lightning(at, 4, 30.0, 0.9, canvas, color)
-		var out := fposmod(_time * 2.6, 1.0)
-		canvas.draw_arc(at, 6.0 + 24.0 * out, 0.0, TAU, 32, Color(WHITE, 0.6 * (1.0 - out)), 1.6 * (1.0 - out) + 0.4)
+		_draw_lightning(at, 2, 30.0, 0.8, canvas, color)
+	if _flare_age < FLARE_LIFE:
+		# Four long rays, there and gone.
+		var part := _flare_age / FLARE_LIFE
+		light(canvas, at, 46.0 * (1.0 - part), Color(WHITE, 0.9 * (1.0 - part)))
+		for i in 4:
+			var way := Vector2.from_angle(PI * 0.5 * i)
+			var out := way.orthogonal() * 3.4 * (1.0 - part)
+			var tip := at + way * (44.0 if i % 2 == 0 else 28.0) * (0.5 + 0.5 * sqrt(part))
+			if out.length() > 0.3:
+				canvas.draw_colored_polygon(PackedVector2Array([at + out, tip, at - out]), Color(1, 1, 1, 1.0 - part * part))
+
+
+## How far piece `i` of `count` has come: 0 not started, 1 in place.
+func _come(charge: float, i: int, count: int) -> float:
+	return clampf((charge * (count + 0.6) - i) / 1.6, 0.0, 1.0)
+
+
+## A crystal with a lit side and a dark side. `fat` is half its width.
+static func crystal(canvas: CanvasItem, from: Vector2, way: Vector2, long: float, fat: float, fade := 1.0, flash := 0.0) -> void:
+	var out := way.orthogonal() * fat
+	var tip := from + way * long
+	var neck := from + way * long * 0.38
+	var rim := PackedVector2Array([from - way * 1.4, neck + out * 1.35, tip + way * 1.8, neck - out * 1.35])
+	canvas.draw_colored_polygon(rim, Color(0.04, 0.10, 0.34, fade))
+	# The light comes from above, whichever way it has turned.
+	var lit := Color("e4f8ff").lerp(Color.WHITE, flash)
+	var dark := Color("3f8fe8").lerp(Color.WHITE, flash)
+	var above := 1.0 if out.y < 0.0 else -1.0
+	canvas.draw_colored_polygon(PackedVector2Array([from, neck + out * above, tip]), Color(lit, fade))
+	canvas.draw_colored_polygon(PackedVector2Array([from, neck - out * above, tip]), Color(dark, fade))
+
+
+func _ice_star(canvas: CanvasItem, at: Vector2, charge: float, side: float) -> void:
+	var count: int = PIECES[KelvinState.ICE]
+	var is_ready := charge >= 1.0
+	var turn := (_time * (5.0 if is_ready else 0.9) + charge * 1.6) * side
+	for i in count:
+		var come := _come(charge, i, count)
+		if come <= 0.0:
+			continue
+		# It falls in turning, point first, and snaps into its place.
+		var eased := come * come * come
+		var way := Vector2.from_angle(turn + TAU * i / count + (1.0 - eased) * 1.5 * side)
+		var snap := clampf(1.0 - absf(come - 0.96) / 0.2, 0.0, 1.0)
+		var far := lerpf(34.0, 4.5, eased)
+		var long := lerpf(6.0, 13.5, eased) + 4.0 * snap
+		if come < 0.95:
+			canvas.draw_line(at + way * (far + long), at + way.rotated(0.3 * side) * (far + long + 13.0), Color(0.7, 0.92, 1.0, 0.5 * come), 1.4)
+		crystal(canvas, at + way * far, way, long, 3.4, minf(come * 3.0, 1.0), snap)
+		if come >= 1.0:
+			# Side needles, so that whole it is a snowflake.
+			for lean: float in [-0.75, 0.75]:
+				var branch := way.rotated(lean)
+				canvas.draw_line(at + way * 10.0, at + way * 10.0 + branch * 5.5, Color(0.9, 0.98, 1.0, 0.95), 1.5)
+	if is_ready:
+		for i in count:
+			var way := Vector2.from_angle(-turn * 0.6 + TAU * (i + 0.5) / count)
+			crystal(canvas, at + way * 5.0, way, 8.0 + 1.5 * sin(_time * 22.0 + i), 2.0)
+	light(canvas, at, 6.0 + 7.0 * charge, Color(0.85, 0.97, 1.0))
+	canvas.draw_circle(at, 1.6 + 1.6 * charge, Color.WHITE)
+
+
+## A curled tongue of flame: deep red, orange and yellow, one inside the other.
+func _tongue(canvas: CanvasItem, at: Vector2, angle: float, from: float, long: float, fat: float, side: float) -> void:
+	const STEPS := 6
+	for layer in 3:
+		var size: float = [1.0, 0.74, 0.44][layer]
+		var left := PackedVector2Array()
+		var right := PackedVector2Array()
+		for k in STEPS + 1:
+			var part := float(k) / STEPS
+			var way := Vector2.from_angle(angle - part * part * 1.15 * side)
+			var spot := at + way * (from + long * size * part)
+			var wide := fat * size * sin(PI * minf(0.22 + part * 0.78, 1.0))
+			left.append(spot + way.orthogonal() * wide)
+			if k < STEPS:
+				right.append(spot - way.orthogonal() * wide)
+		right.reverse()
+		left.append_array(right)
+		if Geometry2D.triangulate_polygon(left).is_empty():
+			continue # Too small to have an inside yet.
+		canvas.draw_colored_polygon(left, [Color("c4260c"), Color("ff7a1e"), Color("ffe07a")][layer])
+
+
+func _sun(canvas: CanvasItem, at: Vector2, charge: float, side: float) -> void:
+	var count: int = PIECES[KelvinState.FIRE]
+	var is_ready := charge >= 1.0
+	var turn := _time * (9.0 if is_ready else 3.0 + 3.0 * charge) * side
+	var heart := 3.0 + 5.5 * charge
+	for i in count:
+		var come := _come(charge, i, count)
+		if come <= 0.05:
+			continue
+		# It catches high, then burns down to size and keeps licking.
+		var lick := 1.0 + 0.22 * sin(_time * 27.0 + i * 2.4) + 0.12 * sin(_time * 43.0 + i * 5.1)
+		var catch := 1.0 + 0.7 * sin(PI * come)
+		_tongue(canvas, at, turn + TAU * i / count, heart * 0.55, (8.0 + 8.0 * charge + (4.0 if is_ready else 0.0)) * lick * catch * minf(come * 2.0, 1.0), (3.0 + 1.8 * charge) * minf(come * 1.6, 1.0), side)
+	canvas.draw_circle(at, heart + 1.2, Color("e2430f"))
+	canvas.draw_circle(at, heart, Color("ffa62e"))
+	# Its face boils.
+	for i in 3:
+		var way := Vector2.from_angle(-turn * 0.7 + TAU * i / 3.0)
+		canvas.draw_circle(at + way * heart * 0.42, heart * 0.42, Color("ffe07a"))
+	light(canvas, at, heart * 1.5, Color(1.0, 0.97, 0.8))
+
+
+## Comets on tilted paths, some passing behind the light in the middle and some in front.
+func _orbits(canvas: CanvasItem, at: Vector2, charge: float, side: float) -> void:
+	var count: int = PIECES[KelvinState.FLOW]
+	var is_ready := charge >= 1.0
+	for is_front: bool in [false, true]:
+		if is_front:
+			var beat := sin(_time * 24.0)
+			light(canvas, at, 9.0 + 9.0 * charge + beat, PINK)
+			light(canvas, at, 5.0 + 6.0 * charge, WHITE)
+			# The heart is a turning four-pointed star, bigger with every comet.
+			for i in 4:
+				var way := Vector2.from_angle(_time * 3.0 * side + TAU * i / 4.0)
+				var out := way.orthogonal() * (1.2 + 1.4 * charge)
+				canvas.draw_colored_polygon(PackedVector2Array([at + out, at + way * (5.0 + 8.0 * charge) * (1.0 + 0.12 * beat), at - out]), Color.WHITE)
+		for i in count:
+			var come := _come(charge, i, count)
+			if come <= 0.0:
+				continue
+			var tilt := PI * i / count + 0.3
+			var speed := (8.0 + 6.0 * charge + (5.0 if is_ready else 0.0)) * (1.0 if i % 2 == 0 else -1.0) * side
+			var wide := lerpf(44.0, 17.0 + (i % 3) * 2.0, 1.0 - pow(1.0 - come, 2.0))
+			var last := Vector2.ZERO
+			for k in 13:
+				var part := k / 12.0
+				var angle := _time * speed + i * 1.9 - part * 1.9 * signf(speed)
+				var spot := at + (Vector2(cos(angle), sin(angle) * 0.34) * (wide + part * 7.0 * (1.0 - come))).rotated(tilt)
+				if k > 0 and (sin(angle) > 0.0) == is_front:
+					var fade := (1.0 - part) * minf(come * 3.0, 1.0) * (1.0 if is_front else 0.6)
+					canvas.draw_line(last, spot, Color(VIOLET, fade * 0.8), 4.6 * (1.0 - part) + 0.8)
+					canvas.draw_line(last, spot, Color(PINK.lerp(WHITE, 1.0 - part), fade), 2.2 * (1.0 - part) + 0.5)
+				if k == 0 and (sin(angle) > 0.0) == is_front:
+					light(canvas, spot, 6.5, Color(PINK, 0.9))
+					canvas.draw_circle(spot, 1.9, Color.WHITE)
+				last = spot
 
 
 static func draw_on(canvas: CanvasItem, points: PackedVector2Array, color: Color, under := VIOLET) -> void:
