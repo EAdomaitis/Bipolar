@@ -1,0 +1,48 @@
+{
+ "name": "Slow Burn",
+ "theme": "ember_sanctum",
+ "spawn": [80, 0],
+ "bounds": [0, -330, 1240, 96],
+ "solids": [
+  [0, 0, 1240, 96],
+  [-16, -530, 16, 626],
+  [1240, -530, 16, 626],
+  [322, -290, 48, 178],
+  [776, -290, 48, 190]
+ ],
+ "platforms": [
+  [960, -75, 110]
+ ],
+ "ice_walls": [
+  [800, 0]
+ ],
+ "thorns": [
+  [330, -112, 32, 112]
+ ],
+ "checkpoints": [
+  [80, 0]
+ ],
+ "pieces": [
+  {"kind": "lantern", "at": [190, -30], "every": 4, "full": true},
+  {"kind": "bullseye", "at": [420, -20], "breaks": true},
+  {"kind": "bullseye", "at": [465, -20], "breaks": true},
+  {"kind": "bullseye", "at": [650, -25], "breaks": true, "needs": "fire"},
+  {"kind": "bullseye", "at": [650, -54], "breaks": true, "needs": "fire"},
+  {"kind": "bullseye", "at": [650, -83], "breaks": true, "needs": "fire"},
+  {"kind": "bullseye", "at": [650, -110], "breaks": true, "needs": "fire"},
+  {"kind": "bullseye", "at": [890, -20], "breaks": true},
+  {"kind": "bullseye", "at": [935, -20], "breaks": true},
+  {"kind": "bullseye", "at": [1140, -95], "breaks": true, "needs": "fire"},
+  {"kind": "bullseye", "at": [1190, -95], "breaks": true, "needs": "fire"}
+ ],
+ "crystals": [
+  [50, 0, 28],
+  [560, 0, 30],
+  [730, 0, 24],
+  [1080, 0, 34]
+ ],
+ "signs": [
+  [190, -110, "WARM UP"],
+  [650, -190, "JUMP WHILE IT BURNS"]
+ ]
+}

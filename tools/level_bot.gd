@@ -133,6 +133,29 @@ func shoot(index: int) -> void:
 			return
 
 
+## The nth target of the room.
+func target(index: int) -> Piece:
+	return room.pieces.targets()[index]
+
+
+func are_broken(which: Array) -> bool:
+	return which.all(func(i: int) -> bool: return target(i).get("is_broken"))
+
+
+## Stands still and taps at each of these targets until they are all broken.
+func pop(which: Array) -> void:
+	var count := 0
+	while not are_broken(which):
+		var left := which.filter(func(i: int) -> bool: return not target(i).get("is_broken"))
+		var at: Vector2 = target(left[0]).call("place")
+		var way := "r" if at.x > x() else "l"
+		var is_level := absf(at.y - room.player.chest().y) < 26.0
+		keys = way if room.player.facing != (1 if way == "r" else -1) else "a" if is_level and count % 8 < 3 else ""
+		count += 1
+		if not await _step():
+			return
+
+
 ## Turns to face `way` ("l" or "r"), then holds the attack until it is charged and lets go.
 func charge(way := "r", held := "") -> void:
 	while room.player.facing != (1 if way == "r" else -1):
@@ -394,7 +417,90 @@ func play(id: String) -> void:
 		await follow(JSON.parse_string(FileAccess.get_file_as_string(route)))
 		keys = ""
 		return
+	if id.begins_with("targets_"):
+		_limit = 60 * 65 # These are short, so it gives up sooner.
 	match id:
+		"targets_line":
+			await charge("r")
+			await go(500)
+			await jump("r", 22, 600)
+			await go(555, "")
+			await jump("l", 22, 440)
+			await charge("r")
+			await wait(4)
+			await charge("l")
+			await until(func() -> bool: return are_broken([3, 4, 5, 6, 7]))
+			await go(340, "")
+			await jump("l", 22, 250)
+			await charge("r")
+			await until(func() -> bool: return are_broken([8, 9]))
+		"targets_ice":
+			await go(120, "")
+			await grab("r", "r")
+			await until(func() -> bool: return room.player.is_on_floor())
+			await charge("r")
+			await until(func() -> bool: return are_broken([0, 1, 2, 3]))
+			await go(680, "")
+			await jump("r", 22, 760)
+			await charge("r")
+			await until(func() -> bool: return are_broken([4, 5, 6, 7, 8, 9]))
+		"targets_fire":
+			await go(270, "")
+			await charge("r")
+			await wait(80)
+			await pop([0, 1])
+			await go(560, "")
+			await charge("r")
+			await jump("r", 22, 600)
+			await pop([2])
+			await go(690, "")
+			await charge("r")
+			await until(func() -> bool: return room.thermal.walls[0].is_gone)
+			await wait(20)
+			await pop([6, 7])
+			await go(940, "")
+			await jump("r", 22, 1010)
+			await pop([8, 9])
+		"targets_moving":
+			await pop([0, 1])
+			await go(530, "")
+			await jump("r", 22, 630)
+			await pop([2, 3])
+			await go(580, "")
+			await jump("l", 22, 450)
+			await pop([4, 5, 6])
+			await go(492, "")
+			await jump("r", 22, 590)
+			await pop([7, 8, 9])
+		"targets_mirror":
+			await charge("l")
+			await until(func() -> bool: return are_broken([10, 11]))
+			await go(385, "")
+			await charge("r")
+			await until(func() -> bool: return are_broken([0, 1, 2, 3, 4, 5, 8, 9]))
+			await go(690)
+			await jump("r", 22, 780)
+			await charge("l")
+			await until(func() -> bool: return are_broken([6, 7]))
+		"targets_all":
+			await charge("r")
+			await until(func() -> bool: return are_broken([0, 1, 2]))
+			await go(490, "")
+			await grab("r", "r")
+			await until(func() -> bool: return room.player.is_on_floor())
+			await charge("r")
+			await until(func() -> bool: return are_broken([3, 4, 5, 6]))
+			await go(1165, "")
+			await charge("r")
+			await wait(80)
+			await pop([7, 8, 9])
+			await go(1450, "")
+			await wait(6)
+			while not are_broken([10]):
+				await wait(14, "j")
+				await wait(3, "a")
+				await until(func() -> bool: return room.player.is_on_floor())
+				await wait(4)
 		"first_steps":
 			await go(622)
 			await jump()

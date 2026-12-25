@@ -36,6 +36,10 @@ Pick a song under **Music** on the title screen or the pause menu. It shows who 
 To use your own music, press **Choose song** in the arena's panel or drop a WAV, MP3 or OGG file onto
 the window.
 
+## Break the Targets
+Beat the game, and an island with six target rooms rises on the world map. Break every target as fast as you can.
+Purple targets only break from Flow, blue ones from ice and orange ones from fire.
+
 ## Build your own levels
 Pick **Build** on the title. Choose a part on the left and click or drag in the level. What you see is the real level.
 

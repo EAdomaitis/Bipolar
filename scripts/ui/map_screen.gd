@@ -3,6 +3,7 @@ extends Node2D
 ## The overworld and each world's own map. Kelvin walks from square to square along the paths.
 ## Maps are rows of letters in worlds.json: . sea, # land, * land with scenery, + path,
 ## = bridge, & land with the world's landmark, and 1 to 9 then 0 for the places he can go. Each level shows what it is about.
+## > is the way back to the world map, after the last level.
 ## A world with "map_part" is not on the map until it opens. Then it "arrives" from the "sky" or the "sea", once.
 
 const TILE := 24.0
@@ -38,6 +39,7 @@ const FOCUS := {
 	"combat": {"icon": ["#.....#", ".#...#.", "..#.#..", "...#...", "..#.#..", "##...##", "##...##"], "color": Color("ff8a70"), "name": "COMBAT"},
 	"puzzle": {"icon": [".###...", "#...#..", "#...#..", ".###...", "..#....", "..###..", "..##..."], "color": Color("7fd4ff"), "name": "PUZZLE"},
 	"boss": {"icon": ["#.....#", "##...##", ".#####.", ".#.#.#.", ".#####.", "..###..", "..#.#.."], "color": Color("ff6fd8"), "name": "BOSS"},
+	"targets": {"icon": ["..###..", ".#...#.", "#..#..#", "#.###.#", "#..#..#", ".#...#.", "..###.."], "color": Color("ff6f88"), "name": "TARGETS"},
 }
 
 var _stage := MenuStage.new()
@@ -51,6 +53,8 @@ var _rows: Array = []
 var _places: Array = []
 var _spots: Array[Vector2i] = []
 var _tiles := {}
+## The square that leads back to the world map.
+var _exit := NOWHERE
 var _sheets := {}
 var _at := Vector2i.ZERO
 var _from := Vector2i.ZERO
@@ -199,6 +203,8 @@ func _read_map(theme: String) -> void:
 	for y in _rows.size():
 		for x in _rows[y].length():
 			var letter: String = _rows[y][x]
+			if letter == ">":
+				_exit = Vector2i(x, y)
 			var number := 10 if letter == "0" else int(letter)
 			if letter.is_valid_int() and number <= _places.size():
 				_spots[number - 1] = Vector2i(x, y)
@@ -251,7 +257,7 @@ func place_here() -> int:
 
 
 func can_walk(spot: Vector2i) -> bool:
-	return _tiles.has(spot) and (_tiles[spot].letter in ["+", "="] or spot in _spots)
+	return _tiles.has(spot) and (_tiles[spot].letter in ["+", "="] or spot in _spots or spot == _exit)
 
 
 func is_level_map() -> bool:
@@ -300,6 +306,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func choose() -> void:
+	if _at == _exit:
+		SoundBoard.menu(self, &"menu_pick")
+		Game.open_map(get_tree())
+		return
 	var index := place_here()
 	if index < 0:
 		return
@@ -385,7 +395,10 @@ func _draw_map() -> void:
 			if _tiles[spot].letter == "*" and _is_built_yet(spot):
 				_draw_decor(spot)
 			elif _tiles[spot].letter == "&":
-				_draw_landmark(LANDMARK_OF.get(Game.place, 0), _spot_middle(spot) + Vector2(0, 10), Color.WHITE)
+				if Game.place == "targets":
+					_draw_range(_spot_middle(spot) + Vector2(0, 10), 1.0, 0.85)
+				else:
+					_draw_landmark(LANDMARK_OF.get(Game.place, 0), _spot_middle(spot) + Vector2(0, 10), Color.WHITE)
 		if not is_level_map():
 			for i in _spots.size():
 				if _spots[i].y == y:
@@ -393,6 +406,8 @@ func _draw_map() -> void:
 	for i in _spots.size():
 		if _spots[i] != NOWHERE and _is_built_yet(_spots[i]):
 			_draw_place(i)
+	if _exit != NOWHERE:
+		_draw_exit()
 	_draw_weather()
 	_draw_kelvin()
 	for i in _spots.size():
@@ -412,6 +427,10 @@ func _draw_world(index: int) -> void:
 	var up := _here(index)
 	if _arrives(index) == "sky":
 		_draw_fortress(foot + Vector2(0, 12), up)
+		return
+	if _places[index].id == "targets":
+		if up > 0.15:
+			_draw_range(foot, up)
 		return
 	if _places[index].has("map_part") and up < 1.0:
 		# Rising out of the sea, with foam around it.
@@ -594,6 +613,36 @@ func _draw_place(index: int) -> void:
 		_face.draw_arc(at, 5.0, -PI * 0.5, PI * 0.5, 12, KelvinState.COLORS[KelvinState.FIRE], 2.0)
 
 
+## A signpost on the way out. It glows once everything here is finished.
+func _draw_exit() -> void:
+	var at := _spot_middle(_exit)
+	var is_beaten := Progress.is_beaten(Game.world(Game.place))
+	var color := DONE if is_beaten else Color("d8b8ff")
+	var strong := 0.10 + 0.10 * _beat() if is_beaten or _exit == _at else 0.05
+	for i in 3:
+		_face.draw_set_transform(at + Vector2(0, 5), 0.0, Vector2(1.0, 0.55))
+		_face.draw_circle(Vector2.ZERO, 16.0 + i * 6.0 + _beat() * 10.0, Color(color, strong))
+	_face.draw_set_transform(Vector2.ZERO)
+	var foot := at + Vector2(0, 5)
+	var board := Rect2(foot + Vector2(-19, -25 - 1.5 * _beat()), Vector2(38, 15))
+	_face.draw_rect(Rect2(foot - Vector2(2, 22), Vector2(4, 24)), Color("140c28"))
+	_face.draw_rect(Rect2(foot - Vector2(1, 22), Vector2(2, 23)), Color("a8765a"))
+	_face.draw_rect(board.grow(1.5), Color("140c28"))
+	_face.draw_rect(board, Color("5a3650"))
+	_face.draw_rect(board, color, false, 1.0)
+	PixelLetters.draw_centered(_face, "EXIT", board.position + Vector2(19, 4), 1.0, Color.WHITE if is_beaten or _exit == _at else color)
+
+
+## The target range has no picture of its own yet: a big target on an easel.
+func _draw_range(foot: Vector2, up := 1.0, scaled := 1.0) -> void:
+	var tall := (1.0 + 0.03 * _beat()) * scaled
+	var middle := foot - Vector2(0, 40.0 * tall - (1.0 - up) * 44.0)
+	for side: float in [-1.0, 1.0]:
+		_face.draw_line(middle, foot + Vector2(side * 20.0 * scaled, 0), Color("140c28"), 7.0 * scaled)
+		_face.draw_line(middle, foot + Vector2(side * 20.0 * scaled, 0), Color("a8765a"), 4.0 * scaled)
+	PieceField.BULLSEYE.draw_face(_face, middle, 23.0 * tall * smoothstep(0.1, 0.8, up), PieceField.BULLSEYE.RED, _beat())
+
+
 ## A little gold flag that waves over a finished level.
 func _draw_flag(foot: Vector2) -> void:
 	_face.draw_rect(Rect2(foot - Vector2(1, 15), Vector2(2, 16)), Color("140c28"))
@@ -638,6 +687,11 @@ func _draw_words(view: Vector2) -> void:
 		PixelLetters.draw_centered(_face, "THE CLOUDS ARE LIFTING" if _coming().size() > 1 else "%s HAS OPENED" % coming.name.to_upper() if _arrives(_arriving[0]) != "sky" else "SOMETHING IS COMING DOWN" if _arrival < LANDED else coming.name.to_upper(), Vector2(middle, bar + 14), 2.0, Color.WHITE)
 	elif _note_left > 0.0:
 		PixelLetters.draw_centered(_face, _note, Vector2(middle, bar + 14), 1.5, DONE)
+	elif _at == _exit:
+		var left := _places.filter(func(info: Dictionary) -> bool: return Game.is_built(info) and not Progress.has_finished(info)).size()
+		PixelLetters.draw_centered(_face, "BACK TO THE WORLD MAP", Vector2(middle, bar + 7), 2.0, Color.WHITE)
+		if not world.levels.any(func(info: Dictionary) -> bool: return info.get("is_lab", false)):
+			PixelLetters.draw_centered(_face, "%s COMPLETE" % world.name.to_upper() if left == 0 else "%d LEFT TO FINISH HERE" % left, Vector2(middle, bar + 26), 1.0, DONE if left == 0 else KelvinState.BRIGHT[KelvinState.ICE])
 	elif index >= 0:
 		var here: Dictionary = _places[index]
 		PixelLetters.draw_centered(_face, here.name.to_upper(), Vector2(middle, bar + 7), 2.0, Color.WHITE)

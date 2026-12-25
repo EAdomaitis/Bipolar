@@ -20,6 +20,8 @@ var pace := 1.0
 var info := {}
 var hud: TrialHud
 var goal: GoalGate
+## True once this finish was the last one its world needed.
+var has_beaten_world := false
 var _room: MovementRoom
 var _ghost: GhostView
 var _watched := 0.0
@@ -38,7 +40,9 @@ func setup(room: MovementRoom, level_info: Dictionary, ghost: GhostView) -> void
 	is_watching = Game.is_watching and rival != null
 	ghost.setup(rival, is_watching)
 	goal = GoalGate.new()
-	goal.position = room.level.goal
+	# A room full of targets ends with the last of them, and needs no gate.
+	goal.visible = room.level.goal.is_finite()
+	goal.position = room.level.goal if goal.visible else Vector2.ZERO
 	room.add_child(goal)
 	room.move_child(goal, ghost.get_index())
 	hud = TrialHud.new()
@@ -56,6 +60,7 @@ func setup(room: MovementRoom, level_info: Dictionary, ghost: GhostView) -> void
 	player.attack.charged.connect(func(element: StringName) -> void: _note("charge", KelvinState.ALL.find(element)))
 	room.thermal.burned.connect(func(kind: StringName, index: int) -> void: _note(kind, index))
 	room.combat.killed.connect(func(enemy: Enemy) -> void: _note("kill", room.combat.enemies.find(enemy)))
+	room.pieces.target_broken.connect(func(target: Piece) -> void: _note("target", room.pieces.pieces.find(target)))
 	_count_feats()
 
 
@@ -90,6 +95,7 @@ func reset() -> void:
 	_watched = 0.0
 	_next_event = 0
 	goal.is_reached = false
+	has_beaten_world = false
 	hud.reset()
 	_hold_world(true)
 	_ghost.show_at(0.0)
@@ -139,7 +145,11 @@ func _physics_process(_delta: float) -> void:
 		Speedrun.ticks += 1
 	_ghost.show_at(ticks)
 	var offset := player.global_position - goal.position
-	goal.is_open = _room.combat.is_goal_open()
+	goal.is_open = _room.combat.is_goal_open() and _room.pieces.targets_left() == 0
+	if not goal.visible:
+		if goal.is_open and not _room.pieces.targets().is_empty():
+			_finish()
+		return
 	if not player.is_out and goal.is_open and absf(offset.x) < GOAL_REACH.x and absf(offset.y) < GOAL_REACH.y:
 		_finish()
 
@@ -151,7 +161,10 @@ func _finish() -> void:
 	run.ticks = ticks
 	_room.player.stop()
 	_hold_world(true)
+	var world := Game.world(Game.place)
+	var was_beaten := Progress.is_beaten(world)
 	Progress.finish(info)
+	has_beaten_world = not was_beaten and Progress.is_beaten(world)
 	# A run that began partway through is only for trying things out.
 	var is_best := false if Game.start_at.is_finite() else Records.offer(info, run)
 	if Speedrun.is_on():
@@ -164,6 +177,10 @@ func _finish() -> void:
 		_is_clean = false
 		_is_all_flow = false
 		_is_unhurt = false
+	# Target rooms are extra, so feats that ask for every level leave them out.
+	if world.get("is_extra", false):
+		_is_clean = false
+		_is_all_flow = false
 	if _is_clean:
 		Achievements.add_level("clean", info.id)
 	if _is_all_flow:
@@ -229,6 +246,9 @@ func _replay(event: Array) -> void:
 		"thorn":
 			if number >= 0 and number < _room.thermal.thorns.size() and not _room.thermal.thorns[number].is_lit:
 				_room.thermal.light(number)
+		"target":
+			if number >= 0 and number < _room.pieces.pieces.size() and _room.pieces.pieces[number].has_method("shatter"):
+				_room.pieces.pieces[number].call("shatter")
 		"kill":
 			if number >= 0 and number < _room.combat.enemies.size() and not _room.combat.enemies[number].is_gone:
 				_room.combat.remove(_room.combat.enemies[number])

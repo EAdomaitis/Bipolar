@@ -103,7 +103,10 @@ const PARTS: Array[Dictionary] = [
 		"fields": [{"key": "lean", "name": "Leans", "pick": ["/", "\\"]}],
 		"about": "Turns every shot by a right angle"},
 	{"id": "bullseye", "group": "Puzzle", "name": "Target", "key": "pieces", "match": {"kind": "bullseye"}, "item": {"kind": "bullseye", "at": [0, 0]}, "form": "spot",
-		"about": "An ice charge bursts on it. The dots show where its pieces fly"},
+		"fields": [{"key": "breaks", "name": "Must break", "pick": [false, true], "usual": false}, {"key": "needs", "name": "Breaks from", "pick": ["", "flow", "ice", "fire"], "usual": ""},
+			{"key": "across", "name": "Swings", "pick": [0.0, 20.0, 40.0, 60.0, 90.0], "usual": 0.0}, {"key": "rise", "name": "Bobs", "pick": [0.0, 20.0, 40.0, 60.0, 90.0], "usual": 0.0},
+			{"key": "every", "name": "Every", "pick": [1.5, 2.0, 2.5, 3.0, 4.0, 5.0], "usual": 3.0}],
+		"about": "Shots burst on it. If it must break, the finish waits for it"},
 	{"id": "ice_wall", "group": "Puzzle", "name": "Ice wall", "key": "ice_walls", "item": [0, 0], "form": "spot", "above": 0.0, "body": Rect2(-24, -100, 48, 100),
 		"about": "Only fire melts it"},
 
@@ -385,7 +388,7 @@ static func change(item: Variant, field: Dictionary, by: int) -> void:
 		if (field.pick[at] - now) * by > 0.0:
 			at -= by
 	item[field.key] = field.pick[posmod(at + by, field.pick.size())]
-	if field.key is String and field.key == "rise" and not item.has("top"):
+	if field.key is String and field.key == "rise" and item.has("box") and not item.has("top"):
 		item.top = item.box[1] - 400.0
 
 

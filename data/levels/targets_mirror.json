@@ -1,0 +1,48 @@
+{
+ "name": "Bank Shot",
+ "theme": "astral_ruins",
+ "spawn": [200, 0],
+ "bounds": [0, -400, 900, 96],
+ "solids": [
+  [0, 0, 900, 96],
+  [-16, -600, 16, 696],
+  [900, -600, 16, 696],
+  [30, -240, 240, 16],
+  [30, -154, 240, 16],
+  [254, -224, 16, 70],
+  [30, -224, 16, 70]
+ ],
+ "platforms": [
+  [730, -75, 130]
+ ],
+ "checkpoints": [
+  [200, 0]
+ ],
+ "pieces": [
+  {"kind": "mirror", "at": [440, -20], "lean": "/"},
+  {"kind": "bullseye", "at": [440, -85], "breaks": true},
+  {"kind": "bullseye", "at": [440, -140], "breaks": true},
+  {"kind": "bullseye", "at": [440, -195], "breaks": true},
+  {"kind": "mirror", "at": [440, -260], "lean": "/"},
+  {"kind": "bullseye", "at": [510, -260], "breaks": true},
+  {"kind": "bullseye", "at": [555, -260], "breaks": true},
+  {"kind": "bullseye", "at": [650, -260], "breaks": true},
+  {"kind": "mirror", "at": [600, -95], "lean": "\\"},
+  {"kind": "bullseye", "at": [600, -150], "breaks": true},
+  {"kind": "bullseye", "at": [600, -205], "breaks": true},
+  {"kind": "mirror", "at": [700, -260], "lean": "\\"},
+  {"kind": "bullseye", "at": [700, -190], "breaks": true},
+  {"kind": "bullseye", "at": [700, -120], "breaks": true},
+  {"kind": "portal", "a": [24, -31], "a_way": "right", "b": [62, -190], "b_way": "right", "hue": 0.55, "small": true},
+  {"kind": "bullseye", "at": [140, -179], "breaks": true},
+  {"kind": "bullseye", "at": [200, -179], "breaks": true}
+ ],
+ "crystals": [
+  [330, 0, 26],
+  [600, 0, 34],
+  [820, 0, 30]
+ ],
+ "signs": [
+  [300, -100, "ONE SHOT, THREE MIRRORS"]
+ ]
+}

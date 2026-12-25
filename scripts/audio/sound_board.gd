@@ -161,6 +161,11 @@ func follow(room: MovementRoom) -> void:
 	pieces.froze.connect(func(at: Vector2) -> void: play(&"enemy_freeze", at))
 	pieces.went_through.connect(func(at: Vector2) -> void: play(&"portal", at))
 	pieces.broke.connect(func(at: Vector2) -> void: play(&"ice_break", at))
+	# Each one rings a little higher, up to the last.
+	pieces.target_broken.connect(func(target: Piece) -> void:
+		var voice := play(&"switch", target.place(), 0.0)
+		if voice != null:
+			voice.pitch_scale = 1.6 - 0.8 * pieces.targets_left() / maxf(pieces.targets().size(), 1.0))
 	if room.trial != null:
 		room.trial.finished.connect(func(_ticks: int, _best: bool) -> void: play(&"finish", Vector2.INF, 0.0))
 

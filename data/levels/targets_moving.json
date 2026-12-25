@@ -1,0 +1,39 @@
+{
+ "name": "Moving Day",
+ "theme": "luminous_wilds",
+ "spawn": [80, 0],
+ "bounds": [0, -470, 960, 96],
+ "solids": [
+  [0, 0, 960, 96],
+  [-16, -670, 16, 766],
+  [960, -670, 16, 766]
+ ],
+ "platforms": [
+  [560, -75, 140],
+  [340, -150, 170],
+  [560, -225, 140]
+ ],
+ "checkpoints": [
+  [80, 0]
+ ],
+ "pieces": [
+  {"kind": "bullseye", "at": [400, -45], "breaks": true, "rise": 32, "every": 2.4},
+  {"kind": "bullseye", "at": [500, -45], "breaks": true, "rise": 32, "every": 3.2},
+  {"kind": "bullseye", "at": [260, -95], "breaks": true, "across": 60, "every": 3},
+  {"kind": "bullseye", "at": [420, -95], "breaks": true},
+  {"kind": "bullseye", "at": [620, -170], "breaks": true, "rise": 36, "every": 2.6},
+  {"kind": "bullseye", "at": [730, -170], "breaks": true, "rise": 36, "every": 3.4},
+  {"kind": "bullseye", "at": [790, -170], "breaks": true, "across": 30, "every": 2.5},
+  {"kind": "bullseye", "at": [430, -245], "breaks": true, "rise": 45, "every": 2.8},
+  {"kind": "bullseye", "at": [350, -245], "breaks": true, "rise": 45, "every": 3.6},
+  {"kind": "bullseye", "at": [255, -245], "breaks": true, "across": 30, "every": 2.2}
+ ],
+ "crystals": [
+  [40, 0, 30],
+  [780, 0, 36],
+  [900, 0, 24]
+ ],
+ "signs": [
+  [180, -110, "WAIT FOR IT"]
+ ]
+}

@@ -1,0 +1,45 @@
+{
+ "name": "Triple Threat",
+ "theme": "astral_ruins",
+ "spawn": [80, 0],
+ "bounds": [0, -330, 1640, 96],
+ "solids": [
+  [0, 0, 1640, 96],
+  [-16, -530, 16, 626],
+  [1640, -530, 16, 626],
+  [1222, -290, 48, 178]
+ ],
+ "thorns": [
+  [1230, -112, 32, 112]
+ ],
+ "checkpoints": [
+  [80, 0]
+ ],
+ "targets": [
+  {"type": "float", "at": [570, -86], "element": "ice", "look": "moth"}
+ ],
+ "pieces": [
+  {"kind": "bullseye", "at": [310, -20], "breaks": true, "needs": "flow"},
+  {"kind": "bullseye", "at": [370, -20], "breaks": true, "needs": "flow"},
+  {"kind": "bullseye", "at": [430, -20], "breaks": true, "needs": "flow"},
+  {"kind": "bullseye", "at": [880, -20]},
+  {"kind": "bullseye", "at": [815, -85], "breaks": true, "needs": "ice"},
+  {"kind": "bullseye", "at": [945, -85], "breaks": true, "needs": "ice"},
+  {"kind": "bullseye", "at": [755, -145], "breaks": true, "needs": "ice"},
+  {"kind": "bullseye", "at": [1005, -145], "breaks": true, "needs": "ice"},
+  {"kind": "lantern", "at": [1100, -30], "every": 4, "full": true},
+  {"kind": "bullseye", "at": [1320, -20], "breaks": true, "needs": "fire"},
+  {"kind": "bullseye", "at": [1370, -20], "breaks": true, "needs": "fire"},
+  {"kind": "bullseye", "at": [1450, -50], "breaks": true, "needs": "fire", "rise": 34, "every": 2.6},
+  {"kind": "bullseye", "at": [1550, -95], "breaks": true, "needs": "fire"}
+ ],
+ "crystals": [
+  [50, 0, 30],
+  [680, 0, 30],
+  [1160, 0, 26],
+  [1600, 0, 34]
+ ],
+ "signs": [
+  [200, -110, "PURPLE BREAKS FROM FLOW, BLUE FROM ICE, ORANGE FROM FIRE"]
+ ]
+}

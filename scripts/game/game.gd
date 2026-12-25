@@ -127,7 +127,7 @@ static func try_out(tree: SceneTree, info: Dictionary, from := Vector2.INF) -> v
 
 
 static func open_map(tree: SceneTree, world_id := "") -> void:
-	MapScreen.came_from = level.get("id", "")
+	MapScreen.came_from = place if world_id == "" else level.get("id", "")
 	level = {}
 	Speedrun.stop()
 	is_from_times = false

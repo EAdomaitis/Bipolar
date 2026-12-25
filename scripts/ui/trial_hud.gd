@@ -78,6 +78,8 @@ func _on_finished(_ticks: int, is_best: bool) -> void:
 		items.append({"label": "Race this ghost", "act": func() -> void: Game.play(get_tree(), _trial.info, Game.rival)})
 	else:
 		var next := Game.next_level()
+		if next.is_empty() and _is_world_done():
+			items.append({"label": "World map", "act": func() -> void: Game.open_map(get_tree())})
 		if not next.is_empty():
 			items.append({"label": "Next level", "act": func() -> void: Game.play(get_tree(), next)})
 		items.append({"label": "Try again", "act": func() -> void:
@@ -86,8 +88,13 @@ func _on_finished(_ticks: int, is_best: bool) -> void:
 		if Records.run_of("best", _trial.info) != null:
 			items.append({"label": "Race my best", "act": func() -> void: Game.play(get_tree(), _trial.info, "best")})
 			items.append({"label": "Watch my best", "act": func() -> void: Game.play(get_tree(), _trial.info, "best", true)})
-	items.append({"label": Game.exit_name(), "act": _to_map})
+	items.append({"label": "Stay on this map" if items[0].label == "World map" else Game.exit_name(), "act": _to_map})
 	_list.show_items(items, 0, 0.6)
+
+
+## Whether to point the way out: everything on this map is finished, and he came from the map.
+func _is_world_done() -> bool:
+	return not Game.is_custom() and not Game.is_from_times and Progress.is_beaten(Game.world(Game.place))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -107,9 +114,9 @@ func _draw_face() -> void:
 	var middle := view.x * 0.5
 	if _trial.phase == TimeTrial.Phase.DONE:
 		_draw_finish(view, middle)
-		_draw_award()
+		_draw_award(view.y - 44.0 if _trial.has_beaten_world else 10.0)
 		return
-	_draw_award()
+	_draw_award(10.0)
 	if Speedrun.is_on():
 		_draw_run_clock(view)
 		return
@@ -120,12 +127,51 @@ func _draw_face() -> void:
 		var who := Records.name_of(Game.rival).to_upper()
 		var line := "%s %s" % [who, GhostRun.time_text(_trial.rival.ticks)]
 		PixelLetters.draw_shaded(_face, line, Vector2(view.x - 12 - PixelLetters.width(line, 1.0), 30), 1.0, KelvinState.BRIGHT[KelvinState.ICE])
+	_draw_targets(view)
 	if _trial.is_watching:
 		PixelLetters.draw_centered(_face, "WATCHING    LEFT / RIGHT  SPEED %sX    ESC  LEAVE" % String.num(_trial.pace), Vector2(middle, view.y - 14), 1.0, Color.WHITE)
 	elif _trial.phase == TimeTrial.Phase.READY:
 		PixelLetters.draw_shaded(_face, _trial.info.name.to_upper(), Vector2(12, 10), 1.5, Color.WHITE)
-		var hint := "TAB  BACK TO BUILDING" if Game.is_building else "THE CLOCK STARTS WHEN YOU MOVE"
+		var hint := "TAB  BACK TO BUILDING" if Game.is_building else "BREAK EVERY TARGET" if not _trial.goal.visible else "THE CLOCK STARTS WHEN YOU MOVE"
 		PixelLetters.draw_centered(_face, hint, Vector2(middle, view.y - 14), 1.0, Color(1, 1, 1, 0.6 + 0.4 * sin(_shown * 4.0)))
+
+
+## How many targets are left, and which way those off the screen are.
+func _draw_targets(view: Vector2) -> void:
+	var targets: Array[Piece] = _trial.get_parent().pieces.targets()
+	if targets.is_empty():
+		return
+	var x := view.x - 18.0
+	for i in range(targets.size() - 1, -1, -1):
+		var is_broken: bool = targets[i].get("is_broken") == true
+		_face.draw_circle(Vector2(x, 52), 5.0, Color("17122b"))
+		_face.draw_circle(Vector2(x, 52), 4.0, Color(1, 1, 1, 0.18) if is_broken else targets[i].call("color"))
+		if not is_broken:
+			_face.draw_circle(Vector2(x, 52), 1.6, Color.WHITE)
+		x -= 12.0
+	var frame := Rect2(Vector2.ZERO, view).grow(-14.0)
+	var to_screen := _trial.get_viewport().get_canvas_transform()
+	for target in targets:
+		var at: Vector2 = to_screen * (target.call("place") as Vector2)
+		if target.get("is_broken") == true or Rect2(Vector2.ZERO, view).has_point(at):
+			continue
+		var edge := at.clamp(frame.position, frame.end)
+		var way := (at - edge).normalized()
+		var side := way.orthogonal() * 5.0
+		_face.draw_colored_polygon(PackedVector2Array([edge + way * 7.0, edge - way * 3.0 + side, edge - way * 3.0 - side]), Color(target.call("color"), 0.75 + 0.25 * sin(_shown * 5.0)))
+
+
+## Paper in the three colors of his states, falling while the world is celebrated.
+func _draw_confetti(view: Vector2) -> void:
+	for i in 90:
+		var start := fposmod(i * 0.377, 1.0) * 1.6
+		var age := _shown - start
+		if age < 0.0:
+			continue
+		var fall := fposmod(age * (46.0 + i * 13 % 40), view.y + 30.0) - 15.0
+		var at := Vector2(fposmod(i * 97.3, view.x) + sin(age * 2.0 + i) * 14.0, fall)
+		var shade: Color = [KelvinState.BRIGHT[KelvinState.ICE], KelvinState.BRIGHT[KelvinState.FLOW], KelvinState.BRIGHT[KelvinState.FIRE], FLASH][i % 4]
+		_face.draw_rect(Rect2(at, Vector2(4.0, 1.0 + 4.0 * absf(sin(age * 5.0 + i)))), Color(shade, 0.85))
 
 
 ## The whole run on top, this level under it.
@@ -142,13 +188,13 @@ func _draw_run_clock(view: Vector2) -> void:
 		PixelLetters.draw_shaded(_face, _trial.info.name.to_upper(), Vector2(12, 10 if _award.is_empty() else 50), 1.5, Color.WHITE)
 
 
-func _draw_award() -> void:
+func _draw_award(y: float) -> void:
 	if _award.is_empty():
 		return
 	var name: String = _award.name.to_upper()
 	var wide := maxf(PixelLetters.width(name, 1.5), PixelLetters.width(_award.about.to_upper(), 1.0)) + 20.0
 	var out := smoothstep(0.0, 0.25, minf(_award_left, AWARD_TIME - _award_left))
-	var at := Vector2(lerpf(-wide, 10.0, out), 10)
+	var at := Vector2(lerpf(-wide, 10.0, out), y)
 	_face.draw_rect(Rect2(at, Vector2(wide, 34)), Color(0.05, 0.03, 0.12, 0.88))
 	_face.draw_rect(Rect2(at, Vector2(3, 34)), FLASH)
 	PixelLetters.draw_shaded(_face, name, at + Vector2(11, 6), 1.5, FLASH)
@@ -162,6 +208,12 @@ func _draw_finish(view: Vector2, middle: float) -> void:
 		_draw_split(middle)
 		return
 	var heading: String = "END OF RUN" if _trial.is_watching else "NEW BEST TIME" if _is_best and _old_best > 0 else _trial.info.name.to_upper()
+	if _trial.has_beaten_world:
+		_draw_confetti(view)
+		var pop := 1.0 + 0.5 * maxf(1.0 - _shown * 3.0, 0.0)
+		var cheer := "%s COMPLETE" % Game.world(Game.place).name.to_upper()
+		var size := minf(3.0, (view.x - 40.0) / PixelLetters.width(cheer, 1.0))
+		PixelLetters.draw_centered(_face, cheer, Vector2(middle, 14), size * pop, FLASH)
 	PixelLetters.draw_centered(_face, heading, Vector2(middle, 44), 2.0, FLASH if _is_best else Color.WHITE)
 	PixelLetters.draw_centered(_face, GhostRun.time_text(_trial.ticks), Vector2(middle, 68), 5.0, Color.WHITE)
 	var y := 116.0
@@ -174,6 +226,11 @@ func _draw_finish(view: Vector2, middle: float) -> void:
 			if run != null:
 				_line(middle, y, Records.name_of(who).to_upper(), run.ticks)
 				y += 14.0
+	if not _trial.is_watching and not Game.is_custom() and Game.next_level().is_empty() and not Progress.is_beaten(Game.world(Game.place)):
+		var left: int = Game.built_levels(Game.place).filter(func(info: Dictionary) -> bool: return not Progress.has_finished(info)).size()
+		if left > 0:
+			PixelLetters.draw_centered(_face, "%d MORE TO FINISH ON THIS MAP" % left, Vector2(middle, y + 2.0), 1.0, FLASH)
+			y += 12.0
 	_list.position = Vector2(middle, maxf(y + 16.0, 168.0))
 
 

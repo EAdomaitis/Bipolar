@@ -35,10 +35,12 @@ static func timed_levels(world: Dictionary) -> Array:
 	return world.levels.filter(func(info: Dictionary) -> bool: return Game.is_built(info) and not info.get("is_lab", false))
 
 
+## The game itself, without extras like the target rooms.
 static func all_levels() -> Array:
 	var all := []
 	for world: Dictionary in Game.catalog().worlds:
-		all.append_array(timed_levels(world))
+		if not world.get("is_extra", false):
+			all.append_array(timed_levels(world))
 	return all
 
 

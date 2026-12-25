@@ -30,6 +30,8 @@ func _run() -> void:
 	_test_options()
 	await _test_screens()
 	await _test_mouse()
+	await _test_world_end()
+	await _test_targets()
 	await _test_opening()
 	await _test_clock()
 	await _test_speedrun()
@@ -134,6 +136,96 @@ func _test_mouse() -> void:
 	Records.erase_best()
 
 
+func _labels(room: MovementRoom) -> Array:
+	return room.trial.hud._list.items.map(func(item: Dictionary) -> String: return item.label)
+
+
+## The last level a world needs says so, and leads back to the world map.
+func _test_world_end() -> void:
+	await _forget()
+	var levels: Array = Game.world("tutorial").levels
+	var last: Dictionary = levels[-1]
+	for info: Dictionary in levels.slice(1):
+		if info != last:
+			Progress.finish(info)
+	Game.place = "tutorial"
+	Game.play(self, last)
+	await steps(5)
+	await _finish_level(20)
+	var room: MovementRoom = current_scene
+	check(not room.trial.has_beaten_world and "World map" not in _labels(room), "the last level alone does not finish a world")
+	Progress._load().finished.erase(last.id)
+	Progress.finish(levels[0])
+	Game.play(self, last)
+	await steps(5)
+	await _finish_level(20)
+	room = current_scene
+	check(room.trial.has_beaten_world and _labels(room)[0] == "World map" and "Stay on this map" in _labels(room), "finishing the last one missing completes the world (%s)" % [_labels(room)])
+	await click(room.trial.hud._list, 0)
+	await steps(5)
+	var map := current_scene as MapScreen
+	check(map != null and not map.is_level_map() and map.place_here() == 0, "World map leads there, to the world he came from")
+	Game.play(self, last)
+	Game.place = "tutorial"
+	await steps(5)
+	await _finish_level(20)
+	room = current_scene
+	check(not room.trial.has_beaten_world and _labels(room)[0] == "World map", "playing it again does not celebrate twice, but still shows the way")
+	Game.open_map(self, "tutorial")
+	await steps(5)
+	map = current_scene
+	map._at = map._exit
+	map._from = map._at
+	map.choose()
+	await steps(5)
+	map = current_scene as MapScreen
+	check(map != null and not map.is_level_map() and map.place_here() == 0, "the exit on a world's map leads out")
+	await _forget()
+
+
+func _forget() -> void:
+	MapScreen._last_spot.clear()
+	Game.open_title(self)
+	await steps(5)
+	Records.erase_best()
+	for path: String in [Progress.path(), Achievements.path()]:
+		DirAccess.remove_absolute(path)
+	Progress._from = ""
+	Achievements._from = ""
+
+
+func _test_targets() -> void:
+	var world := Game.world("targets")
+	check(not Progress.is_unlocked(world), "Break the Targets is locked at first")
+	_finish_all(["wilds", "ember", "frost", "astral", "tutorial", "fortress"])
+	check(Progress.is_unlocked(world) and not Progress.is_beaten(world), "and opens once the game is beaten")
+	check(not TimesPage.all_levels().any(func(l: Dictionary) -> bool: return l in world.levels) and "targets" not in Speedrun.choices(), "it is not part of the whole game")
+	Game.place = "targets"
+	Game.play(self, world.levels[0])
+	await steps(5)
+	var room: MovementRoom = current_scene
+	var held := Held.new()
+	held.way = 1.0
+	room.player.controls = held
+	await steps(5)
+	var all := room.pieces.targets()
+	for target in all.slice(1):
+		target.shatter()
+	await steps(3)
+	check(room.pieces.targets_left() == 1 and room.trial.phase == TimeTrial.Phase.RUNNING, "it goes on while one is left")
+	room.player.respawn(room.level.spawn)
+	await steps(2)
+	check(room.pieces.targets_left() == 1, "a fall does not mend the broken ones")
+	all[0].shatter()
+	await steps(3)
+	check(room.trial.phase == TimeTrial.Phase.DONE and Records.run_of("best", world.levels[0]) != null, "the last one ends it and saves the time")
+	check(room.trial.run.events.filter(func(e: Array) -> bool: return e[1] == "target").size() == all.size(), "and the recording knows every one")
+	check(not Achievements._load().levels.get("clean", {}).has(world.levels[0].id), "it does not count for feats about every level")
+	room.restart()
+	check(room.pieces.targets_left() == all.size(), "restarting mends them")
+	await _forget()
+
+
 func _test_catalog() -> void:
 	var ids := {}
 	for world: Dictionary in Game.catalog().worlds:
@@ -145,7 +237,7 @@ func _test_catalog() -> void:
 			if not Game.is_built(info):
 				continue
 			var level := LevelData.load_file(Game.level_path(info))
-			check(level != null and (level.goal != Vector2.INF or info.get("is_lab", false)), "%s loads, and ends" % info.name)
+			check(level != null and (level.goal != Vector2.INF or info.get("is_lab", false) or level.pieces.any(func(p: Dictionary) -> bool: return p.get("breaks", false))), "%s loads, and ends" % info.name)
 	var maps := [["", Game.catalog().worlds.size()]]
 	for world: Dictionary in Game.catalog().worlds:
 		maps.append([world.id, world.levels.size()])
@@ -162,6 +254,7 @@ func _test_catalog() -> void:
 				if screen.can_walk(spot + way) and not seen.has(spot + way):
 					seen[spot + way] = true
 					queue.append(spot + way)
+		check(map[0] == "" or seen.has(screen._exit), "and to the way out of the %s map" % map[0])
 		check(screen._spots.size() == map[1] and screen._spots.all(func(s: Vector2i) -> bool: return seen.has(s)), "Kelvin can walk to all %d places on the %s map" % [map[1], map[0] if map[0] != "" else "world"])
 		screen.free()
 	Game.place = ""
@@ -213,7 +306,7 @@ func _test_opening() -> void:
 	Game.open_map(self)
 	await steps(5)
 	var map: MapScreen = current_scene
-	check(not map.is_arriving() and map._spots.count(MapScreen.NOWHERE) == 2, "a new player sees neither the fortress nor the arena")
+	check(not map.is_arriving() and map._spots.count(MapScreen.NOWHERE) == 3, "a new player sees neither the fortress, the arena nor the targets")
 	map._last_spot.erase("")
 	map._at = map._spots[3]
 	map._from = map._at
@@ -225,12 +318,12 @@ func _test_opening() -> void:
 	await steps(5)
 	map = current_scene
 	var order := map._arriving.map(func(i: int) -> String: return map._places[i].id)
-	check(order == ["wilds", "ember", "frost", "astral", "fortress", "arena"], "everything that has opened arrives (%s)" % [order])
+	check(order == ["wilds", "ember", "frost", "astral", "fortress", "arena", "targets"], "everything that has opened arrives (%s)" % [order])
 	check(map._coming().size() == 4, "the four clouds lift together")
 	map._process(0.0)
 	await press(KEY_ENTER)
 	check(current_scene == map, "keys wait until it is over")
-	for i in 60 * 14:
+	for i in 60 * 18:
 		await physics_frame
 		if not map.is_arriving():
 			break
@@ -248,7 +341,7 @@ func _test_opening() -> void:
 	await press(KEY_ENTER)
 	var page := (current_scene as TitleScreen)._times
 	check(page != null and page.is_visible_in_tree(), "Level times opens from the title")
-	check(page.rows.filter(func(r: Dictionary) -> bool: return r.has("level")).size() == TimesPage.all_levels().size() and not TimesPage.all_levels().any(func(l: Dictionary) -> bool: return l.get("is_lab", false)), "it lists every timed level")
+	check(page.rows.filter(func(r: Dictionary) -> bool: return r.has("level")).size() == TimesPage.all_levels().size() + Game.world("targets").levels.size() and not TimesPage.all_levels().any(func(l: Dictionary) -> bool: return l.get("is_lab", false)), "it lists every timed level")
 	await press(KEY_RIGHT)
 	check(page.rows[page.picked].world.id == "wilds" and page.rows[page.picked].has("level"), "right jumps to the next world")
 	await press(KEY_LEFT)
@@ -570,7 +663,7 @@ func _test_achievements() -> void:
 
 ## Every level ships with a run by the bot, for the level as it is now.
 func _test_claude_times() -> void:
-	for info: Dictionary in TimesPage.all_levels():
+	for info: Dictionary in TimesPage.all_levels() + Game.world("targets").levels:
 		check(Records.run_of("claude", info) != null, "%s has a Claude time" % info.name)
 	check(Records.fastest_creator(Game.world("ember").levels[0]) == "", "a bot is never counted as a creator")
 

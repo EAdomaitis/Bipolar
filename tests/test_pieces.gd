@@ -99,6 +99,7 @@ func _run() -> void:
 	await _test_jungle()
 	await _test_switches()
 	await _test_bullseye()
+	await _test_breaking()
 	await _test_portals()
 	await _test_fire()
 	await _test_ice()
@@ -166,6 +167,28 @@ func _test_bullseye() -> void:
 	room.combat._add(CombatField.Kind.SHARD, KelvinState.ICE, Vector2(100, -200), Vector2.RIGHT)
 	check(await soon(func() -> bool: return enemy().frozen > 0.0, 90), "an ice charge bursts on a target, and a piece flies down to the right")
 	check(room.combat.enemies[1].frozen == 0.0, "nothing goes straight through it")
+
+
+func _test_breaking() -> void:
+	var line := [100, 160, 220].map(func(x: int) -> Dictionary: return {"kind": "bullseye", "at": [x, -200], "breaks": true})
+	await open({"pieces": line})
+	room.combat._add(CombatField.Kind.PELLET, KelvinState.FLOW, Vector2(40, -200), Vector2.RIGHT)
+	await steps(40)
+	check(room.pieces.targets_left() == 2, "a small shot breaks one target")
+	room.combat._add(CombatField.Kind.BOLT, KelvinState.FLOW, Vector2(40, -200), Vector2.RIGHT)
+	await steps(40)
+	check(room.pieces.targets_left() == 0, "a Flow charge goes through all of them")
+	await open({"pieces": [{"kind": "bullseye", "at": [160, -200]}, {"kind": "bullseye", "at": [220, -140], "breaks": true, "needs": "ice"}, {"kind": "bullseye", "at": [260, -100], "breaks": true}]})
+	room.combat._add(CombatField.Kind.PELLET, KelvinState.FLOW, Vector2(180, -140), Vector2.RIGHT)
+	await steps(20)
+	check(room.pieces.targets_left() == 2, "a blue one shrugs off Flow")
+	room.combat._add(CombatField.Kind.SHARD, KelvinState.ICE, Vector2(60, -200), Vector2.RIGHT)
+	await steps(50)
+	check(room.pieces.targets_left() == 0 and piece(0).is_broken == false, "a piece of ice breaks every one on its slant, and the plain target stays")
+	await open({"pieces": [{"kind": "bullseye", "at": [90, -20], "breaks": true, "needs": "fire"}]}, HOT)
+	room.combat._release(KelvinState.FIRE)
+	await steps(40)
+	check(room.pieces.targets_left() == 0, "his flame breaks an orange one")
 
 
 func _test_portals() -> void:

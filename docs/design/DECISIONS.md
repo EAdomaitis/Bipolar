@@ -8,6 +8,10 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-24 | **Break the Targets is built.** An island that rises on the world map once the game is beaten: six rooms, each over when its last target shatters. Timers, ghosts, Claude times and a speedrun work there too. | "Build the break the targets mode". An island needs no extra menu. | SpankyMcCracken; the rooms are Claude's, to test | tools/worlds/targets.py |
+| 2026-12-24 | Red targets with a red rim stay. White-rimmed ones break. Purple, blue and orange only break from Flow, ice and fire. A fall does not mend broken ones. | The small shot that starts a charge broke the target the ice was meant to burst on. | Claude, to test | scripts/pieces/bullseye.gd |
+| 2026-12-24 | Target rooms **do not count** toward the whole game: not its time, its speedrun or the feats about every level. | They are extra, and would undo a finished game. | Claude, to confirm | "is_extra" in data/worlds.json |
+| 2026-12-24 | **Finishing a world** is celebrated and leads back to the world map. Each world's map has an exit after its last level. | "More intuitive than having to press Escape". | SpankyMcCracken | scripts/ui/trial_hud.gd, map_screen.gd |
 | 2026-12-24 | **Break the Targets,** a mode that unlocks after beating the game: break every target as fast as you can, with timers and ghosts. An idea for later, not built. | "I love the target! We could even build off this". | SpankyMcCracken | PRODUCTION_ROADMAP, Later ideas |
 | 2026-12-24 | **Targets** show what to shoot. An ice charge bursts in the middle, and dotted lines show where the pieces fly. Cold Angles is built around one, with its Warden in view. | "You don't know what you're shooting at." | SpankyMcCracken; the look is Claude's | scripts/pieces/bullseye.gd |
 | 2026-12-24 | A charged shot keeps flying over whatever was on screen when it was fired, even if Kelvin runs the other way. | It vanished when he moved back. | SpankyMcCracken | scripts/combat/combat_field.gd |

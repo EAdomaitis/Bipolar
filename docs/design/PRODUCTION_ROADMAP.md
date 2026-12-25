@@ -57,9 +57,8 @@ Until that is done it is a test version, not v1.0.
 See RELEASE_PLAN.md for where and how the game goes public.
 
 ## Later ideas
-- **Break the Targets** (SpankyMcCracken, 2026-12-24). A mode that unlocks after beating the game: break every target as fast
-  as you can. Suggested: small rooms with about ten targets each, using the timers and ghosts there already are, and all three
-  charged shots. Needed first: targets that break and are counted. Today's targets only burst a shot.
+- **Break the Targets** (SpankyMcCracken). **Built** on 2026-12-24 with six rooms, waiting for feedback. Next, if it is fun: more
+  rooms, and a picture of its own for the world map. The easel there is drawn by code.
 
 ## Checkpoints and updates
 | When | Git | Social post |

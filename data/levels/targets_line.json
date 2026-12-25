@@ -1,0 +1,39 @@
+{
+ "name": "Line Them Up",
+ "theme": "luminous_wilds",
+ "spawn": [80, 0],
+ "bounds": [0, -400, 900, 96],
+ "solids": [
+  [0, 0, 900, 96],
+  [-16, -600, 16, 696],
+  [900, -600, 16, 696]
+ ],
+ "platforms": [
+  [540, -75, 150],
+  [320, -150, 150],
+  [125, -225, 150]
+ ],
+ "checkpoints": [
+  [80, 0]
+ ],
+ "pieces": [
+  {"kind": "bullseye", "at": [300, -20], "breaks": true},
+  {"kind": "bullseye", "at": [370, -20], "breaks": true},
+  {"kind": "bullseye", "at": [440, -20], "breaks": true},
+  {"kind": "bullseye", "at": [610, -170], "breaks": true},
+  {"kind": "bullseye", "at": [690, -170], "breaks": true},
+  {"kind": "bullseye", "at": [770, -170], "breaks": true},
+  {"kind": "bullseye", "at": [230, -170], "breaks": true},
+  {"kind": "bullseye", "at": [150, -170], "breaks": true},
+  {"kind": "bullseye", "at": [400, -245], "breaks": true},
+  {"kind": "bullseye", "at": [500, -245], "breaks": true}
+ ],
+ "crystals": [
+  [40, 0, 28],
+  [720, 0, 34],
+  [850, 0, 26]
+ ],
+ "signs": [
+  [190, -90, "BREAK THEM ALL\nHOLD {attack}: ONE BOLT GOES THROUGH A WHOLE LINE"]
+ ]
+}

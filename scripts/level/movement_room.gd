@@ -250,6 +250,7 @@ func restart() -> void:
 	_respawn_at = Game.start_at if Game.start_at.is_finite() and Game.is_custom() else level.spawn
 	$ReboundField.start_over()
 	vents.start_over()
+	pieces.mend()
 	_send_back()
 	if trial != null:
 		trial.reset()

@@ -5,6 +5,7 @@
  {"id": "world_frost", "name": "Slippery Slope", "about": "Beat Frost Citadel", "world": "frost", "goal": 1},
  {"id": "world_astral", "name": "Star Student", "about": "Beat Astral Ruins", "world": "astral", "goal": 1},
  {"id": "world_fortress", "name": "Balance", "about": "Beat the Equinox", "world": "fortress", "goal": 1},
+ {"id": "world_targets", "name": "Broken Record", "about": "Break the targets in every target room", "world": "targets", "goal": 1},
  {"id": "boss_1", "name": "Size Isn't Everything", "about": "Beat a boss", "bosses": true, "goal": 1},
  {"id": "boss_all", "name": "Clean Sweep", "about": "Beat every boss", "bosses": true, "goal": 9},
  {"id": "boss_untouched", "name": "Untouchable", "about": "Beat a boss level without being hurt", "levels": "boss_untouched", "goal": 1},

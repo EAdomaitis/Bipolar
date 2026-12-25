@@ -1,0 +1,44 @@
+{
+ "name": "Shatter",
+ "theme": "frost_citadel",
+ "spawn": [80, 0],
+ "bounds": [0, -330, 1180, 96],
+ "solids": [
+  [0, 0, 1180, 96],
+  [-16, -530, 16, 626],
+  [1180, -530, 16, 626]
+ ],
+ "platforms": [
+  [700, -75, 110]
+ ],
+ "checkpoints": [
+  [80, 0]
+ ],
+ "targets": [
+  {"type": "float", "at": [200, -86], "element": "ice", "look": "moth"}
+ ],
+ "pieces": [
+  {"kind": "bullseye", "at": [520, -20]},
+  {"kind": "bullseye", "at": [455, -85], "breaks": true, "needs": "ice"},
+  {"kind": "bullseye", "at": [585, -85], "breaks": true, "needs": "ice"},
+  {"kind": "bullseye", "at": [395, -145], "breaks": true, "needs": "ice"},
+  {"kind": "bullseye", "at": [645, -145], "breaks": true, "needs": "ice"},
+  {"kind": "bullseye", "at": [980, -95]},
+  {"kind": "bullseye", "at": [860, -215], "breaks": true, "needs": "ice"},
+  {"kind": "bullseye", "at": [1100, -215], "breaks": true, "needs": "ice"},
+  {"kind": "bullseye", "at": [920, -155], "breaks": true, "needs": "ice"},
+  {"kind": "bullseye", "at": [1040, -155], "breaks": true, "needs": "ice"},
+  {"kind": "bullseye", "at": [925, -40], "breaks": true, "needs": "ice"},
+  {"kind": "bullseye", "at": [1035, -40], "breaks": true, "needs": "ice"}
+ ],
+ "crystals": [
+  [60, 0, 30],
+  [330, 0, 24],
+  [760, 0, 34],
+  [1120, 0, 30]
+ ],
+ "signs": [
+  [200, -130, "TAKE THE COLD"],
+  [520, -178, "HIT THE MIDDLE ONE WITH AN ICE CHARGE"]
+ ]
+}

@@ -31,7 +31,7 @@ func _run() -> void:
 	Records.folder = "user://test_levels_%d" % OS.get_process_id()
 	var wanted := OS.get_environment("LEVELS")
 	var levels := []
-	for world: String in ["tutorial", "wilds", "ember", "frost", "astral", "fortress"]:
+	for world: String in ["tutorial", "wilds", "ember", "frost", "astral", "fortress", "targets"]:
 		levels.append_array(Game.built_levels(world))
 	for info: Dictionary in levels:
 		if wanted != "" and info.id not in wanted.split(","):
@@ -54,7 +54,8 @@ func _test_level(info: Dictionary) -> void:
 	player.rebounded.connect(func(_w: Vector2) -> void: log.append("launch %s" % player.global_position))
 	player.was_hurt.connect(func(e: StringName) -> void: log.append("hurt %s %.0f" % [e, player.global_position.x]))
 	player.temperature.changed.connect(func(step: int, cause: StringName) -> void: log.append("%d %s %.0f" % [step, cause, player.global_position.x]))
-	check(is_finite(room.level.goal.x), "%s has an end" % info.name)
+	room.pieces.target_broken.connect(func(target: Piece) -> void: log.append("broke %d at %.2f" % [room.pieces.targets().find(target), room.trial.ticks / 60.0]))
+	check(is_finite(room.level.goal.x) or not room.pieces.targets().is_empty(), "%s has an end" % info.name)
 	var bot := LevelBot.new(room)
 	player.controls = bot
 	await bot.play(info.id)

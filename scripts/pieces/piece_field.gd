@@ -8,6 +8,7 @@ signal lit(at: Vector2)
 signal froze(at: Vector2)
 signal went_through(at: Vector2)
 signal broke(at: Vector2)
+signal target_broken(target: Piece)
 
 const KINDS := {
 	"icicle": "res://scripts/pieces/icicle.gd", "crack": "res://scripts/pieces/crack_floor.gd", "mirror": "res://scripts/pieces/mirror_block.gd",
@@ -17,6 +18,8 @@ const KINDS := {
 	"void": "res://scripts/pieces/void_pit.gd", "hot": "res://scripts/pieces/hot_floor.gd", "steam": "res://scripts/pieces/steam_vent.gd",
 	"bullseye": "res://scripts/pieces/bullseye.gd",
 }
+
+const BULLSEYE := preload("res://scripts/pieces/bullseye.gd")
 
 var pieces: Array[Piece] = []
 var _room: MovementRoom
@@ -41,6 +44,21 @@ func build(level: LevelData, room: MovementRoom) -> void:
 func start_over() -> void:
 	for piece in pieces:
 		piece.start_over()
+
+
+## Puts every broken target back, for a new try.
+func mend() -> void:
+	for target in targets():
+		target.mend()
+
+
+## The targets that have to be broken here.
+func targets() -> Array[Piece]:
+	return pieces.filter(func(p: Piece) -> bool: return p.has_method("shatter") and p.breaks())
+
+
+func targets_left() -> int:
+	return targets().filter(func(p: Piece) -> bool: return not p.is_broken).size()
 
 
 func trigger(link: String) -> void:
