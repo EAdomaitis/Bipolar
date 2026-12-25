@@ -28,6 +28,8 @@ class Shot:
 	var is_over := false
 	## Enemies it has met already and will not hit again.
 	var met: Array[Enemy] = []
+	## What was on screen when it was fired. A charged shot is not lost when he runs the other way.
+	var seen := Rect2()
 
 const HAND := 14.0
 const RADIUS := {Kind.PELLET: 5.0, Kind.BOLT: 11.0, Kind.SHARD: 9.0, Kind.CHIP: 6.0}
@@ -170,6 +172,8 @@ func _add(kind: Kind, element: StringName, at: Vector2, way: Vector2, met: Array
 	shot.position = at
 	shot.way = way
 	shot.met = met
+	if view.is_valid():
+		shot.seen = view.call()
 	shots.append(shot)
 
 
@@ -300,7 +304,7 @@ func _move_shot(shot: Shot, step: float) -> void:
 		if enemy.blocks(shot.way) or share <= 0.0:
 			enemy.guard = 1.0
 			blocked.emit(at)
-			_end(shot, at)
+			end_shot(shot, at)
 			return
 		if shot.kind in [Kind.SHARD, Kind.CHIP] and enemy.can_freeze:
 			freeze(enemy)
@@ -308,12 +312,14 @@ func _move_shot(shot: Shot, step: float) -> void:
 		if harm > 0.0:
 			damage(enemy, harm, at)
 		if shot.kind != Kind.BOLT:
-			_end(shot, at)
+			end_shot(shot, at)
 			return
 	if not wall.is_empty():
-		_end(shot, to - shot.way * 3.0)
-	elif shot.kind == Kind.CHIP and shot.flown > CHIP_REACH or view.is_valid() and not view.call().has_point(to):
-		shot.is_over = true
+		end_shot(shot, to - shot.way * 3.0)
+	elif shot.kind == Kind.CHIP:
+		shot.is_over = shot.flown > CHIP_REACH
+	elif view.is_valid() and not view.call().has_point(to):
+		shot.is_over = shot.kind == Kind.PELLET or not shot.seen.has_point(to)
 
 
 ## Enemies touched on the way from one point to another, nearest first.
@@ -325,7 +331,7 @@ func _in_path(shot: Shot, from: Vector2, to: Vector2) -> Array[Enemy]:
 	return found
 
 
-func _end(shot: Shot, at: Vector2) -> void:
+func end_shot(shot: Shot, at: Vector2) -> void:
 	shot.is_over = true
 	shot.position = at
 	if shot.kind != Kind.SHARD:

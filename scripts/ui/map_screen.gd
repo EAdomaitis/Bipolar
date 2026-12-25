@@ -68,6 +68,8 @@ var _arrival := 0.0
 var _land: Image
 var _land_view: ImageTexture
 static var _last_spot := {}
+## The level he was just playing, which is where the map puts him.
+static var came_from := ""
 
 
 func _ready() -> void:
@@ -80,7 +82,7 @@ func _ready() -> void:
 		_add_parts()
 	_left = (get_viewport_rect().size.x - TILE * _rows[0].length()) * 0.5
 	_read_map(world.get("theme", ""))
-	_at = _last_spot.get(Game.place, _spots[0])
+	_at = _first_spot()
 	if not can_walk(_at):
 		_at = _spots[0]
 	_from = _at
@@ -100,6 +102,27 @@ func _ready() -> void:
 	_list.visible = false
 	_list.backed.connect(func() -> void: _list.visible = false)
 	add_child(_list)
+
+
+## The level he just left, or where he last stood. The first time, the first level he has not finished.
+func _first_spot() -> Vector2i:
+	var from := came_from
+	came_from = ""
+	for i in _places.size():
+		if from != "" and _places[i].id == from:
+			_last_spot[Game.place] = _spots[i]
+			return _spots[i]
+	if _last_spot.has(Game.place):
+		return _last_spot[Game.place]
+	if is_level_map():
+		var last := 0
+		for i in _places.size():
+			if Game.is_built(_places[i]):
+				last = i
+				if not Progress.has_finished(_places[i]):
+					break
+		return _spots[last]
+	return _spots[0]
 
 
 ## Lays the hidden worlds that have opened onto the map, and lists whatever opened since last time.

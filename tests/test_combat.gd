@@ -40,6 +40,7 @@ func _run() -> void:
 	await _test_shots()
 	await _test_charges()
 	await _test_warden()
+	await _test_running_away()
 	await _test_drone()
 	await _test_thorns()
 	await _test_climate()
@@ -236,6 +237,24 @@ func _test_charges() -> void:
 	await steps(int(CombatField.FREEZE_TIME * 60.0))
 	check(room.combat.enemies[0].frozen == 0.0 and room.player.global_position.y > -20.0, "until it thaws and drops him")
 	room.free()
+
+
+## A charged shot flies on over what was on screen when he fired, even if he runs the other way.
+func _test_running_away() -> void:
+	for state: int in [2, 3]:
+		var room := _room({"solids": [FLOOR, [360, -60, 40, 60]]}, _charge, state)
+		var ends: Array[float] = []
+		room.combat.burst.connect(func(at: Vector2) -> void: ends.append(at.x))
+		room.combat.shot_ended.connect(func(shot: CombatField.Shot) -> void: ends.append(shot.position.x))
+		for i in 130:
+			await physics_frame
+			if room.combat.shots.any(func(s: CombatField.Shot) -> bool: return s.kind != CombatField.Kind.PELLET):
+				break
+		ends.clear() # The tap that began the charge fires a small shot too.
+		room.player.global_position.x -= 500.0
+		await steps(90)
+		check(not ends.is_empty() and absf(ends[0] - 357.0) < 5.0, "at step %d a charged shot still lands after he runs the other way (%s)" % [state, ends])
+		room.free()
 
 
 func _test_warden() -> void:

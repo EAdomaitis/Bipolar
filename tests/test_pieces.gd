@@ -98,6 +98,7 @@ func _run() -> void:
 	check(level.pieces.size() == 1, "unknown pieces in a level file are skipped")
 	await _test_jungle()
 	await _test_switches()
+	await _test_bullseye()
 	await _test_portals()
 	await _test_fire()
 	await _test_ice()
@@ -158,6 +159,13 @@ func _test_switches() -> void:
 	check(not piece().is_open, "a guarded gate is shut")
 	room.combat.remove(enemy())
 	check(await soon(func() -> bool: return piece().is_open, 10), "until its guards are gone")
+
+
+func _test_bullseye() -> void:
+	await open({"enemies": [{"kind": "warden", "at": [348, -66]}, {"kind": "warden", "at": [480, -200]}], "pieces": [{"kind": "bullseye", "at": [228, -200]}]})
+	room.combat._add(CombatField.Kind.SHARD, KelvinState.ICE, Vector2(100, -200), Vector2.RIGHT)
+	check(await soon(func() -> bool: return enemy().frozen > 0.0, 90), "an ice charge bursts on a target, and a piece flies down to the right")
+	check(room.combat.enemies[1].frozen == 0.0, "nothing goes straight through it")
 
 
 func _test_portals() -> void:

@@ -8,6 +8,10 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-24 | **Break the Targets,** a mode that unlocks after beating the game: break every target as fast as you can, with timers and ghosts. An idea for later, not built. | "I love the target! We could even build off this". | SpankyMcCracken | PRODUCTION_ROADMAP, Later ideas |
+| 2026-12-24 | **Targets** show what to shoot. An ice charge bursts in the middle, and dotted lines show where the pieces fly. Cold Angles is built around one, with its Warden in view. | "You don't know what you're shooting at." | SpankyMcCracken; the look is Claude's | scripts/pieces/bullseye.gd |
+| 2026-12-24 | A charged shot keeps flying over whatever was on screen when it was fired, even if Kelvin runs the other way. | It vanished when he moved back. | SpankyMcCracken | scripts/combat/combat_field.gd |
+| 2026-12-24 | The map puts Kelvin at the level he just played. When the game starts, it is the first level left to finish. Pausing shows the level's name. | It went back to the level he started from. | SpankyMcCracken | scripts/ui/map_screen.gd |
 | 2026-12-24 | **The level editor is in,** under Build on the title. It shows the real level while you build, saves by itself, and Tab switches between building and playing. | "Continue making the game." It is what "Make something I can't beat" needs. | SpankyMcCracken's goal; the design is Claude's, to test | PRODUCTION_ROADMAP M6 |
 | 2026-12-24 | A level can only be shared **after its maker beats it**. It is shared as one line of text, with the maker's ghost inside to race. | Proves it can be done, needs no website or accounts, and gives a time to beat. | Claude, to confirm | scripts/editor/my_levels.gd |
 | 2026-12-24 | Placing a **boss** puts down its whole room, copied from the game's own level. One boss for each level. | Every fight needs its doors, moths or lantern, or it cannot be won. | Claude, to test | scripts/editor/level_draft.gd |

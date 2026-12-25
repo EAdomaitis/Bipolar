@@ -555,7 +555,7 @@ func play(id: String) -> void:
 			await go(565, "")
 			await charge()
 			await until(func() -> bool: return room.combat.enemies[0].frozen > 0.0)
-			await leap(280.0, 565.0, [760.0, 1030.0])
+			await leap(280.0, 590.0, [768.0, 1030.0])
 			await cross_vent(1355.0)
 			await until(func() -> bool: return room.player.is_on_floor())
 			await go(1420, "")

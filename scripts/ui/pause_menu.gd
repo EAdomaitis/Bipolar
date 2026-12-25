@@ -17,7 +17,7 @@ func _ready() -> void:
 	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_shade)
 	add_child(_root)
-	_root.draw.connect(_draw_song)
+	_root.draw.connect(_draw_page)
 	_root.add_child(_list)
 	_list.backed.connect(close)
 	visible = false
@@ -79,10 +79,27 @@ func _open_music() -> void:
 		_music_page.open()
 
 
+func _draw_page() -> void:
+	if _list.visible:
+		_draw_name()
+		_draw_song()
+
+
+## The level, and the world it is in.
+func _draw_name() -> void:
+	var name: String = str(Game.level.get("name", "")).to_upper()
+	if name == "":
+		return
+	var size := minf(3.0, 600.0 / PixelLetters.width(name, 1.0))
+	PixelLetters.draw_centered(_root, name, Vector2(0, 66), size, Color.WHITE)
+	var world: String = "" if Game.is_custom() else Game.world(Game.place).get("name", "")
+	PixelLetters.draw_centered(_root, world.to_upper(), Vector2(0, 48), 1.0, MenuList.QUIET)
+
+
 ## Whoever made the song is always credited here.
 func _draw_song() -> void:
 	var music := _room().music
-	if not _list.visible or music.artist == "":
+	if music.artist == "":
 		return
 	PixelLetters.draw_centered(_root, "NOW PLAYING: " + music.title.to_upper(), Vector2(0, 318), 1.0, Color.WHITE)
 	PixelLetters.draw_centered(_root, "BY " + music.artist.to_upper(), Vector2(0, 332), 1.0, MenuList.QUIET)

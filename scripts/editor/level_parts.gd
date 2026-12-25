@@ -102,6 +102,8 @@ const PARTS: Array[Dictionary] = [
 	{"id": "mirror", "group": "Puzzle", "name": "Mirror", "key": "pieces", "match": {"kind": "mirror"}, "item": {"kind": "mirror", "at": [0, 0], "lean": "/"}, "form": "spot",
 		"fields": [{"key": "lean", "name": "Leans", "pick": ["/", "\\"]}],
 		"about": "Turns every shot by a right angle"},
+	{"id": "bullseye", "group": "Puzzle", "name": "Target", "key": "pieces", "match": {"kind": "bullseye"}, "item": {"kind": "bullseye", "at": [0, 0]}, "form": "spot",
+		"about": "An ice charge bursts on it. The dots show where its pieces fly"},
 	{"id": "ice_wall", "group": "Puzzle", "name": "Ice wall", "key": "ice_walls", "item": [0, 0], "form": "spot", "above": 0.0, "body": Rect2(-24, -100, 48, 100),
 		"about": "Only fire melts it"},
 

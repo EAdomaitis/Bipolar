@@ -15,6 +15,7 @@ const KINDS := {
 	"gate": "res://scripts/pieces/gate.gd", "portal": "res://scripts/pieces/portal.gd", "vine": "res://scripts/pieces/vine_bridge.gd",
 	"fuse": "res://scripts/pieces/fuse.gd", "waterfall": "res://scripts/pieces/waterfall.gd", "lava": "res://scripts/pieces/lava.gd",
 	"void": "res://scripts/pieces/void_pit.gd", "hot": "res://scripts/pieces/hot_floor.gd", "steam": "res://scripts/pieces/steam_vent.gd",
+	"bullseye": "res://scripts/pieces/bullseye.gd",
 }
 
 var pieces: Array[Piece] = []

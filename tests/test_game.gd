@@ -116,6 +116,18 @@ func _test_mouse() -> void:
 	await click(list, list.items.size() - 1)
 	await steps(5)
 	check(current_scene != room and not paused, "and a click on the last line of the pause menu leaves the level")
+	check(current_scene is MapScreen and (current_scene as MapScreen).place_here() == 5, "the map puts him at the level he reached, not the one he started from")
+	MapScreen._last_spot.clear()
+	Game.open_map(self, "tutorial")
+	await steps(5)
+	check((current_scene as MapScreen).place_here() == 0, "with nothing remembered, he stands at the first level left to finish")
+	for index in 3:
+		Progress.finish(Game.world("tutorial").levels[index])
+	MapScreen._last_spot.clear()
+	Game.open_map(self, "tutorial")
+	await steps(5)
+	check((current_scene as MapScreen).place_here() == 3, "and that moves on as he finishes them")
+	MapScreen._last_spot.clear()
 	Game.open_title(self)
 	await steps(5)
 	Game.place = ""
