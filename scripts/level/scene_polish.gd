@@ -16,7 +16,7 @@ class Mirror extends Node2D:
 	var ripple := 0.3
 
 	func _process(_delta: float) -> void:
-		material.set_shader_parameter("zoom", get_viewport().get_final_transform().y.y)
+		material.set_shader_parameter("zoom", get_viewport().get_final_transform().y.y * get_canvas_transform().y.y)
 		queue_redraw()
 
 	func _draw() -> void:

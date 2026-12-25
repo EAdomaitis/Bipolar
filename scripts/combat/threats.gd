@@ -305,7 +305,7 @@ func _draw_star(threat: Threat, at: Vector2, size: float, color: Color, bright: 
 	if threat.velocity.length() > 1.0:
 		var way := threat.velocity.normalized()
 		var long := minf(threat.age * threat.velocity.length(), size * 7.0)
-		draw_polygon(PackedVector2Array([at + way.orthogonal() * size * 0.55, at - way * long - way.orthogonal() * 0.2, at - way * long, at - way.orthogonal() * size * 0.55]), PackedColorArray([Color(color, 0.7 * fade), Color(color, 0.0), Color(color, 0.0), Color(color, 0.7 * fade)]))
+		draw_polygon(PackedVector2Array([at + way.orthogonal() * size * 0.55, at - way * maxf(long, 1.0), at - way.orthogonal() * size * 0.55]), PackedColorArray([Color(color, 0.7 * fade), Color(color, 0.0), Color(color, 0.7 * fade)]))
 		for i in 3:
 			var part := fposmod(_time * 1.8 + i / 3.0, 1.0)
 			var spot := at - way * long * part + way.orthogonal() * sin(i * 4.0) * size * 0.7

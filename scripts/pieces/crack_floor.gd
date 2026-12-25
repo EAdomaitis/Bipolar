@@ -149,14 +149,17 @@ func _cut() -> void:
 	var cuts: Array[Vector2] = [Vector2(1, 1)] # x at the top, x at the bottom
 	var x := 1.0
 	while x < wide - 17.0:
-		x += rng.randf_range(6.0, 21.0)
-		cuts.append(Vector2(x, clampf(x + rng.randf_range(-8.0, 8.0), cuts[-1].y + 3.0, wide - 4.0)))
+		# Never past the end: a piece that folds over itself cannot be drawn.
+		x = minf(x + rng.randf_range(6.0, 21.0), wide - 4.0)
+		cuts.append(Vector2(x, minf(maxf(x + rng.randf_range(-8.0, 8.0), cuts[-1].y + 3.0), wide - 4.0)))
 	cuts.append(Vector2(wide - 1.0, wide - 1.0))
 	_parts.clear()
 	for k in cuts.size() - 1:
 		var a := cuts[k]
 		var b := cuts[k + 1]
-		var points := PackedVector2Array([Vector2(a.x, 0), Vector2(b.x, 0), Vector2(b.y, _depth(b.y))])
+		var points := PackedVector2Array([Vector2(a.x, 0), Vector2(b.x, 0)])
+		if b.y - a.y > 0.5:
+			points.append(Vector2(b.y, _depth(b.y)))
 		if b.y - a.y > 5.0:
 			var between := (a.y + b.y) * 0.5
 			points.append(Vector2(between, _depth(between) + 1.0))
