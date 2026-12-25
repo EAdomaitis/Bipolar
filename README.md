@@ -54,7 +54,7 @@ Pick **Build** on the title. Choose a part on the left and click or drag in the 
 | Ctrl or Cmd + Z, C, V, D | Undo, copy, paste, make a copy |
 
 Beat your level, and you can copy its code: one line of text to send to anyone, with your ghost inside for them to race.
-They add it under **Build > Add a level from a code**. A level is only data and can never run code.
+They add it under **Build > Paste a level or a code**. A level is only data and can never run code.
 
 ## Where we're headed
 Make something SpankyMcCracken can't beat. See the [roadmap](docs/design/PRODUCTION_ROADMAP.md) and

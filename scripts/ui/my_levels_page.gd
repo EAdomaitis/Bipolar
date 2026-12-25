@@ -75,7 +75,7 @@ func show_levels(pick := "") -> void:
 		{"label": "Make one with AI", "act": func() -> void:
 			OS.shell_open(GUIDE)
 			say("The guide opens in your browser")},
-		{"label": "Add a level from a code", "act": _paste},
+		{"label": "Paste a level or a code", "act": _paste},
 	]
 	var first := 0
 	for i in range(_page * PER_PAGE, mini((_page + 1) * PER_PAGE, levels.size())):
@@ -245,7 +245,7 @@ func _copy_whole(id: String) -> void:
 func _paste() -> void:
 	# Browsers only hand over what was copied if the player pastes it themselves.
 	if OS.has_feature("web"):
-		var pasted: Variant = JavaScriptBridge.eval("window.prompt('Type or paste the level code here')", true)
+		var pasted: Variant = JavaScriptBridge.eval("window.prompt('Paste a level here: everything your AI wrote, or a short code like ABC-DEF-GHJ')", true)
 		if pasted is String:
 			take_in(pasted)
 		return
@@ -253,7 +253,7 @@ func _paste() -> void:
 	if not MyLevels.from_code(copied).is_empty():
 		take_in(copied)
 	else:
-		_ask("Type the level's code", Online.pretty(Online.code_in(copied)) if Online.code_in(copied) != "" else "", take_in)
+		_ask("Type the level's short code", Online.pretty(Online.code_in(copied)) if Online.code_in(copied) != "" else "", take_in)
 
 
 ## Fetches a shared level and shows it.
@@ -280,7 +280,7 @@ func take_in(text: String) -> void:
 		return
 	var data := MyLevels.from_code(text)
 	if data.is_empty():
-		say("No level code found. Copy the whole code first")
+		say("No level found in that. Copy all of it first")
 		return
 	show_level(MyLevels.add(data))
 	say("Got it" if data.get("is_shared", false) else "Got it. Beat it, and you can share it")
