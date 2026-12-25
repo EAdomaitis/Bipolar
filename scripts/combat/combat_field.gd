@@ -50,7 +50,7 @@ const FLAME_GROW := 560.0
 const FLAME_HALF := 13.0
 const FLAME_BEAT := 0.1
 const FLAME_DAMAGE := 0.8
-const RETURN_TIME := 6.0
+const RETURN_TIME := 3.0
 const BODY := Vector2(16, 40)
 ## The top of a frozen enemy.
 const PERCH_DEPTH := 10.0
@@ -83,6 +83,8 @@ var room: MovementRoom
 const RAM_REST := 0.7
 const RAM_DAMAGE := 5.0
 var _ram_left := 0.0
+## The enemies that hold a gate shut. Once beaten they stay beaten, even if Kelvin falls, until the level restarts.
+var _guards: Array[Enemy] = []
 var _perches: Array[StaticBody2D] = []
 var _ice_walls: Array[StaticBody2D] = []
 var _thermal: ThermalField
@@ -103,6 +105,11 @@ func build(level: LevelData, target_player: Player, thermal: ThermalField) -> vo
 		enemies.append(enemy)
 		_perches.append(_perch(enemy.perch.x))
 		_ice_walls.append(_ice_wall(enemy.perch))
+	for piece in level.pieces:
+		if piece.kind == "gate":
+			for n: int in Gate.guard_numbers(piece):
+				if n < enemies.size() and enemies[n] not in _guards:
+					_guards.append(enemies[n])
 	threats.setup(self)
 	add_child(blocks)
 	add_child(threats)
@@ -149,8 +156,23 @@ func start_over() -> void:
 	_ram_left = 0.0
 	_stop_flame()
 	for enemy in enemies:
+		var is_beaten := is_beaten_guard(enemy)
 		enemy.reset()
+		if is_beaten:
+			enemy.is_gone = true
+			enemy.rest = INF
 	_set_perches()
+
+
+## A twin that is about to come back does not count yet.
+func is_beaten_guard(enemy: Enemy) -> bool:
+	return enemy.is_gone and enemy.rest == INF and enemy in _guards
+
+
+## For a new try at the level: every guard is back.
+func forget() -> void:
+	for enemy in _guards:
+		enemy.is_gone = false
 
 
 ## Thorns do not block an enemy's view, only solid ground and ice do.

@@ -1,3 +1,4 @@
+class_name Gate
 extends Piece
 ## {"box", "link"}. A barrier that opens while every switch with its link is on. With "boss", the number of a boss, it shuts
 ## while that boss fights, and "exit" keeps it shut until the boss falls. With "guards", a list of enemy
@@ -23,14 +24,25 @@ var _filled: Array[float] = []
 func build() -> void:
 	_box = area("box")
 	_body = solid(_box)
-	var listed: Variant = data.get("guards")
-	if listed is PackedFloat64Array:
+	if not data.has("boss"):
+		_guards = guard_numbers(data)
+
+
+## The numbers of the enemies that hold a gate shut, from its data.
+static func guard_numbers(from: Dictionary) -> Array[int]:
+	var found: Array[int] = []
+	if from.has("boss"):
+		found.append(maxi(int(from.boss), 0))
+	var listed: Variant = from.get("guards")
+	if listed is PackedFloat64Array and not from.has("boss"):
 		for n: float in listed:
-			_guards.append(int(n))
+			found.append(int(n))
+	return found
 
 
 func start_over() -> void:
-	is_open = data.has("boss") and data.get("exit", false) != true
+	var foes := _guarding()
+	is_open = (data.has("boss") and data.get("exit", false) != true) or (not foes.is_empty() and foes.all(room.combat.is_beaten_guard))
 	_fade = float(not is_open)
 	_plate = _fade
 	_filled.fill(0.0)

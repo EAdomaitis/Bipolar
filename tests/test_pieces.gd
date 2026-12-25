@@ -164,6 +164,44 @@ func _test_switches() -> void:
 	check(not piece().is_open, "a guarded gate is shut")
 	room.combat.remove(enemy())
 	check(await soon(func() -> bool: return piece().is_open, 10), "until its guards are gone")
+	await _test_guards_stay_beaten()
+
+
+## Falling never undoes a gate he has opened. Restarting the level does.
+func _test_guards_stay_beaten() -> void:
+	var gate := {"kind": "gate", "box": [-60, -100, 16, 100], "guards": [0, 1]}
+	await open({"enemies": [{"kind": "drone", "at": [400, -32], "roam": 1}, {"kind": "drone", "at": [500, -32], "roam": 1}, {"kind": "drone", "at": [600, -32], "roam": 1},
+			{"kind": "drone", "at": [700, -32], "roam": 1, "returns": true}], "pieces": [gate]})
+	room.combat.remove(enemy(0))
+	room.combat.remove(enemy(2))
+	room._send_back()
+	await steps(5)
+	check(enemy(0).is_gone and not enemy(1).is_gone and not piece().is_open, "after a fall, a beaten guard stays beaten and the gate waits for the other")
+	check(not enemy(2).is_gone, "an enemy that guards nothing is back")
+	room.combat.remove(enemy(1))
+	await steps(5)
+	room._send_back()
+	check(piece().is_open, "an opened gate stays open after a fall")
+	await steps(240)
+	check(piece().is_open and enemy(0).is_gone and enemy(1).is_gone, "and stays open")
+	room.restart()
+	await steps(5)
+	check(not piece().is_open and not enemy(0).is_gone and not enemy(1).is_gone, "restarting the level brings the guards and the gate back")
+	room.combat.remove(enemy(3))
+	await steps(170)
+	check(enemy(3).is_gone, "an enemy needed for a crossing is away for a moment")
+	check(await soon(func() -> bool: return not enemy(3).is_gone, 20), "and back after three seconds")
+	await open({"enemies": [{"kind": "twin", "at": [400, -60], "link": "t"}, {"kind": "twin", "at": [500, -60], "link": "t"}], "pieces": [gate]})
+	room.combat.remove(enemy(0))
+	room._send_back()
+	await steps(2)
+	check(not enemy(0).is_gone, "falling does not beat a twin that was about to come back")
+	await open({"enemies": [{"kind": "minotaur", "at": [500, 0], "arena": [200, -300, 600, 300]}], "pieces": [{"kind": "gate", "box": [900, -100, 16, 100], "boss": 0, "exit": true}]})
+	check(not piece().is_open, "a boss keeps the way out shut")
+	room.combat.remove(enemy())
+	room._send_back()
+	await steps(5)
+	check(enemy().is_gone and piece().is_open, "a beaten boss stays beaten after a fall")
 
 
 func _test_bullseye() -> void:

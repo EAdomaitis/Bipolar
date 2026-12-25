@@ -47,8 +47,9 @@ a piece of an ice shard from above or below. Frozen, it is a step across. Its pl
    Ice and Fire can be told apart without relying on color.
 
 ## When enemies come back (decided)
-An enemy needed to cross a gap comes back after a short time, so a missed jump never leaves
-players stuck. Other enemies stay gone until the level restarts.
+An enemy needed to cross a gap comes back after 3 seconds, so a missed jump never leaves
+players stuck. Enemies that hold a gate shut, and bosses, stay beaten until the level restarts.
+All others stay gone until Kelvin falls or the level restarts.
 
 ## First ideas
 | Enemy | Art so far | What it does | How it helps movement |

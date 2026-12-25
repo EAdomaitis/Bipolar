@@ -8,6 +8,8 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-24 | Enemies needed for a crossing come back after **3 seconds**, not 6. | "Cut the enemy respawn timer in half" | SpankyMcCracken | scripts/combat/combat_field.gd |
+| 2026-12-24 | Enemies that hold a gate shut stay beaten and their gate stays open, even after a fall, until the level restarts. Bosses too. Twins still have to fall close together. | "Enemies tied to kill gates shouldn't respawn and the gates should remain open" | SpankyMcCracken; bosses and twins are Claude's reading | scripts/pieces/gate.gd |
 | 2026-12-24 | The music page is picked by **artist**. Their songs play in order, shuffled, or one on repeat. | "I'd prefer to select by artist" | SpankyMcCracken | scripts/ui/music_page.gd |
 | 2026-12-24 | Four Suno covers of "Rebalance 2" sit under MinkyBoodle, who has given permission to use the song. Each is marked "Cover made with Suno" and "Made with AI". | "I like having the variations as options." The marking is Claude's, so a cover never passes for his own recording. | SpankyMcCracken | data/music.json |
 | 2026-12-24 | No tip button or tip jar anywhere in the game. This replaces the tip button of 2026-12-23. | "Let's get rid of the tip MinkyBoodle option" | SpankyMcCracken | scripts/ui/about_page.gd |

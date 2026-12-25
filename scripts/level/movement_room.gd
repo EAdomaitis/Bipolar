@@ -266,6 +266,8 @@ func restart() -> void:
 	$ReboundField.start_over()
 	vents.start_over()
 	pieces.mend()
+	if combat != null:
+		combat.forget()
 	_send_back()
 	if trial != null:
 		trial.reset()
