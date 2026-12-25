@@ -3,7 +3,7 @@ extends RefCounted
 ## Which levels the player has ever finished, and what that opens. Unlike best times, this
 ## survives a level being changed, and erasing times does not touch it.
 ## A world is beaten when every one of its levels is finished. "after" in worlds.json lists the
-## worlds that must be beaten before it opens.
+## worlds that must be beaten before it opens, or "after_any" of them when only some are needed.
 
 static var _data := {}
 static var _from := ""
@@ -79,7 +79,9 @@ static func is_unlocked(world: Dictionary) -> bool:
 
 ## The worlds still to be beaten before this one opens.
 static func missing(world: Dictionary) -> Array:
-	return world.get("after", []).map(Game.world).filter(func(w: Dictionary) -> bool: return not is_beaten(w))
+	var after: Array = world.get("after", []).map(Game.world)
+	var left := after.filter(func(w: Dictionary) -> bool: return not is_beaten(w))
+	return [] if after.size() - left.size() >= int(world.get("after_any", after.size())) else left
 
 
 ## The whole game is won once its last world is.
@@ -94,6 +96,11 @@ static func has_seen(id: String) -> bool:
 
 static func see(id: String) -> void:
 	_mark("seen", id)
+
+
+static func unsee(id: String) -> void:
+	if _load().seen.erase(id):
+		_save()
 
 
 static func forget_seen() -> void:

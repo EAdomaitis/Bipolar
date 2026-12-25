@@ -199,9 +199,12 @@ func _test_targets() -> void:
 	var world := Game.world("targets")
 	check(not Progress.is_unlocked(world), "Break the Targets is locked at first")
 	_finish_all(["tutorial"])
-	check(Progress.is_unlocked(world) and not Progress.is_beaten(world) and Progress.is_unlocked(Game.world("puzzles")), "and opens after Tutorial Island, with the riddles")
-	check(not Progress.is_unlocked(Game.world("arena")) and not Progress.is_game_beaten(), "the arena still waits for the end")
-	_finish_all(["wilds", "ember", "frost", "astral", "fortress"])
+	check(not Progress.is_unlocked(world), "Tutorial Island alone does not open it")
+	_finish_all(["ember"])
+	check(Progress.is_unlocked(world) and not Progress.is_beaten(world) and not Progress.is_unlocked(Game.world("puzzles")), "any one world opens it, and not yet the riddles")
+	_finish_all(["wilds"])
+	check(Progress.is_unlocked(Game.world("puzzles")) and not Progress.is_unlocked(Game.world("arena")) and not Progress.is_unlocked(Game.world("fortress")), "a second world opens the riddles, and nothing else")
+	_finish_all(["frost", "astral", "fortress"])
 	var mini_games: Array = Game.catalog().worlds.filter(func(w: Dictionary) -> bool: return w.get("is_mini_game", false))
 	check(mini_games.map(func(w: Dictionary) -> String: return w.id) == ["arena", "targets", "puzzles"] and not TimesPage.all_levels().any(func(l: Dictionary) -> bool: return mini_games.any(func(w: Dictionary) -> bool: return l in w.levels)), "a run of the whole game leaves out all three mini-games")
 	check(not TimesPage.all_levels().any(func(l: Dictionary) -> bool: return l in world.levels) and "targets" not in Speedrun.choices(), "it is not part of the whole game")
@@ -322,15 +325,25 @@ func _test_opening() -> void:
 	Game.open_map(self)
 	await steps(5)
 	map = current_scene
-	check(map._arriving.map(func(i: int) -> String: return map._places[i].id) == ["wilds", "ember", "frost", "astral", "targets", "puzzles"], "Tutorial Island opens four worlds and two mini-games")
+	var coming := func(on: MapScreen) -> Array: return on._arriving.map(func(i: int) -> String: return on._places[i].id)
+	check(coming.call(map) == ["wilds", "ember", "frost", "astral"], "Tutorial Island opens the four worlds and nothing else")
+	var burst: Array[int] = []
 	var waited := 0
-	var risen := 0
-	while map.is_arriving() and waited < 60 * 12:
+	while map.is_arriving() and waited < 60 * 8:
 		await physics_frame
 		waited += 1
-		if map._arriving.size() == 2:
-			risen = map._coming().size()
-	check(risen == 2 and waited < 60 * 7, "both islands rise together, and it is soon over (%.1f s)" % (waited / 60.0))
+		for i in map._arriving:
+			if i not in burst and map._here(i) >= MapClouds.BURST:
+				burst.append(i)
+	check(burst.size() == 4 and waited < 60 * 5, "their clouds burst one after the other, and it is soon over (%.1f s)" % (waited / 60.0))
+	for step: Array in [["frost", "targets"], ["wilds", "puzzles"]]:
+		_finish_all([step[0]])
+		Game.open_map(self)
+		await steps(5)
+		map = current_scene
+		check(coming.call(map) == [step[1]], "then %s comes alone (%s)" % [step[1], coming.call(map)])
+		Progress.see(step[1])
+		map._arriving.clear()
 	# Walks everywhere he can from the start.
 	var reached: Array[Vector2i] = [map._spots[0]]
 	for spot in reached:

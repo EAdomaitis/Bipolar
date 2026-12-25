@@ -21,8 +21,11 @@ const LANDMARK := Vector2(224, 208)
 const FORTRESS := preload("res://art/sprites/map_fortress.png")
 ## How large landmarks are drawn on the world map.
 const LANDMARK_SIZE := 0.42
-## Seconds for a world to come down, or up, and for the mist to leave one.
-const ARRIVE_TIME := {"sky": 6.0, "sea": 3.6, "mist": 2.2}
+## Seconds for a world to come down, or up, and for the clouds to leave all four.
+const ARRIVE_TIME := {"sky": 6.0, "sea": 3.6, "mist": 4.0}
+## The clouds leave one world after the other: how much later each is, and how long each takes.
+const CLOUD_GAP := 0.45
+const CLOUD_TIME := 2.65
 const NOWHERE := Vector2i(-99, -99)
 ## Which landmark each place uses. A world's own map shows it too.
 const LANDMARK_OF := {"tutorial": 0, "wilds": 1, "ember": 2, "frost": 3, "astral": 4, "arena": 5}
@@ -45,7 +48,6 @@ const FOCUS := {
 var _stage := MenuStage.new()
 var _face := Node2D.new()
 var _sea := ColorRect.new()
-var _puff := GradientTexture2D.new()
 var _sea_look := ShaderMaterial.new()
 var _list := MenuList.new()
 var _rows: Array = []
@@ -103,14 +105,6 @@ func _ready() -> void:
 	if not can_walk(_at):
 		_at = _spots[0]
 	_from = _at
-	var fade := Gradient.new()
-	fade.set_color(0, Color.WHITE)
-	fade.set_color(1, Color(1, 1, 1, 0))
-	fade.add_point(0.5, Color(1, 1, 1, 0.55))
-	_puff.gradient = fade
-	_puff.fill = GradientTexture2D.FILL_RADIAL
-	_puff.fill_from = Vector2(0.5, 0.5)
-	_puff.fill_to = Vector2(1.0, 0.5)
 	add_child(_sea)
 	_paint_sea()
 	add_child(_face)
@@ -160,6 +154,8 @@ func _add_parts() -> void:
 	for i in _places.size():
 		var place: Dictionary = _places[i]
 		if not Progress.is_unlocked(place):
+			# A world that closes again, when Open everything goes off, arrives again later.
+			Progress.unsee(place.id)
 			continue
 		if place.has("map_part"):
 			var part: Dictionary = place.map_part
@@ -185,13 +181,19 @@ func is_arriving() -> bool:
 func _here(index: int) -> float:
 	if index not in _arriving:
 		return 1.0
-	return _arrival if index in _coming() else 0.0
+	if index not in _coming():
+		return 0.0
+	return _cloud_part(index, _arrival) if _arrives(index) == "mist" else _arrival
 
 
-## Every cloud lifts at once, and islands rise from the sea together. The fortress comes down alone.
+func _cloud_part(index: int, arrival: float) -> float:
+	return clampf((arrival * ARRIVE_TIME.mist - _coming().find(index) * CLOUD_GAP) / CLOUD_TIME, 0.0, 1.0)
+
+
+## The clouds lift from all four worlds in one go. Everything else comes alone.
 func _coming() -> Array[int]:
 	var first := _arrives(_arriving[0])
-	if first == "sky":
+	if first != "mist":
 		return [_arriving[0]]
 	return _arriving.filter(func(i: int) -> bool: return _arrives(i) == first)
 
@@ -203,9 +205,12 @@ func _arrive(delta: float) -> void:
 	_arrival = minf(_arrival + delta / ARRIVE_TIME[kind], 1.0)
 	if kind == "sky" and before < LANDED and _arrival >= LANDED:
 		SoundBoard.menu(self, &"menu_pick")
-	if kind == "sea":
+	if kind == "mist":
 		for i in _coming():
-			_raise_land(i, smoothstep(0.0, 0.8, _arrival))
+			if _cloud_part(i, before) < MapClouds.BURST and _cloud_part(i, _arrival) >= MapClouds.BURST:
+				SoundBoard.menu(self, &"vent")
+	if kind == "sea":
+		_raise_land(index, smoothstep(0.0, 0.8, _arrival))
 	if _arrival >= 1.0:
 		for i in _coming():
 			_arriving.erase(i)
@@ -506,14 +511,10 @@ func _draw_map() -> void:
 	if _exit != NOWHERE:
 		_draw_exit()
 	_draw_weather()
-	_draw_kelvin()
 	for i in _spots.size():
-		if is_level_map() or _places[i].has("map_part"):
-			continue
-		if not _is_open(i):
-			_draw_mist(i, 1.0)
-		elif _here(i) < 1.0:
-			_draw_mist(i, 1.0 - _here(i))
+		if not is_level_map() and not _places[i].has("map_part"):
+			MapClouds.draw(_face, _spot_middle(_spots[i]) - Vector2(0, 30), _here(i) if _is_open(i) else 0.0, _time, LAND[_places[i].theme][1])
+	_draw_kelvin()
 	_draw_words(view)
 
 
@@ -541,7 +542,11 @@ func _draw_world(index: int) -> void:
 		_face.draw_texture_rect_region(LANDMARKS, Rect2(foot - Vector2(size.x * 0.5, size.y * shown), Vector2(size.x, size.y * shown)),
 				Rect2(LANDMARK.x * LANDMARK_OF[_places[index].id], 0, LANDMARK.x, LANDMARK.y * shown))
 		return
-	_draw_landmark(LANDMARK_OF.get(_places[index].id, 0), foot, Color.WHITE if _is_open(index) else Color(0.50, 0.48, 0.70), LANDMARK_SIZE)
+	# It jumps up as its clouds burst, and settles.
+	var pop := clampf((up - MapClouds.BURST) / 0.40, 0.0, 1.0)
+	var is_out := _is_open(index) and pop > 0.0
+	var stretch := 1.0 + (sin(pop * PI * 2.5) * 0.30 * (1.0 - pop) if is_out else 0.0)
+	_draw_landmark(LANDMARK_OF.get(_places[index].id, 0), foot, Color.WHITE if is_out else Color(0.50, 0.48, 0.70), LANDMARK_SIZE, stretch)
 
 
 ## It comes down slowly out of the light, sinks a little as it stops, and hovers there.
@@ -572,8 +577,8 @@ func _draw_fortress(foot: Vector2, here: float) -> void:
 
 
 ## The world's landmark, standing with its ground on `foot`.
-func _draw_landmark(index: int, foot: Vector2, tint: Color, scaled := 0.5) -> void:
-	var size := LANDMARK * scaled
+func _draw_landmark(index: int, foot: Vector2, tint: Color, scaled := 0.5, stretch := 1.0) -> void:
+	var size := LANDMARK * scaled * Vector2(2.0 - stretch, stretch)
 	# Everything on the map hops to the beat, standing on its own foot.
 	size *= Vector2(1.0 - 0.01 * _beat(), 1.0 + 0.03 * _beat())
 	_face.draw_texture_rect_region(LANDMARKS, Rect2(foot - Vector2(size.x * 0.5, size.y), size), Rect2(Vector2(LANDMARK.x * index, 0), LANDMARK), tint)
@@ -636,18 +641,6 @@ func _draw_weather() -> void:
 		var at := _spot_middle(spot) + Vector2(sin(_time * 0.9 + i * 1.7) * 9.0 + (i % 5 - 2) * 5.0, 10.0 - up)
 		var size := 1.5 if i % 3 else 2.0
 		_face.draw_rect(Rect2(at.round(), Vector2(size, size)), Color(kind[0], sin(part * PI) * (0.65 + 0.35 * _beat())))
-
-
-## Slow mist over a world that is not open yet.
-func _draw_mist(index: int, thick: float) -> void:
-	var middle := _spot_middle(_spots[index]) - Vector2(0, 26)
-	for i in 16:
-		var turn := i * 2.4 + _time * 0.10 * (1.0 if i % 2 else -1.0)
-		# It thins by drifting apart.
-		var at := middle + Vector2(cos(turn) * (16.0 + i * 4.0 + (1.0 - thick) * 70.0), sin(turn * 1.3) * 16.0 + (i % 4) * 9.0)
-		var size := Vector2(1.5, 0.85) * (22.0 + (i * 7) % 13 + sin(_time * 0.7 + i) * 2.0)
-		_face.draw_texture_rect(_puff, Rect2(at - size + Vector2(0, 5), size * 2.0), false, Color(0.30, 0.26, 0.55, 0.45 * thick))
-		_face.draw_texture_rect(_puff, Rect2(at - size, size * 2.0), false, Color(0.86, 0.84, 1.0, 0.50 * thick))
 
 
 func _draw_decor(spot: Vector2i) -> void:
@@ -882,7 +875,7 @@ func _draw_words(view: Vector2) -> void:
 	_face.draw_rect(Rect2(0, bar, view.x, 52), Color(0.04, 0.02, 0.10, 0.82))
 	if is_arriving():
 		var coming: Dictionary = _places[_arriving[0]]
-		PixelLetters.draw_centered(_face, "MINI-GAMES HAVE OPENED" if _coming().size() > 1 and _arrives(_arriving[0]) == "sea" else "THE CLOUDS ARE LIFTING" if _coming().size() > 1 else "%s HAS OPENED" % coming.name.to_upper() if _arrives(_arriving[0]) != "sky" else "SOMETHING IS COMING DOWN" if _arrival < LANDED else coming.name.to_upper(), Vector2(middle, bar + 14), 2.0, Color.WHITE)
+		PixelLetters.draw_centered(_face, ("THE CLOUDS ARE LIFTING" if _here(_coming()[-1]) < MapClouds.BURST else "%s WORLDS HAVE OPENED" % ["", "", "TWO", "THREE", "FOUR"][mini(_coming().size(), 4)]) if _coming().size() > 1 else "%s HAS OPENED" % coming.name.to_upper() if _arrives(_arriving[0]) != "sky" else "SOMETHING IS COMING DOWN" if _arrival < LANDED else coming.name.to_upper(), Vector2(middle, bar + 14), 2.0, Color.WHITE)
 	elif _note_left > 0.0:
 		PixelLetters.draw_centered(_face, _note, Vector2(middle, bar + 14), 1.5, DONE)
 	elif _at == _exit:
