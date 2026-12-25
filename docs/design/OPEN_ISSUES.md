@@ -33,11 +33,6 @@ Needed before: inviting the public to send levels.
 
 ## Going public
 
-### L5. Rights to the Flow songs
-They were made with Suno, which says songs from its free plan are for non-commercial use only. Were they made
-while on a paid plan?
-Needed before: a public build.
-
 ### L3. Confirm the art and music terms
 LICENSE-ASSETS.md is a starting point. SpankyMcCracken and MinkyBoodle should both agree to
 it. AI-generated work may have limited copyright protection, so a license on it may not be
@@ -75,6 +70,7 @@ Needed before: hazards.
 
 ## Resolved
 
+- 2026-12-24: L5, rights to the Suno songs. SpankyMcCracken is on a paid Suno plan. L4, the tip jar, was dropped.
 - 2026-12-23: N4, drone D is the attacking enemy and moths are only for rebounds. Part of D6, hot and cold rooms.
 - 2026-12-22: S2, MinkyBoodle's track is in 02_Audio/MinkySongs.
 - 2026-12-21: D1 rebound chains, D2 milestone scope, D3 holding dash in Balance, D5 holding dash and attack

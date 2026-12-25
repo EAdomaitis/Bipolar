@@ -26,8 +26,8 @@ the six Tutorial Island levels, time trials with ghosts, the music page and the 
 2. **Web version.** `tools/build_web.sh` builds it into `builds/web`. It works (2026-12-23): it waits for a click,
    has no Quit button, hears the music, and runs at 120 frames a second in a Chrome-type browser on an M3 Pro Mac.
    Still to test: Safari, Firefox, an ordinary laptop, and a controller.
-3. **Music rights.** MinkyBoodle said yes to using "Rebalance 2" (SpankyMcCracken, 2026-12-24). For the Flow songs and the covers, check they were made while on a paid Suno plan: Suno
-   says songs made on its free plan are for non-commercial use only.
+3. **Music rights.** Done (2026-12-24). MinkyBoodle said yes to using "Rebalance 2", and SpankyMcCracken is on a paid
+   Suno plan, which covers the Flow songs and the covers.
 4. **Three to five people who have never seen it** play while someone watches and says nothing. Fix what stops them.
 5. **Open the code.** The website requires it. Both brothers agree to LICENSE-ASSETS.md, then we check the
    repository for anything private before making it public.
