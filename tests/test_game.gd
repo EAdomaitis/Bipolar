@@ -198,8 +198,10 @@ func _forget() -> void:
 func _test_targets() -> void:
 	var world := Game.world("targets")
 	check(not Progress.is_unlocked(world), "Break the Targets is locked at first")
-	_finish_all(["wilds", "ember", "frost", "astral", "tutorial", "fortress"])
-	check(Progress.is_unlocked(world) and not Progress.is_beaten(world), "and opens once the game is beaten")
+	_finish_all(["tutorial"])
+	check(Progress.is_unlocked(world) and not Progress.is_beaten(world) and Progress.is_unlocked(Game.world("puzzles")), "and opens after Tutorial Island, with the riddles")
+	check(not Progress.is_unlocked(Game.world("arena")) and not Progress.is_game_beaten(), "the arena still waits for the end")
+	_finish_all(["wilds", "ember", "frost", "astral", "fortress"])
 	var mini_games: Array = Game.catalog().worlds.filter(func(w: Dictionary) -> bool: return w.get("is_mini_game", false))
 	check(mini_games.map(func(w: Dictionary) -> String: return w.id) == ["arena", "targets", "puzzles"] and not TimesPage.all_levels().any(func(l: Dictionary) -> bool: return mini_games.any(func(w: Dictionary) -> bool: return l in w.levels)), "a run of the whole game leaves out all three mini-games")
 	check(not TimesPage.all_levels().any(func(l: Dictionary) -> bool: return l in world.levels) and "targets" not in Speedrun.choices(), "it is not part of the whole game")
@@ -315,6 +317,29 @@ func _test_opening() -> void:
 	map._from = map._at
 	map.choose()
 	check(map._note.contains("TUTORIAL ISLAND") and current_scene == map, "a clouded world says what to beat first")
+	_finish_all(["tutorial"])
+	map._last_spot.erase("")
+	Game.open_map(self)
+	await steps(5)
+	map = current_scene
+	check(map._arriving.map(func(i: int) -> String: return map._places[i].id) == ["wilds", "ember", "frost", "astral", "targets", "puzzles"], "Tutorial Island opens four worlds and two mini-games")
+	var waited := 0
+	var risen := 0
+	while map.is_arriving() and waited < 60 * 12:
+		await physics_frame
+		waited += 1
+		if map._arriving.size() == 2:
+			risen = map._coming().size()
+	check(risen == 2 and waited < 60 * 7, "both islands rise together, and it is soon over (%.1f s)" % (waited / 60.0))
+	# Walks everywhere he can from the start.
+	var reached: Array[Vector2i] = [map._spots[0]]
+	for spot in reached:
+		for way: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			if map.can_walk(spot + way) and spot + way not in reached:
+				reached.append(spot + way)
+	check(["targets", "puzzles"].all(func(id: String) -> bool: return map._spots[map._places.find(Game.world(id))] in reached), "and he can walk to both")
+	DirAccess.remove_absolute(Progress.path())
+	Progress._from = ""
 	Options.switches.open_all = true
 	map._last_spot.erase("")
 	Game.open_map(self)

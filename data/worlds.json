@@ -264,7 +264,7 @@
     {"id": "targets_moving", "focus": "targets", "name": "Moving Day", "file": "targets_moving", "about": "They will not hold still"},
     {"id": "targets_mirror", "focus": "targets", "name": "Bank Shot", "file": "targets_mirror", "about": "Mirrors do the aiming"},
     {"id": "targets_all", "focus": "targets", "name": "Triple Threat", "file": "targets_all", "about": "Every state has its own"}],
-   "after": ["fortress"],
+   "after": ["tutorial"],
    "arrives": "sea",
    "map_part": {"at": [1, 6], "rows": [".####..", "#*#8+==", ".*##*.."]}
   },
@@ -298,7 +298,7 @@
     {"id": "puzzle_burning_bridges", "focus": "puzzle", "name": "Burning Bridges", "file": "puzzle_burning_bridges", "about": "Think before you light it"},
     {"id": "puzzle_hot_and_cold", "focus": "puzzle", "name": "Hot and Cold", "file": "puzzle_hot_and_cold", "about": "Two alike in a row is deadly"},
     {"id": "puzzle_one_shot", "focus": "puzzle", "name": "One Shot", "file": "puzzle_one_shot", "about": "All four at once"}],
-   "after": ["fortress"],
+   "after": ["tutorial"],
    "arrives": "sea",
    "map_part": {"at": [17, 6], "rows": ["..####.", "==+9#*#", "..*##*."]}
   }
