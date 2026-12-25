@@ -58,8 +58,11 @@ func _send(path: String) -> void:
 
 
 static func _address(path: String) -> String:
-	var folder := str(JavaScriptBridge.eval("new URL('songs/', document.baseURI).href", true)) if OS.has_feature("web") else "http://127.0.0.1:9/"
-	return folder + path.get_file().get_basename() + ".song"
+	var song := path.get_file().get_basename()
+	if not OS.has_feature("web"):
+		return "http://127.0.0.1:9/%s.song" % song
+	# tools/host_files.py lists where each song is. Without it, they are next to the game.
+	return str(JavaScriptBridge.eval("(window.bipolarSong || {})['%s'] || new URL('songs/%s.song', document.baseURI).href" % [song, song], true))
 
 
 ## What came back for a song. Nothing, or something broken, is asked for again a few times.
