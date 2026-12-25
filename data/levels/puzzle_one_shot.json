@@ -1,0 +1,38 @@
+{
+ "name": "One Shot",
+ "theme": "astral_ruins",
+ "spawn": [60, 0],
+ "goal": [600, 0],
+ "bounds": [0, -300, 640, 60],
+ "solids": [
+  [-16, -316, 16, 392],
+  [640, -316, 16, 392],
+  [-16, -316, 672, 16],
+  [0, 0, 640, 60],
+  [380, -300, 40, 35],
+  [140, -300, 40, 35],
+  [492, -300, 32, 170]
+ ],
+ "checkpoints": [
+  [60, 0]
+ ],
+ "pieces": [
+  {"kind": "mirror", "at": [400, -20], "lean": "\\"},
+  {"kind": "switch", "at": [400, -135], "link": "a", "stays": 2.2, "needs": ""},
+  {"kind": "mirror", "at": [400, -245], "lean": "\\", "hangs": true},
+  {"kind": "switch", "at": [285, -245], "link": "a", "stays": 2.2, "needs": ""},
+  {"kind": "mirror", "at": [160, -245], "lean": "/", "hangs": true},
+  {"kind": "switch", "at": [160, -130], "link": "a", "stays": 2.2, "needs": ""},
+  {"kind": "portal", "a": [160, -7], "a_way": "up", "b": [7, -185], "b_way": "right", "hue": 0.8, "small": true},
+  {"kind": "switch", "at": [70, -185], "link": "a", "stays": 2.2, "needs": ""},
+  {"kind": "gate", "box": [500, -130, 16, 130], "link": "a"}
+ ],
+ "crystals": [
+  [30, 0, 26],
+  [270, 0, 32],
+  [560, 0, 22]
+ ],
+ "signs": [
+  [265, -120, "ALL FOUR AT ONCE"]
+ ]
+}

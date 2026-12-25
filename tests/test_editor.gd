@@ -29,6 +29,7 @@ func _run() -> void:
 	TuningStore.save_path = Records.folder + "_tuning.json"
 	MusicSettings.save_path = Records.folder + "_music.json"
 	Options.save_path = Records.folder + "_options.json"
+	Online.save_path = Records.folder + "_online.json"
 	_test_game_levels()
 	_test_draft()
 	_test_bosses()
@@ -158,7 +159,7 @@ func _test_codes() -> void:
 			"signs": [[0, 0, 5], [0, 0, "HI"]], "slides": [{"at": [0, 0]}], "vents": [{"at": [0, 0]}]}))
 	check(odd.solids.size() == 1 and odd.enemies.size() == 1 and not odd.enemies[0].has("extra") and odd.pieces.size() == 1 and odd.signs.size() == 1 and not odd.has("script"), "only sound parts of a level are kept")
 	check(odd.slides[0].way == "right" and odd.vents[0].way == "up" and odd.pieces[0].a_way == "left", "missing directions are filled in")
-	check(odd.is_shared and odd.name == "<SCRIPT>RES://X", "names only keep letters the game can draw")
+	check(not odd.has("is_shared") and odd.name == "<SCRIPT>RES://X", "names only keep letters the game can draw")
 	var draft := LevelDraft.new(odd)
 	check(LevelData.from_dict(draft.to_level()) != null and not draft.at_point(Vector2(50, -32)).is_empty(), "what is left is a level that can be opened")
 

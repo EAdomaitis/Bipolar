@@ -43,6 +43,9 @@ the six Tutorial Island levels, time trials with ghosts, the music page and the 
   GitHub refuses any file over 100 MB. On phones the page opens the game by itself, so it fills the screen.
 - **The first download is about 56 MB** (2026-12-25): the game with its art and Rebalance 2, and Godot itself. The other
   songs are 3 to 6 MB each and load one at a time, each before its turn. They are the same files, with no loss in quality.
+- **Leaderboards and shared levels** are in the website's own database (Supabase). The game only calls the functions in the
+  website's `supabase/010_game_online.sql`. After adding levels, their floors for impossible times go in that file's list.
+- **The AI guide** is `docs/level-guide.md`, filled in by `tools/level_guide.gd` and copied to `play/make/` on the website.
 - Cloudflare Pages refuses any single file over 25 MB, so it cannot host the build as it is. Options: another host,
   showing the itch.io version inside our page, or building a smaller Godot.
 - Use the single-threaded web export, which needs no special server settings.

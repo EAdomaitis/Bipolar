@@ -5,6 +5,8 @@ extends RefCounted
 
 const MAX_ITEMS := 5000
 const MAX_COORDINATE := 100000.0
+## What the camera shows at once.
+const SCREEN := Vector2(640, 360)
 
 ## Enemies a level can use.
 const ENEMIES := ["drone", "warden", "hopper", "lancer", "snail", "puppet", "bat", "crab", "turret", "twin", "gatekeeper", "minotaur",
@@ -140,6 +142,11 @@ static func from_dict(data: Dictionary) -> LevelData:
 			if not n.is_empty():
 				level.signs.append({"at": Vector2(n[0], n[1]), "text": str(item[2]).left(120)})
 	return level
+
+
+## True when all of it is on screen at once.
+func fits_screen() -> bool:
+	return bounds.size.x <= SCREEN.x and bounds.size.y <= SCREEN.y
 
 
 static func _enemy(item: Variant) -> Dictionary:

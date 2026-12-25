@@ -1,0 +1,92 @@
+class_name NamePage
+extends Node2D
+## The name on the leaderboards and on shared levels: picking it, taking it to another device, and deleting it.
+
+signal closed
+
+var _list := MenuList.new()
+var _prompt := TextPrompt.new()
+var _note := ""
+
+
+## Asks for a name with a prompt that is already on the page. `then` gets what came of it.
+static func ask_name(tree: SceneTree, prompt: TextPrompt, then: Callable) -> void:
+	for link in prompt.answered.get_connections():
+		prompt.answered.disconnect(link.callable)
+	prompt.answered.connect(func(text: String) -> void:
+		if Online.clean_name(text) != "":
+			Online.take_name(tree, text, then), CONNECT_ONE_SHOT)
+	prompt.ask("Pick a nickname. Everyone can see it", Online.name_or_blank() if Online.has_name() else Online.clean_name(Options.maker), Online.LONGEST_NAME)
+
+
+func _ready() -> void:
+	_list.wide = 380.0
+	_list.letter = 1.5
+	_list.row = 19.0
+	_list.position = Vector2(0, 150)
+	add_child(_list)
+	_list.backed.connect(func() -> void: closed.emit())
+	_prompt.position = Vector2(0, 180)
+	_prompt.visible = false
+	add_child(_prompt)
+	show_main()
+
+
+func show_main() -> void:
+	var items: Array[Dictionary] = [{"label": "Change my name" if Online.has_name() else "Pick a name", "act": func() -> void: ask_name(get_tree(), _prompt, _done)}]
+	if Online.has_name():
+		items.append({"label": "Copy my secret key", "act": func() -> void:
+			DisplayServer.clipboard_set(Online.key_text())
+			_note = "COPIED. KEEP IT PRIVATE: IT IS HOW ANOTHER DEVICE USES YOUR NAME"})
+	items.append({"label": "Use my name from another device", "act": _ask_key})
+	if Online.has_name():
+		items.append({"label": "Delete my name and online times", "act": _ask_forget})
+	items.append({"label": "Back", "act": func() -> void: closed.emit()})
+	_list.show_items(items)
+
+
+func _done(answer: Dictionary) -> void:
+	_note = Online.why(answer).to_upper() if answer.has("error") else "YOUR TIMES NOW GO ON THE LEADERBOARDS"
+	show_main()
+
+
+func _ask_key() -> void:
+	if OS.has_feature("web"):
+		var pasted: Variant = JavaScriptBridge.eval("window.prompt('Paste the secret key from your other device')", true)
+		if pasted is String:
+			Online.use_key(get_tree(), pasted, _on_key)
+		return
+	if Online.is_key(DisplayServer.clipboard_get().strip_edges().to_lower()):
+		Online.use_key(get_tree(), DisplayServer.clipboard_get(), _on_key)
+	else:
+		_note = "COPY THE SECRET KEY ON YOUR OTHER DEVICE FIRST, THEN PICK THIS"
+
+
+func _on_key(answer: Dictionary) -> void:
+	_note = "NO NAME BELONGS TO THAT KEY" if answer.get("error") in ["bad", "nobody"] else Online.why(answer).to_upper() if answer.has("error") else "WELCOME BACK"
+	show_main()
+
+
+func _ask_forget() -> void:
+	_note = "THIS TAKES YOUR TIMES AND SHARED LEVELS OFFLINE FOR GOOD"
+	_list.show_items([
+		{"label": "Keep them", "act": func() -> void:
+			_note = ""
+			show_main()},
+		{"label": "Delete them for good", "act": func() -> void:
+			Online.forget(get_tree(), func(answer: Dictionary) -> void:
+				_note = Online.why(answer).to_upper() if answer.has("error") else "DELETED. TIMES ON THIS DEVICE ARE STILL HERE"
+				show_main())},
+	] as Array[Dictionary])
+
+
+func _process(_delta: float) -> void:
+	queue_redraw()
+
+
+func _draw() -> void:
+	draw_rect(Rect2(-232, 40, 464, 262), Color(0.05, 0.03, 0.12, 0.84))
+	PixelLetters.draw_centered(self, "YOUR NAME", Vector2(0, 54), 2.0, Color.WHITE)
+	PixelLetters.draw_centered(self, Online.name_or_blank() if Online.has_name() else "NONE YET", Vector2(0, 84), 3.0, BoardPage.GOAL if Online.has_name() else MenuList.QUIET)
+	PixelLetters.draw_centered(self, "WITHOUT A NAME, YOUR TIMES STAY ON THIS DEVICE", Vector2(0, 118), 1.0, MenuList.QUIET)
+	PixelLetters.draw_centered(self, _note, Vector2(0, 282), 1.0, EditorMarks.PICKED)

@@ -3,13 +3,13 @@ extends RefCounted
 ## Levels players built or were given. Each is one file in the player's own folder, and a shared level is the same
 ## file squeezed into a line of text. Everything that comes in is checked and copied field by field, so it can only
 ## ever hold what a level can hold.
-## Besides the level itself a file has "author", "is_shared" when someone else made it, and "maker_run": the
+## Besides the level itself a file has "author", "code" once it is shared online, "is_shared" when someone else made it, and "maker_run": the
 ## maker's own run, for others to race.
 
 const CODE := "BIPOLAR1:"
 const MAX_BYTES := 4 * 1024 * 1024
 ## Left out when checking whether a level changed, because they do not change how it plays.
-const LABELS := ["name", "author", "maker_run", "is_shared"]
+const LABELS := ["name", "author", "maker_run", "is_shared", "code", "code_stamp"]
 const LONGEST_NAME := 24
 
 ## Tests point this somewhere else.
@@ -25,7 +25,8 @@ static func info_of(id: String) -> Dictionary:
 	var data := read(id)
 	if data.is_empty():
 		return {}
-	return {"id": id, "name": data.name, "path": path_of(id), "author": data.get("author", ""), "is_shared": data.get("is_shared", false), "has_run": data.has("maker_run")}
+	return {"id": id, "name": data.name, "path": path_of(id), "author": data.get("author", ""), "is_shared": data.get("is_shared", false), "has_run": data.has("maker_run"),
+			"code": data.get("code", ""), "code_stamp": data.get("code_stamp", "")}
 
 
 ## Newest first.
@@ -87,6 +88,10 @@ static func clean(from: Variant) -> Dictionary:
 		out.author = author
 	if from.get("is_shared") == true:
 		out.is_shared = true
+	# The short code it was shared under, and the version of the level that code stands for.
+	if from.get("code") is String and Online.code_in(from.code) == from.code and from.get("code_stamp") is String:
+		out.code = from.code
+		out.code_stamp = from.code_stamp.left(12)
 	out.theme = str(from.get("theme", "")) if from.get("theme") in LevelData.THEMES else ""
 	for key: String in ["spawn", "goal"]:
 		var at: Variant = _clean_value(from.get(key))
@@ -199,9 +204,11 @@ static func to_code(id: String) -> String:
 	var data := read(id)
 	data.erase("is_shared")
 	data.erase("bounds")
+	data.erase("code")
+	data.erase("code_stamp")
 	# Steps between places are small numbers, which squeeze far better.
 	var packed := run.to_dict()
-	packed.path = _steps(packed.path)
+	packed.path = GhostRun.steps(packed.path)
 	data.maker_run = packed
 	var bytes := JSON.stringify(data).to_utf8_buffer().compress(FileAccess.COMPRESSION_DEFLATE)
 	return CODE + Marshalls.raw_to_base64(bytes)
@@ -213,6 +220,9 @@ static func from_code(text: String) -> Dictionary:
 	if text.length() > MAX_BYTES:
 		return {}
 	var parsed: Variant = null
+	# An AI often puts words or a code fence around the level it wrote.
+	if not text.begins_with(CODE) and text.contains("{") and text.contains("}"):
+		text = text.substr(text.find("{"), text.rfind("}") - text.find("{") + 1)
 	if text.begins_with("{"):
 		parsed = _parse(text)
 	elif text.begins_with(CODE):
@@ -222,12 +232,18 @@ static func from_code(text: String) -> Dictionary:
 		var bytes := Marshalls.base64_to_raw(body).decompress_dynamic(MAX_BYTES, FileAccess.COMPRESSION_DEFLATE)
 		parsed = _parse(bytes.get_string_from_utf8())
 		if parsed is Dictionary and parsed.get("maker_run") is Dictionary and parsed.maker_run.get("path") is Array:
-			parsed.maker_run.path = _sums(parsed.maker_run.path)
+			parsed.maker_run.path = GhostRun.sums(parsed.maker_run.path)
 	if not parsed is Dictionary:
 		return {}
 	var data := clean(parsed)
-	if not data.is_empty():
+	data.erase("code")
+	data.erase("code_stamp")
+	# One without a run was only just written, by hand or by an AI. It belongs to whoever adds it, who has to beat it first.
+	if data.has("maker_run"):
 		data.is_shared = true
+	else:
+		data.erase("is_shared")
+		data.erase("author")
 	return data
 
 
@@ -235,19 +251,3 @@ static func from_code(text: String) -> Dictionary:
 static func _parse(text: String) -> Variant:
 	var reader := JSON.new()
 	return reader.data if reader.parse(text) == OK else null
-
-
-static func _steps(path: Array) -> Array:
-	var out := []
-	for i in path.size():
-		out.append(path[i] - (path[i - 2] if i >= 2 else 0))
-	return out
-
-
-static func _sums(steps: Array) -> Array:
-	var out := []
-	for i in steps.size():
-		if not (steps[i] is float or steps[i] is int):
-			return []
-		out.append(steps[i] + (out[i - 2] if i >= 2 else 0))
-	return out

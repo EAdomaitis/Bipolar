@@ -16,6 +16,7 @@ func _run() -> void:
 	TuningStore.save_path = Records.folder + "_tuning.json"
 	MusicSettings.save_path = Records.folder + "_music.json"
 	Options.save_path = Records.folder + "_options.json"
+	Online.save_path = Records.folder + "_online.json"
 	Options.load_saved()
 	Options.switches.open_all = true
 	await _test_menus()

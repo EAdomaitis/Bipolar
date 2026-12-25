@@ -78,6 +78,41 @@ func to_dict() -> Dictionary:
 	return {"stamp": stamp, "ticks": ticks, "path": path, "looks": Array(looks), "events": events}
 
 
+## The whole run as one line of text. Steps between places are small numbers, which squeeze far better.
+func pack() -> String:
+	var data := to_dict()
+	data.path = steps(data.path)
+	return Marshalls.raw_to_base64(JSON.stringify(data).to_utf8_buffer().compress(FileAccess.COMPRESSION_DEFLATE))
+
+
+## Returns null for anything that is not a sound run.
+static func unpack(text: String) -> GhostRun:
+	if text.length() % 4 != 0 or RegEx.create_from_string("^[A-Za-z0-9+/]+={0,2}$").search(text) == null:
+		return null
+	var bytes := Marshalls.base64_to_raw(text).decompress_dynamic(2 * 1024 * 1024, FileAccess.COMPRESSION_DEFLATE)
+	var reader := JSON.new()
+	if reader.parse(bytes.get_string_from_utf8()) != OK or not reader.data is Dictionary or not reader.data.get("path") is Array:
+		return null
+	reader.data.path = sums(reader.data.path)
+	return from_dict(reader.data)
+
+
+static func steps(path: Array) -> Array:
+	var out := []
+	for i in path.size():
+		out.append(path[i] - (path[i - 2] if i >= 2 else 0))
+	return out
+
+
+static func sums(from: Array) -> Array:
+	var out := []
+	for i in from.size():
+		if not (from[i] is float or from[i] is int):
+			return []
+		out.append(from[i] + (out[i - 2] if i >= 2 else 0))
+	return out
+
+
 ## Returns null for anything that is not a sound run.
 static func from_dict(data: Variant) -> GhostRun:
 	if not data is Dictionary or not data.get("path") is Array or not data.get("looks") is Array or not data.get("events") is Array:

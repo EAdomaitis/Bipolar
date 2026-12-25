@@ -254,6 +254,10 @@ func _show_meter() -> void:
 	var layer := CanvasLayer.new()
 	meter = TemperatureMeter.new()
 	meter.position = Vector2(get_viewport_rect().size.x * 0.5, 4.0)
+	if level.fits_screen():
+		# A one-screen room needs its top, so the bar sits on the floor instead.
+		meter.scale = Vector2.ONE * 0.6
+		meter.position.y = get_viewport_rect().size.y - 55.0
 	layer.add_child(meter)
 	add_child(layer)
 	get_viewport().size_changed.connect(func() -> void: meter.position.x = get_viewport_rect().size.x * 0.5)

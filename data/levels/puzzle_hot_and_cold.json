@@ -1,0 +1,42 @@
+{
+ "name": "Hot and Cold",
+ "theme": "ember_sanctum",
+ "spawn": [50, 0],
+ "goal": [610, 0],
+ "bounds": [0, -300, 640, 60],
+ "solids": [
+  [-16, -316, 16, 392],
+  [640, -316, 16, 392],
+  [-16, -316, 672, 16],
+  [0, 0, 140, 60],
+  [510, 0, 130, 60],
+  [536, -300, 48, 200]
+ ],
+ "ice_walls": [
+  [560, 0]
+ ],
+ "checkpoints": [
+  [50, 0]
+ ],
+ "targets": [
+  {"type": "float", "at": [180, -160], "element": "ice", "look": "moth"},
+  {"type": "float", "at": [180, -68], "element": "fire", "look": "moth"},
+  {"type": "float", "at": [254, -160], "element": "ice", "look": "moth"},
+  {"type": "float", "at": [254, -68], "element": "ice", "look": "moth"},
+  {"type": "float", "at": [328, -160], "element": "ice", "look": "moth"},
+  {"type": "float", "at": [328, -68], "element": "fire", "look": "moth"},
+  {"type": "float", "at": [402, -160], "element": "fire", "look": "moth"},
+  {"type": "float", "at": [402, -68], "element": "fire", "look": "moth"},
+  {"type": "float", "at": [476, -160], "element": "ice", "look": "moth"},
+  {"type": "float", "at": [476, -68], "element": "fire", "look": "moth"}
+ ],
+ "pieces": [
+  {"kind": "void", "box": [140, 30, 370, 30]}
+ ],
+ "crystals": [
+  [25, 0, 28]
+ ],
+ "signs": [
+  [150, -225, "TWO STEPS FROM PURPLE IS DEADLY.\nARRIVE ON FIRE."]
+ ]
+}

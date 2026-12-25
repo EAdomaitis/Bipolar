@@ -1,0 +1,35 @@
+{
+ "name": "Three Deep",
+ "theme": "luminous_wilds",
+ "spawn": [60, 0],
+ "goal": [600, 0],
+ "bounds": [0, -300, 640, 60],
+ "solids": [
+  [-16, -316, 16, 392],
+  [640, -316, 16, 392],
+  [-16, -316, 672, 16],
+  [0, 0, 640, 60],
+  [230, -100, 250, 66],
+  [392, -300, 32, 90],
+  [480, -100, 16, 100]
+ ],
+ "platforms": [
+  [150, -52, 62]
+ ],
+ "checkpoints": [
+  [60, 0]
+ ],
+ "pieces": [
+  {"kind": "switch", "at": [275, -17], "link": "a", "stays": 3.2, "needs": ""},
+  {"kind": "switch", "at": [350, -17], "link": "a", "stays": 3.2, "needs": ""},
+  {"kind": "switch", "at": [425, -17], "link": "a", "stays": 3.2, "needs": ""},
+  {"kind": "gate", "box": [400, -210, 16, 110], "link": "a"}
+ ],
+ "crystals": [
+  [30, 0, 34],
+  [540, 0, 28]
+ ],
+ "signs": [
+  [110, -130, "THREE LIGHTS, ONE LINE"]
+ ]
+}

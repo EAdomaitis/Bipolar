@@ -1,0 +1,205 @@
+class_name BoardPage
+extends Node2D
+## Everyone's times on one level, or for one speedrun. The times to beat are always on top: SpankyMcCracken's and Claude's.
+## What picking someone does depends on `wants`: "race" runs against their ghost, "watch" shows their run, "" asks which.
+
+signal closed
+
+const PER_PAGE := 8
+const WIDE := 400.0
+const GOAL := Color("ffd27a")
+const HEADINGS := {"race": "RACE", "watch": "WATCH", "": "LEADERBOARD"}
+
+var info := {}
+## Set instead of `info` for a speedrun: a world, or "" for the whole game.
+var speedrun := ""
+var is_speedrun := false
+var wants := ""
+var world := ""
+## The level's own list of times is where it leads back to.
+var is_from_times := false
+var _list := MenuList.new()
+var _prompt := TextPrompt.new()
+var _board := {}
+var _page := 0
+var _title := ""
+var _note := "GETTING EVERYONE'S TIMES"
+var _back := Callable()
+
+
+func _ready() -> void:
+	_list.wide = WIDE
+	_list.position = Vector2(0, 66)
+	_list.letter = 1.5
+	add_child(_list)
+	_list.backed.connect(func() -> void: _back.call())
+	_prompt.position = Vector2(0, 180)
+	_prompt.visible = false
+	add_child(_prompt)
+	_title = Speedrun.name_of(speedrun) if is_speedrun else info.name
+	_show_board()
+	_fetch()
+
+
+func _process(_delta: float) -> void:
+	queue_redraw()
+
+
+func _fetch() -> void:
+	Online.get_board(get_tree(), _board_id(), _stamp(), _on_board)
+
+
+func _on_board(answer: Dictionary) -> void:
+	_board = answer
+	if answer.has("error"):
+		_note = "SHARE THIS LEVEL TO GIVE IT A LEADERBOARD" if _board_id() == "" else "NO CONNECTION. ONLY YOUR OWN TIMES ARE SHOWN"
+	elif answer.total == 0:
+		_note = "NOBODY IS ON THIS LEADERBOARD YET. BE THE FIRST"
+	elif not answer.me.is_empty():
+		_note = "YOU ARE NUMBER %d OF %d" % [answer.me.rank, answer.total]
+	else:
+		_note = "%d %s ON THIS LEADERBOARD" % [answer.total, "PLAYER IS" if answer.total == 1 else "PLAYERS ARE"]
+	# He may already be reading one of the choices.
+	if _back == _close:
+		_show_board(_list.picked)
+
+
+func _board_id() -> String:
+	return Online.speedrun_board(speedrun) if is_speedrun else Online.board_of(info)
+
+
+func _stamp() -> String:
+	return Speedrun.stamp_of(speedrun) if is_speedrun else Records.stamp_of(info)
+
+
+func _close() -> void:
+	closed.emit()
+
+
+func _show(items: Array[Dictionary], back: Callable, first := 0) -> void:
+	_back = back
+	items.append({"label": "Back", "act": back})
+	_list.row = minf(18.0, 252.0 / items.size())
+	_list.show_items(items, first, 0.1)
+
+
+# The board.
+
+func _show_board(first := 0) -> void:
+	var items: Array[Dictionary] = []
+	if is_speedrun:
+		items.append({"label": "Start the run", "act": func() -> void: Speedrun.start(get_tree(), speedrun)})
+	items.append_array(_goals())
+	var mine := _my_ticks()
+	items.append({"label": "You" if not Online.has_name() else "You (%s)" % Online.name_or_blank(), "value": GhostRun.time_text(mine) if mine > 0 else "No time yet", "color": Color.WHITE,
+		"act": _pick.bind("best", mine > 0)})
+	var top: Array = _board.get("top", [])
+	_page = clampi(_page, 0, maxi(top.size() - 1, 0) / PER_PAGE)
+	for row: Dictionary in top.slice(_page * PER_PAGE, (_page + 1) * PER_PAGE):
+		var is_record: bool = row.rank == 1 and row.ticks <= _creator_ticks()
+		var line := {"label": ("World record: %s" % row.name) if is_record else "%d. %s" % [row.rank, row.name], "value": GhostRun.time_text(row.ticks),
+			"act": _pick.bind("best" if row.name == Online.name_or_blank() and mine > 0 else "online:" + row.name, row.has_run)}
+		if row.rank == _page * PER_PAGE + 1:
+			line.line = true
+		items.append(line)
+	if top.size() > PER_PAGE:
+		var pages := (top.size() - 1) / PER_PAGE + 1
+		items.append({"label": "Page", "value": "%d / %d" % [_page + 1, pages], "adjust": func(by: int) -> void:
+			_page = posmod(_page + by, pages)
+			_show_board()
+			_list.picked = _list.items.size() - (3 if not Online.has_name() else 2)})
+	if not Online.has_name():
+		items.append({"label": "Pick a name to join", "act": _ask_name})
+	_show(items, _close, first)
+
+
+## The times everyone is up against.
+func _goals() -> Array[Dictionary]:
+	var items: Array[Dictionary] = []
+	if is_speedrun:
+		var bots := Records.total("claude", Speedrun.levels_of(speedrun))
+		items.append({"label": "SpankyMcCracken", "value": "Unbeaten", "color": GOAL, "act": func() -> void: _note = "UNBEATEN BY SPANKYMCCRACKEN"})
+		items.append({"label": Records.name_of("claude"), "value": GhostRun.time_text(bots.ticks), "color": GOAL, "act": func() -> void: _note = "ITS LEVEL TIMES ADDED UP"})
+		return items
+	if info.get("has_run", false):
+		var theirs := Records.run_of("maker", info)
+		items.append({"label": "%s, who made it" % (info.author if info.author != "" else "The maker"), "value": GhostRun.time_text(theirs.ticks) if theirs != null else "-", "color": GOAL, "act": _pick.bind("maker", theirs != null)})
+	if Game.is_custom(info):
+		return items
+	for who: String in Records.CREATORS.keys() + Records.BOTS.keys():
+		var run := Records.run_of(who, info)
+		var name := Records.name_of(who)
+		items.append({"label": name, "value": GhostRun.time_text(run.ticks) if run != null else "Unbeaten", "color": GOAL,
+			"act": _pick.bind(who, true) if run != null else func() -> void: _note = "UNBEATEN BY %s. YOU CAN BE FIRST" % name.to_upper()})
+	return items
+
+
+func _my_ticks() -> int:
+	if is_speedrun:
+		return int(Speedrun.best(speedrun).get("ticks", 0))
+	var run := Records.run_of("best", info)
+	return run.ticks if run != null else 0
+
+
+func _creator_ticks() -> int:
+	var run := Records.run_of(Records.fastest_creator(info), info) if not is_speedrun and not Game.is_custom(info) else null
+	return run.ticks if run != null else 1 << 30
+
+
+# Picking someone.
+
+func _pick(who: String, has_run: bool) -> void:
+	if is_speedrun:
+		_note = "A WHOLE RUN CANNOT BE WATCHED YET, ONLY SINGLE LEVELS" if who != "best" else "YOUR OWN BEST RUN"
+	elif not has_run:
+		_note = "BEAT THE LEVEL FIRST" if who == "best" else "ONLY THE FASTEST HUNDRED KEEP THEIR RUN"
+	elif wants != "":
+		_go(who, wants)
+	else:
+		var name := Records.name_of(who) if who != "maker" else str(info.author)
+		var items: Array[Dictionary] = [
+			{"label": "Race " + name, "act": _go.bind(who, "race")},
+			{"label": "Watch " + name, "act": _go.bind(who, "watch")},
+		]
+		if who.begins_with("online:"):
+			items.append({"label": "Report this name", "act": func() -> void:
+				Online.report(get_tree(), "name", who.trim_prefix("online:"), func(answer: Dictionary) -> void:
+					_note = Online.why(answer).to_upper() if answer.has("error") else "THANKS. SOMEONE WILL LOOK AT IT")})
+		var at := _list.picked
+		_show(items, _show_board.bind(at))
+
+
+func _go(who: String, how: String) -> void:
+	if not who.begins_with("online:"):
+		_play(who, how)
+		return
+	_note = "GETTING THEIR RUN"
+	Online.get_run(get_tree(), info, who.trim_prefix("online:"), func(answer: Dictionary) -> void:
+		if answer.has("error"):
+			_note = Online.why(answer).to_upper()
+		else:
+			_play(who, how))
+
+
+func _play(who: String, how: String) -> void:
+	if is_from_times:
+		Game.play_from_times(get_tree(), world, info, who, how == "watch")
+	else:
+		Game.play(get_tree(), info, who, how == "watch")
+
+
+func _ask_name() -> void:
+	NamePage.ask_name(get_tree(), _prompt, func(answer: Dictionary) -> void:
+		_note = Online.why(answer).to_upper() if answer.has("error") else "WELCOME, " + str(answer.name)
+		if not answer.has("error"):
+			_show_board()
+			# The times from before are on their way too.
+			get_tree().create_timer(1.5).timeout.connect(_fetch))
+
+
+func _draw() -> void:
+	draw_rect(Rect2(-WIDE * 0.5 - 24, 6, WIDE + 48, 346), Color(0.05, 0.03, 0.12, 0.92))
+	draw_rect(Rect2(-WIDE * 0.5 - 24, 6, WIDE + 48, 346), Color(KelvinState.COLORS[KelvinState.FLOW], 0.6), false, 1.0)
+	PixelLetters.draw_centered(self, HEADINGS[wants] if not is_speedrun else "SPEEDRUN", Vector2(0, 14), 1.0, KelvinState.BRIGHT[KelvinState.ICE])
+	PixelLetters.draw_centered(self, _title.to_upper(), Vector2(0, 27), minf(2.5, WIDE / PixelLetters.width(_title, 1.0)), Color.WHITE)
+	PixelLetters.draw_centered(self, _note, Vector2(0, 50), 1.0, MenuList.QUIET)

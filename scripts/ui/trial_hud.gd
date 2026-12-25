@@ -16,6 +16,10 @@ var _shown := 0.0
 var _is_leaving := false
 var _award := {}
 var _award_left := 0.0
+## Where this time stands among everyone's.
+var _standing := ""
+var _prompt := TextPrompt.new()
+var _made: Array[Dictionary] = []
 
 
 func setup(trial: TimeTrial) -> void:
@@ -27,11 +31,14 @@ func setup(trial: TimeTrial) -> void:
 	_list.visible = false
 	_list.wide = 260.0
 	_list.backed.connect(_to_map)
+	_prompt.visible = false
+	_face.add_child(_prompt)
 	trial.finished.connect(_on_finished)
 
 
 func reset() -> void:
 	_list.visible = false
+	_standing = ""
 	_shown = 0.0
 	var best := Records.run_of("best", _trial.info)
 	_old_best = best.ticks if best != null else 0
@@ -63,11 +70,16 @@ func _to_map() -> void:
 func _on_finished(_ticks: int, is_best: bool) -> void:
 	_is_best = is_best
 	_shown = 0.0
+	_standing = ""
+	_list.row = MenuList.ROW
+	if not _trial.is_watching and not Game.start_at.is_finite():
+		_send_time()
 	var room: MovementRoom = _trial.get_parent()
 	var items: Array[Dictionary] = []
 	if Speedrun.is_on():
 		if Speedrun.is_over():
 			items.append({"label": "Run again", "act": func() -> void: Speedrun.start(get_tree(), Speedrun.world)})
+			_add_online(items)
 		else:
 			items.append({"label": "Next level", "act": _go_on})
 		items.append({"label": "Speedruns" if Speedrun.is_over() else "End the run", "act": _to_map})
@@ -88,8 +100,63 @@ func _on_finished(_ticks: int, is_best: bool) -> void:
 		if Records.run_of("best", _trial.info) != null:
 			items.append({"label": "Race my best", "act": func() -> void: Game.play(get_tree(), _trial.info, "best")})
 			items.append({"label": "Watch my best", "act": func() -> void: Game.play(get_tree(), _trial.info, "best", true)})
+			_add_online(items)
 	items.append({"label": "Stay on this map" if items[0].label == "World map" else Game.exit_name(), "act": _to_map})
+	_list.row = 18.0 if items.size() > 6 else MenuList.ROW
 	_list.show_items(items, 0, 0.6)
+
+
+## Joining the leaderboard, and telling people.
+func _add_online(items: Array[Dictionary]) -> void:
+	if Game.is_building or not Game.is_custom() and Game.is_lab():
+		return
+	if not Online.has_name():
+		items.append({"label": "Join the leaderboard", "act": _join})
+	items.append({"label": "Share this time", "act": _show_share})
+
+
+func _join() -> void:
+	_prompt.position = Vector2(_face.get_viewport_rect().size.x * 0.5, 180)
+	NamePage.ask_name(get_tree(), _prompt, func(answer: Dictionary) -> void:
+		if answer.has("error"):
+			_standing = Online.why(answer).to_upper()
+			return
+		_list.items = _list.items.filter(func(item: Dictionary) -> bool: return item.label != "Join the leaderboard")
+		_list.picked = 0
+		_send_time())
+
+
+## Sends the best time in, and says where it stands.
+func _send_time() -> void:
+	if not Online.has_name():
+		return
+	if Speedrun.is_on():
+		if Speedrun.is_over():
+			var best := Speedrun.best(Speedrun.world)
+			if not best.is_empty():
+				Online.send(get_tree(), Online.speedrun_board(Speedrun.world), Speedrun.stamp_of(Speedrun.world), int(best.ticks), null, _on_board)
+		return
+	var run := Records.run_of("best", _trial.info)
+	var board := Online.board_of(_trial.info)
+	if run != null and board != "":
+		Online.send(get_tree(), board, Records.stamp_of(_trial.info), run.ticks, run, _on_board)
+
+
+func _on_board(board: Dictionary) -> void:
+	if not board.has("error") and not board.me.is_empty():
+		_standing = "YOUR BEST IS NUMBER %d OF %d IN THE WORLD" % [board.me.rank, board.total]
+
+
+func _show_share() -> void:
+	_made = _list.items
+	var text := "I beat %s in Bipolar in %s. Can you beat that?" % [_trial.info.name, GhostRun.time_text(_trial.ticks)]
+	if Speedrun.is_on():
+		text = "I ran %s in Bipolar in %s. Can you beat that?" % ["the whole game" if Speedrun.world == "" else Speedrun.name_of(Speedrun.world), GhostRun.time_text(Speedrun.ticks)]
+	var code := Online.board_of(_trial.info) if Game.is_custom(_trial.info) else ""
+	var items := ShareLinks.items(text, Online.level_link(code) if code != "" else Online.SITE, func(note: String) -> void: _standing = note.to_upper())
+	items.append({"label": "Back", "act": func() -> void: _list.show_items(_made)})
+	_list.row = 18.0
+	_list.show_items(items, 0, 0.1)
 
 
 ## Whether to point the way out: everything on this map is finished, and he came from the map.
@@ -128,12 +195,13 @@ func _draw_face() -> void:
 		var line := "%s %s" % [who, GhostRun.time_text(_trial.rival.ticks)]
 		PixelLetters.draw_shaded(_face, line, Vector2(view.x - 12 - PixelLetters.width(line, 1.0), 30), 1.0, KelvinState.BRIGHT[KelvinState.ICE])
 	_draw_targets(view)
+	var hint_y := 12.0 if (_trial.get_parent() as MovementRoom).level.fits_screen() else view.y - 14.0
 	if _trial.is_watching:
-		PixelLetters.draw_centered(_face, TouchControls.hint("WATCHING    LEFT / RIGHT  SPEED %sX    ESC  LEAVE", "WATCHING    LEFT / RIGHT  SPEED %sX") % String.num(_trial.pace), Vector2(middle, view.y - 14), 1.0, Color.WHITE)
+		PixelLetters.draw_centered(_face, TouchControls.hint("WATCHING    LEFT / RIGHT  SPEED %sX    ESC  LEAVE", "WATCHING    LEFT / RIGHT  SPEED %sX") % String.num(_trial.pace), Vector2(middle, hint_y), 1.0, Color.WHITE)
 	elif _trial.phase == TimeTrial.Phase.READY:
 		PixelLetters.draw_shaded(_face, _trial.info.name.to_upper(), Vector2(12 + TouchControls.corner(), 10), 1.5, Color.WHITE)
 		var hint := TouchControls.hint("TAB  BACK TO BUILDING", "PAUSE  BACK TO BUILDING") if Game.is_building else "BREAK EVERY TARGET" if not _trial.goal.visible else "THE CLOCK STARTS WHEN YOU MOVE"
-		PixelLetters.draw_centered(_face, hint, Vector2(middle, view.y - 14), 1.0, Color(1, 1, 1, 0.6 + 0.4 * sin(_shown * 4.0)))
+		PixelLetters.draw_centered(_face, hint, Vector2(middle, hint_y), 1.0, Color(1, 1, 1, 0.6 + 0.4 * sin(_shown * 4.0)))
 
 
 ## How many targets are left, and which way those off the screen are.
@@ -231,6 +299,7 @@ func _draw_finish(view: Vector2, middle: float) -> void:
 		if left > 0:
 			PixelLetters.draw_centered(_face, "%d MORE TO FINISH ON THIS MAP" % left, Vector2(middle, y + 2.0), 1.0, FLASH)
 			y += 12.0
+	PixelLetters.draw_centered(_face, _standing, Vector2(middle, y + 2.0), 1.0, FLASH)
 	_list.position = Vector2(middle, maxf(y + 16.0, 168.0))
 
 
@@ -247,6 +316,7 @@ func _draw_split(middle: float) -> void:
 	var bots := Records.total("claude", Speedrun.levels.slice(0, Speedrun.splits.size()))
 	if bots.count == Speedrun.splits.size():
 		_line(middle, y, Records.name_of("claude").to_upper(), bots.ticks, Speedrun.ticks)
+	PixelLetters.draw_centered(_face, _standing, Vector2(middle, 148), 1.0, FLASH)
 	_list.position = Vector2(middle, 168.0)
 
 

@@ -8,7 +8,7 @@ const WIDE := 440.0
 const STORY := [
 	["WHY THIS EXISTS", "My girlfriend wanted me to find a game I couldn't easily beat. So I decided to vibe code one: a free game where anyone can build maps, puzzles and challenges for me, by hand or with AI.", "ice"],
 	["THE MUSIC", "The other reason is my brother. MinkyBoodle makes real music, and I wanted to show it off inside the kind of game we both love.", "fire"],
-	["THE DEAL", "Bipolar will always be free, and it will be open source. Pick Build on the title screen, and make something I can't beat.", "flow"],
+	["THE DEAL", "Bipolar will always be free, and it will be open source. Pick Build on the title screen, and make something SpankyMcCracken can't beat.", "flow"],
 ]
 
 var _list := MenuList.new()
@@ -31,7 +31,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(-WIDE * 0.5 - 18, 6, WIDE + 36, 322), Color(0.05, 0.03, 0.12, 0.72))
-	PixelLetters.draw_centered(self, "ABOUT THE CREATOR", Vector2(0, 16), 3.0, Color.WHITE)
+	PixelLetters.draw_centered(self, "HI! I'M SPANKYMCCRACKEN!", Vector2(0, 16), 2.5, Color.WHITE)
 	var font := ThemeDB.fallback_font
 	var y := 52.0
 	for part: Array in STORY:

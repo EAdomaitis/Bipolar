@@ -1,7 +1,7 @@
 class_name TimesPage
 extends Node2D
-## Every level with its times, for hunting the creators' records. Opens once the game is beaten.
-## Up and down pick a level, left and right jump between worlds, and Enter races the creator, or the bot where no creator has a time.
+## Every level with its times, for hunting the creators' records.
+## Up and down pick a level, left and right jump between worlds, and Enter opens its leaderboard.
 
 signal closed
 
@@ -19,6 +19,8 @@ var picked := 1
 var _scroll := 0.0
 ## How far a finger has pulled the list since it last moved on.
 var _pulled := 0.0
+## The leaderboard of the picked level, while it is open.
+var _board: BoardPage
 var _time := 0.0
 
 
@@ -72,14 +74,20 @@ func jump_world(by: int) -> void:
 	picked = heads[posmod(now + by, heads.size())] + 1
 
 
-func play() -> void:
+func open_board() -> void:
 	var row := rows[picked]
-	var against := Records.fastest_creator(row.level)
-	Game.play_from_times(get_tree(), row.world.id, row.level, against if against != "" else "claude")
+	_board = BoardPage.new()
+	_board.info = row.level
+	_board.world = row.world.id
+	_board.is_from_times = true
+	add_child(_board)
+	_board.closed.connect(func() -> void:
+		_board.queue_free()
+		_board = null)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or rows.is_empty():
+	if not is_visible_in_tree() or rows.is_empty() or _board != null:
 		return
 	var way := MenuList.direction_of(event)
 	if way.y != 0:
@@ -95,7 +103,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			picked = _row_under(event)
 			get_viewport().set_input_as_handled()
 			if not (TouchControls.is_on and is_new):
-				play()
+				open_board()
 			return
 	elif event is InputEventMouseMotion and TouchControls.is_on:
 		_pull(event)
@@ -107,7 +115,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_accept"):
 		get_viewport().set_input_as_handled()
 		SoundBoard.menu(self, &"menu_pick")
-		play()
+		open_board()
 		return
 	elif event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
@@ -146,8 +154,10 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if _board != null:
+		return
 	draw_rect(Rect2(-WIDE - 14, 6, WIDE * 2.0 + 28, 346), Color(0.05, 0.03, 0.12, 0.84))
-	PixelLetters.draw_shaded(self, "LEVEL TIMES", Vector2(-WIDE, 14), 2.5, Color.WHITE)
+	PixelLetters.draw_shaded(self, "LEADERBOARDS", Vector2(-WIDE, 14), 2.5, Color.WHITE)
 	PixelLetters.draw_shaded(self, "WHOLE GAME", Vector2(-WIDE, 42), 1.5, MapScreen.DONE)
 	_draw_totals(all_levels(), 42, 1.5)
 	for i in 4:
@@ -163,7 +173,7 @@ func _draw() -> void:
 			draw_rect(Rect2(-WIDE, y + 10, WIDE * 2.0, 1), Color(color, 0.5))
 			PixelLetters.draw_shaded(self, rows[i].world.name.to_upper(), Vector2(-WIDE, y), 1.0, color)
 			_draw_totals(rows[i].levels, y, 1.0)
-	PixelLetters.draw_centered(self, TouchControls.hint("ENTER  RACE     LEFT AND RIGHT  NEXT WORLD     ESC  BACK", "SLIDE TO LOOK THROUGH     TAP A LEVEL TWICE TO RACE"), Vector2(0, 340), 1.0, MenuList.QUIET)
+	PixelLetters.draw_centered(self, TouchControls.hint("ENTER  EVERYONE'S TIMES     LEFT AND RIGHT  NEXT WORLD     ESC  BACK", "SLIDE TO LOOK THROUGH     TAP A LEVEL TWICE FOR EVERYONE'S TIMES"), Vector2(0, 340), 1.0, MenuList.QUIET)
 
 
 func _draw_level(info: Dictionary, y: float, is_picked: bool) -> void:
@@ -173,7 +183,7 @@ func _draw_level(info: Dictionary, y: float, is_picked: bool) -> void:
 	var mine := Records.run_of("best", info)
 	var theirs := Records.run_of(Records.fastest_creator(info), info)
 	_right(GhostRun.time_text(mine.ticks) if mine != null else "-", COLUMNS[0], y, 1.0, Color.WHITE)
-	_right(GhostRun.time_text(theirs.ticks) if theirs != null else "-", COLUMNS[1], y, 1.0, KelvinState.BRIGHT[KelvinState.ICE])
+	_right(GhostRun.time_text(theirs.ticks) if theirs != null else "UNBEATEN", COLUMNS[1], y, 1.0, KelvinState.BRIGHT[KelvinState.ICE])
 	var bots := Records.run_of("claude", info)
 	_right(GhostRun.time_text(bots.ticks) if bots != null else "-", COLUMNS[2], y, 1.0, BOT)
 	if mine != null and theirs != null:

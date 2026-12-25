@@ -1,0 +1,38 @@
+{
+ "name": "Burning Bridges",
+ "theme": "ember_sanctum",
+ "spawn": [40, 0],
+ "goal": [612, 0],
+ "bounds": [0, -300, 640, 60],
+ "solids": [
+  [-16, -316, 16, 392],
+  [640, -316, 16, 392],
+  [-16, -316, 672, 16],
+  [0, 0, 180, 60],
+  [470, 0, 170, 60],
+  [305, -300, 40, 185],
+  [562, -300, 32, 235]
+ ],
+ "platforms": [
+  [118, -75, 62],
+  [476, -75, 62]
+ ],
+ "checkpoints": [
+  [40, 0]
+ ],
+ "pieces": [
+  {"kind": "lantern", "at": [92, -30], "every": 3, "full": true},
+  {"kind": "vine", "box": [178, 0, 294], "link": ""},
+  {"kind": "mirror", "at": [325, -95], "lean": "\\", "hangs": true},
+  {"kind": "switch", "at": [325, 28], "link": "a", "stays": 0, "needs": "fire"},
+  {"kind": "void", "box": [180, 34, 290, 26]},
+  {"kind": "portal", "a": [555, -95], "a_way": "left", "b": [7, -95], "b_way": "right", "hue": 0.55, "small": true},
+  {"kind": "gate", "box": [570, -65, 16, 65], "link": "a"}
+ ],
+ "crystals": [
+  [20, 0, 24]
+ ],
+ "signs": [
+  [110, -165, "THINK BEFORE YOU LIGHT IT"]
+ ]
+}

@@ -80,10 +80,10 @@ static func play(tree: SceneTree, info: Dictionary, against := "", watch := fals
 	_go(tree, LEVEL_SCENE)
 
 
-static func play_from_times(tree: SceneTree, world_id: String, info: Dictionary, against: String) -> void:
+static func play_from_times(tree: SceneTree, world_id: String, info: Dictionary, against: String, watch := false) -> void:
 	is_from_times = true
 	place = world_id
-	play(tree, info, against)
+	play(tree, info, against, watch)
 
 
 ## Out of a level, to wherever it was opened from.

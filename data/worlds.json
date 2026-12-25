@@ -209,6 +209,7 @@
   },
   {
    "id": "arena",
+   "is_mini_game": true,
    "name": "Experimental Arena",
    "theme": "astral_ruins",
    "about": "Every slider, no timer",
@@ -236,6 +237,7 @@
   },
   {
    "id": "targets",
+   "is_mini_game": true,
    "name": "Break the Targets",
    "theme": "luminous_wilds",
    "about": "Break them all, fast",
@@ -265,6 +267,40 @@
    "after": ["fortress"],
    "arrives": "sea",
    "map_part": {"at": [1, 6], "rows": [".####..", "#*#8+==", ".*##*.."]}
+  },
+  {
+   "id": "puzzles",
+   "is_mini_game": true,
+   "name": "One-Room Riddles",
+   "theme": "astral_ruins",
+   "about": "One screen, one idea",
+   "is_extra": true,
+   "map": [
+    "..........................",
+    "..........................",
+    "..........................",
+    "...##*####....####*###....",
+    "..#1+++2+++==+++3+++4#....",
+    "...*#&##*##...*###*#+*....",
+    "....................=.....",
+    "...*####*##...*###*#+*....",
+    ".>++8+++7++==+++6+++5#....",
+    "...##*####....####*###....",
+    "..........................",
+    "..........................",
+    ".........................."],
+   "levels": [
+    {"id": "puzzle_both_ways", "focus": "puzzle", "name": "Both Ways", "file": "puzzle_both_ways", "about": "One mirror, two sides"},
+    {"id": "puzzle_in_a_line", "focus": "puzzle", "name": "Three Deep", "file": "puzzle_in_a_line", "about": "Three lights, one line"},
+    {"id": "puzzle_friendly_fire", "focus": "puzzle", "name": "Friendly Fire", "file": "puzzle_friendly_fire", "about": "Who here has fire?"},
+    {"id": "puzzle_outrun_it", "focus": "puzzle", "name": "Outrun It", "file": "puzzle_outrun_it", "about": "One opens, one shuts"},
+    {"id": "puzzle_hold_still", "focus": "puzzle", "name": "Hold Still", "file": "puzzle_hold_still", "about": "It is in your way"},
+    {"id": "puzzle_burning_bridges", "focus": "puzzle", "name": "Burning Bridges", "file": "puzzle_burning_bridges", "about": "Think before you light it"},
+    {"id": "puzzle_hot_and_cold", "focus": "puzzle", "name": "Hot and Cold", "file": "puzzle_hot_and_cold", "about": "Two alike in a row is deadly"},
+    {"id": "puzzle_one_shot", "focus": "puzzle", "name": "One Shot", "file": "puzzle_one_shot", "about": "All four at once"}],
+   "after": ["fortress"],
+   "arrives": "sea",
+   "map_part": {"at": [17, 6], "rows": ["..####.", "==+9#*#", "..*##*."]}
   }
  ]
 }

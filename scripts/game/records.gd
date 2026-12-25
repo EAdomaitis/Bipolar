@@ -12,6 +12,8 @@ const CREATOR_FOLDER := "res://data/records/%s/%s.json"
 static var folder := "user://best_runs"
 static var _loaded := {}
 static var _stamps := {}
+## Other players' runs that were fetched, by name and version.
+static var _online := {}
 
 
 ## Everyone races at the same speed, whatever the arena's sliders say.
@@ -38,6 +40,8 @@ static func level_changed(path: String) -> void:
 static func run_of(who: String, info: Dictionary) -> GhostRun:
 	if who == "maker":
 		return _maker_run(info)
+	if who.begins_with("online:"):
+		return _online.get(who + stamp_of(info))
 	var is_shipped := (CREATORS.has(who) or BOTS.has(who)) and not Game.is_custom(info)
 	if not is_shipped and who != "best":
 		return null
@@ -49,6 +53,10 @@ static func run_of(who: String, info: Dictionary) -> GhostRun:
 		_loaded[path] = run
 	var found: GhostRun = _loaded[path]
 	return found if found != null and found.stamp == stamp_of(info) else null
+
+
+static func keep_online(name: String, info: Dictionary, run: GhostRun) -> void:
+	_online["online:" + name + stamp_of(info)] = run
 
 
 ## The run that came with a level someone else built.
@@ -110,6 +118,8 @@ static func total(who: String, levels: Array) -> Dictionary:
 
 
 static func name_of(who: String) -> String:
+	if who.begins_with("online:"):
+		return who.trim_prefix("online:")
 	if who == "maker":
 		return Game.level.get("author", "") if Game.level.get("author", "") != "" else "The maker"
 	return "Nobody" if who == "" else CREATORS.get(who, BOTS.get(who, "Your best"))

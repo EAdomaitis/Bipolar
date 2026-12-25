@@ -106,6 +106,11 @@ static func _key(id: String) -> String:
 	return "game" if id == "" else id
 
 
+## Changes whenever one of its levels does.
+static func stamp_of(id: String) -> String:
+	return _stamp(levels_of(id))
+
+
 static func _stamp(some: Array) -> String:
 	return "".join(some.map(Records.stamp_of)).md5_text().left(12)
 

@@ -2,7 +2,7 @@ class_name MenuList
 extends Node2D
 ## A list of choices, for keyboard or mouse. Used by every menu.
 ## Items: {"label": text, "act": what Enter does, "value": text shown on the right, "adjust": what
-## left and right do, called with -1 or 1}. "label" and "value" can also be functions that return text.
+## left and right do, called with -1 or 1, "color": its own color, "line": true for a line above it}. "label" and "value" can also be functions that return text.
 
 signal backed
 
@@ -140,7 +140,9 @@ func _draw() -> void:
 		var item := items[i]
 		var is_picked := i == picked
 		var y := i * row
-		var color := Color.WHITE if is_picked else QUIET
+		var color: Color = Color.WHITE if is_picked else item.get("color", QUIET)
+		if item.get("line", false):
+			draw_rect(Rect2(-wide * 0.5, y - 4.0, wide, 1.0), Color(QUIET, 0.4))
 		var label := _text(item.label)
 		if is_picked:
 			var glow: Color = KelvinState.COLORS[KelvinState.FLOW]

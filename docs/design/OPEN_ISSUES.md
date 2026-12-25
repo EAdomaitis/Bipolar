@@ -26,10 +26,13 @@ SpankyMcCracken chooses.
 
 ## Level editor
 
-### E1. Where shared levels live
-Levels are shared as text codes, by chat or comments. Suggested: later, a page on spankylabs.com where people post codes and
-SpankyMcCracken records attempts. It would need someone to check what gets posted.
-Needed before: inviting the public to send levels.
+### E1. Who looks after shared levels
+Shared levels and names are public as soon as they are shared. Five reports hide a level until someone looks, and the
+website's admin page shows every report. Someone has to open that page now and then.
+
+### E2. A box for AI inside the editor
+Possible, but each request would cost SpankyLabs money. It needs a key kept on the server, a daily limit for each player
+and a spending cap. Decide after seeing how many people use the guide page.
 
 ## Going public
 

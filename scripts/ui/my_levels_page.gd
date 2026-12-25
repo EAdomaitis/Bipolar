@@ -4,7 +4,8 @@ extends Node2D
 
 signal closed
 
-const PER_PAGE := 8
+const GUIDE := "https://spankylabs.com/play/make/"
+const PER_PAGE := 7
 const WORLD_NAMES := {"luminous_wilds": "Luminous Wilds", "ember_sanctum": "Ember Sanctum", "frost_citadel": "Frost Citadel", "astral_ruins": "Astral Ruins"}
 
 var _list := MenuList.new()
@@ -15,6 +16,9 @@ var _note := ""
 var _note_left := 0.0
 var _page := 0
 var _back := Callable()
+var _board: BoardPage
+## The level being shared, whose code is shown large.
+var _big := ""
 
 
 func _ready() -> void:
@@ -41,6 +45,8 @@ func say(text: String) -> void:
 
 func _show(title: String, under: String, items: Array[Dictionary], back: Callable, first := 0) -> void:
 	_title = title.to_upper()
+	_big = ""
+	_list.position.y = 74.0
 	_under = under.to_upper()
 	_back = back
 	_list.row = 18.0
@@ -66,6 +72,9 @@ func show_levels(pick := "") -> void:
 	var items: Array[Dictionary] = [
 		{"label": "New level", "act": _show_worlds},
 		{"label": "Start from a game level", "act": _show_sources},
+		{"label": "Make one with AI", "act": func() -> void:
+			OS.shell_open(GUIDE)
+			say("The guide opens in your browser")},
 		{"label": "Add a level from a code", "act": _paste},
 	]
 	var first := 0
@@ -106,19 +115,41 @@ func show_level(id: String, first := 0) -> void:
 		under = "Made by %s" % info.author if info.author != "" else "Someone made this for you"
 		if theirs != null:
 			under += ", who beat it in " + GhostRun.time_text(theirs.ticks)
-			items.append({"label": "Race the maker", "act": func() -> void: Game.play(get_tree(), info, "maker")})
+		items.append_array(_race_and_watch(info))
 		items.append({"label": "Build on a copy", "act": _remix.bind(id)})
 	else:
 		under = "You beat it in " + GhostRun.time_text(best.ticks) if best != null else "Beat it yourself, then you can share it"
+		if best != null:
+			items.append_array(_race_and_watch(info))
 		items.append({"label": "Change it", "act": func() -> void: Game.open_editor(get_tree(), id)})
-	items.append({"label": "Copy its code to share", "act": _share.bind(id)})
+	items.append({"label": "Share it", "act": _share.bind(id)})
 	if not info.is_shared:
 		items.append({"label": "Rename", "act": _rename.bind(id)})
 		items.append({"label": "Make a copy", "act": _remix.bind(id)})
+	if info.is_shared and Online.board_of(info) != "":
+		items.append({"label": "Report this level", "act": func() -> void:
+			Online.report(get_tree(), "level", info.code, func(answer: Dictionary) -> void:
+				say(Online.why(answer) if answer.has("error") else "Thanks. Someone will look at it"))})
 	items.append({"label": "Delete", "act": _ask_delete.bind(id)})
 	var back := func() -> void: show_levels(id)
 	items.append({"label": "Back", "act": back})
 	_show(info.name, under, items, back, first)
+
+
+func _race_and_watch(info: Dictionary) -> Array[Dictionary]:
+	var items: Array[Dictionary] = []
+	for wants: String in ["race", "watch"]:
+		items.append({"label": wants, "act": func() -> void:
+			_list.visible = false
+			_board = BoardPage.new()
+			_board.info = info
+			_board.wants = wants
+			add_child(_board)
+			_board.closed.connect(func() -> void:
+				_board.queue_free()
+				_board = null
+				show_level(info.id, 1 if wants == "race" else 2))})
+	return items
 
 
 func _remix(id: String) -> void:
@@ -126,6 +157,8 @@ func _remix(id: String) -> void:
 	data.erase("is_shared")
 	data.erase("maker_run")
 	data.erase("author")
+	data.erase("code")
+	data.erase("code_stamp")
 	data.name = (data.name.left(MyLevels.LONGEST_NAME - 5) + " COPY")
 	Game.open_editor(get_tree(), MyLevels.add(data))
 
@@ -137,7 +170,7 @@ func _rename(id: String) -> void:
 			var data := MyLevels.read(id)
 			data.name = name
 			MyLevels.write(id, data)
-		show_level(id, 3))
+		show_level(id))
 
 
 func _ask_delete(id: String) -> void:
@@ -157,29 +190,81 @@ func _share(id: String) -> void:
 	if MyLevels.proof(info) == null:
 		say("Beat it yourself first. Then you can share it")
 		return
-	if not info.is_shared and Options.maker == "":
-		_ask("Who made it? Use a nickname", "", func(text: String) -> void:
-			Options.maker = MyLevels.clean_name(text)
-			Options.save()
-			if Options.maker != "":
+	if Online.board_of(info) != "":
+		_show_share(id)
+	elif info.is_shared:
+		_copy_whole(id)
+	elif not Online.has_name():
+		NamePage.ask_name(get_tree(), _prompt, func(answer: Dictionary) -> void:
+			if answer.has("error"):
+				say(Online.why(answer))
+			else:
 				_share(id))
-		return
-	if not info.is_shared:
+	else:
 		var data := MyLevels.read(id)
-		data.author = Options.maker
+		data.author = Online.name_or_blank()
 		MyLevels.write(id, data)
+		say("Getting its code")
+		Online.share_level(get_tree(), id, func(answer: Dictionary) -> void:
+			if answer.has("error"):
+				# Without a connection the whole level can still be handed over as text.
+				_show_share(id)
+				say(Online.why(answer))
+			else:
+				_note_left = 0.0
+				_show_share(id))
+
+
+## Its code, and every way to pass it on.
+func _show_share(id: String) -> void:
+	var info := MyLevels.info_of(id)
+	var code := Online.board_of(info)
+	var items: Array[Dictionary] = []
+	if code != "":
+		var text := "Can you beat my Bipolar level %s? The code is %s" % [info.name, Online.pretty(code)]
+		if info.is_shared:
+			text = "Can you beat this Bipolar level, %s? The code is %s" % [info.name, Online.pretty(code)]
+		items.append({"label": "Copy the code", "act": func() -> void:
+			DisplayServer.clipboard_set(Online.pretty(code))
+			say("Copied. Others add it on their Build page")})
+		items.append_array(ShareLinks.items(text, Online.level_link(code), say))
+	items.append({"label": "Copy the whole level as text", "act": _copy_whole.bind(id)})
+	var back := func() -> void: show_level(id)
+	items.append({"label": "Back", "act": back})
+	_show("Share " + info.name, "Anyone can play it with this code, or just by opening the link" if code != "" else "", items, back)
+	_big = Online.pretty(code) if code != "" else ""
+	_list.position.y = 118.0 if _big != "" else 74.0
+
+
+## Long, but it needs no connection.
+func _copy_whole(id: String) -> void:
 	DisplayServer.clipboard_set(MyLevels.to_code(id))
-	say("Copied. Paste it to anyone who plays Bipolar")
+	say("Copied. It is long, and holds the whole level")
 
 
 func _paste() -> void:
 	# Browsers only hand over what was copied if the player pastes it themselves.
 	if OS.has_feature("web"):
-		var pasted: Variant = JavaScriptBridge.eval("window.prompt('Paste the level code here')", true)
+		var pasted: Variant = JavaScriptBridge.eval("window.prompt('Type or paste the level code here')", true)
 		if pasted is String:
 			_take_in(pasted)
+		return
+	var copied := DisplayServer.clipboard_get()
+	if not MyLevels.from_code(copied).is_empty():
+		_take_in(copied)
 	else:
-		_take_in(DisplayServer.clipboard_get())
+		_ask("Type the level's code", Online.pretty(Online.code_in(copied)) if Online.code_in(copied) != "" else "", _take_in)
+
+
+## Fetches a shared level and shows it.
+func get_shared(code: String) -> void:
+	say("Getting the level")
+	Online.get_level(get_tree(), code, func(answer: Dictionary) -> void:
+		if answer.has("error"):
+			say("No level has that code" if answer.error == "gone" else Online.why(answer))
+		else:
+			_note_left = 0.0
+			show_level(answer.id))
 
 
 func _on_files_dropped(files: PackedStringArray) -> void:
@@ -189,12 +274,15 @@ func _on_files_dropped(files: PackedStringArray) -> void:
 
 
 func _take_in(text: String) -> void:
+	if Online.code_in(text) != "":
+		get_shared(Online.code_in(text))
+		return
 	var data := MyLevels.from_code(text)
 	if data.is_empty():
 		say("No level code found. Copy the whole code first")
 		return
 	show_level(MyLevels.add(data))
-	say("Got it")
+	say("Got it" if data.get("is_shared", false) else "Got it. Beat it, and you can share it")
 
 
 func _ask(title: String, text: String, then: Callable) -> void:
@@ -243,8 +331,12 @@ func _show_source_levels(world: Dictionary) -> void:
 
 
 func _draw() -> void:
+	if _board != null:
+		return
 	draw_rect(Rect2(-232, 10, 464, 340), Color(0.05, 0.03, 0.12, 0.72))
 	PixelLetters.draw_centered(self, _title, Vector2(0, 22), 3.0 if _title.length() < 22 else 2.0, Color.WHITE)
 	PixelLetters.draw_centered(self, _under, Vector2(0, 52), 1.0, KelvinState.BRIGHT[KelvinState.ICE])
+	if _big != "":
+		PixelLetters.draw_centered(self, _big, Vector2(0, 72), 4.0, BoardPage.GOAL)
 	if _note_left > 0.0:
 		PixelLetters.draw_centered(self, _note, Vector2(0, 334), 1.0, EditorMarks.PICKED)

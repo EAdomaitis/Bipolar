@@ -156,6 +156,17 @@ func pop(which: Array) -> void:
 			return
 
 
+## Taps the attack toward `way` until the nth switch of the room is on.
+func flip(way: String, index: int) -> void:
+	var piece: Piece = room.pieces.pieces.filter(func(p: Piece) -> bool: return "is_on" in p)[index]
+	var count := 0
+	while not piece.get("is_on"):
+		keys = way if room.player.facing != (1 if way == "r" else -1) else "a" if count % 40 < 4 else ""
+		count += 1
+		if not await _step():
+			return
+
+
 ## Turns to face `way` ("l" or "r"), then holds the attack until it is charged and lets go.
 func charge(way := "r", held := "") -> void:
 	while room.player.facing != (1 if way == "r" else -1):
@@ -501,6 +512,62 @@ func play(id: String) -> void:
 				await wait(3, "a")
 				await until(func() -> bool: return room.player.is_on_floor())
 				await wait(4)
+		"puzzle_both_ways":
+			await go(170, "")
+			await jump("r", 22, 240)
+			await flip("r", 0)
+			await jump("r", 22, 395)
+			await flip("l", 1)
+			await go(620)
+		"puzzle_in_a_line":
+			await go(130, "")
+			await charge("r")
+			await until(func() -> bool: return room.pieces.pieces[2].get("is_on"))
+			await jump("r", 22, 185)
+			await jump("r", 22, 260)
+			await go(620)
+		"puzzle_friendly_fire":
+			await until(func() -> bool: return in_state(KelvinState.FIRE) and room.player.is_on_floor(), "r")
+			await go(620)
+		"puzzle_outrun_it":
+			await wait(3, "l")
+			await wait(2, "a")
+			await go(620)
+		"puzzle_hold_still":
+			await go(70, "")
+			await grab("r", "r")
+			await until(func() -> bool: return room.player.is_on_floor())
+			await go(85, "")
+			await wait(4, "r")
+			var drone := room.combat.enemies[0]
+			await until(func() -> bool: return room.player.attack.charge >= 1.0 and drone.position.x > 372.0 and drone.side == 1, "a")
+			await until(func() -> bool: return drone.frozen > 0.0)
+			await go(room.combat.enemies[0].position.x - 60.0, "")
+			await jump("r", 22, room.combat.enemies[0].position.x)
+			await jump("r", 22)
+			await go(620)
+		"puzzle_burning_bridges":
+			await until(func() -> bool: return in_state(KelvinState.FIRE), "r")
+			await go(455, "")
+			await jump("r", 22, 505)
+			await flip("r", 0)
+			await go(625, "")
+		"puzzle_hot_and_cold":
+			await go(130, "")
+			await grab("ru", "r")
+			await grab("r", "r", false)
+			await grab("r", "r", false)
+			await grab("rd", "r", false)
+			await grab("r", "r", false)
+			await until(func() -> bool: return room.player.is_on_floor(), "r")
+			await go(522, "")
+			await wait(4, "r")
+			await go(630)
+		"puzzle_one_shot":
+			await go(345, "")
+			await jump("r", 22, 455)
+			await charge("l")
+			await go(625)
 		"first_steps":
 			await go(622)
 			await jump()

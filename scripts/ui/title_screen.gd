@@ -33,6 +33,10 @@ var _music_page: MusicPage
 var _times: TimesPage
 var _awards: AwardsPage
 var _build: MyLevelsPage
+var _name_page: NamePage
+var _board: BoardPage
+## The level a shared link asked for, until it is opened.
+static var link_code := _code_from_link()
 var _kelvin := Standing.new()
 var _hero := Node2D.new()
 ## Most of the fire burns behind the name, so it stays easy to read.
@@ -88,7 +92,7 @@ func _ready() -> void:
 func _find_middle() -> void:
 	var by := get_viewport_rect().size.x * 0.5 - _middle
 	_middle += by
-	for node: Variant in [_hero, _list, _settings, _about, _music_page, _times, _awards, _build]:
+	for node: Variant in [_hero, _list, _settings, _about, _music_page, _times, _awards, _build, _name_page, _board]:
 		if is_instance_valid(node):
 			node.position.x += by
 	_shade.queue_redraw()
@@ -97,7 +101,7 @@ func _find_middle() -> void:
 ## These two pages have no Back line to tap.
 func touch_mode() -> TouchControls.Mode:
 	for page: Variant in [_times, _awards]:
-		if is_instance_valid(page) and page.is_visible_in_tree() and not page.is_queued_for_deletion():
+		if is_instance_valid(page) and page.is_visible_in_tree() and not page.is_queued_for_deletion() and page.get("_board") == null:
 			return TouchControls.Mode.BACK
 	return TouchControls.Mode.NONE
 
@@ -133,16 +137,16 @@ func _fill(items: Array[Dictionary], first: int, wide: float, back: Callable) ->
 	_list.show_items(items, first)
 
 
-## Speedruns open world by world, and level times are the reward for beating the game.
+## Leaderboards for levels and for whole runs, and what goes on them.
 func _show_records(first := "") -> void:
 	for node: Node2D in [_front, _hero, _snow, _fire, _back_fire]:
 		node.visible = true
-	var items: Array[Dictionary] = []
-	if Progress.is_game_beaten():
-		items.append({"label": "Level times", "act": _open_times})
-	if not Speedrun.choices().is_empty():
-		items.append({"label": "Speedrun", "act": _show_speedruns})
-	items.append({"label": "Achievements", "act": _open_awards})
+	var items: Array[Dictionary] = [
+		{"label": "Leaderboards", "act": _open_times},
+		{"label": "Speedrun", "act": _show_speedruns},
+		{"label": "Your name", "act": _open_name},
+		{"label": "Achievements", "act": _open_awards},
+	]
 	var back := func() -> void: _show_list("Records")
 	items.append({"label": "Back", "act": back})
 	_list.row = 18.0
@@ -151,21 +155,63 @@ func _show_records(first := "") -> void:
 	_fill(items, maxi(labels.find(first), 0), 200.0, back)
 
 
-func _show_speedruns() -> void:
+func _show_speedruns(first := 0) -> void:
 	_hide_all()
 	_front.visible = true
 	_list.position = Vector2(_middle, 160)
-	_list.row = 20.0
+	_list.row = 18.0
 	_list.letter = 2.0
 	var items: Array[Dictionary] = []
-	for id in Speedrun.choices():
-		var best := Speedrun.best(id)
-		items.append({"label": Speedrun.name_of(id), "value": GhostRun.time_text(best.ticks) if not best.is_empty() else "-", "act": func() -> void: Speedrun.start(get_tree(), id)})
+	for id: String in [""] + Game.catalog().worlds.map(func(w: Dictionary) -> String: return w.id):
+		if Speedrun.levels_of(id).is_empty():
+			continue
+		if Speedrun.is_open(id):
+			var best := Speedrun.best(id)
+			items.append({"label": Speedrun.name_of(id), "value": GhostRun.time_text(best.ticks) if not best.is_empty() else "No time yet", "act": _open_speedrun.bind(id, items.size())})
+		elif id == "" or Progress.is_unlocked(Game.world(id)):
+			items.append({"label": Speedrun.name_of(id), "value": "Beat it first", "color": Color(MenuList.QUIET, 0.5), "act": func() -> void: pass})
 	var back := func() -> void:
 		_list.position = Vector2(_middle, 264)
 		_show_records("Speedrun")
 	items.append({"label": "Back", "act": back})
-	_fill(items, 0, 380.0, back)
+	_fill(items, first, 400.0, back)
+
+
+## A run's leaderboard, with its start on top.
+func _open_speedrun(id: String, at: int) -> void:
+	_hide_all()
+	_board = BoardPage.new()
+	_board.is_speedrun = true
+	_board.speedrun = id
+	_board.position.x = _middle
+	add_child(_board)
+	_board.closed.connect(func() -> void:
+		_board.queue_free()
+		_show_speedruns(at))
+
+
+func _open_name() -> void:
+	_hide_all()
+	_name_page = NamePage.new()
+	_name_page.position.x = _middle
+	add_child(_name_page)
+	_name_page.closed.connect(func() -> void:
+		_name_page.queue_free()
+		_show_records("Your name"))
+
+
+## The browser's address holds a code when someone followed a link to a level.
+static func _code_from_link() -> String:
+	if not OS.has_feature("web"):
+		return ""
+	var found: Variant = JavaScriptBridge.eval("location.search", true)
+	return Online.code_in(found) if found is String and found.contains("level=") else ""
+
+
+func _open_link() -> void:
+	_open_build()
+	_build.get_shared(link_code)
+	link_code = ""
 
 
 func _open_build() -> void:
@@ -193,6 +239,8 @@ func _input(event: InputEvent) -> void:
 		needs_click = false
 		get_viewport().set_input_as_handled()
 		_show_list()
+		if link_code != "":
+			_open_link()
 
 
 func _hide_all() -> void:
@@ -231,7 +279,7 @@ func _open_times() -> void:
 	add_child(_times)
 	_times.closed.connect(func() -> void:
 		_times.queue_free()
-		_show_records("Level times"))
+		_show_records("Leaderboards"))
 
 
 func _open_about() -> void:

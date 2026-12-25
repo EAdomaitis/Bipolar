@@ -31,7 +31,7 @@ func _run() -> void:
 	Records.folder = "user://test_levels_%d" % OS.get_process_id()
 	var wanted := OS.get_environment("LEVELS")
 	var levels := []
-	for world: String in ["tutorial", "wilds", "ember", "frost", "astral", "fortress", "targets"]:
+	for world: String in ["tutorial", "wilds", "ember", "frost", "astral", "fortress", "targets", "puzzles"]:
 		levels.append_array(Game.built_levels(world))
 	for info: Dictionary in levels:
 		if wanted != "" and info.id not in wanted.split(","):

@@ -66,7 +66,8 @@ var _opens := false
 var _time := 0.0
 var _left := 0.0
 var _state := KelvinState.FLOW
-var _rival := ""
+## The list of people to race or watch, while it is open.
+var _board: BoardPage
 var _note := ""
 var _note_left := 0.0
 ## Worlds still to be shown arriving, first one now, and how far along it is from 0 to 1.
@@ -118,10 +119,12 @@ func _find_middle() -> void:
 	_left = (get_viewport_rect().size.x - TILE * _rows[0].length()) * 0.5
 	_sea_look.set_shader_parameter("origin", Vector2(_left, TOP))
 	_list.position.x = get_viewport_rect().size.x * 0.5
+	if _board != null:
+		_board.position.x = _list.position.x
 
 
 func touch_mode() -> TouchControls.Mode:
-	return TouchControls.Mode.NONE if _list.visible else TouchControls.Mode.BACK
+	return TouchControls.Mode.NONE if _list.visible or _board != null else TouchControls.Mode.BACK
 
 
 ## The level he just left, or where he last stood. The first time, the first level he has not finished.
@@ -297,7 +300,7 @@ func _process(delta: float) -> void:
 	_moved = minf(_moved + delta / STEP_TIME, 1.0)
 	if is_arriving():
 		_arrive(delta)
-	elif not _list.visible and _moved >= 1.0:
+	elif not _list.visible and _board == null and _moved >= 1.0:
 		var way := Vector2i(int(signf(Input.get_axis("move_left", "move_right"))), int(Input.is_action_pressed("move_down")) - int(Input.is_action_pressed("aim_up")))
 		if way != Vector2i.ZERO:
 			_way.clear()
@@ -320,7 +323,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _list.visible or is_arriving():
+	if _list.visible or _board != null or is_arriving():
 		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		go_to(_spot_under(event.position))
@@ -405,20 +408,30 @@ func choose() -> void:
 		_note_left = 2.0
 
 
-func _show_card(info: Dictionary) -> void:
-	var rivals := Records.rivals(info)
-	_rival = rivals[-1] if rivals.size() > 0 else ""
-	var items: Array[Dictionary] = [{"label": "Play", "act": func() -> void: Game.play(get_tree(), info, _rival)}]
-	if not rivals.is_empty():
-		items.append({"label": "Race", "value": func() -> String: return Records.name_of(_rival),
-			"adjust": func(by: int) -> void:
-				var choices: Array[String] = [""] + rivals
-				_rival = choices[posmod(choices.find(_rival) + by, choices.size())]})
-		for who in rivals:
-			items.append({"label": "Watch " + Records.name_of(who), "act": func() -> void: Game.play(get_tree(), info, who, true)})
-	items.append({"label": "Back", "act": func() -> void: _list.visible = false})
-	_list.position = Vector2(get_viewport_rect().size.x * 0.5, 176)
-	_list.show_items(items, 0, 0.1)
+func _show_card(info: Dictionary, first := 0) -> void:
+	var items: Array[Dictionary] = [
+		{"label": "Play", "act": func() -> void: Game.play(get_tree(), info)},
+		{"label": "Race", "act": _open_board.bind(info, "race")},
+		{"label": "Watch", "act": _open_board.bind(info, "watch")},
+		{"label": "Back", "act": func() -> void: _list.visible = false},
+	]
+	_list.position = Vector2(get_viewport_rect().size.x * 0.5, 184)
+	_list.show_items(items, first, 0.1)
+
+
+## Everyone who can be raced or watched on a level.
+func _open_board(info: Dictionary, wants: String) -> void:
+	_list.visible = false
+	_board = BoardPage.new()
+	_board.info = info
+	_board.wants = wants
+	_board.position.x = get_viewport_rect().size.x * 0.5
+	_board.z_index = 5
+	add_child(_board)
+	_board.closed.connect(func() -> void:
+		_board.queue_free()
+		_board = null
+		_show_card(info, 1 if wants == "race" else 2))
 
 
 func _spot_middle(spot: Vector2) -> Vector2:
@@ -471,6 +484,8 @@ func _draw_map() -> void:
 			elif _tiles[spot].letter == "&":
 				if Game.place == "targets":
 					_draw_range(_spot_middle(spot) + Vector2(0, 10), 1.0, 0.85)
+				elif Game.place == "puzzles":
+					_draw_jigsaw(_spot_middle(spot) + Vector2(0, 10), 1.0, 0.85)
 				else:
 					_draw_landmark(LANDMARK_OF.get(Game.place, 0), _spot_middle(spot) + Vector2(0, 10), Color.WHITE)
 		if not is_level_map():
@@ -495,6 +510,7 @@ func _draw_map() -> void:
 
 
 const LANDED := 0.62
+const MINI_GAME := Color("35d6c0")
 
 func _draw_world(index: int) -> void:
 	var foot := _spot_middle(_spots[index]) - Vector2(0, 5)
@@ -505,6 +521,10 @@ func _draw_world(index: int) -> void:
 	if _places[index].id == "targets":
 		if up > 0.15:
 			_draw_range(foot, up)
+		return
+	if _places[index].id == "puzzles":
+		if up > 0.15:
+			_draw_jigsaw(foot, up)
 		return
 	if _places[index].has("map_part") and up < 1.0:
 		# Rising out of the sea, with foam around it.
@@ -650,6 +670,9 @@ func _is_done(index: int) -> bool:
 
 func _draw_place(index: int) -> void:
 	var at := _spot_middle(_spots[index])
+	if _places[index].get("is_mini_game", false):
+		_draw_token(index, at)
+		return
 	var is_done := _is_done(index)
 	var is_open := _is_open(index)
 	var focus: Dictionary = FOCUS.get(_places[index].get("focus", ""), {})
@@ -685,6 +708,99 @@ func _draw_place(index: int) -> void:
 		# A tiny half ice, half fire gate marks a world that is open.
 		_face.draw_arc(at, 5.0, PI * 0.5, PI * 1.5, 12, KelvinState.COLORS[KelvinState.ICE], 2.0)
 		_face.draw_arc(at, 5.0, -PI * 0.5, PI * 0.5, 12, KelvinState.COLORS[KelvinState.FIRE], 2.0)
+
+
+## Mini-games are not part of the story, so they get a round token with a star and a ribbon that says so.
+func _draw_token(index: int, at: Vector2) -> void:
+	var is_done := _is_done(index)
+	var color := DONE if is_done else MINI_GAME
+	var here := _spots[index] == _at
+	for i in 3:
+		_face.draw_set_transform(at + Vector2(0, 5), 0.0, Vector2(1.0, 0.55))
+		_face.draw_circle(Vector2.ZERO, 16.0 + i * 5.0 + _beat() * 14.0, Color(color, 0.07 + 0.08 * float(here) + 0.12 * _beat()))
+	_face.draw_set_transform(Vector2.ZERO)
+	var size := 11.5 + (1.0 * sin(_time * 5.0) if here else 0.0)
+	_face.draw_circle(at + Vector2(0, 3), size + 2.0, Color("140c28"))
+	_face.draw_circle(at + Vector2(0, 2.5), size, color.darkened(0.55))
+	_face.draw_circle(at, size, color)
+	# Notches that turn slowly around the rim, like a coin's edge.
+	for i in 12:
+		var way := Vector2.from_angle(TAU * i / 12.0 + _time * 0.4)
+		_face.draw_line(at + way * (size - 2.6), at + way * (size - 0.4), color.darkened(0.45), 1.5)
+	_face.draw_circle(at, size - 3.0, Color("2c1f55"))
+	var star := PackedVector2Array()
+	for i in 10:
+		star.append(at + Vector2.from_angle(-PI * 0.5 + TAU * i / 10.0) * (size - 4.2) * (1.0 + 0.12 * _beat()) * (1.0 if i % 2 == 0 else 0.45))
+	_face.draw_colored_polygon(star, color.lightened(0.35))
+	if is_done:
+		_draw_flag(at + Vector2(-size, -size * 0.6))
+	var wide := PixelLetters.width("MINI-GAME", 1.0) + 10.0
+	var ribbon := Rect2(at + Vector2(-wide * 0.5, size + 5.0), Vector2(wide, 12))
+	for side: float in [-1.0, 1.0]:
+		var edge := ribbon.get_center().x + side * wide * 0.5
+		_face.draw_colored_polygon(PackedVector2Array([Vector2(edge - side * 3, ribbon.position.y + 3), Vector2(edge + side * 6, ribbon.position.y + 3),
+				Vector2(edge + side * 3, ribbon.position.y + 9), Vector2(edge + side * 6, ribbon.position.y + 15), Vector2(edge - side * 3, ribbon.position.y + 15)]), color.darkened(0.6))
+	_face.draw_rect(ribbon.grow(1.0), Color("140c28"))
+	_face.draw_rect(ribbon, color.darkened(0.25))
+	_face.draw_rect(Rect2(ribbon.position, Vector2(wide, 1)), color.lightened(0.5))
+	PixelLetters.draw_centered(_face, "MINI-GAME", ribbon.position + Vector2(wide * 0.5, 2.5), 1.0, Color.WHITE)
+
+
+## Two pieces of a puzzle, one ice and one fire, floating over a stone. They drift apart and click together on the beat.
+func _draw_jigsaw(foot: Vector2, up := 1.0, scaled := 1.0) -> void:
+	var grown := smoothstep(0.1, 0.8, up) * scaled
+	# A stepped stone to float over.
+	for step: Array in [[25.0, 7.0, 0.0], [18.0, 7.0, 6.0]]:
+		var box := Rect2(foot + Vector2(-step[0] * scaled, (-step[1] - step[2]) * scaled), Vector2(step[0] * 2.0, step[1]) * scaled)
+		_face.draw_rect(box.grow(1.5), Color("140c28"))
+		_face.draw_rect(box, Color("8d6f8c"))
+		_face.draw_rect(Rect2(box.position, Vector2(box.size.x, 2.0 * scaled)), Color("f0cdbf"))
+	var middle := foot + Vector2(0, (-45.0 - 2.0 * sin(_time * 1.6)) * grown)
+	var apart := (2.0 + 3.5 * (1.0 - _beat())) * grown
+	for i in 4:
+		_face.draw_circle(middle, (13.0 + i * 8.0 + 6.0 * _beat()) * grown, Color(KelvinState.COLORS[KelvinState.FLOW], 0.10 + 0.10 * _beat()))
+	var size := 21.0 * grown
+	_draw_piece(middle - Vector2(apart, 0), size, false, KelvinState.COLORS[KelvinState.ICE])
+	_draw_piece(middle + Vector2(apart, 0), size, true, KelvinState.COLORS[KelvinState.FIRE])
+
+
+## One puzzle piece. The left one has a knob on its inner side, and the right one has the hole for it.
+func _draw_piece(seam: Vector2, size: float, is_right: bool, color: Color) -> void:
+	if size < 2.0:
+		return
+	var out := 1.0 if is_right else -1.0
+	var points := PackedVector2Array([Vector2(0, -size)])
+	# Its top: a hole in the left piece, a knob on the right one.
+	points.append(Vector2(out * size * 0.34, -size))
+	for i in 9:
+		var turn := lerpf(0.72, -0.72, i / 8.0) * PI
+		points.append(Vector2(out * size * 0.55 - out * sin(turn) * size * 0.24, -size + (-1.0 if is_right else 1.0) * (size * 0.17 + cos(turn) * size * 0.24)))
+	points.append(Vector2(out * size * 0.76, -size))
+	points.append_array([Vector2(out * size * 1.1, -size), Vector2(out * size * 1.1, size), Vector2(0, size)])
+	points.append(Vector2(0, size * 0.21))
+	for i in 9:
+		var turn := lerpf(0.72, -0.72, i / 8.0) * PI
+		points.append(Vector2(size * 0.17 + cos(turn) * size * 0.27, sin(turn) * size * 0.27))
+	points.append(Vector2(0, -size * 0.21))
+	var placed := PackedVector2Array()
+	for point in points:
+		placed.append(seam + point)
+	var shade := PackedVector2Array()
+	for point in placed:
+		shade.append(point + Vector2(0, size * 0.16))
+	_face.draw_colored_polygon(shade, color.darkened(0.62))
+	placed.append(placed[0])
+	shade.append(shade[0])
+	_face.draw_polyline(shade, Color("140c28"), 2.0)
+	var tints := PackedColorArray()
+	for point in placed.slice(0, -1):
+		tints.append(color.lightened(0.55).lerp(color.darkened(0.25), clampf((point.y - seam.y) / size * 0.5 + 0.5, 0.0, 1.0)))
+	_face.draw_polygon(placed.slice(0, -1), tints)
+	_face.draw_polyline(placed, Color("140c28"), 2.0)
+	# A glint, and facets like the crystals have.
+	var core := seam + Vector2(out * size * 0.72, size * 0.45)
+	_face.draw_line(core + Vector2(-size * 0.18, size * 0.3), core + Vector2(size * 0.2, -size * 0.3), Color(1, 1, 1, 0.5 + 0.4 * _beat()), 1.5)
+	_face.draw_line(core + Vector2(-size * 0.02, size * 0.32), core + Vector2(size * 0.24, -size * 0.12), Color(1, 1, 1, 0.25), 1.0)
 
 
 ## A signpost on the way out. It glows once everything here is finished.
@@ -792,7 +908,7 @@ func _summary(here: Dictionary) -> String:
 	if not is_level_map():
 		if not Progress.is_unlocked(here):
 			return "HIDDEN IN THE CLOUDS"
-		return here.about.to_upper() + ("" if here.levels.any(Game.is_built) else "     COMING SOON")
+		return ("NOT PART OF THE STORY     " if here.get("is_mini_game", false) else "") + here.about.to_upper() + ("" if here.levels.any(Game.is_built) else "     COMING SOON")
 	if not Game.is_built(here):
 		return "COMING SOON     " + here.about.to_upper()
 	var best := Records.run_of("best", here)
@@ -808,11 +924,9 @@ func _draw_card(middle: float, info: Dictionary, view: Vector2) -> void:
 	var y := 110.0
 	for who: String in ["best"] + Records.CREATORS.keys() + Records.BOTS.keys():
 		var run := Records.run_of(who, info)
-		if run == null and who != "best":
-			continue
-		var label := Records.name_of(who).to_upper()
-		var time := GhostRun.time_text(run.ticks) if run != null else "NO TIME YET"
-		var color := Color("8f86b8") if run == null else DONE if who == "best" else KelvinState.BRIGHT[KelvinState.ICE]
+		var label := "YOU" if who == "best" else Records.name_of(who).to_upper()
+		var time := GhostRun.time_text(run.ticks) if run != null else "NO TIME YET" if who == "best" else "UNBEATEN"
+		var color := Color("8f86b8") if run == null and who == "best" else Color.WHITE if who == "best" else DONE
 		PixelLetters.draw_shaded(_face, label, Vector2(middle - 150, y), 1.5, color)
 		PixelLetters.draw_shaded(_face, time, Vector2(middle + 150 - PixelLetters.width(time, 1.5), y), 1.5, color)
 		y += 17.0

@@ -1,0 +1,33 @@
+{
+ "name": "Hold Still",
+ "theme": "frost_citadel",
+ "spawn": [50, 0],
+ "goal": [600, -128],
+ "bounds": [0, -300, 640, 60],
+ "solids": [
+  [-16, -316, 16, 392],
+  [640, -316, 16, 392],
+  [-16, -316, 672, 16],
+  [0, 0, 640, 60],
+  [500, -128, 140, 12]
+ ],
+ "platforms": [
+  [440, -128, 60]
+ ],
+ "checkpoints": [
+  [50, 0]
+ ],
+ "targets": [
+  {"type": "float", "at": [130, -84], "element": "ice", "look": "moth"}
+ ],
+ "enemies": [
+  {"kind": "drone", "at": [340, -34], "roam": 70, "returns": true}
+ ],
+ "crystals": [
+  [30, 0, 26],
+  [500, 0, 34]
+ ],
+ "signs": [
+  [120, -150, "IT IS IN YOUR WAY.\nCOULD IT BE IN THE RIGHT PLACE?"]
+ ]
+}

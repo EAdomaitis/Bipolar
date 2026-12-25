@@ -21,6 +21,7 @@ func _run() -> void:
 	TuningStore.save_path = Records.folder + "_tuning.json"
 	MusicSettings.save_path = Records.folder + "_music.json"
 	Options.save_path = Records.folder + "_options.json"
+	Online.save_path = Records.folder + "_online.json"
 	_test_progress()
 	Options.switches.open_all = true
 	_test_catalog()
@@ -199,6 +200,8 @@ func _test_targets() -> void:
 	check(not Progress.is_unlocked(world), "Break the Targets is locked at first")
 	_finish_all(["wilds", "ember", "frost", "astral", "tutorial", "fortress"])
 	check(Progress.is_unlocked(world) and not Progress.is_beaten(world), "and opens once the game is beaten")
+	var mini_games: Array = Game.catalog().worlds.filter(func(w: Dictionary) -> bool: return w.get("is_mini_game", false))
+	check(mini_games.map(func(w: Dictionary) -> String: return w.id) == ["arena", "targets", "puzzles"] and not TimesPage.all_levels().any(func(l: Dictionary) -> bool: return mini_games.any(func(w: Dictionary) -> bool: return l in w.levels)), "a run of the whole game leaves out all three mini-games")
 	check(not TimesPage.all_levels().any(func(l: Dictionary) -> bool: return l in world.levels) and "targets" not in Speedrun.choices(), "it is not part of the whole game")
 	Game.place = "targets"
 	Game.play(self, world.levels[0])
@@ -306,7 +309,7 @@ func _test_opening() -> void:
 	Game.open_map(self)
 	await steps(5)
 	var map: MapScreen = current_scene
-	check(not map.is_arriving() and map._spots.count(MapScreen.NOWHERE) == 3, "a new player sees neither the fortress, the arena nor the targets")
+	check(not map.is_arriving() and map._spots.count(MapScreen.NOWHERE) == 4, "a new player sees neither the fortress nor the mini-games")
 	map._last_spot.erase("")
 	map._at = map._spots[3]
 	map._from = map._at
@@ -318,12 +321,12 @@ func _test_opening() -> void:
 	await steps(5)
 	map = current_scene
 	var order := map._arriving.map(func(i: int) -> String: return map._places[i].id)
-	check(order == ["wilds", "ember", "frost", "astral", "fortress", "arena", "targets"], "everything that has opened arrives (%s)" % [order])
+	check(order == ["wilds", "ember", "frost", "astral", "fortress", "arena", "targets", "puzzles"], "everything that has opened arrives (%s)" % [order])
 	check(map._coming().size() == 4, "the four clouds lift together")
 	map._process(0.0)
 	await press(KEY_ENTER)
 	check(current_scene == map, "keys wait until it is over")
-	for i in 60 * 18:
+	for i in 60 * 22:
 		await physics_frame
 		if not map.is_arriving():
 			break
@@ -340,8 +343,8 @@ func _test_opening() -> void:
 	await press(KEY_ENTER)
 	await press(KEY_ENTER)
 	var page := (current_scene as TitleScreen)._times
-	check(page != null and page.is_visible_in_tree(), "Level times opens from the title")
-	check(page.rows.filter(func(r: Dictionary) -> bool: return r.has("level")).size() == TimesPage.all_levels().size() + Game.world("targets").levels.size() and not TimesPage.all_levels().any(func(l: Dictionary) -> bool: return l.get("is_lab", false)), "it lists every timed level")
+	check(page != null and page.is_visible_in_tree(), "Leaderboards opens from the title")
+	check(page.rows.filter(func(r: Dictionary) -> bool: return r.has("level")).size() == TimesPage.all_levels().size() + Game.world("targets").levels.size() + Game.world("puzzles").levels.size() and not TimesPage.all_levels().any(func(l: Dictionary) -> bool: return l.get("is_lab", false)), "it lists every timed level")
 	await press(KEY_RIGHT)
 	check(page.rows[page.picked].world.id == "wilds" and page.rows[page.picked].has("level"), "right jumps to the next world")
 	await press(KEY_LEFT)
@@ -352,7 +355,16 @@ func _test_opening() -> void:
 			check(false, "a heading is never picked")
 	page.pick_level("rebound")
 	await press(KEY_ENTER)
+	await steps(12)
+	var board := page._board
+	var labels: Array = board._list.items.map(func(i: Dictionary) -> String: return i.label)
+	check(labels.slice(0, 2) == ["SpankyMcCracken", "Claude (a bot)"], "Enter opens the level's leaderboard, with the times to beat on top")
+	await press(KEY_ENTER)
+	await steps(12)
+	check(board._list.items[0].label == "Race SpankyMcCracken" and board._list.items[1].label == "Watch SpankyMcCracken", "someone picked there can be raced or watched")
+	await press(KEY_ENTER)
 	await steps(5)
+	check(Game.rival == "spankymccracken" and not Game.is_watching, "racing starts the level with their ghost")
 	check(current_scene is MovementRoom and Game.level.id == "rebound" and Game.is_from_times, "Enter plays the level")
 	Game.leave_level(self)
 	await steps(5)
@@ -758,7 +770,7 @@ func _test_achievements() -> void:
 
 ## Every level ships with a run by the bot, for the level as it is now.
 func _test_claude_times() -> void:
-	for info: Dictionary in TimesPage.all_levels() + Game.world("targets").levels:
+	for info: Dictionary in TimesPage.all_levels() + Game.world("targets").levels + Game.world("puzzles").levels:
 		check(Records.run_of("claude", info) != null, "%s has a Claude time" % info.name)
 	check(Records.fastest_creator(Game.world("ember").levels[0]) == "", "a bot is never counted as a creator")
 
