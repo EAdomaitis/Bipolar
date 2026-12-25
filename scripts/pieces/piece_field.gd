@@ -32,6 +32,18 @@ var stone_tint := Color.WHITE
 var ice := IceShards.new()
 
 
+## The numbers of the enemies that hold a gate shut, from its data.
+static func guard_numbers(from: Dictionary) -> Array[int]:
+	var found: Array[int] = []
+	if from.has("boss"):
+		found.append(maxi(int(from.boss), 0))
+	var listed: Variant = from.get("guards")
+	if listed is PackedFloat64Array and not from.has("boss"):
+		for n: float in listed:
+			found.append(int(n))
+	return found
+
+
 func build(level: LevelData, room: MovementRoom) -> void:
 	_room = room
 	ice.water = level.water

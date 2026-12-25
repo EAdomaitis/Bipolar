@@ -107,7 +107,7 @@ func build(level: LevelData, target_player: Player, thermal: ThermalField) -> vo
 		_ice_walls.append(_ice_wall(enemy.perch))
 	for piece in level.pieces:
 		if piece.kind == "gate":
-			for n: int in Gate.guard_numbers(piece):
+			for n: int in PieceField.guard_numbers(piece):
 				if n < enemies.size() and enemies[n] not in _guards:
 					_guards.append(enemies[n])
 	threats.setup(self)

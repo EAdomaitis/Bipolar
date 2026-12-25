@@ -1,4 +1,3 @@
-class_name Gate
 extends Piece
 ## {"box", "link"}. A barrier that opens while every switch with its link is on. With "boss", the number of a boss, it shuts
 ## while that boss fights, and "exit" keeps it shut until the boss falls. With "guards", a list of enemy
@@ -25,19 +24,7 @@ func build() -> void:
 	_box = area("box")
 	_body = solid(_box)
 	if not data.has("boss"):
-		_guards = guard_numbers(data)
-
-
-## The numbers of the enemies that hold a gate shut, from its data.
-static func guard_numbers(from: Dictionary) -> Array[int]:
-	var found: Array[int] = []
-	if from.has("boss"):
-		found.append(maxi(int(from.boss), 0))
-	var listed: Variant = from.get("guards")
-	if listed is PackedFloat64Array and not from.has("boss"):
-		for n: float in listed:
-			found.append(int(n))
-	return found
+		_guards = PieceField.guard_numbers(data)
 
 
 func start_over() -> void:
