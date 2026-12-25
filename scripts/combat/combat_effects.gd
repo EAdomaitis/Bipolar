@@ -185,22 +185,22 @@ func _pour(step: float) -> void:
 	while _poured >= 1.0:
 		_poured -= 1.0
 		var speed := _rng.randf_range(420.0, 680.0)
-		_flames.add(_field.hand(), Vector2(way * speed, _rng.randf_range(-90.0, 90.0)) + _player.velocity * 0.4, length / speed * _rng.randf_range(0.9, 1.5) + 0.04, _rng.randf_range(15.0, 38.0), 70.0)
+		_flames.add(_field.shown_hand(), Vector2(way * speed, _rng.randf_range(-90.0, 90.0)) + _player.velocity * 0.4, length / speed * _rng.randf_range(0.9, 1.5) + 0.04, _rng.randf_range(15.0, 38.0), 70.0)
 
 
 func _trail(shot: CombatField.Shot, step: float) -> void:
 	if shot.kind == CombatField.Kind.BOLT:
 		# Loose sparks peel off its ribbons.
 		if _bits.size() < MAX_BITS and _rng.randf() < step * 50.0:
-			_bits.append({"at": shot.position - shot.way * _rng.randf_range(10.0, 34.0) + Vector2(0, _rng.randf_range(-13.0, 13.0)), "velocity": shot.way * 60.0 + Vector2(0, _rng.randf_range(-50.0, 50.0)),
+			_bits.append({"at": shot.shown_at() - shot.way * _rng.randf_range(10.0, 34.0) + Vector2(0, _rng.randf_range(-13.0, 13.0)), "velocity": shot.way * 60.0 + Vector2(0, _rng.randf_range(-50.0, 50.0)),
 					"element": KelvinState.FLOW, "life": _rng.randf_range(0.2, 0.4), "size": _rng.randf_range(1.5, 2.5), "age": 0.0})
 		return
 	if shot.element == KelvinState.FLOW or _rng.randf() > step * 34.0:
 		return
 	if shot.element == KelvinState.FIRE:
-		_flames.add(shot.position, shot.way * 90.0, 0.22, _rng.randf_range(8.0, 15.0), 60.0)
+		_flames.add(shot.shown_at(), shot.way * 90.0, 0.22, _rng.randf_range(8.0, 15.0), 60.0)
 	else:
-		_snow.add(shot.position, shot.way * 40.0, 0.45, _rng.randf_range(5.0, 9.0), 2.0, 40.0)
+		_snow.add(shot.shown_at(), shot.way * 40.0, 0.45, _rng.randf_range(5.0, 9.0), 2.0, 40.0)
 
 
 func _breathe(enemy: Enemy, step: float) -> void:
@@ -249,7 +249,7 @@ func _draw() -> void:
 	for impact in _impacts:
 		_draw_impact(impact)
 	if _muzzle > 0.0 and not _player.is_out:
-		draw_circle(_field.hand(), 8.0 * _muzzle, Color(KelvinState.BRIGHT[_player.temperature.state()], _muzzle))
+		draw_circle(_field.shown_hand(), 8.0 * _muzzle, Color(KelvinState.BRIGHT[_player.temperature.state()], _muzzle))
 	_draw_charge()
 
 
@@ -306,7 +306,7 @@ func _draw_shot(shot: CombatField.Shot) -> void:
 		CombatField.Kind.SHARD:
 			_draw_shard(shot)
 		CombatField.Kind.CHIP:
-			_draw_icicle(shot.position, shot.way, 13.0, 4.0)
+			_draw_icicle(shot.shown_at(), shot.way, 13.0, 4.0)
 		_:
 			_draw_pellet(shot)
 
@@ -314,17 +314,17 @@ func _draw_shot(shot: CombatField.Shot) -> void:
 ## A tap looks like his state: a violet pulse, an icicle or a small fireball.
 func _draw_pellet(shot: CombatField.Shot) -> void:
 	if shot.element == KelvinState.ICE:
-		draw_circle(shot.position, 8.0, Color(KelvinState.COLORS[KelvinState.ICE], 0.22))
-		_draw_icicle(shot.position, shot.way, 11.0, 3.6)
+		draw_circle(shot.shown_at(), 8.0, Color(KelvinState.COLORS[KelvinState.ICE], 0.22))
+		_draw_icicle(shot.shown_at(), shot.way, 11.0, 3.6)
 		return
 	var color: Color = KelvinState.COLORS[shot.element]
 	var is_fire := shot.element == KelvinState.FIRE
 	for i in 5:
 		var wag := Vector2(0, sin(_time * 40.0 + i * 1.7) * i * 0.6) if is_fire else Vector2.ZERO
-		draw_circle(shot.position - shot.way * 4.5 * i + wag, 5.0 - i * 0.8, Color(color, 0.5 - i * 0.09))
-	draw_circle(shot.position, 5.0, color)
-	draw_circle(shot.position, 3.4, KelvinState.BRIGHT[shot.element])
-	draw_circle(shot.position + shot.way, 1.8, Color.WHITE)
+		draw_circle(shot.shown_at() - shot.way * 4.5 * i + wag, 5.0 - i * 0.8, Color(color, 0.5 - i * 0.09))
+	draw_circle(shot.shown_at(), 5.0, color)
+	draw_circle(shot.shown_at(), 3.4, KelvinState.BRIGHT[shot.element])
+	draw_circle(shot.shown_at() + shot.way, 1.8, Color.WHITE)
 
 
 ## A long, pointed piece of ice.
@@ -342,13 +342,13 @@ func _draw_bolt(shot: CombatField.Shot) -> void:
 	var color: Color = KelvinState.COLORS[KelvinState.FLOW]
 	var frame := int(_time * 18.0) % 4
 	for i in 4:
-		draw_circle(shot.position - shot.way * i * 7.0, 25.0 - i * 4.0, Color(color, 0.07))
+		draw_circle(shot.shown_at() - shot.way * i * 7.0, 25.0 - i * 4.0, Color(color, 0.07))
 	for echo: int in [2, 1, 0]:
 		# Echoes only show once it has flown far enough to leave them.
 		if shot.flown < echo * 16.0:
 			continue
 		var tint := Color(1, 1, 1) if echo == 0 else Color(color, 0.42 - echo * 0.13)
-		_draw_blast((frame + echo) % 4, shot.position - shot.way * echo * 16.0, 1.0 - echo * 0.10, 0.0, tint, shot.way.x)
+		_draw_blast((frame + echo) % 4, shot.shown_at() - shot.way * echo * 16.0, 1.0 - echo * 0.10, 0.0, tint, shot.way.x)
 
 
 ## One picture of the blast, with its core at `at`.
@@ -369,12 +369,12 @@ func _draw_impact(impact: Dictionary) -> void:
 
 ## The Ice charge: a spinning star with four long points, the slants it will burst along.
 func _draw_shard(shot: CombatField.Shot) -> void:
-	draw_circle(shot.position, 19.0, Color(KelvinState.COLORS[KelvinState.ICE], 0.16))
-	draw_circle(shot.position, 13.0, Color(KelvinState.COLORS[KelvinState.ICE], 0.20))
+	draw_circle(shot.shown_at(), 19.0, Color(KelvinState.COLORS[KelvinState.ICE], 0.16))
+	draw_circle(shot.shown_at(), 13.0, Color(KelvinState.COLORS[KelvinState.ICE], 0.20))
 	for i in 4:
 		var way := Vector2.from_angle(_time * 15.0 * shot.way.x + TAU * i / 4.0)
-		_draw_icicle(shot.position + way * 6.0, way, 11.0, 4.4)
-	draw_circle(shot.position, 3.5, Color.WHITE)
+		_draw_icicle(shot.shown_at() + way * 6.0, way, 11.0, 4.4)
+	draw_circle(shot.shown_at(), 3.5, Color.WHITE)
 
 
 ## Light gathers at his hand while he charges, and pulses once it is ready.
@@ -383,7 +383,7 @@ func _draw_charge() -> void:
 	if charge <= 0.0 or _player.is_out:
 		return
 	var state := _player.temperature.state()
-	var at := _field.hand()
+	var at := _field.shown_hand()
 	var color: Color = KelvinState.COLORS[state]
 	var bright: Color = KelvinState.BRIGHT[state]
 	for i in 7:

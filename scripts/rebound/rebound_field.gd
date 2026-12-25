@@ -225,7 +225,7 @@ func _energy_left(target: Target) -> float:
 
 
 func _draw_aim() -> void:
-	var origin := player.chest()
+	var origin := player.shown_chest()
 	var direction := player.rebound_direction
 	var path := player.tuning.rebound_path(direction)
 	for i in range(1, path.size()):

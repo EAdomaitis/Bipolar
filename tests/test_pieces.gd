@@ -100,6 +100,7 @@ func _run() -> void:
 	await _test_switches()
 	await _test_bullseye()
 	await _test_breaking()
+	await _test_smooth()
 	await _test_ramps()
 	await _test_checkpoints()
 	await _test_doors()
@@ -170,6 +171,26 @@ func _test_bullseye() -> void:
 	room.combat._add(CombatField.Kind.SHARD, KelvinState.ICE, Vector2(100, -200), Vector2.RIGHT)
 	check(await soon(func() -> bool: return enemy().frozen > 0.0, 90), "an ice charge bursts on a target, and a piece flies down to the right")
 	check(room.combat.enemies[1].frozen == 0.0, "nothing goes straight through it")
+
+
+func _test_smooth() -> void:
+	await open({})
+	var bot := LevelBot.new(room)
+	room.player.controls = bot
+	bot.keys = "rs"
+	Smooth.is_on = true
+	var is_between := true
+	for i in 40:
+		var was := room.player.global_position
+		await steps(1)
+		var now := room.player.global_position
+		var shown := room.player.shown_at()
+		is_between = is_between and shown.x >= was.x - 0.01 and shown.x <= now.x + 0.01
+	check(is_between, "on a fast screen he is drawn between his last step and this one")
+	room.player.global_position += Vector2(300, 0)
+	check(room.player.shown_at() == room.player.global_position, "a jump to somewhere else is not drawn as movement")
+	Smooth.is_on = false
+	check(room.player.shown_at() == room.player.global_position, "on a 60 Hz screen he is drawn where he is")
 
 
 func _test_ramps() -> void:

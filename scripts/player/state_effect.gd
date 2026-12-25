@@ -35,7 +35,7 @@ func setup(player: Player) -> void:
 ## The burst when Kelvin changes. `power` above 1 is for something bigger, like overheating.
 func burst(new_state: StringName, power := 1.0) -> void:
 	state = new_state
-	var chest := _player.chest()
+	var chest := _player.shown_chest()
 	match state:
 		KelvinState.FIRE:
 			_flare = FLARE_TIME * power
@@ -62,7 +62,7 @@ func _process(delta: float) -> void:
 	_owed += AURA_PER_SECOND[state] * delta * (1.0 + speed * 0.003 + _flare * 9.0)
 	while _owed >= 1.0:
 		_owed -= 1.0
-		var spot := _player.global_position + Vector2(_rng.randf_range(-9.0, 6.0) * _player.facing, _rng.randf_range(-40.0, -4.0))
+		var spot := _player.shown_at() + Vector2(_rng.randf_range(-9.0, 6.0) * _player.facing, _rng.randf_range(-40.0, -4.0))
 		if state == KelvinState.FIRE:
 			var kick := Vector2(_rng.randf_range(-70.0, 70.0), _rng.randf_range(-60.0, 20.0)) * (1.0 + _flare * 3.0)
 			fire.add(spot, _player.velocity * 0.25 + kick, _rng.randf_range(0.2, 0.45), _rng.randf_range(13.0, 25.0) * (1.0 + _flare))
@@ -87,4 +87,4 @@ func _draw() -> void:
 		draw_line(bit.at, bit.at - bit.velocity * 0.05, Color(color.lerp(bright, 1.0 - part), 1.0 - part * part), bit.size)
 	if _ring > 0.0 and _player != null:
 		var grown := 1.0 - _ring / RING_TIME
-		draw_arc(_player.chest(), 10.0 + 46.0 * sqrt(grown), 0.0, TAU, 48, Color(bright, (1.0 - grown) * 0.9), 3.0 * (1.0 - grown) + 0.5)
+		draw_arc(_player.shown_chest(), 10.0 + 46.0 * sqrt(grown), 0.0, TAU, 48, Color(bright, (1.0 - grown) * 0.9), 3.0 * (1.0 - grown) + 0.5)

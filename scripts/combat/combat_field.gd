@@ -23,6 +23,7 @@ class Shot:
 	var kind := Kind.PELLET
 	var element := KelvinState.FLOW
 	var position := Vector2.ZERO
+	var was_at := Vector2.ZERO
 	var way := Vector2.RIGHT
 	var flown := 0.0
 	var is_over := false
@@ -30,6 +31,10 @@ class Shot:
 	var met: Array[Enemy] = []
 	## What was on screen when it was fired. A charged shot is not lost when he runs the other way.
 	var seen := Rect2()
+
+	## Where to draw it.
+	func shown_at() -> Vector2:
+		return Smooth.between(was_at, position)
 
 const HAND := 14.0
 const RADIUS := {Kind.PELLET: 5.0, Kind.BOLT: 11.0, Kind.SHARD: 9.0, Kind.CHIP: 6.0}
@@ -163,6 +168,11 @@ func _ray(from: Vector2, to: Vector2, mask: int) -> Dictionary:
 	return get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(from, to, mask))
 
 
+## Where to draw his hand.
+func shown_hand() -> Vector2:
+	return player.shown_chest() + Vector2(player.attack_side() * HAND, 0.0)
+
+
 func hand() -> Vector2:
 	return player.chest() + Vector2(player.attack_side() * HAND, 0.0)
 
@@ -191,6 +201,7 @@ func _add(kind: Kind, element: StringName, at: Vector2, way: Vector2, met: Array
 	shot.kind = kind
 	shot.element = element
 	shot.position = at
+	shot.was_at = at
 	shot.way = way
 	shot.met = met
 	if view.is_valid():
@@ -313,6 +324,7 @@ func _stop_flame() -> void:
 
 func _move_shot(shot: Shot, step: float) -> void:
 	var from := shot.position
+	shot.was_at = from
 	var far: float = SPEED.get(shot.kind, player.tuning.blast_speed) * step
 	var to := from + shot.way * far
 	var wall := _ray(from, to, Player.SOLID_BIT | Player.THORN_BIT)
@@ -358,6 +370,7 @@ func _in_path(shot: Shot, from: Vector2, to: Vector2) -> Array[Enemy]:
 func end_shot(shot: Shot, at: Vector2) -> void:
 	shot.is_over = true
 	shot.position = at
+	shot.was_at = at
 	if shot.kind != Kind.SHARD:
 		shot_ended.emit(shot)
 		return

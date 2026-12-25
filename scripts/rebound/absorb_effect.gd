@@ -33,7 +33,7 @@ func setup(player: Player, art: Node2D) -> void:
 
 
 func _on_rebounded(_direction: Vector2) -> void:
-	var from := _player.chest() # Aiming draws him onto the target, so they share a spot.
+	var from := _player.shown_chest() # Aiming draws him onto the target, so they share a spot.
 	for i in BURST:
 		var out := Vector2.from_angle(TAU * i / BURST + _rng.randf_range(-0.1, 0.1))
 		_add(from + out * 6.0, out * _rng.randf_range(120.0, 260.0), _rng.randf_range(0.10, 0.20))
@@ -55,7 +55,7 @@ func _process(delta: float) -> void:
 			_owed -= 1.0
 			var out := Vector2.from_angle(_rng.randf() * TAU)
 			_add(_player.rebound_target.position + out * _rng.randf_range(26.0, 44.0), out.orthogonal() * 90.0, 0.0)
-	var goal := _player.chest()
+	var goal := _player.shown_chest()
 	for spark in sparks:
 		spark.age += delta
 		spark.tail = spark.at
@@ -89,4 +89,4 @@ func _draw() -> void:
 		draw_circle(spark.at, spark.size * 0.8, Color(1, 0.96, 0.85, 0.95))
 	if flash > 0.0:
 		for i in 4:
-			draw_circle(_player.chest(), 10.0 + i * 6.0, Color(color, flash * 0.10))
+			draw_circle(_player.shown_chest(), 10.0 + i * 6.0, Color(color, flash * 0.10))

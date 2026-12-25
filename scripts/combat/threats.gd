@@ -5,6 +5,7 @@ extends Node2D
 
 class Threat:
 	var position := Vector2.ZERO
+	var was_at := Vector2.INF
 	var velocity := Vector2.ZERO
 	var element := KelvinState.FLOW
 	## Half its width and height. Waves are tall.
@@ -90,6 +91,7 @@ func step(delta: float) -> void:
 	var player := _field.player
 	var body := Rect2(player.global_position - Vector2(BODY.x * 0.5, BODY.y), BODY)
 	for threat: Threat in all.duplicate():
+		threat.was_at = threat.position
 		if threat.delay > 0.0:
 			threat.delay -= delta
 			continue
@@ -155,7 +157,7 @@ func _draw() -> void:
 
 
 func _draw_one(threat: Threat) -> void:
-	var at := threat.position
+	var at := Smooth.between(threat.was_at, threat.position) if threat.was_at.is_finite() else threat.position
 	var size := threat.half.x
 	var color: Color = KelvinState.COLORS[threat.element]
 	var bright: Color = KelvinState.BRIGHT[threat.element]

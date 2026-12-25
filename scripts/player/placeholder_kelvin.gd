@@ -11,6 +11,9 @@ const SUIT_LIGHT := Color("7869b0")
 const CRYSTAL := Color("a45cff")
 const SCARF := Color("dccbff")
 const GHOST_LIFE := 0.24
+## How far behind him the trail starts to show, and where it is at its strongest.
+const TRAIL_GAP := Vector2(16, 46)
+const TRAIL_MOST := 0.6
 const SCARF_LINKS := 9
 
 var player: Player
@@ -43,13 +46,13 @@ func _reset_trails() -> void:
 	_ghosts.clear()
 	_dust.clear()
 	_scarf.resize(SCARF_LINKS)
-	_scarf.fill(player.global_position + Vector2(0, -28))
+	_scarf.fill(player.shown_at() + Vector2(0, -28))
 
 
 func _hop(squash: Vector2, dust_count: int) -> void:
 	_squash = squash
 	for i in dust_count:
-		_dust.append({"at": player.global_position + Vector2(randf_range(-6, 6), -1),
+		_dust.append({"at": player.shown_at() + Vector2(randf_range(-6, 6), -1),
 				"velocity": Vector2(randf_range(-45, 45), randf_range(-38, -6)), "age": 0.0})
 
 
@@ -74,7 +77,7 @@ func _update_ghosts(delta: float) -> void:
 	var is_fast := player.is_dashing or player.is_sprinting or (player.is_sliding() and player.ride_speed > 350.0) or (not player.is_on_floor() and player.velocity.length() > 400.0)
 	if is_fast and not player.is_aiming_rebound and _ghost_wait <= 0.0:
 		_ghost_wait = 0.028 if player.is_dashing else 0.06
-		_ghosts.append({"at": player.global_position, "facing": player.facing,
+		_ghosts.append({"at": player.shown_at(), "facing": player.facing,
 				"phase": _run_phase, "pose": _pose(), "age": 0.0})
 
 
@@ -86,7 +89,7 @@ func _update_dust(delta: float) -> void:
 
 
 func _update_scarf(delta: float) -> void:
-	_scarf[0] = player.global_position + Vector2(-3 * player.facing, -28 * _squash.y)
+	_scarf[0] = player.shown_at() + Vector2(-3 * player.facing, -28 * _squash.y)
 	for i in range(1, SCARF_LINKS):
 		var flutter := sin(_time * 9.0 - i * 0.8) * (0.6 + absf(player.velocity.x) * 0.004)
 		var rest := _scarf[i - 1] + Vector2(-player.facing * 3.2, 0.9 + flutter)
@@ -120,12 +123,15 @@ func _draw() -> void:
 		draw_rect(Rect2(bit.at, Vector2(2, 2)), Color(0.8, 0.7, 1.0, 0.7 * (1.0 - bit.age / 0.35)))
 	var trail := 0.42
 	if reactor != null:
-		trail = minf(0.42 + reactor.flow.pulse_at(reactor.flow.center.x) * 0.4, 0.9)
+		trail = minf(0.42 + reactor.flow.pulse_at(reactor.flow.center.x) * 0.4, TRAIL_MOST)
+	var here := player.shown_at()
 	for ghost in _ghosts:
-		var alpha: float = trail * (1.0 - ghost.age / GHOST_LIFE)
-		_draw_figure(ghost.at, ghost.facing, ghost.phase, ghost.pose, Vector2.ONE, Color(trail_color, alpha))
+		# Clear of him before it shows, or he looks doubled.
+		var alpha: float = trail * (1.0 - ghost.age / GHOST_LIFE) * smoothstep(TRAIL_GAP.x, TRAIL_GAP.y, here.distance_to(ghost.at))
+		if alpha > 0.01: # With none at all it would be drawn solid.
+			_draw_figure(ghost.at, ghost.facing, ghost.phase, ghost.pose, Vector2.ONE, Color(trail_color, alpha))
 	_draw_scarf()
-	_draw_figure(player.global_position, player.facing, _run_phase, _pose(), _squash, Color.TRANSPARENT)
+	_draw_figure(player.shown_at(), player.facing, _run_phase, _pose(), _squash, Color.TRANSPARENT)
 	draw_set_transform(Vector2.ZERO)
 
 

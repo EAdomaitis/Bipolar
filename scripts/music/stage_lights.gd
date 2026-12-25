@@ -141,7 +141,7 @@ func _draw() -> void:
 	_draw_motes(view, strength)
 	if player != null and not player.is_out and Options.switches.effects:
 		var own: Color = KelvinState.COLORS[player.temperature.state()]
-		_blob(player.chest(), 70.0 + 24.0 * reactor.flow.pulse_at(player.global_position.x), own, (0.20 + 0.20 * reactor.flow.light_at(player.global_position.x)) * strength)
+		_blob(player.shown_chest(), 70.0 + 24.0 * reactor.flow.pulse_at(player.global_position.x), own, (0.20 + 0.20 * reactor.flow.light_at(player.global_position.x)) * strength)
 	_draw_trail(view, strength)
 	for i in level.crystals.size():
 		if view.grow(80.0).has_point(level.crystals[i].at):

@@ -51,6 +51,8 @@ func show_at(tick: float) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	if Smooth.is_on and visible:
+		queue_redraw()
 
 
 func _draw() -> void:
@@ -106,7 +108,7 @@ func _draw_kelvin() -> void:
 	var look := _run.look_at(_tick)
 	if GhostRun.is_out(look):
 		return
-	var at := _run.place_at(_tick)
+	var at := Smooth.between(_run.place_at(_tick - 1.0), _run.place_at(_tick))
 	var fall := (_run.place_at(_tick + 1.0).y - _run.place_at(_tick - 1.0).y) * GhostRun.TICKS * 0.5
 	var picked := KelvinSprites.frame_for(GhostRun.pose_of(look), at.x * 0.075, _time, fall, _since_shot() / GhostRun.TICKS)
 	var sheet: Texture2D = KelvinSprites.SHEETS[GhostRun.state_of(look)][picked[0]]

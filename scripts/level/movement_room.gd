@@ -49,6 +49,7 @@ var guest_music: MusicReactor
 
 func _ready() -> void:
 	Options.load_saved()
+	Smooth.check_screen()
 	if not Game.level.is_empty():
 		level_path = Game.level_path(Game.level)
 	level = given if given != null else LevelData.load_file(level_path)
@@ -328,7 +329,7 @@ func _process(delta: float) -> void:
 	_camera.offset = Vector2(sin(thermal.shake * 71.0), cos(thermal.shake * 57.0)) * thermal.shake * 5.0 * Options.shake / 100.0
 	_camera.global_position = _camera.global_position.lerp(_camera_target(), 1.0 - exp(-7.0 * delta))
 	_backdrop.scroll = _camera.global_position
-	music.flow.center = player.global_position
+	music.flow.center = player.shown_at()
 	if scenery != null:
 		scenery.scroll = _camera.global_position
 
@@ -336,7 +337,7 @@ func _process(delta: float) -> void:
 func _camera_target() -> Vector2:
 	var half := get_viewport_rect().size * 0.5
 	var panel := MovementLab.WIDTH if lab.is_open() else 0.0
-	var target := player.global_position + Vector2(player.velocity.x * 0.18 + panel * 0.5, -50.0)
+	var target := player.shown_at() + Vector2(player.velocity.x * 0.18 + panel * 0.5, -50.0)
 	var bounds := level.bounds
 	var boss := combat.boss() if combat != null else null
 	if boss != null and boss.arena.has_point(player.global_position + Vector2(0, -4)):

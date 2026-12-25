@@ -130,7 +130,7 @@ func _draw() -> void:
 	super()
 	if is_frozen:
 		draw_set_transform(Vector2.ZERO)
-		draw_texture_rect(ICE_BLOCK, Rect2(player.global_position - Vector2(18, 50), Vector2(36, 54)), false, Color(1, 1, 1, 0.8))
+		draw_texture_rect(ICE_BLOCK, Rect2(player.shown_at() - Vector2(18, 50), Vector2(36, 54)), false, Color(1, 1, 1, 0.8))
 
 
 func is_flipping() -> bool:
