@@ -26,7 +26,7 @@ def barracks():
     v.checkpoint(-160)
     v.slide(240)
     v.checkpoint(-200)
-    v.guards(660, [("hopper", 260, -16, 90, ""), ("drone", 420, -32, 60, ""), ("lancer", 560, -120, 1, "")])
+    v.guards(660, [("hopper", 260, -16, 90, ""), ("drone", 420, -32, 60, ""), ("lancer", 560, -90, 1, "")])
     v.finish(300)
 
 

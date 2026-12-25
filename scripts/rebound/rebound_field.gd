@@ -22,6 +22,8 @@ class Target:
 	## How long it stays away once used. INF means until Kelvin starts again.
 	var return_time := 0.0
 	var since_used := 0.0
+	## Something else draws it, such as an icicle. It only gets the glow, never the training orb.
+	var has_own_look := false
 
 const AIM_SPEED := 0.08
 const REUSE_DELAY := 0.35
@@ -40,12 +42,15 @@ const MOTHS := {
 const MOTH_CELL := Vector2(104, 106)
 const MOTH_FPS := 24.0
 const ART_SIZE := 28.0
-const GOLD := Color("ffd27a")
-const HOT := Color("fff3d6")
+const GOLD := ReboundGlow.GOLD
+const HOT := ReboundGlow.HOT
+const REACH_RING := 21.0
 
 var targets: Array[Target] = []
 var player: Player
 var _shooters: Array[Dictionary] = []
+var _reached: Target
+var _reached_for := 0.0
 
 
 func build(level: LevelData, target_player: Player) -> void:
@@ -155,6 +160,8 @@ func _draw() -> void:
 		return
 	var now := Time.get_ticks_msec() / 1000.0
 	var active := player.rebound_target if player.is_aiming_rebound else nearest(player.chest(), player.tuning.rebound_reach)
+	_reached_for = _reached_for + get_process_delta_time() if active == _reached else 0.0
+	_reached = active
 	for shooter in _shooters:
 		draw_circle(shooter.at, 11.0, Color("3a2f5e"))
 		draw_arc(shooter.at, 11.0, 0, TAU, 24, GOLD, 1.5)
@@ -167,6 +174,13 @@ func _draw() -> void:
 		var at := target.position + bob
 		if target.is_moth:
 			_draw_moth(target, at, is_active, now)
+			if ready:
+				ReboundGlow.sparks(self, at, 23.0, now + target.home.x, 0.8)
+			continue
+		if target.has_own_look:
+			var left := _energy_left(target)
+			draw_circle(at, 17.0 * left, Color(GOLD, 0.12))
+			ReboundGlow.sparks(self, at, 21.0 * left, now)
 			continue
 		draw_circle(at, 20.0, Color(color, 0.10 * fade))
 		target.spin += get_process_delta_time() * (6.0 if is_active else 1.2)
@@ -177,7 +191,7 @@ func _draw() -> void:
 		if target.pop > 0.0:
 			draw_arc(at, 12.0 + (1.0 - target.pop) * 30.0, 0, TAU, 32, Color(HOT, target.pop * 0.8), 2.0)
 	if active != null and not player.is_aiming_rebound:
-		draw_arc(active.position, 18.0, 0, TAU, 32, Color(HOT, 0.8), 1.0)
+		ReboundGlow.arrows(self, active.position, REACH_RING, _reached_for, now)
 	if player.is_aiming_rebound:
 		_draw_aim()
 

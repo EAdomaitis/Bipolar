@@ -8,6 +8,8 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-24 | **Gold means "you can rebound off this".** A flickering gold outline and trail on shots, sparks that circle shots and moths, and four arrowheads that pop out when Kelvin is in reach. The big round orb is only for the tutorial's floating targets. | "It looks kinda weird for a crossbow to be shooting a big giant unanimated circle". Afterwards: "I really like the visual effect now!" | SpankyMcCracken | scripts/rebound/rebound_glow.gd |
+| 2026-12-24 | The last crossbow of **The Cold Barracks** hangs 30 px lower. The height test now covers crossbows as well as drones. | "Slightly too high": shots from the top of a jump just missed it. | SpankyMcCracken | tools/worlds/frost.py |
 | 2026-12-24 | **The Warden's Gap** is rebuilt: the up-right rebound lands on the ledges, a red target shows where to shoot, and a wall with a slit lets shots through but not Kelvin. | "Rebounding upwards and then not being able to dash is a bit weird. It should be a target close to the edge." | SpankyMcCracken | data/levels/frost_gap.json |
 | 2026-12-24 | A dash pressed **while aiming a rebound** comes right after the launch. It used to be lost. | Same feedback. | Claude, to test | scripts/player/player.gd |
 | 2026-12-24 | Frozen enemies have **icy sides** he can slide down and wall jump from. Only in the air: on the ground he still walks past, so ice never shuts a corridor. | "Should I be able to wall jump off the frozen enemies? Probably." | SpankyMcCracken; the ground rule is Claude's | scripts/combat/combat_field.gd |

@@ -62,7 +62,7 @@
   {"kind": "lancer", "at": [1060, 296], "roam": 1},
   {"kind": "hopper", "at": [-1367, 594], "roam": 90},
   {"kind": "drone", "at": [-1527, 578], "roam": 60},
-  {"kind": "lancer", "at": [-1667, 490], "roam": 1}
+  {"kind": "lancer", "at": [-1667, 520], "roam": 1}
  ],
  "pieces": [
   {"kind": "gate", "box": [2070, -170, 16, 170], "guards": [2, 3]},

@@ -68,12 +68,13 @@ func ring(at: Vector2, count: int, speed: float, turn := 0.0, element := KelvinS
 		throw(at, Vector2.from_angle(turn + TAU * i / count) * speed, element, look, size)
 
 
-## Lets Kelvin rebound off it. The gold ring shows that he can.
+## Lets Kelvin rebound off it. The gold outline, sparks and trail show that he can.
 func make_grabbable(threat: Threat) -> void:
 	var target := ReboundField.Target.new()
 	target.position = threat.position
 	target.element = threat.element
 	target.is_shot = true
+	target.has_own_look = true
 	target.return_time = 9.0
 	threat.target = target
 	_field.player.rebound_field.targets.append(target)
@@ -168,6 +169,11 @@ func _draw_one(threat: Threat) -> void:
 	if threat.delay > 0.0:
 		fade = 0.45 + 0.3 * sin(_time * 24.0)
 	draw_circle(at, size * 2.1, Color(color, 0.16 * fade))
+	# Gold marks what he can grab, and what he has thrown back.
+	var is_gold := threat.target != null or threat.is_friendly
+	if is_gold and threat.velocity.length() > 1.0:
+		var way := threat.velocity.normalized()
+		ReboundGlow.trail(self, at - way * size, way, size * 0.8, 46.0, _time, fade)
 	match threat.look:
 		&"wave":
 			var foot := at.y + threat.half.y
@@ -177,9 +183,18 @@ func _draw_one(threat: Threat) -> void:
 				draw_colored_polygon(PackedVector2Array([Vector2(x - 7, foot), Vector2(x + signf(threat.velocity.x) * 5.0, foot - tall), Vector2(x + 7, foot)]), Color(color.lerp(bright, 0.5 - i * 0.1), (0.95 - i * 0.16) * fade))
 		&"icicle":
 			var way := threat.velocity.normalized() if threat.velocity.length() > 1.0 else Vector2.DOWN
+			if is_gold:
+				size *= 1.35 # Only how it looks. What it touches stays the same.
 			var out := way.orthogonal() * size * 0.8
+			if is_gold:
+				ReboundGlow.outline(self, PackedVector2Array([at + way * size * 2.0, at + out, at - way * size * 1.6, at - out]), _time, fade)
 			draw_colored_polygon(PackedVector2Array([at + way * size * 2.0, at + out, at - way * size * 1.6, at - out]), Color(color, fade))
 			draw_colored_polygon(PackedVector2Array([at + way * size * 2.0, at + out * 0.8, at - way * size * 1.6]), Color(bright, fade))
+			# A glint runs along it.
+			var glint := fposmod(_time * 2.2, 1.6)
+			if glint < 1.0:
+				var spot := at + way * size * lerpf(-1.2, 1.7, glint)
+				draw_line(spot - out * 0.45, spot + out * 0.45, Color(1, 1, 1, sin(glint * PI) * fade), 2.0)
 		&"hand":
 			var art: Dictionary = EnemySheets.ALL[&"hand"]
 			draw_line(Vector2(at.x, at.y), Vector2(at.x, at.y + 420.0), Color(1.0, 0.9, 0.55, 0.22 * float(threat.delay > 0.0)), 26.0)
@@ -193,6 +208,8 @@ func _draw_one(threat: Threat) -> void:
 				draw_colored_polygon(PackedVector2Array([at + way * size * 1.7, at + out, at - out]), Color(color, fade))
 			draw_circle(at, size * 0.62, Color(bright, fade))
 		_:
+			if is_gold:
+				draw_arc(at, size + 2.0, 0, TAU, 28, Color(ReboundGlow.GOLD, (0.75 + 0.25 * sin(_time * 14.0)) * fade), 2.4)
 			for i in 3:
 				draw_circle(at - threat.velocity * 0.014 * (i + 1), size * (0.85 - i * 0.2), Color(color, (0.4 - i * 0.1) * fade))
 			draw_circle(at, size, Color(color, fade))

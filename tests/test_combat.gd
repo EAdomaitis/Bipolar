@@ -105,7 +105,7 @@ func _test_heights() -> void:
 	for file in DirAccess.get_files_at("res://data/levels"):
 		var level := LevelData.load_file("res://data/levels/" + file)
 		for enemy in level.enemies:
-			if enemy.kind != "drone":
+			if enemy.kind not in ["drone", "lancer"]:
 				continue
 			var is_over_ground := false
 			var fits := false
@@ -119,7 +119,7 @@ func _test_heights() -> void:
 			if is_over_ground and not fits:
 				odd.append("%s %d" % [file.get_basename(), enemy.at.x])
 	odd.sort()
-	check(odd == waiting, "every drone is in reach from the ground or the top of a jump (except %s)" % [odd])
+	check(odd == waiting, "every drone and crossbow is in reach from the ground or the top of a jump (except %s)" % [odd])
 
 
 func _test_shots() -> void:
