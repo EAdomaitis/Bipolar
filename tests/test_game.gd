@@ -572,6 +572,9 @@ func _test_screens() -> void:
 	await press(KEY_DOWN)
 	await press(KEY_ENTER)
 	check((current_scene as TitleScreen)._about != null, "About opens")
+	var links: Array = (current_scene as TitleScreen)._about._list.items.map(func(item: Dictionary) -> String: return item.value if item.has("value") else "")
+	check(links == ["SoundCloud", "Suno", "YouTube", ""], "and links to both makers")
+	check(MusicLibrary.artists().all(func(artist: Dictionary) -> bool: return str(artist.get("link", "")).begins_with("https://")), "every artist has a link")
 	await press(KEY_ESCAPE)
 	for i in 5:
 		await press(KEY_UP)

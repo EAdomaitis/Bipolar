@@ -4,7 +4,7 @@ extends Node2D
 
 signal closed
 
-const PER_PAGE := 6
+const PER_PAGE := 5
 const ORDER_NAMES := {"in order": "In order", "shuffle": "Shuffle", "repeat": "Repeat one song"}
 const ORDER_HELP := {"in order": "Plays all of the artist's songs, one after another.", "shuffle": "Plays all of the artist's songs, in a mixed-up order.", "repeat": "Plays the same song again and again."}
 const ARTIST_ROW := 0
@@ -78,6 +78,9 @@ func _show_songs(first := 0) -> void:
 	_add(items, {"label": "Volume", "value": func() -> String: return "%d%%" % _music.settings.volume, "adjust": func(by: int) -> void:
 		_music.settings.volume = clampf(_music.settings.volume + by * 5.0, 0.0, 100.0)
 		_music.apply_volume()})
+	var artist := _artist()
+	if artist.has("link"):
+		_add(items, {"label": "Hear more on " + artist.place, "act": func() -> void: OS.shell_open(artist.link)})
 	_add(items, {"label": "Back", "act": _close})
 	_list.show_items(items, first)
 

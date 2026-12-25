@@ -1,7 +1,7 @@
 {
 	"artists": [
-		{"id": "minkyboodle", "name": "MinkyBoodle", "kind": "person", "about": "SpankyMcCracken's brother. His music helped inspire Bipolar."},
-		{"id": "spanky_mc", "name": "Spanky M C Cracken", "kind": "ai", "made_with": "Suno", "about": "SpankyMcCracken's own songs."}
+		{"id": "minkyboodle", "name": "MinkyBoodle", "kind": "person", "about": "SpankyMcCracken's brother. His music helped inspire Bipolar.", "place": "SoundCloud", "link": "https://soundcloud.com/minkerton"},
+		{"id": "spanky_mc", "name": "Spanky M C Cracken", "kind": "ai", "made_with": "Suno", "about": "SpankyMcCracken's own songs.", "place": "Suno", "link": "https://suno.com/@spankymccracken"}
 	],
 	"songs": [
 		{"title": "Rebalance 2", "artist": "minkyboodle", "file": "rebalance_2.mp3", "bpm": 150.0, "first_beat": 0.035, "accents": [1, 0.75, 0.75, 0.9], "gain": -1.6},
