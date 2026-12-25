@@ -15,3 +15,6 @@ the song folder, the output folder and the private words to warn about. Songs ne
 trailer's pixel letters (read from `scripts/ui/pixel_letters.gd`). The picture never zooms or flashes to the beat. `story.py` makes these:
 `python3 tools/video/story.py <out folder> [name ...]`. Its opening clips are private and stay in `builds/video_library/story/`.
 `batch.py` still plans the older style without the story opening.
+
+`journey.py` makes the three-day progress video, and `bosses.py` the shorts about the redrawn bosses and charged shots:
+`python3 tools/video/bosses.py <out folder> [name ...]`. Both need films in `builds/video_library/rec_now/`, named `<level>_<song>`.

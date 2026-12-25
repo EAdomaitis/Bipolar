@@ -78,10 +78,10 @@ def make(name, out):
     now, segs, caps, clock = 0.0, [], [], None
     for c, at, secs, words, *more in d["shots"]:
         words = more[0] if more else words; till = min(bs, key=lambda b: abs(b - (now + secs)))
-        if c.startswith("rec/"): c += "_" + LIGHTS[d["song"]]
+        if c.startswith(("rec/", "rec_now/")): c += "_" + LIGHTS[d["song"]]
         lit = song_at(c) if c != "TITLE" else None
         if lit is not None:  # Move the start a little, so its lights hit on this song's beats.
-            k = first + min(range(len(bs)), key=lambda i: abs(bs[i] - now)); at = min((lit + b for i, b in enumerate(beats) if (i % 2 == k % 2 or not c.startswith("rec/")) and lit + b >= 0), key=lambda b: abs(b - at))
+            k = first + min(range(len(bs)), key=lambda i: abs(bs[i] - now)); at = min((lit + b for i, b in enumerate(beats) if (i % 2 == k % 2 or not c.startswith("rec")) and lit + b >= 0), key=lambda b: abs(b - at))
         if c == "TITLE": segs.append([film + ".mp4", title_at(now, 6.8), till - now])
         else: segs.append([f"{S}{c}.mp4", at, till - now])
         for w in words:
@@ -89,7 +89,7 @@ def make(name, out):
             if w[1]: caps.append([now + w[0], now + min(later) if later else till, w[1], *(w[2:] or ["cap"])])
         if d.get("clock") and c != "TITLE" and c.startswith("rec/"): clock = [now + .5 - at, now + .5 - at + 13.02]
         now = till
-    end = next(b for b in bs if b >= now + 2.9) - now; last = segs[-1]; segs.append([last[0], last[1], end])
+    end = next(b for b in bs if b >= now + 2.9) - now; last = segs[-1]; segs.append([last[0], d.get("end_from", last[1]), end])
     spec = dict(text_y=d.get("text_y", 1430), segs=segs, caps=caps, end=end, clock=clock, name=[film + "_bare.mp4", title_at(now, 3)], music=f"{S}songs/{d['song']}.wav", music_at=t0, sfx=1.25, mus=.7, rate="10M")
     os.makedirs(out, exist_ok=True); f = f"{out}/{name}.mp4"; mk.build(spec, f); print(name, round(now + end, 1), "s", d["song"], flush=True); return f
 if __name__ == "__main__":
