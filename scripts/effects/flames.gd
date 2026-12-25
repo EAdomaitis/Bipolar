@@ -22,6 +22,14 @@ func _init() -> void:
 	material = look
 
 
+## Burns violet instead, for Flow State's energy.
+func make_violet() -> void:
+	material.set_shader_parameter("ember", Vector3(0.20, 0.02, 0.42))
+	material.set_shader_parameter("low", Vector3(0.55, 0.12, 1.0))
+	material.set_shader_parameter("high", Vector3(0.93, 0.50, 1.0))
+	material.set_shader_parameter("core", Vector3(1.0, 0.94, 1.0))
+
+
 func add(at: Vector2, velocity: Vector2, life: float, size: float, rise := 190.0) -> void:
 	if _licks.size() < MAX:
 		_licks.append({"at": at, "velocity": velocity, "life": life, "size": size, "rise": rise, "age": 0.0,

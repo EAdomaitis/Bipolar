@@ -8,6 +8,8 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-24 | Every effect gets a wind-up, a living loop, an impact and an aftermath, and is judged in motion in the game before it is shown. | "I will want everything to be above the basic level of design that you default to" | SpankyMcCracken | scripts/effects/ |
+| 2026-12-24 | The charged Flow shot is drawn live: whirls, ribbons, violet fire, lightning, waves in the air and a burst where it lands. Thin ice cracks from his boots, breaks into pieces that splash, bob and sink, then freezes back from both ends. Frozen enemies sit in crystals, not a box, and beaten ones break into pieces of themselves. Looks only: timing, damage and collisions are unchanged. | "The charged flow state shot has no animation... The breaking ice on the water also seems pretty basic" | SpankyMcCracken asked; the look is an assumption to review | scripts/effects/flow_blast.gd, ice_shards.gd |
 | 2026-12-24 | Enemies needed for a crossing come back after **3 seconds**, not 6. | "Cut the enemy respawn timer in half" | SpankyMcCracken | scripts/combat/combat_field.gd |
 | 2026-12-24 | Enemies that hold a gate shut stay beaten and their gate stays open, even after a fall, until the level restarts. Bosses too. Twins still have to fall close together. | "Enemies tied to kill gates shouldn't respawn and the gates should remain open" | SpankyMcCracken; bosses and twins are Claude's reading | scripts/pieces/gate.gd |
 | 2026-12-24 | The music page is picked by **artist**. Their songs play in order, shuffled, or one on repeat. | "I'd prefer to select by artist" | SpankyMcCracken | scripts/ui/music_page.gd |

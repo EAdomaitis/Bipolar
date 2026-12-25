@@ -28,10 +28,16 @@ var _room: MovementRoom
 ## The world's stone, for pieces that are part of its walls. Null in a level with the plain look.
 var stone: Texture2D
 var stone_tint := Color.WHITE
+## Every piece of ice that breaks, breaks in here.
+var ice := IceShards.new()
 
 
 func build(level: LevelData, room: MovementRoom) -> void:
 	_room = room
+	ice.water = level.water
+	ice.z_index = 2 # In front of the water.
+	add_child(ice)
+	room.player.respawned.connect(ice.clear)
 	for data in level.pieces:
 		var piece: Piece = load(KINDS[data.kind]).new()
 		piece.data = data

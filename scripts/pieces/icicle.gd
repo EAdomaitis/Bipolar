@@ -55,6 +55,9 @@ func step(delta: float) -> void:
 				_step_body.position = Vector2(_at.x, _floor - LONG + 6.0)
 				set_solid(_step_body, true)
 				field.broke.emit(Vector2(_at.x, _floor))
+				if _floor < room.level.bounds.end.y:
+					field.ice.chips(Vector2(_at.x, _floor - 3.0), 12, 210.0, 6.0, _floor)
+					field.ice.puff(Vector2(_at.x, _floor - 4.0), 7, 60.0, 17.0)
 				if _floor > room.level.bounds.end.y:
 					_doing = Doing.AWAY
 					_left = number("grow", 4.0)
@@ -64,6 +67,8 @@ func step(delta: float) -> void:
 
 
 func _drop() -> void:
+	field.ice.chips(_at + Vector2(0, 4), 5, 70.0, 4.0)
+	field.ice.puff(_at + Vector2(0, 3), 3, 26.0, 11.0)
 	_doing = Doing.DROP
 	_speed = 60.0
 	var hit := room.combat._ray(Vector2(_at.x, _at.y + LONG), Vector2(_at.x, _at.y + 900.0), Player.SOLID_BIT)

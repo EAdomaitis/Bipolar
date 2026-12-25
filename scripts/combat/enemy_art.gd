@@ -10,7 +10,10 @@ class Glow:
 	func _draw() -> void:
 		art.draw_glow(self)
 
-const FALL_TIME := 1.1
+const FALL_TIME := 0.85
+## When a beaten enemy bursts, and into how many pieces.
+const BREAK_AT := 0.07
+const PIECES := Vector2i(5, 5)
 const BOSS_FALL_TIME := 2.6
 
 var _field: CombatField
@@ -47,13 +50,12 @@ func _draw() -> void:
 		if not enemy.is_gone:
 			enemy.draw_smoothly(_draw_enemy.bind(enemy))
 	for one in _fallen:
-		var part: float = one.age / (BOSS_FALL_TIME if one.is_boss else FALL_TIME)
-		var at: Vector2 = one.at
-		if one.is_boss:
-			at += Vector2(sin(_time * 60.0) * 3.0 * (1.0 - part), part * part * 26.0)
-		else:
-			at += Vector2(-one.side * 60.0 * one.age, -150.0 * one.age + 450.0 * one.age * one.age)
-		_picture(self, one.look, at, one.side, Color(1 + 2.0 * part, 1 + 2.0 * part, 1 + 2.0 * part, 1.0 - part * part), false, 0.0 if one.is_boss else one.age * 5.0 * one.side)
+		if not one.is_boss:
+			_draw_broken(one)
+			continue
+		var part: float = one.age / BOSS_FALL_TIME
+		var at: Vector2 = one.at + Vector2(sin(_time * 60.0) * 3.0 * (1.0 - part), part * part * 26.0)
+		_picture(self, one.look, at, one.side, Color(1 + 2.0 * part, 1 + 2.0 * part, 1 + 2.0 * part, 1.0 - part * part), false)
 
 
 func _draw_enemy(enemy: Enemy) -> void:
@@ -97,10 +99,132 @@ func _picture(canvas: CanvasItem, look: Dictionary, at: Vector2, side: int, tint
 	canvas.draw_set_transform(Vector2.ZERO)
 
 
+## Crystal ice shut around an enemy. Its top is flat and bright, because he can stand on it. It grows shut, light
+## slides over it, and before it lets go it shakes, cracks and drips.
 func _ice(enemy: Enemy) -> void:
 	var thaw := clampf(1.0 - enemy.frozen / CombatEffects.THAW_SIGN, 0.0, 1.0)
-	var box := Rect2(-enemy.perch.x * 0.5, -enemy.perch.y, enemy.perch.x, enemy.perch.y * 2.0)
-	box.position += enemy.position + Vector2(sin(_time * 70.0) * 1.6 * thaw, 0)
-	draw_rect(box, Color(0.5, 0.82, 1.0, 0.42))
-	draw_rect(box, Color(0.9, 0.98, 1.0, 0.9), false, 1.5)
-	draw_line(box.position + Vector2(6, 12), box.position + Vector2(14, 4), Color(1, 1, 1, 0.8), 2.0)
+	var age := CombatField.FREEZE_TIME - enemy.frozen
+	var shut := 1.0 - pow(1.0 - clampf(age / 0.22, 0.0, 1.0), 3.0)
+	var dice := RandomNumberGenerator.new()
+	dice.seed = int(enemy.home.x) + 5
+	var half := Vector2(enemy.perch.x * 0.5, enemy.perch.y)
+	var at := enemy.position + Vector2(sin(_time * 70.0) * 1.6 * thaw, 0)
+	FlowBlast.light(self, at, half.length() * 1.9, Color(0.45, 0.80, 1.0, 0.35 * shut))
+	# Crystals leaning out from behind and below.
+	for k in 9:
+		var part := k / 8.0 * 2.0 - 1.0
+		var root := at + Vector2(part * half.x * 0.86, half.y)
+		var way := Vector2(part * 0.75 + dice.randf_range(-0.12, 0.12), -1.0).normalized()
+		var long := half.y * dice.randf_range(0.65, 1.25) * (0.7 + 0.5 * absf(part)) * shut
+		_crystal(root, way, long, dice.randf_range(4.0, 7.0), 0.75)
+	# The block: straight on top, ragged down its sides.
+	var left := PackedVector2Array()
+	var right := PackedVector2Array()
+	for k in 5:
+		var y := lerpf(-half.y, half.y, k / 4.0)
+		left.append(at + Vector2(-half.x - (dice.randf_range(-5.0, 4.0) if k > 0 else 0.0), y))
+		right.append(at + Vector2(half.x + (dice.randf_range(-5.0, 4.0) if k > 0 else 0.0), y))
+	for k in 5:
+		left[k] = Vector2(lerpf(at.x, left[k].x, shut), lerpf(at.y + half.y, left[k].y, shut))
+		right[k] = Vector2(lerpf(at.x, right[k].x, shut), lerpf(at.y + half.y, right[k].y, shut))
+	if shut > 0.1:
+		var heart := at + Vector2(dice.randf_range(-0.2, 0.2) * half.x, dice.randf_range(-0.1, 0.3) * half.y)
+		var rim := right.duplicate()
+		for k in 5:
+			rim.append(left[4 - k])
+		# Facets meet inside it, and each one catches the light in its own time.
+		for k in rim.size():
+			var a := rim[k]
+			var b := rim[(k + 1) % rim.size()]
+			var lit := 0.5 + 0.5 * sin(_time * 1.7 + k * 1.3)
+			var color := Color(0.36, 0.70, 0.96, 0.34).lerp(Color(0.86, 0.97, 1.0, 0.58), lit * 0.5 + (0.35 if (a.y + b.y) * 0.5 < at.y else 0.0))
+			draw_polygon(PackedVector2Array([a, b, heart]), PackedColorArray([color, color, Color(color, 0.16)]))
+			draw_line(a, heart.lerp(a, 0.35), Color(1, 1, 1, 0.35), 1.0)
+		for side: PackedVector2Array in [left, right]:
+			draw_polyline(side, Color("2f6fae"), 2.0)
+			draw_polyline(Transform2D(0.0, Vector2(1.0 if side == left else -1.0, 0)) * side, Color(1, 1, 1, 0.6), 1.0)
+		# Snow on top, then points of ice hanging off its edges.
+		draw_line(left[0], right[0], Color.WHITE, 3.0)
+		for k in 7:
+			var x := lerpf(left[0].x + 3.0, right[0].x - 3.0, k / 6.0)
+			_crystal(Vector2(x, left[0].y), Vector2(0, 1), dice.randf_range(4.0, 11.0) * shut, 2.4, 0.95)
+		# A band of light slides over it.
+		var sweep := fposmod(_time * 0.55 + enemy.home.x * 0.01, 1.6)
+		if sweep < 1.0:
+			var x := lerpf(left[0].x, right[0].x - 12.0, sweep)
+			draw_colored_polygon(PackedVector2Array([Vector2(x + 5.0, left[0].y + 2.0), Vector2(x + 12.0, left[0].y + 2.0), Vector2(x + 6.0, at.y + half.y - 2.0), Vector2(x, at.y + half.y - 2.0)]), Color(1, 1, 1, 0.45 * sin(PI * sweep)))
+	# Big crystals up its sides and small ones between, so it is a cluster and not a box.
+	for side: float in [-1.0, 1.0]:
+		for one: Array in [[0.98, 0.42, 1.55, 9.0], [0.80, 0.16, 1.15, 8.0], [1.08, 0.75, 0.9, 7.0], [0.56, -0.05, 0.7, 6.0]]:
+			var long: float = half.y * one[2] * dice.randf_range(0.85, 1.12) * shut
+			_crystal(at + Vector2(side * half.x * one[0], half.y + 1.0), Vector2(side * one[1], -1.0).normalized(), long, one[3], 1.0)
+	for k in 5:
+		_crystal(at + Vector2(lerpf(-half.x, half.x, k / 4.0) * 0.6, half.y + 1.0), Vector2((k - 2) * 0.25, -1.0).normalized(), dice.randf_range(5.0, 13.0) * shut, 5.0, 1.0)
+	# Cold air creeps out along the ground.
+	for k in 4:
+		var part := fposmod(_time * 0.4 + k * 0.25, 1.0)
+		FlowBlast.light(self, at + Vector2((-1.0 if k % 2 == 0 else 1.0) * half.x * (0.5 + part), half.y - 2.0), 9.0 + 8.0 * part, Color(0.85, 0.97, 1.0, 0.35 * sin(PI * part)))
+	if age < 0.16:
+		FlowBlast.light(self, at, half.length() * 1.5, Color(1, 1, 1, 1.0 - age / 0.16))
+	if thaw > 0.0:
+		# Everything splits from one point, thickest where it began.
+		var weak := at + Vector2(dice.randf_range(-0.35, 0.35) * half.x, -half.y * 0.25)
+		for k in 6:
+			var way := Vector2.from_angle(TAU * (k + dice.randf_range(-0.3, 0.3)) / 6.0)
+			var spot := weak
+			var reach := half.length() * dice.randf_range(0.5, 0.95) * minf(thaw * 1.6, 1.0)
+			for n in 5:
+				var next := spot + (way.rotated(dice.randf_range(-0.7, 0.7)) * reach / 5.0)
+				next = next.clamp(at - half + Vector2(2, 2), at + half - Vector2(2, 2))
+				var thick := 1.0 - n * 0.17
+				draw_line(spot, next, Color(0.16, 0.36, 0.66, 0.9), (0.8 + 1.6 * thaw) * thick)
+				draw_line(spot + Vector2(0.7, 0.5), next + Vector2(0.7, 0.5), Color(1, 1, 1, 0.55 + 0.4 * sin(_time * 45.0)), 0.8 * thick)
+				spot = next
+		for k in 4:
+			var part := fposmod(_time * 1.5 + k * 0.29, 1.0)
+			var spot := at + Vector2(sin(k * 2.7) * half.x, lerpf(-half.y, half.y, part * part))
+			draw_line(spot - Vector2(0, 4), spot, Color(0.9, 1.0, 1.0, thaw), 1.6)
+
+
+## One long crystal, its two faces lit differently.
+func _crystal(root: Vector2, way: Vector2, long: float, wide: float, strength: float) -> void:
+	if long < 1.0:
+		return
+	var out := way.orthogonal() * wide * 0.5
+	var tip := root + way * long
+	var neck := root + way * long * 0.55
+	draw_colored_polygon(PackedVector2Array([root - out, neck - out, tip, root]), Color(0.90, 0.98, 1.0, 0.92 * strength))
+	draw_colored_polygon(PackedVector2Array([root, tip, neck + out, root + out]), Color(0.40, 0.72, 0.95, 0.88 * strength))
+
+
+## A beaten enemy cracks with light for a moment, then flies apart in pieces of its own picture.
+func _draw_broken(one: Dictionary) -> void:
+	var age: float = one.age
+	if age < BREAK_AT:
+		var swell := age / BREAK_AT
+		FlowBlast.light(self, one.at, 34.0 + 34.0 * swell, Color(1, 0.75, 1, 0.8 * swell))
+		_picture(self, one.look, one.at + Vector2(sin(age * 190.0) * 2.0, 0), one.side, Color.WHITE.lerp(Color(5, 5, 5), swell), false)
+		return
+	age -= BREAK_AT
+	var part := age / (FALL_TIME - BREAK_AT)
+	var look: Dictionary = one.look
+	var sheet: Dictionary = EnemySheets.ALL[look.sheet]
+	var cell: Vector2 = sheet.cell
+	var tile := cell / Vector2(PIECES)
+	var flip: int = one.side * int(sheet.faces) if look.get("flips", true) else 1
+	var size: Vector2 = look.get("size", Vector2.ONE)
+	var dice := RandomNumberGenerator.new()
+	dice.seed = int(one.at.x * 7.0 + one.at.y)
+	var tint := Color(5, 5, 5).lerp(Color.WHITE, minf(part * 5.0, 1.0))
+	tint.a = 1.0 - pow(part, 3.0)
+	for y in PIECES.y:
+		for x in PIECES.x:
+			var from := Vector2(x, y) * tile
+			var middle: Vector2 = (from + tile * 0.5 - sheet.foot) * 0.5 * size * Vector2(flip, 1)
+			var push: Vector2 = (middle - Vector2(0, (cell.y * 0.5 - sheet.foot.y) * 0.5)) * dice.randf_range(4.0, 9.0) + Vector2(-one.side * 50.0, dice.randf_range(-190.0, -60.0))
+			var spin := dice.randf_range(-11.0, 11.0)
+			var slow := (1.0 - exp(-2.2 * age)) / 2.2
+			var spot: Vector2 = one.at + look.get("at", Vector2.ZERO) + middle + push * slow + Vector2(0, 330.0 * age * age)
+			draw_set_transform(spot, look.get("turn", 0.0) + spin * age, Vector2(flip, 1) * size * (1.0 - 0.35 * part))
+			draw_texture_rect_region(sheet.art, Rect2(-tile * 0.25, tile * 0.5), Rect2(Vector2(cell.x * look.get("frame", 0), 0) + from, tile), tint)
+	draw_set_transform(Vector2.ZERO)

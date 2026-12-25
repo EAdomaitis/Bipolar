@@ -36,6 +36,10 @@ func step(delta: float) -> void:
 			_frozen = 0.0
 			set_solid(_body, false)
 			field.broke.emit(_box.get_center())
+			for i in 5:
+				var part := Vector2(_box.get_center().x, _box.position.y + _box.size.y * (i + 0.5) / 5.0)
+				field.ice.chips(part, 8, 190.0, 9.0, _box.end.y, Vector2(_box.size.x * 0.4, _box.size.y * 0.1))
+				field.ice.puff(part, 3, 50.0, 18.0)
 		return
 	if is_iced(_box) and not is_in:
 		_frozen = number("stays", 7.0)

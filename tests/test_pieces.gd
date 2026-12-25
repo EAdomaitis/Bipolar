@@ -388,6 +388,11 @@ func _test_ice() -> void:
 	player.global_position = Vector2(-54, -284)
 	piece().start_over()
 	check(await soon(func() -> bool: return player.temperature.state() == KelvinState.FIRE, 4), "a chandelier's outer bowls light him too")
+	await open({"solids": [[-400, 0, 400, 60], [100, 0, 400, 60]], "pieces": [{"kind": "crack", "box": [0, 0, 100, 16], "hold": 0.3}]}, FLOW, Vector2(50, 0))
+	var broken := [0]
+	room.pieces.broke.connect(func(_at: Vector2) -> void: broken[0] = room.pieces.ice._pieces.size())
+	await steps(40)
+	check(broken[0] >= 10, "cracked ice breaks into real pieces (%d)" % broken[0])
 	await open({"solids": [[-400, 0, 400, 60], [100, 0, 400, 60]], "pieces": [{"kind": "crack", "box": [0, 0, 100, 16], "hold": 3}]}, HOT, Vector2(50, 0))
 	player.temperature.element = KelvinState.FIRE
 	check(await soon(func() -> bool: return player.global_position.y > 30.0, 30), "fire melts thin ice at once")
