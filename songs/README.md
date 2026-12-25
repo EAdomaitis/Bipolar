@@ -1,6 +1,7 @@
 # Songs
 The game's songs go here. They are not in Git, because the music has its own rights. The originals are in
-Drive, in `02_Audio`. The game works without them and plays its own demo beat.
+Drive, in `02_Audio`. Without them the game still works, but it is silent.
+The first song in the list is the one new players hear.
 
 To add a song: put the MP3, OGG or WAV here, then add it to `data/music.json` with its beat:
 - `bpm`: beats per minute. For songs over 170, use half.

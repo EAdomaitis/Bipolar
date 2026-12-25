@@ -385,8 +385,6 @@ func _test_music() -> void:
 	check(reactor.bass < 0.02 and beats[0] == 8, "silence fades out with no beats")
 	check(not reactor.play_file("/no/such/song.mp3"), "a missing song is refused")
 	reactor.free()
-	var demo := DemoBeat.create()
-	near(demo.get_length(), 4.0, 0.01, "demo beat length in seconds")
 
 
 func _test_room() -> void:

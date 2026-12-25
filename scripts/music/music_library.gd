@@ -20,12 +20,18 @@ static func path_of(song: Dictionary) -> String:
 	return FOLDER + str(song.file).get_file()
 
 
-## Songs whose files are on this computer.
+## Songs whose files are on this computer, or that the browser version can download.
 static func songs() -> Array:
-	return catalog().songs.filter(func(song: Dictionary) -> bool: return ResourceLoader.exists(path_of(song)))
+	return catalog().songs.filter(func(song: Dictionary) -> bool: return SongDownloads.is_on or ResourceLoader.exists(path_of(song)))
 
 
-## The entry for a playing song, or an empty one for the demo beat and the player's own files.
+## What new players hear: the first song in the list, MinkyBoodle's Rebalance 2. Empty if no songs are here.
+static func first_song() -> Dictionary:
+	var here := songs()
+	return here[0] if not here.is_empty() else {}
+
+
+## The entry for a playing song, or an empty one for the player's own files.
 static func song_at(path: String) -> Dictionary:
 	for song: Dictionary in catalog().songs:
 		if path_of(song) == path:

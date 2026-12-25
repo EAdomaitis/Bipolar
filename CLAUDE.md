@@ -32,7 +32,7 @@ M1, the movement room, as defined in PRODUCTION_ROADMAP.md. Preserve input consi
 - Target rooms are made by `tools/worlds/targets.py`, and the bot's way through them is in `tools/level_bot.gd`.
 - A new piece or enemy also needs an entry in `scripts/editor/level_parts.gd`, so players can build with it. `tests/test_editor.gd` fails without one.
 - Tests and tools must never write to the player's own files in `user://`; point the save paths somewhere else, as `tests/test_game.gd` does.
-- `tools/build_web.sh` makes the browser version in `builds/web` (never committed). Browser-only differences check `OS.has_feature("web")`.
+- `tools/build_web.sh` makes the browser version in `builds/web` (never committed). Only the first song in `data/music.json` is built in; the others are packed beside it and download when needed, so a new song also goes in `exclude_filter` in `export_presets.cfg`. Browser-only differences check `OS.has_feature("web")`.
 - Songs live in `songs/` and are never committed to Git. Every song needs an artist in `data/music.json`, marked `person` or `ai`, and a `bpm`, `first_beat` and `accents` so the world moves to its beat.
 - Changing a level file or the Blazing preset clears every record for it, so say so when it happens.
 - The world map hides worlds until earlier ones are beaten (`"after"` in `data/worlds.json`, rules in `scripts/game/progress.gd`). Settings > Open everything shows them all while building.

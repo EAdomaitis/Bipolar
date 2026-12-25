@@ -168,8 +168,8 @@ func _build_music(list: VBoxContainer) -> void:
 	list.add_child(buttons)
 	if DisplayServer.has_feature(DisplayServer.FEATURE_NATIVE_DIALOG_FILE): # Not in browsers.
 		buttons.add_child(_button("Choose song", choose_song))
-	buttons.add_child(_button("Demo beat", func() -> void:
-		reactor.play_demo()
+	buttons.add_child(_button("Game song", func() -> void:
+		reactor.play_first()
 		_queue_save()))
 	for spec in MusicSettings.SPECS:
 		list.add_child(_slider_row(spec, _on_music_slider))

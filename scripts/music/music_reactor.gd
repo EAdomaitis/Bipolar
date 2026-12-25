@@ -7,12 +7,14 @@ signal beat(strength: float)
 signal song_changed(title: String)
 
 const BUS := &"Music"
+## In the browser, the next song is asked for once the current one has played this long.
+const ASK_AFTER := 6.0
 
 var settings := MusicSettings.new()
 ## A smooth 0 to 1 level for the low end. Only the plain look uses it directly.
 var bass := 0.0
 var title := ""
-## Who made it, or "" for the demo beat and the player's own files.
+## Who made it, or "" for the player's own files.
 var artist := ""
 ## What it has learned about this song. Kept while changing screens, like the song itself.
 var ear := SongEar.new()
@@ -29,6 +31,8 @@ var off_beat := 0.0
 static var _kept := {"path": "", "stream": null, "at": 0.0, "ear": null, "flow": null}
 ## Songs still to come in this round of a shuffle.
 static var _bag: Array = []
+## The song that was picked and is still being downloaded, or "". What was playing goes on until it is here.
+static var _waiting := ""
 var _player: AudioStreamPlayer
 var _spectrum: AudioEffectSpectrumAnalyzerInstance
 
@@ -47,15 +51,32 @@ func _ready() -> void:
 	_player.bus = BUS
 	add_child(_player)
 	_player.finished.connect(play_next)
+	if SongDownloads.is_on:
+		_ready_downloads()
 	apply_volume()
+
+
+func _ready_downloads() -> void:
+	var downloads := SongDownloads.here(get_tree())
+	downloads.arrived.connect(func(path: String) -> void:
+		if path == _waiting:
+			play_file(path))
+	downloads.failed.connect(func(path: String) -> void:
+		if path == _waiting:
+			_give_up())
 
 
 ## Plays one of the game's songs, or a WAV, MP3 or OGG from anywhere on the computer. Returns false if it can't.
 func play_file(path: String) -> bool:
+	if SongDownloads.needs(path):
+		_wait_for(path)
+		return true
+	_waiting = ""
 	var is_ours := path.begins_with("res://")
-	if not (ResourceLoader.exists(path) if is_ours else FileAccess.file_exists(path)):
+	var downloaded := SongDownloads.stream_of(path)
+	if downloaded == null and not (ResourceLoader.exists(path) if is_ours else FileAccess.file_exists(path)):
 		return false
-	var stream: AudioStream = _kept.stream if _kept.path == path else null
+	var stream: AudioStream = _kept.stream if _kept.path == path else downloaded
 	match "" if stream != null else path.get_extension().to_lower():
 		"wav":
 			stream = load(path) if is_ours else AudioStreamWAV.load_from_file(path)
@@ -79,7 +100,42 @@ func play_file(path: String) -> bool:
 	return true
 
 
-## Every song by whoever made the one playing, as paths. Empty for the demo beat and the player's own files.
+## Whatever is playing goes on until the song has been downloaded.
+func _wait_for(path: String) -> void:
+	_waiting = path
+	settings.song_path = path
+	if not _player.playing and _kept.stream != null:
+		_go_on()
+	SongDownloads.here(get_tree()).ask(path)
+	song_changed.emit(title)
+
+
+## The song that was playing on the last screen, from where it was.
+func _go_on() -> void:
+	var at: float = _kept.at
+	var song := MusicLibrary.song_at(_kept.path)
+	artist = MusicLibrary.credit_of(song)
+	clock.setup(song)
+	_player.volume_db = clampf(float(song.get("gain", 0.0)), -12.0, 6.0)
+	_play(_kept.stream, song.get("title", str(_kept.path).get_file().get_basename()))
+	seek(at)
+
+
+## The song never came. Stays with the one that is playing.
+func _give_up() -> void:
+	_waiting = ""
+	if _player.playing:
+		settings.song_path = _kept.path
+		song_changed.emit(title)
+	else:
+		play_first()
+
+
+func is_waiting() -> bool:
+	return _waiting != ""
+
+
+## Every song by whoever made the one playing, as paths. Empty for the player's own files.
 func playlist() -> Array:
 	var song := MusicLibrary.song_at(settings.song_path)
 	return [] if song.is_empty() else MusicLibrary.songs_by(song.artist).map(MusicLibrary.path_of)
@@ -111,19 +167,24 @@ func next_path() -> String:
 
 
 func play_next() -> void:
-	if settings.song_path != "":
+	if is_waiting():
+		_player.play()
+	elif settings.song_path != "":
 		play_file(next_path())
 
 
-## The player's own song if there is one, or the demo beat, carrying on from the last screen.
+## The song the player picked, or the first one, carrying on from the last screen.
 func play_saved() -> void:
+	if is_waiting():
+		play_file(_waiting)
+		return
 	# The playlist may have moved on since the choice was saved.
 	if settings.order != "repeat" and _kept.path in playlist():
 		settings.song_path = _kept.path
 	var at: float = _kept.at
 	var before: String = _kept.path
 	if settings.song_path.is_empty() or not play_file(settings.song_path):
-		play_demo()
+		play_first()
 	if before == settings.song_path and at > 0.0:
 		seek(at)
 
@@ -137,14 +198,18 @@ func seek(seconds: float) -> void:
 	_player.seek(seconds)
 
 
-func play_demo() -> void:
+## What new players hear. Without any song files, as in a fresh copy of the code, it stays quiet.
+func play_first() -> void:
+	var song := MusicLibrary.first_song()
+	if not song.is_empty() and play_file(MusicLibrary.path_of(song)):
+		return
+	_waiting = ""
 	settings.song_path = ""
-	_player.volume_db = 0.0
-	if _kept.path != "" or _kept.stream == null:
-		_kept = {"path": "", "stream": DemoBeat.create(), "at": 0.0, "ear": SongEar.new(), "flow": WorldPulse.new()}
+	title = ""
 	artist = ""
-	clock.setup({"bpm": DemoBeat.BPM})
-	_play(_kept.stream, "Demo beat")
+	clock.setup({})
+	_player.stop()
+	song_changed.emit(title)
 
 
 func _play(stream: AudioStream, song_title: String) -> void:
@@ -168,6 +233,8 @@ func apply_volume() -> void:
 func _process(delta: float) -> void:
 	if _player.playing and not _player.stream_paused:
 		_kept.at = position()
+		if SongDownloads.is_on and not is_waiting() and settings.song_path != "" and _kept.at > ASK_AFTER:
+			SongDownloads.here(get_tree()).ask(next_path())
 		clock.advance(delta, position() + AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency())
 	var raw := {}
 	for layer: String in SongEar.LAYERS:

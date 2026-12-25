@@ -2,6 +2,7 @@
 # Builds the browser version into builds/web. Needs Godot 4.8's web export files.
 cd "$(dirname "$0")/.." || exit 1
 mkdir -p builds/web && touch builds/.gdignore
-rm -f builds/web/index.*
+rm -f builds/web/index.* builds/web/songs/*.song
 "${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}" --headless --path . --export-release Web builds/web/index.html || exit 1
-ls -lh builds/web
+python3 tools/pack_songs.py builds/web/songs || exit 1
+ls -lh builds/web builds/web/songs

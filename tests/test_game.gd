@@ -441,15 +441,69 @@ func _test_music_page() -> void:
 	var page := title._music_page
 	check(page != null and page.visible, "Music opens")
 	var music := title._stage.music
-	# The songs are not in Git, so a fresh copy of the game may only have the demo beat.
+	# The songs are not in Git, so a fresh copy of the code may have none.
 	for song: Dictionary in MusicLibrary.songs():
 		page._play(song)
 		check(music.settings.song_path == MusicLibrary.path_of(song) and music.title == song.title and music.artist != "", "%s plays, credited to %s" % [song.title, music.artist])
 	_test_playlists(page, music)
-	page._play({})
-	check(music.title == "Demo beat" and music.artist == "", "so does the demo beat")
+	await _test_downloads(page, music)
+	if not MusicLibrary.songs().is_empty():
+		music.settings.song_path = ""
+		MusicReactor._kept.path = ""
+		music.play_saved()
+		check(music.is_playing() and music.title == "Rebalance 2" and music.artist == "MinkyBoodle", "new players hear Rebalance 2 from the start")
+		music.settings.song_path = "/no/such/song.mp3"
+		music.play_saved()
+		check(music.title == "Rebalance 2", "and so does anyone whose own song is gone")
 	await press(KEY_ESCAPE)
 	check(not page.visible and title._list.visible and title._list.picked == 4, "and Esc goes back")
+
+
+## The browser version, which gets songs one at a time.
+func _test_downloads(page: MusicPage, music: MusicReactor) -> void:
+	var listed: Array = MusicLibrary.catalog().songs
+	var second := MusicLibrary.path_of(listed[1])
+	check(SongDownloads.unpack(PackedByteArray()) == null and SongDownloads.unpack("<html>not found</html>".to_utf8_buffer()) == null, "a broken download is refused")
+	SongDownloads.is_on = true
+	check(MusicLibrary.songs().size() == listed.size(), "in the browser every song is offered before it is there")
+	SongDownloads.is_on = false
+	if MusicLibrary.songs().size() < 2:
+		return
+	# Here every song is on the computer, so pretend the second is not by giving it another file name.
+	var bytes := FileAccess.get_file_as_bytes(second)
+	var packed := PackedByteArray([0, 0, 0, 0])
+	packed.encode_u32(0, bytes.size())
+	packed += bytes.compress(FileAccess.COMPRESSION_DEFLATE)
+	var file: String = listed[1].file
+	var whole: float = load(second).get_length()
+	listed[1].file = "far_away.mp3"
+	second = MusicLibrary.path_of(listed[1])
+	SongDownloads.is_on = true
+	music._ready_downloads()
+	page._play(listed[0])
+	check(music.is_playing() and not music.is_waiting(), "the first song is built in and plays at once")
+	var downloads := SongDownloads.here(self)
+	downloads._coming[second] = SongDownloads.TRIES # As if on its way, so the test never uses the network.
+	page._play(listed[1])
+	check(music.is_waiting() and music.is_playing() and music.title == listed[0].title, "while another is coming, the song that was playing goes on")
+	check(page._list.items.any(func(item: Dictionary) -> bool: return item.has("act") and item.has("value") and item.value.call() == "Loading"), "and the music page says it is loading")
+	music.play_next()
+	check(music.is_waiting() and music.is_playing(), "if it ends first, it starts again")
+	downloads.take(second, PackedByteArray())
+	check(not music.is_waiting() and music.is_playing() and music.settings.song_path == MusicLibrary.path_of(listed[0]), "if the other never comes, it stays")
+	downloads._coming[second] = 1
+	page._play(listed[1])
+	downloads.take(second, packed)
+	check(not music.is_waiting() and music.is_playing() and music.title == listed[1].title and music.clock.is_known(), "when it comes, it plays, with its beat")
+	check(absf(music._player.stream.get_length() - whole) < 0.01, "and it is the same song, whole")
+	page._play(listed[0])
+	page._play(listed[1])
+	check(music.is_playing() and not music.is_waiting(), "the second time it plays at once")
+	SongDownloads.is_on = false
+	SongDownloads._streams.clear()
+	listed[1].file = file
+	page._play(listed[0])
+	await process_frame
 
 
 ## Artists, and playing their songs in order, shuffled or on repeat.
@@ -485,10 +539,10 @@ func _test_playlists(page: MusicPage, music: MusicReactor) -> void:
 		check(not music._kept.stream.loop, "and turning it off lets the next one come")
 	if MusicLibrary.artists().size() > 1:
 		var seen := {}
-		for i in MusicLibrary.artists().size() + 1:
+		for i in MusicLibrary.artists().size():
 			page._change_artist(1)
 			seen[page._artist_name()] = true
-		check(seen.size() == MusicLibrary.artists().size() + 1 and seen.has("Demo beat"), "left and right go through every artist and the demo beat")
+		check(seen.size() == MusicLibrary.artists().size(), "left and right go through every artist")
 
 
 func _test_screens() -> void:

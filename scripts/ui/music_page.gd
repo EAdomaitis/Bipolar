@@ -14,7 +14,7 @@ const FIRST_SONG := 2
 var _list := MenuList.new()
 var _music: MusicReactor
 var _page := 0
-## The song each row is about: {} for the demo beat, null for rows that are not songs.
+## The song each row is about: null for rows that are not songs.
 var _rows: Array = []
 
 
@@ -70,7 +70,7 @@ func _show_songs(first := 0) -> void:
 	_page = clampi(_page, 0, maxi(ceili(songs.size() / float(PER_PAGE)) - 1, 0))
 	for song: Dictionary in songs.slice(_page * PER_PAGE, (_page + 1) * PER_PAGE):
 		_rows.append(song)
-		items.append({"label": song.title, "value": func() -> String: return "Playing" if _playing() == song else "", "act": _play.bind(song)})
+		items.append({"label": song.title, "value": func() -> String: return "" if _playing() != song else "Loading" if _music.is_waiting() else "Playing", "act": _play.bind(song)})
 	if songs.size() > PER_PAGE:
 		_add(items, {"label": "More songs", "act": func() -> void:
 			_page = (_page + 1) % ceili(songs.size() / float(PER_PAGE))
@@ -89,18 +89,17 @@ func _add(items: Array[Dictionary], item: Dictionary) -> void:
 
 func _artist_name() -> String:
 	if _music.settings.song_path == "":
-		return "Demo beat"
+		return "No songs here"
 	return _artist().get("name", "Your own song")
 
 
-## Goes through the artists, then the demo beat, and starts playing them.
+## Goes through the artists, and starts playing them.
 func _change_artist(by: int) -> void:
-	var ids: Array = MusicLibrary.artists().map(func(entry: Dictionary) -> String: return entry.id) + [""]
+	var ids: Array = MusicLibrary.artists().map(func(entry: Dictionary) -> String: return entry.id)
+	if ids.is_empty():
+		return
 	var id: String = ids[posmod(maxi(ids.find(_artist().get("id", "")), 0) + by, ids.size())]
 	_page = 0
-	if id == "":
-		_play({})
-		return
 	var songs := MusicLibrary.songs_by(id)
 	_play(songs.pick_random() if _music.settings.order == "shuffle" else songs[0])
 
@@ -112,10 +111,7 @@ func _change_order(by: int) -> void:
 
 
 func _play(song: Dictionary) -> void:
-	if song.is_empty():
-		_music.play_demo()
-	else:
-		_music.play_file(MusicLibrary.path_of(song))
+	_music.play_file(MusicLibrary.path_of(song))
 
 
 func _process(_delta: float) -> void:
@@ -136,8 +132,8 @@ func _draw() -> void:
 		PixelLetters.draw_centered(self, ORDER_HELP[_music.settings.order].to_upper(), Vector2(0, top + 18), 1.0, MenuList.QUIET)
 	elif song.is_empty():
 		var is_own := _music.settings.song_path != ""
-		PixelLetters.draw_centered(self, "YOUR OWN SONG" if is_own else "DEMO BEAT", Vector2(0, top), 1.5, Color.WHITE)
-		PixelLetters.draw_centered(self, _music.title.to_upper() if is_own else "A SIMPLE BEAT MADE BY THE GAME", Vector2(0, top + 18), 1.0, MenuList.QUIET)
+		PixelLetters.draw_centered(self, "YOUR OWN SONG" if is_own else "NO SONGS HERE", Vector2(0, top), 1.5, Color.WHITE)
+		PixelLetters.draw_centered(self, _music.title.to_upper() if is_own else "PUT THEM IN THE SONGS FOLDER", Vector2(0, top + 18), 1.0, MenuList.QUIET)
 	else:
 		var is_ai := MusicLibrary.is_ai(song)
 		PixelLetters.draw_centered(self, MusicLibrary.credit_of(song).to_upper(), Vector2(0, top), 1.5, Color.WHITE)

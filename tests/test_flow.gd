@@ -40,7 +40,7 @@ func _test_hits() -> void:
 		quiet.update(TICK, 0.0, 1.8)
 		still.append(quiet.light_at(0.0))
 	check(is_equal_approx(still.min(), still.max()) and still[0] > 0.2, "without music the light holds steady (%.2f)" % still[0])
-	# Hard kicks twice a second, as in the demo beat.
+	# Hard kicks twice a second.
 	var reactor := MusicReactor.new()
 	var here: Array[float] = []
 	var away: Array[float] = []
