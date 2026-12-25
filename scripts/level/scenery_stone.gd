@@ -13,6 +13,10 @@ const PILLAR_TOP := Rect2(512, 0, 64, 56)
 const PILLAR := Rect2(512, 56, 64, 80)
 const PILLAR_BASE := Rect2(512, 136, 64, 24)
 const LEDGE := Rect2(0, 128, 304, 72)
+## A sheet this tall also has plain ground and a plain wall, laid between the busy ones so nothing repeats too often.
+const WITH_PLAIN := 328
+const GROUND_PLAIN := Rect2(0, 200, 256, 128)
+const FILL_PLAIN := Rect2(256, 200, 160, 96)
 const SHADE := 0.72
 ## Walls and blocks stay lighter, because they are often seen without their tops.
 const WALL_SHADE := 0.34
@@ -67,9 +71,17 @@ func _tile(piece: Rect2, area: Rect2, tint := Color.WHITE) -> void:
 		var x := area.position.x
 		while x < area.end.x - 0.01:
 			var wide := minf(step.x, area.end.x - x)
-			_piece(Rect2(x, y, wide, tall), Rect2(piece.position, Vector2(wide, tall) / SCALE), tint)
+			_piece(Rect2(x, y, wide, tall), Rect2(_variant(piece, Vector2(x, y)).position, Vector2(wide, tall) / SCALE), tint)
 			x += step.x
 		y += step.y
+
+
+## The busy picture at one place in three, and the plain one at the rest. Same place, same picture.
+func _variant(piece: Rect2, at: Vector2) -> Rect2:
+	if sheet.get_height() < WITH_PLAIN or piece not in [GROUND, FILL]:
+		return piece
+	var spot := (at / (piece.size * SCALE)).floor()
+	return piece if posmod(int(spot.x) + int(spot.y) * 2, 3) == 0 else GROUND_PLAIN if piece == GROUND else FILL_PLAIN
 
 
 ## One picture, cut along the block's outline where it reaches the edge.

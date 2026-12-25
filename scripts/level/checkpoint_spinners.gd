@@ -23,6 +23,7 @@ const LOOKS := {
 	"ember_sanctum": {"main": Color("ff5a1e"), "light": Color("ffd27a"), "pole": Color("7a5a5e"), "ends": "flame"},
 	"frost_citadel": {"main": Color("2f9fff"), "light": Color("d8f6ff"), "pole": Color("8fb4dc"), "ends": "crystal"},
 	"astral_ruins": {"main": Color("ff5a92"), "light": Color("ffe6a8"), "pole": Color("c09a68"), "ends": "star"},
+	"the_equinox": {"main": Color("9a5cff"), "light": Color("f3e2ff"), "pole": Color("a89ab8"), "ends": "crystal"},
 }
 
 class Post:

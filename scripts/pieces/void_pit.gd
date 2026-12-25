@@ -14,7 +14,7 @@ func step(_delta: float) -> void:
 
 
 func _draw() -> void:
-	var tint := Color("5f3bd6") if room.level.theme == "astral_ruins" else Color("0f7f86")
+	var tint := Color("5f3bd6") if room.level.theme in ["astral_ruins", "the_equinox"] else Color("0f7f86")
 	draw_polygon(PackedVector2Array([_box.position, Vector2(_box.end.x, _box.position.y), _box.end, Vector2(_box.position.x, _box.end.y)]),
 			PackedColorArray([Color(tint, 0.25), Color(tint, 0.25), Color(tint.darkened(0.7), 0.95), Color(tint.darkened(0.7), 0.95)]))
 	for i in int(_box.size.x / 13.0):

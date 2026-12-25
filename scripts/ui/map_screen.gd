@@ -15,6 +15,7 @@ const LAND := {
 	"ember_sanctum": [Color("6a3036"), Color("ff9a55"), Color("32161f"), Color("e0a070"), Color("1c0f2c"), Color("7c3550")],
 	"frost_citadel": [Color("8fb8e8"), Color("ffffff"), Color("3d66ad"), Color("5f7fc0"), Color("081440"), Color("2f86c8")],
 	"astral_ruins": [Color("9a6488"), Color("ffd9b8"), Color("4a2a5c"), Color("ffe3b0"), Color("170f3a"), Color("6a4aa0")],
+	"the_equinox": [Color("a99bb8"), Color("fff0de"), Color("4c3f66"), Color("c48cff"), Color("120c2c"), Color("5b4496")],
 }
 const LANDMARKS := preload("res://art/sprites/map_landmarks.png")
 const LANDMARK := Vector2(224, 208)
@@ -32,9 +33,9 @@ const LANDMARK_OF := {"tutorial": 0, "wilds": 1, "ember": 2, "frost": 3, "astral
 ## What drifts over each kind of land: color, and how fast it rises (or falls, below 0).
 const WEATHER := {
 	"luminous_wilds": [Color("b8ffd8"), 5.0], "ember_sanctum": [Color("ffae5a"), 16.0],
-	"frost_citadel": [Color("ffffff"), -13.0], "astral_ruins": [Color("ffe9a8"), 7.0],
+	"frost_citadel": [Color("ffffff"), -13.0], "astral_ruins": [Color("ffe9a8"), 7.0], "the_equinox": [Color("c79aff"), 9.0],
 }
-const DECOR := {"luminous_wilds": "wilds", "ember_sanctum": "ember", "frost_citadel": "frost", "astral_ruins": "astral"}
+const DECOR := {"luminous_wilds": "wilds", "ember_sanctum": "ember", "frost_citadel": "frost", "astral_ruins": "astral", "the_equinox": "equinox"}
 const DONE := Color("ffd27a")
 ## What a level is about: its symbol in rows of pixels, its color and its name.
 const FOCUS := {

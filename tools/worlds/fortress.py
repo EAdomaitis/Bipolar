@@ -1,4 +1,8 @@
-"""The Equinox: the floating fortress. Every level mixes what two or more worlds taught."""
+"""The Equinox: the floating fortress. Every level mixes what two or more worlds taught.
+
+The themes named here are what the level files say, and they decide what fills the pits. The game shows all five in The
+Equinox's own look instead (RELOOKED in scripts/level/level_data.gd), because a changed level file clears its times.
+"""
 from level_kit import Level
 
 

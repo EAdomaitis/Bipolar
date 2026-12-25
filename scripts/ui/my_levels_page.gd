@@ -6,7 +6,7 @@ signal closed
 
 const GUIDE := "https://spankylabs.com/play/make/"
 const PER_PAGE := 7
-const WORLD_NAMES := {"luminous_wilds": "Luminous Wilds", "ember_sanctum": "Ember Sanctum", "frost_citadel": "Frost Citadel", "astral_ruins": "Astral Ruins"}
+const WORLD_NAMES := {"luminous_wilds": "Luminous Wilds", "ember_sanctum": "Ember Sanctum", "frost_citadel": "Frost Citadel", "astral_ruins": "Astral Ruins", "the_equinox": "The Equinox"}
 
 var _list := MenuList.new()
 var _prompt := TextPrompt.new()

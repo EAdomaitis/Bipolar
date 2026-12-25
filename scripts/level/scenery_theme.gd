@@ -12,7 +12,8 @@ const CRYSTAL_FADE := 0.36
 const AIR_DARK := 0.55
 
 ## `art` starts each image's name: <art>_sky, _middle, _stone, _center, _reach, _hang, _decor and,
-## if it has them, _decor2 (eight more decorations, with their glow in `lights2`) and _front. Colors darken the art so Kelvin and anything glowing stand out.
+## if it has them, _decor2 (eight more decorations, with their glow in `lights2`) and _front.
+## _stone_glow holds the parts of the stone that shine with the music. Colors darken the art so Kelvin and anything glowing stand out.
 const WORLDS := {
 	"luminous_wilds": {
 		"art": "wilds", "sky_tint": Color(0.50, 0.44, 0.66), "light_at": Vector2(328, 286), "light_radius": 62.0,
@@ -55,6 +56,17 @@ const WORLDS := {
 		"crystals": [Color("ffcf5a"), Color("f08aa8"), Color("ffa88a")], "below": Color("1e0f22"), "shine": 0.60, "ripple": 0.10, "center_gap": 1.5,
 		"reach_base": 34.0, "reach_x": 150.0, "stone_tint": Color(0.78, 0.74, 0.82),
 	},
+	"the_equinox": {
+		"art": "equinox", "sky_tint": Color(0.92, 0.88, 0.96), "light_at": EquinoxBackdrop.MOON, "light_radius": 78.0,
+		"light_color": Color(0.74, 0.50, 1.0), "haze": Color(0.40, 0.30, 0.62),
+		"far_tint": Color(0.52, 0.47, 0.62), "near_tint": Color(0.72, 0.66, 0.78),
+		"center_tint": Color(0.50, 0.45, 0.58), "hang_tint": Color(0.50, 0.45, 0.58), "sway": 0.0,
+		"edge": Color("b46bff"), "platform": Color("ffe3c8"), "motes": [Color("a9e6ff"), Color("b46bff"), Color("ff8a3c")],
+		"lights": [Color("b46bff"), Color("7fb8d8"), Color("c08aff"), Color("b46bff"), Color("b46bff"), Color("6a7f9a"), Color("6a5a8a"), Color("c07aff")],
+		"lights2": [Color("7a7f9a"), Color("b46bff"), Color("8a7a8a"), Color("6a5a7a"), Color("c86a38"), Color("b46bff"), Color("b46bff"), Color("7fb8e8")],
+		"crystals": [Color("6fd0ff"), Color("b06bff"), Color("ff8a3c")], "below": Color("160d26"), "shine": 0.55, "ripple": 0.12, "mist": 0.10,
+		"center_gap": 1.75, "center_x": -335.0, "reach_base": -190.0, "reach_x": -200.0, "stone_tint": Color(0.80, 0.77, 0.86),
+	},
 }
 
 
@@ -64,6 +76,8 @@ static func dress(room: MovementRoom, level: LevelData, music: MusicReactor) -> 
 		return null
 	var world: Dictionary = WORLDS[level.theme]
 	var backdrop := backdrop_for(level, music)
+	if backdrop is EquinoxBackdrop:
+		backdrop.player = room.player
 	room.get_node("Sky/Backdrop").hide()
 	room.get_node("Sky").add_child(backdrop)
 
@@ -80,6 +94,13 @@ static func dress(room: MovementRoom, level: LevelData, music: MusicReactor) -> 
 	stone.modulate = world.get("stone_tint", Color.WHITE)
 	room.add_child(stone)
 	room.move_child(stone, room.get_node("Level").get_index())
+	if ResourceLoader.exists(_path(world, "stone_glow")):
+		var light := StoneLight.new()
+		light.sheet = _art(world, "stone_glow")
+		light.level = level
+		light.reactor = music
+		room.add_child(light)
+		room.move_child(light, stone.get_index() + 1)
 
 	var plants := SceneryPlants.new()
 	plants.sheets.append(_art(world, "decor"))
@@ -145,7 +166,7 @@ static func _distance(world: Dictionary, fade: float) -> ShaderMaterial:
 ## Just the scenery behind a level. Menus use it too.
 static func backdrop_for(level: LevelData, music: MusicReactor) -> SceneryBackdrop:
 	var world: Dictionary = WORLDS[level.theme]
-	var backdrop := SceneryBackdrop.new()
+	var backdrop := _equinox(world) if level.theme == "the_equinox" else SceneryBackdrop.new()
 	backdrop.reactor = music
 	backdrop.ground_view = level.bounds.end.y - 180.0
 	backdrop.sky = _art(world, "sky")
@@ -161,6 +182,14 @@ static func backdrop_for(level: LevelData, music: MusicReactor) -> SceneryBackdr
 		{"art": middle, "depth": 0.28, "base": 58.0, "tint": world.near_tint, "below": world.below},
 	]
 	backdrop.props = _props(level, world)
+	return backdrop
+
+
+static func _equinox(world: Dictionary) -> EquinoxBackdrop:
+	var backdrop := EquinoxBackdrop.new()
+	for part: String in ["moon", "beam", "ice_pan", "fire_pan", "gem", "rubble", "center"]:
+		backdrop.set(part, _art(world, part))
+	backdrop.center_tint = world.center_tint
 	return backdrop
 
 
@@ -183,7 +212,7 @@ static func _props(level: LevelData, world: Dictionary) -> Array[Dictionary]:
 	var center := _art(world, "center")
 	var hang := _art(world, "hang")
 	var props: Array[Dictionary] = [{"art": _art(world, "reach"), "x": world.get("reach_x", -30.0), "depth": HANG_DEPTH, "base": world.get("reach_base", -196.0), "tint": world.hang_tint}]
-	var x := rng.randf_range(330.0, 420.0)
+	var x: float = rng.randf_range(330.0, 420.0) + world.get("center_x", 0.0)
 	while x < level.bounds.size.x * CENTER_DEPTH + 640.0:
 		props.append({"art": center, "x": x, "depth": CENTER_DEPTH, "base": 34.0, "tint": world.center_tint,
 				"scale": rng.randf_range(1.0, 1.15), "flip": rng.randi() % 2 == 0})

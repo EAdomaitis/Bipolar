@@ -385,7 +385,7 @@ func _test_page() -> void:
 	page.show_levels()
 	check(page._list.items.size() <= 13 and page._list.position.y + page._list.items.size() * page._list.row <= 330.0, "a long list fits on the page")
 	page._show_worlds()
-	check(page._list.items.size() == 5, "all four worlds can be built in")
+	check(page._list.items.size() == 6, "all five worlds can be built in")
 	page._show_sources()
 	check(page._list.items.size() == 1, "no game levels to copy before finishing any")
 	Options.switches.open_all = true

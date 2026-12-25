@@ -20,7 +20,7 @@ const THORN := 16.0
 const MAX_THORNS := 1500
 
 ## Looks a level can ask for. "" is the plain night look.
-const THEMES := ["", "luminous_wilds", "ember_sanctum", "frost_citadel", "astral_ruins"]
+const THEMES := ["", "luminous_wilds", "ember_sanctum", "frost_citadel", "astral_ruins", "the_equinox"]
 
 var display_name := ""
 var theme := ""
@@ -33,6 +33,10 @@ const REWORDED := {
 	"THE STORM MAKES YOU COLD\nDASH TO WARM UP": "THE STORM MAKES YOU COLD\nSPRINT TO WARM UP",
 	"THIS ROOM HEATS YOU UP\nDASH IN FIRE STATE TO COOL OFF": "THIS ROOM HEATS YOU UP\nSPRINT TO COOL OFF",
 }
+## Levels that look different from what their file says. The Equinox borrowed the other worlds' scenery until it had
+## its own, and changing the word in these files would clear every time set there.
+const RELOOKED := {"fortress_thaw": "the_equinox", "fortress_grown": "the_equinox", "fortress_storm": "the_equinox",
+		"fortress_everything": "the_equinox", "fortress_imbalance": "the_equinox"}
 var signs: Array[Dictionary] = []
 ## Decoration only: {"at": base position, "size": height}.
 var crystals: Array[Dictionary] = []
@@ -65,7 +69,10 @@ static func load_file(path: String) -> LevelData:
 	if not parsed is Dictionary:
 		push_error("Level is not valid JSON: " + path)
 		return null
-	return from_dict(parsed)
+	var level := from_dict(parsed)
+	if level != null:
+		level.theme = RELOOKED.get(path.get_file().get_basename(), level.theme)
+	return level
 
 
 static func from_dict(data: Dictionary) -> LevelData:

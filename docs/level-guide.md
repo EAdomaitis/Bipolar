@@ -33,7 +33,7 @@ This guide is for an AI that has been asked to make a level for Bipolar, a free 
 | Key | What it is |
 |---|---|
 | `name` | Up to 24 letters |
-| `theme` | `"luminous_wilds"` (jungle), `"ember_sanctum"` (fire), `"frost_citadel"` (ice) or `"astral_ruins"` (space). Only the look: any part works in any of them |
+| `theme` | `"luminous_wilds"` (jungle), `"ember_sanctum"` (fire), `"frost_citadel"` (ice), `"astral_ruins"` (space) or `"the_equinox"` (a fortress between ice and fire, under a split moon). Only the look: any part works in any of them |
 | `spawn` | `[x, y]`, standing on a floor |
 | `goal` | `[x, y]`, standing on a floor. Needed. Touching it ends the level |
 | `solids` | Boxes of stone: floors, walls, ceilings |
