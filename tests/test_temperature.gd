@@ -247,12 +247,16 @@ func _test_death() -> void:
 		var art: KelvinSprites = room.get_node("KelvinArt")
 		var backs := [0]
 		room.player.respawned.connect(func() -> void: backs[0] += 1)
+		var broken := [0]
+		art.ice_death.broke.connect(func(_at: Vector2) -> void: broken[0] += 1)
 		await steps(20)
+		check(art.ice_death.is_on != case[2], "%s" % ("fire leaves no ice behind" if case[2] else "ice closes around him"))
 		check(room.player.is_out and art.is_gone == case[2] and art.is_frozen != case[2], "too much %s kills him" % case[0])
 		var spot := room.player.global_position
 		await steps(20)
 		check(room.player.global_position == spot, "he cannot move while dead")
 		await steps(45)
+		check(case[2] or broken[0] == 1, "he shatters before he comes back" if not case[2] else "a burst has nothing to shatter")
 		check(backs[0] == 1 and not room.player.is_out and room.player.temperature.step == 3 and not art.is_gone and not art.is_frozen, "then he is back in Flow State")
 		room.free()
 

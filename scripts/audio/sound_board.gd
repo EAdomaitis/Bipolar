@@ -139,6 +139,9 @@ func follow(room: MovementRoom) -> void:
 			play(CHANGES[state], Vector2.INF, 0.0)
 		was[0] = state)
 	_player.temperature.died.connect(func(step: int) -> void: play(&"overheat" if step >= KelvinState.OVERHEATED else &"freeze", Vector2.INF, 0.0))
+	var art: KelvinSprites = room.get_node_or_null("KelvinArt")
+	if art != null:
+		art.ice_death.broke.connect(func(at: Vector2) -> void: play(&"ice_break", at))
 	room.thermal.fell_in.connect(func() -> void: play(&"splash"))
 	room.thermal.burned.connect(func(kind: StringName, index: int) -> void:
 		if kind == &"wall":

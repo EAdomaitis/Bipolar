@@ -19,7 +19,6 @@ const SLIDE_FLIP_RISE := 60.0
 ## It starts while he still rises this fast, so it carries him over the peak and is done before he lands.
 const SLIDE_FLIP_FROM := -230.0
 const STRIP := 4.0
-const ICE_BLOCK := preload("res://art/sprites/ice_wall.png")
 const RUN := preload("res://art/sprites/kelvin_run.png")
 const IDLE := preload("res://art/sprites/kelvin_idle.png")
 const REBOUND := preload("res://art/sprites/kelvin_rebound.png")
@@ -69,9 +68,10 @@ var state := KelvinState.FLOW
 var effect: StateEffect
 var _old_state := KelvinState.FLOW
 var _change := 1.0
-## Set by the room when he dies: gone in a burst, or stuck in a block of ice.
+## Set by the room when he dies: gone in a burst, or frozen, which ice_death draws.
 var is_gone := false
 var is_frozen := false
+var ice_death := IceDeath.new()
 ## A recorded run sets this, because a puppet has no floor under him to judge by.
 var forced_pose := &""
 ## A somersault after a rebound or a jump off an ice slide: waits for the top, then runs from 0 to 1.
@@ -92,6 +92,7 @@ func setup(target: Player) -> void:
 	effect = StateEffect.new()
 	effect.setup(player)
 	add_child(effect)
+	add_child(ice_death)
 	player.rebounded.connect(func(direction: Vector2) -> void:
 		_flip_ready = direction.y < 0.1
 		_flip_from = 0.0 if direction.y < -0.3 else FLAT_FLIP_FROM
@@ -123,7 +124,8 @@ func setup(target: Player) -> void:
 		for what: String in _since:
 			_since[what] = 9.0
 		is_gone = false
-		is_frozen = false)
+		is_frozen = false
+		ice_death.stop())
 
 
 ## Changes his look: the new colors sweep up from his boots to his hair.
@@ -137,13 +139,17 @@ func change_state(new_state: StringName) -> void:
 	effect.burst(state)
 
 
-## Too hot, and he bursts. Too cold, and he is stuck in ice.
+## Too hot, and he bursts. Too cold, and he freezes and shatters.
 func die(step: int) -> void:
 	is_gone = step >= KelvinState.OVERHEATED
 	is_frozen = not is_gone
-	effect.burst(state, 3.2 if is_gone else 1.8)
-	if is_gone:
-		effect.state = KelvinState.FLOW # No more flames once he is gone.
+	if is_frozen:
+		var pose := _pose()
+		var picked := frame_for(_moment(pose), _run_phase, _time, player.velocity.y, _since.shot)
+		ice_death.start(SHEETS[KelvinState.ICE][picked[0]], picked, player.shown_at(), player.facing * picked[2], _lean(pose), player.is_on_floor())
+		return
+	effect.burst(state, 3.2)
+	effect.state = KelvinState.FLOW # No more flames once he is gone.
 
 
 ## The look a recorded run saves. Runs have no picture of their own for sliding.
@@ -153,12 +159,9 @@ func pose() -> StringName:
 
 
 func _draw() -> void:
-	if is_gone:
+	if is_gone or is_frozen:
 		return
 	super()
-	if is_frozen:
-		draw_set_transform(Vector2.ZERO)
-		draw_texture_rect(ICE_BLOCK, Rect2(player.shown_at() - Vector2(18, 50), Vector2(36, 54)), false, Color(1, 1, 1, 0.8))
 
 
 ## Where his palm is on screen when he shoots, whatever he is doing. Shots and charges are drawn from here.
@@ -307,6 +310,13 @@ static func frame_for(pose: StringName, phase: float, time: float, fall := 0.0, 
 	return [REBOUND, 1, 1]
 
 
+## He leans with the ramp he slides on.
+func _lean(pose: StringName) -> float:
+	if pose != &"slide":
+		return 0.0
+	return player.velocity.angle() if player.velocity.x >= 0.0 else (-player.velocity).angle()
+
+
 func _draw_scarf() -> void:
 	pass # The scarf is part of the art.
 
@@ -315,7 +325,7 @@ func _draw_figure(at: Vector2, side: int, phase: float, pose: StringName, squash
 	var is_ghost := tint.a > 0.0
 	var picked := frame_for(pose if is_ghost else _moment(pose), phase, _time, player.velocity.y, 9.0 if is_ghost else _since.shot)
 	side *= picked[2]
-	var lean := player.velocity.angle() if pose == &"slide" and player.velocity.x >= 0.0 else (-player.velocity).angle() if pose == &"slide" else 0.0
+	var lean := _lean(pose)
 	draw_set_transform(at, lean, Vector2(squash.x * side, squash.y) * SCALE)
 	if is_flipping() and not is_ghost:
 		# Turn forward around his middle, quickest at the start.

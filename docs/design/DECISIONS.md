@@ -8,6 +8,7 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-25 | **Freezing to death has its own animation:** frost climbs him, crystals lock him in, the ice cracks, and he shatters into pieces that carry his picture. Same 0.9 seconds as before. | "Are there improved death animations available for the ice death?" | SpankyMcCracken (asked), Claude (the design) | `scripts/player/ice_death.gd` |
 | 2026-12-25 | **The temperature bar is a glass tube with Kelvin's face riding on it.** Ice or fire runs from Flow in the middle out to him, the crystal he is nearest to wakes and beats as he comes close to dying, and at the end ice or fire takes the whole tube. | "It could for sure have some visual animation" | SpankyMcCracken (asked), Claude (the design) | `scripts/ui/temperature_meter.gd`, `temperature_tube.gdshader` |
 | 2026-12-25 | **A charge is built piece by piece from his state:** six ice shards lock into a star, seven flames light a small sun, five comets join an orbit. | "Not in love with the super basic circle" | SpankyMcCracken (asked), Claude (the design) | `scripts/effects/flow_blast.gd` |
 | 2026-12-25 | **Shots and charges leave Kelvin's palm in every pose**, and his arm stays out while he charges. Only the drawing moves: what a shot hits is as before, so records still count. | "The purple bullets aren't shooting from his hand" | SpankyMcCracken (found it) | `KelvinSprites.palm()`, `CombatField.Shot.from_palm` |
