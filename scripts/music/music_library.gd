@@ -52,7 +52,21 @@ static func is_real(entry: Dictionary) -> bool:
 	return entry.get("kind", "") == "person"
 
 
-## Their tip page, or "" if there is none. Only ordinary secure web pages are ever opened.
-static func tip_page(entry: Dictionary) -> String:
-	var link := str(entry.get("tip", ""))
-	return link if link.begins_with("https://") else ""
+## Artists with at least one song on this computer.
+static func artists() -> Array:
+	return catalog().artists.filter(func(entry: Dictionary) -> bool: return not songs_by(entry.id).is_empty())
+
+
+static func songs_by(artist_id: String) -> Array:
+	return songs().filter(func(song: Dictionary) -> bool: return song.artist == artist_id)
+
+
+## Who to credit for one song. A cover made with an AI tool always says so.
+static func credit_of(song: Dictionary) -> String:
+	var text := credit(artist(song.get("artist", "")))
+	return "%s (Cover made with %s)" % [text, song.cover_by] if song.has("cover_by") else text
+
+
+## The sound itself was made with an AI tool, even if a person wrote the song.
+static func is_ai(song: Dictionary) -> bool:
+	return song.has("cover_by") or not is_real(artist(song.get("artist", "")))

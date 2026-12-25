@@ -25,7 +25,7 @@ Kelvin's health and his power, and it decides his state. Every trailer shows the
 **Story:** SpankyMcCracken is a very good player looking for a deeper challenge. His girlfriend wishes someone
 would make a game he couldn't beat easily, so he is making one, and the players make the challenge. It is free
 and going open source, with guides coming for making levels, art and music with AI. He plays the results on
-The Spank Bank. The music is by his brother MinkyBoodle, with a tip jar.
+The Spank Bank. The music is by his brother MinkyBoodle.
 
 **Every trailer**
 - **The hook is on screen in the first second.** The opening story takes 8 seconds at most.
@@ -40,7 +40,7 @@ The Spank Bank. The music is by his brother MinkyBoodle, with a tip jar.
   development", and list what is built and what is planned in the post.
 - Our own pixel lettering: short capital lines in white, with key words in gold, or in blue for ice and orange for fire.
 - Say "Made by SpankyLabs" on the end card.
-- End in this order: BIPOLAR, then MinkyBoodle's credit and tip jar, then "Subscribe: The Spank Bank".
+- End in this order: BIPOLAR, then MinkyBoodle's credit, then "Subscribe: The Spank Bank".
 - Real play footage of another game may appear briefly to tell the story, credited in the post. Never use
   its art, name or logo as if it were ours.
 - Private recordings never go in Git. Trailer clips are read from Godot's user folder.

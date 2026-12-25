@@ -16,26 +16,22 @@ choice, not the only option.
 - The game is always free. Tips and the site's $1 votes are optional.
 - A card payment costs about 30 cents plus 2.9%, so roughly a third of a single $1 is lost. The website plan's
   answer is to load $5 and spend it as five votes.
-- Each artist gets their own tip page, set in `data/music.json`. The money goes straight to them, never through us.
-- Steam wants payments inside a game to use its own system. Leave the tip buttons out of a Steam build until we
-  have checked its rules.
 
 ## The finish line: version 0.1, "Tutorial Island"
 Small, finished and public beats big and unfinished. This version is what already exists, made solid:
 the six Tutorial Island levels, time trials with ghosts, the music page and the Experimental Arena.
 **No new features until it is out.**
 
-1. **Playtest.** SpankyMcCracken plays all six levels and says what feels wrong. Then publish the creators' times.
+1. **Playtest.** SpankyMcCracken plays all six levels and says what feels wrong. Then publish SpankyMcCracken's times.
 2. **Web version.** `tools/build_web.sh` builds it into `builds/web`. It works (2026-12-23): it waits for a click,
    has no Quit button, hears the music, and runs at 120 frames a second in a Chrome-type browser on an M3 Pro Mac.
    Still to test: Safari, Firefox, an ordinary laptop, and a controller.
-3. **Music rights.** MinkyBoodle's yes. For the Flow songs, check they were made while on a paid Suno plan: Suno
+3. **Music rights.** MinkyBoodle said yes to using "Rebalance 2" (SpankyMcCracken, 2026-12-24). For the Flow songs and the covers, check they were made while on a paid Suno plan: Suno
    says songs made on its free plan are for non-commercial use only.
-4. **Tip page** for MinkyBoodle.
-5. **Three to five people who have never seen it** play while someone watches and says nothing. Fix what stops them.
-6. **Open the code.** The website requires it. Both brothers agree to LICENSE-ASSETS.md, then we check the
+4. **Three to five people who have never seen it** play while someone watches and says nothing. Fix what stops them.
+5. **Open the code.** The website requires it. Both brothers agree to LICENSE-ASSETS.md, then we check the
    repository for anything private before making it public.
-7. **Release.** Website, itch.io, the trailer and one post, all on the same day.
+6. **Release.** Website, itch.io, the trailer and one post, all on the same day.
 
 ## After that
 - **0.2 to 0.4:** Ember Sanctum as one finished level, then pickups, lava and more enemies.

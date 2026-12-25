@@ -732,8 +732,10 @@ func _draw_card(middle: float, info: Dictionary, view: Vector2) -> void:
 	_face.draw_rect(box, KelvinState.COLORS[KelvinState.FLOW], false, 1.5)
 	PixelLetters.draw_centered(_face, info.name.to_upper(), Vector2(middle, 82), 2.5, Color.WHITE)
 	var y := 110.0
-	for who: String in ["best"] + Records.CREATORS.keys():
+	for who: String in ["best"] + Records.CREATORS.keys() + Records.BOTS.keys():
 		var run := Records.run_of(who, info)
+		if run == null and who != "best":
+			continue
 		var label := Records.name_of(who).to_upper()
 		var time := GhostRun.time_text(run.ticks) if run != null else "NO TIME YET"
 		var color := Color("8f86b8") if run == null else DONE if who == "best" else KelvinState.BRIGHT[KelvinState.ICE]

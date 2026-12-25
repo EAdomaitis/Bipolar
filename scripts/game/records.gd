@@ -3,7 +3,7 @@ extends RefCounted
 ## Best runs: the player's own, saved on this computer, and the creators', shipped with the game.
 ## A run only counts for the exact level and speed rules it was made with.
 
-const CREATORS := {"spankymccracken": "SpankyMcCracken", "minkyboodle": "MinkyBoodle"}
+const CREATORS := {"spankymccracken": "SpankyMcCracken"}
 ## Runs the test bot made by playing. Not a person, so never counted as a creator.
 const BOTS := {"claude": "Claude (a bot)"}
 const CREATOR_FOLDER := "res://data/records/%s/%s.json"

@@ -8,6 +8,10 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-24 | The music page is picked by **artist**. Their songs play in order, shuffled, or one on repeat. | "I'd prefer to select by artist" | SpankyMcCracken | scripts/ui/music_page.gd |
+| 2026-12-24 | Four Suno covers of "Rebalance 2" sit under MinkyBoodle, who has given permission to use the song. Each is marked "Cover made with Suno" and "Made with AI". | "I like having the variations as options." The marking is Claude's, so a cover never passes for his own recording. | SpankyMcCracken | data/music.json |
+| 2026-12-24 | No tip button or tip jar anywhere in the game. This replaces the tip button of 2026-12-23. | "Let's get rid of the tip MinkyBoodle option" | SpankyMcCracken | scripts/ui/about_page.gd |
+| 2026-12-24 | The only times that ship to race or watch are SpankyMcCracken's and Claude's. MinkyBoodle's six are out, and stay in Git's history. A leaderboard may come later. | A playtester "was also confused who MinkyBoodle was" | SpankyMcCracken | scripts/game/records.gd |
 | 2026-12-24 | Thin ice is ragged, see-through ice floating on the water, each slab with its own cracks. | "What's with the visual on the water": it looked like a row of tiles | Claude | scripts/pieces/crack_floor.gd |
 | 2026-12-24 | Lanterns burn with a big, moving fire that stays orange, and only embers are left while it grows back. The Minotaur's is a hanging chandelier, and any of its bowls lights him. | "The fire needs to be a lot more clearly animated ... it should be a hanging chandelier" | SpankyMcCracken | scripts/pieces/fire_lantern.gd |
 | 2026-12-24 | A lantern never stands within 90 px of a checkpoint. The level tool refuses it. | "The lanterns shouldn't be covering the checkpoints" | SpankyMcCracken | tools/level_kit.py |

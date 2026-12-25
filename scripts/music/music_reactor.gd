@@ -27,6 +27,8 @@ var off_beat := 0.0
 
 ## The song and how far into it we were, kept while changing screens.
 static var _kept := {"path": "", "stream": null, "at": 0.0, "ear": null, "flow": null}
+## Songs still to come in this round of a shuffle.
+static var _bag: Array = []
 var _player: AudioStreamPlayer
 var _spectrum: AudioEffectSpectrumAnalyzerInstance
 
@@ -44,6 +46,7 @@ func _ready() -> void:
 	_player = AudioStreamPlayer.new()
 	_player.bus = BUS
 	add_child(_player)
+	_player.finished.connect(play_next)
 	apply_volume()
 
 
@@ -56,17 +59,10 @@ func play_file(path: String) -> bool:
 	match "" if stream != null else path.get_extension().to_lower():
 		"wav":
 			stream = load(path) if is_ours else AudioStreamWAV.load_from_file(path)
-			if stream != null:
-				stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-				stream.loop_end = int(stream.get_length() * stream.mix_rate)
 		"mp3":
 			stream = load(path) if is_ours else AudioStreamMP3.load_from_file(path)
-			if stream != null:
-				stream.loop = true
 		"ogg":
 			stream = load(path) if is_ours else AudioStreamOggVorbis.load_from_file(path)
-			if stream != null:
-				stream.loop = true
 	if stream == null or stream.get_length() <= 0.0:
 		return false
 	settings.song_path = path
@@ -74,14 +70,56 @@ func play_file(path: String) -> bool:
 		_kept = {"path": path, "stream": stream, "at": 0.0, "ear": SongEar.new(), "flow": WorldPulse.new()}
 	_kept.at = 0.0
 	var song := MusicLibrary.song_at(path)
-	artist = MusicLibrary.credit(MusicLibrary.artist(song.get("artist", "")))
+	artist = MusicLibrary.credit_of(song)
+	_bag.erase(path)
+	_player.volume_db = clampf(float(song.get("gain", 0.0)), -12.0, 6.0) if _player != null else 0.0
 	clock.setup(song)
 	_play(stream, song.get("title", path.get_file().get_basename()))
+	apply_order()
 	return true
+
+
+## Every song by whoever made the one playing, as paths. Empty for the demo beat and the player's own files.
+func playlist() -> Array:
+	var song := MusicLibrary.song_at(settings.song_path)
+	return [] if song.is_empty() else MusicLibrary.songs_by(song.artist).map(MusicLibrary.path_of)
+
+
+## A song only goes round by itself on repeat, or when there is nothing else to play.
+func apply_order() -> void:
+	var stream: AudioStream = _kept.stream
+	var is_round := settings.order == "repeat" or playlist().size() < 2
+	if stream is AudioStreamWAV:
+		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD if is_round else AudioStreamWAV.LOOP_DISABLED
+		stream.loop_end = int(stream.get_length() * stream.mix_rate)
+	elif stream != null:
+		stream.loop = is_round
+
+
+## What plays after this song. A shuffle goes through all of them before any comes back.
+func next_path() -> String:
+	var paths := playlist()
+	if paths.size() < 2 or settings.order == "repeat":
+		return settings.song_path
+	if settings.order == "in order":
+		return paths[(paths.find(settings.song_path) + 1) % paths.size()]
+	_bag = _bag.filter(func(path: String) -> bool: return path in paths and path != settings.song_path)
+	if _bag.is_empty():
+		_bag = paths.filter(func(path: String) -> bool: return path != settings.song_path)
+		_bag.shuffle()
+	return _bag[0]
+
+
+func play_next() -> void:
+	if settings.song_path != "":
+		play_file(next_path())
 
 
 ## The player's own song if there is one, or the demo beat, carrying on from the last screen.
 func play_saved() -> void:
+	# The playlist may have moved on since the choice was saved.
+	if settings.order != "repeat" and _kept.path in playlist():
+		settings.song_path = _kept.path
 	var at: float = _kept.at
 	var before: String = _kept.path
 	if settings.song_path.is_empty() or not play_file(settings.song_path):
@@ -101,6 +139,7 @@ func seek(seconds: float) -> void:
 
 func play_demo() -> void:
 	settings.song_path = ""
+	_player.volume_db = 0.0
 	if _kept.path != "" or _kept.stream == null:
 		_kept = {"path": "", "stream": DemoBeat.create(), "at": 0.0, "ear": SongEar.new(), "flow": WorldPulse.new()}
 	artist = ""

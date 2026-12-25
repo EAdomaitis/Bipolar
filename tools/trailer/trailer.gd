@@ -284,7 +284,7 @@ func brother() -> void:
 	open("movement_room", Vector2(1690, 208), "astral_ruins")
 	room.music.settings.reaction = 1.8
 	fade(0.25)
-	caption("MUSIC BY MY BROTHER, {MINKYBOODLE}", "LIKE IT?  LEAVE HIM A TIP")
+	caption("MUSIC BY MY BROTHER, {MINKYBOODLE}", "")
 	await beats(8)
 
 

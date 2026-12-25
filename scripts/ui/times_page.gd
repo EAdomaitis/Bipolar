@@ -130,7 +130,7 @@ func _draw() -> void:
 	PixelLetters.draw_shaded(self, "WHOLE GAME", Vector2(-WIDE, 42), 1.5, MapScreen.DONE)
 	_draw_totals(all_levels(), 42, 1.5)
 	for i in 4:
-		_right(["YOU", "CREATOR", "CLAUDE (BOT)", "GAP"][i], COLUMNS[i], 62, 1.0, MenuList.QUIET)
+		_right(["YOU", "SPANKYMCCRACKEN", "CLAUDE (BOT)", "GAP"][i], COLUMNS[i], 62, 1.0, MenuList.QUIET)
 	for i in rows.size():
 		var y := TOP + (i - _scroll) * ROW
 		if y < TOP - 4.0 or y > TOP + (SHOWN - 0.6) * ROW:

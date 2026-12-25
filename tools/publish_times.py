@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Puts a creator's best runs into the game, so everyone can race and watch them.
 
-    python3 tools/publish_times.py                      SpankyMcCracken, from this computer's saved times
-    python3 tools/publish_times.py minkyboodle FOLDER   MinkyBoodle, from a copied best_runs folder
+    python3 tools/publish_times.py                          SpankyMcCracken, from this computer's saved times
+    python3 tools/publish_times.py spankymccracken FOLDER   the same, from a copied best_runs folder
 
 Only faster runs replace published ones. The game ignores runs from an older version of a level.
 """
@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SAVED = Path.home() / "Library/Application Support/Godot/app_userdata/Bipolar/best_runs"
-CREATORS = ["spankymccracken", "minkyboodle"]
+CREATORS = ["spankymccracken"]
 
 
 def publish(who: str, source: Path, records: Path = ROOT / "data/records") -> int:

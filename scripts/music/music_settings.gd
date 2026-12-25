@@ -4,6 +4,7 @@ extends RefCounted
 
 ## Tests point this at a file of their own.
 static var save_path := "user://music.json"
+const ORDERS := ["in order", "shuffle", "repeat"]
 const SPECS: Array[Dictionary] = [
 	{"key": "volume", "group": "Music and glow", "label": "Volume", "min": 0.0, "max": 100.0, "step": 1.0, "unit": "%", "help": "Music volume. The visuals keep reacting at any volume."},
 	{"key": "glow", "group": "Music and glow", "label": "Glow", "min": 0.0, "max": 2.0, "step": 0.05, "unit": "x", "help": "Brightness of crystals, edges and light."},
@@ -18,6 +19,8 @@ var reaction := 1.0
 var smoothness := 0.22
 var particles := 1.0
 var song_path := ""
+## What comes after a song: the artist's next one, any other one of theirs, or the same again.
+var order := "in order"
 
 
 func load_saved(path := save_path) -> void:
@@ -31,10 +34,12 @@ func load_saved(path := save_path) -> void:
 		if (value is float or value is int) and is_finite(value):
 			set(spec.key, clampf(value, spec.min, spec.max))
 	song_path = str(data.get("song_path", ""))
+	if data.get("order") in ORDERS:
+		order = data.order
 
 
 func save(path := save_path) -> void:
-	var data := {"song_path": song_path}
+	var data := {"song_path": song_path, "order": order}
 	for spec in SPECS:
 		data[spec.key] = get(spec.key)
 	var file := FileAccess.open(path, FileAccess.WRITE)

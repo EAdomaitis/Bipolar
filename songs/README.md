@@ -11,7 +11,9 @@ Without a `bpm` the game listens for the beat, which is less exact. A new artist
 - `name`: exactly how they want to be credited
 - `kind`: `person` for a real artist, or `ai` for music made with an AI tool (then add `made_with`)
 - `about`: one short line
-- `tip`: their own tip page, starting with https://. Leave it empty until there is one.
-- `wants_tips`: true shows a tip button, or "coming soon" while `tip` is empty
+
+The music page groups songs by artist. Two more things a song can have:
+- `cover_by`: the AI tool that made this version, for a cover of a person's song. The game then marks it as made with AI
+- `gain`: how much louder (or quieter, below 0) to play it, in decibels, so songs match. The aim is about -16 dB
 
 Only add music its artist has agreed to.

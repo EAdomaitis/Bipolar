@@ -425,7 +425,8 @@ func _test_credits() -> void:
 	check(everyone, "every song credits an artist, and says if it is a person or AI")
 	check(MusicLibrary.credit(MusicLibrary.artist("spanky_mc")) == "Spanky M C Cracken (Produced by Suno)", "AI songs name the tool")
 	check(MusicLibrary.is_real(MusicLibrary.artist("minkyboodle")), "MinkyBoodle is a real artist")
-	check(MusicLibrary.tip_page({"tip": "https://example.com/a"}) != "" and MusicLibrary.tip_page({"tip": "file:///etc/hosts"}) == "" and MusicLibrary.tip_page({}) == "", "tips only open secure web pages")
+	check(MusicLibrary.credit_of({"artist": "minkyboodle", "cover_by": "Suno"}) == "MinkyBoodle (Cover made with Suno)" and MusicLibrary.is_ai({"artist": "minkyboodle", "cover_by": "Suno"}) and not MusicLibrary.is_ai({"artist": "minkyboodle"}), "an AI cover of his song never passes for his own recording")
+	check(Records.CREATORS.keys() == ["spankymccracken"] and Records.BOTS.keys() == ["claude"], "the only times to watch are SpankyMcCracken's and Claude's")
 	check(MusicLibrary.path_of({"file": "../../secret.mp3"}) == "res://songs/secret.mp3", "a song cannot point outside the songs folder")
 
 
@@ -444,10 +445,50 @@ func _test_music_page() -> void:
 	for song: Dictionary in MusicLibrary.songs():
 		page._play(song)
 		check(music.settings.song_path == MusicLibrary.path_of(song) and music.title == song.title and music.artist != "", "%s plays, credited to %s" % [song.title, music.artist])
+	_test_playlists(page, music)
 	page._play({})
 	check(music.title == "Demo beat" and music.artist == "", "so does the demo beat")
 	await press(KEY_ESCAPE)
 	check(not page.visible and title._list.visible and title._list.picked == 4, "and Esc goes back")
+
+
+## Artists, and playing their songs in order, shuffled or on repeat.
+func _test_playlists(page: MusicPage, music: MusicReactor) -> void:
+	for artist: Dictionary in MusicLibrary.artists():
+		var paths := MusicLibrary.songs_by(artist.id).map(MusicLibrary.path_of)
+		music.settings.order = "in order"
+		page._play(MusicLibrary.songs_by(artist.id)[0])
+		check(page._songs().size() == paths.size() and page._artist_name() == artist.name, "%s shows only their %d songs" % [artist.name, paths.size()])
+		var heard := []
+		for i in paths.size():
+			heard.append(music.settings.song_path)
+			music.play_next()
+		check(heard == paths and music.settings.song_path == paths[0], "in order plays them all, then starts over")
+		music.settings.order = "shuffle"
+		MusicReactor._bag = []
+		var is_fair := true
+		for round_of in 6:
+			heard = []
+			for i in paths.size() - 1:
+				var before := music.settings.song_path
+				music.play_next()
+				is_fair = is_fair and music.settings.song_path != before and music.settings.song_path in paths and music.settings.song_path not in heard
+				heard.append(music.settings.song_path)
+		check(is_fair, "shuffle never plays one twice in a row, or comes back early")
+		music.settings.order = "repeat"
+		music.apply_order()
+		var one := music.settings.song_path
+		music.play_next()
+		check(music.settings.song_path == one and music._kept.stream.loop, "repeat stays on one song")
+		music.settings.order = "in order"
+		music.apply_order()
+		check(not music._kept.stream.loop, "and turning it off lets the next one come")
+	if MusicLibrary.artists().size() > 1:
+		var seen := {}
+		for i in MusicLibrary.artists().size() + 1:
+			page._change_artist(1)
+			seen[page._artist_name()] = true
+		check(seen.size() == MusicLibrary.artists().size() + 1 and seen.has("Demo beat"), "left and right go through every artist and the demo beat")
 
 
 func _test_screens() -> void:

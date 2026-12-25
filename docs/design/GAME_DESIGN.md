@@ -56,8 +56,8 @@ Maps and levels are plain data (`data/worlds.json` and `data/levels/`), ready fo
 3. **The floating fortress** comes down from the sky once all four are beaten. It combines every world's key mechanic and everything
    built so far. Its working name is **The Equinox** (Claude's).
 4. **The Experimental Arena** rises from the sea only after the fortress is beaten.
-5. **The endgame is time.** Beating the game adds **Level times** to Records: every level in one list, your time beside the creator's,
-   with totals for each world and for the whole game. The aim is to beat the creators.
+5. **The endgame is time.** Beating the game adds **Level times** to Records: every level in one list, your time beside SpankyMcCracken's and Claude's,
+   with totals for each world and for the whole game. The aim is to beat SpankyMcCracken.
 
 All of it is built (2026-12-24): 53 timed levels and 9 bosses. It waits for feel feedback.
 
@@ -83,12 +83,12 @@ Every level is timed from the first move to the gate at the end. The player's be
 - **watched:** at normal, slower or faster speed
 
 Both draw the line he took, in the color of his state, thicker where dash was held, with jumps, dashes and rebounds marked.
-SpankyMcCracken's and MinkyBoodle's best runs ship with the game once they have set them (`tools/publish_times.py`).
+SpankyMcCracken's best runs ship with the game once published (`tools/publish_times.py`).
 All timed levels use the Blazing speed.
 
 **Claude times:** every level also ships with a run by the test bot, shown as "Claude (a bot)" and never as a person or a creator. It can be
-raced and watched like any ghost. The bot plays to finish, not to be fast, but it never hesitates, so it is quicker than the first creator
-times. After changing a level, make its run again: `RECORD=1 LEVELS=<ids>` with `tests/test_levels.gd`.
+raced and watched like any ghost. The bot plays to finish, not to be fast, but it never hesitates, so it is hard to
+beat. After changing a level, make its run again: `RECORD=1 LEVELS=<ids>` with `tests/test_levels.gd`.
 
 ## Speedruns
 Records > Speedrun plays one beaten world, or the whole beaten game, back to back.
@@ -98,8 +98,8 @@ Records > Speedrun plays one beaten world, or the whole beaten game, back to bac
 
 ## Achievements
 Thirty, listed in `data/achievements.json`: worlds and bosses beaten, enemies beaten, moves used, levels finished without a fall or without
-leaving Flow State, creator times beaten (1, 5, every level), Claude times beaten (1, 25, every level) and speedruns. They show in the corner
-when won, and erasing times keeps them. "Something We Can't Beat" needs a creator time on every level, so it cannot be won until we set them all.
+leaving Flow State, SpankyMcCracken's times beaten (1, 5, every level), Claude times beaten (1, 25, every level) and speedruns. They show in the corner
+when won, and erasing times keeps them. "Something We Can't Beat" needs a SpankyMcCracken time on every level, so it cannot be won until they are all set.
 
 ## Levels
 The worlds and what each is about are in "The shape of the game" above. Frost Citadel is described in FROST_CITADEL.md.
