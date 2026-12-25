@@ -210,6 +210,15 @@ func _test_move() -> void:
 	check(top < -115.0 and top > -155.0, "an upward launch rises about 130 px (%.0f)" % -top)
 	clear()
 
+	var eager := world([orb], func(s: int) -> String: return ("u" if s < 12 else "r") + ("k" if s >= 3 and s < 12 else "") + ("s" if s >= 8 and s < 11 else ""))
+	var bursts := [0, 0.0]
+	eager.dashed.connect(func(_way: int) -> void:
+		bursts[0] += 1
+		bursts[1] = eager.chest().y)
+	await steps(50)
+	check(bursts[0] == 1 and bursts[1] < -20.0, "a dash pressed while aiming comes after the launch has risen (%d, at %.0f)" % bursts)
+	clear()
+
 	var drift := world([orb], func(s: int) -> String: return "rk" if s >= 3 and s < 10 else "")
 	await steps(28)
 	check(drift.velocity.x > 400.0, "letting go of the arrows keeps launch speed (%.0f)" % drift.velocity.x)

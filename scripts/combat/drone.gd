@@ -14,6 +14,8 @@ const REACH := 150.0
 const GROW_SPEED := 620.0
 const VENT := 20.0
 const HALF_HEIGHT := 12.0
+## With less room than this it hovers in place and watches Kelvin, since a patrol would only spin it around.
+const SMALLEST_PATROL := 16.0
 
 var doing := Doing.PATROL
 var _wait := 0.0
@@ -44,8 +46,14 @@ func update(step: float, player: Player, field: CombatField) -> void:
 	flame = Rect2()
 	match doing:
 		Doing.PATROL:
-			position.x += _way * SPEED * step
-			if absf(position.x - home.x) >= roam:
+			if roam < SMALLEST_PATROL:
+				position.x = home.x
+				var gap := player.global_position.x - position.x
+				if absf(gap) > 8.0:
+					_way = int(signf(gap))
+			else:
+				position.x += _way * SPEED * step
+			if roam >= SMALLEST_PATROL and absf(position.x - home.x) >= roam:
 				position.x = home.x + roam * _way
 				_way = -_way
 			side = _way

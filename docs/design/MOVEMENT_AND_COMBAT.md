@@ -24,6 +24,8 @@ The controller has not been tried by hand yet. Signs in levels name actions in b
 - Wall slide and wall jump; brief directional control on rebound; test spacing and wall-jump cadence.
 - Shaft assist: when another wall is close, a wall jump carries Kelvin to it even if the old direction is still held. He also grips a wall briefly while steering away. A lone wall can still be climbed by jumping repeatedly.
 - Dash can be ground or air; provisionally one air dash per airborne interval, restored on landing or successful rebound. Test dash-to-jump and attack transitions.
+- A dash pressed while aiming a rebound comes right after the launch.
+- Frozen enemies can be stood on, and wall jumped from while he is in the air.
 - Flow State sprint: keep holding dash after the initial burst to run faster until release. It costs no temperature, and jumping from a sprint keeps its speed. Starting assumption: a sprint starts only on the ground. Later experiment: replace it with a short teleport on a brief cooldown.
 - Preserve momentum from dash, wall jump and rebound where useful; avoid unsafe clipping through thin walls.
 - Use deterministic fixed physics delta, separate animations from collisions; sprites can change without collision changes.

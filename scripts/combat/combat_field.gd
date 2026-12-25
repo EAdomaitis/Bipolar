@@ -49,6 +49,8 @@ const RETURN_TIME := 6.0
 const BODY := Vector2(16, 40)
 ## The top of a frozen enemy.
 const PERCH_DEPTH := 10.0
+## Its sides start this far below the top, so he never catches on the corner he lands on.
+const ICE_CORNER := 4.0
 
 ## Every kind of enemy, by the name level files use.
 var kinds := {
@@ -77,6 +79,7 @@ const RAM_REST := 0.7
 const RAM_DAMAGE := 5.0
 var _ram_left := 0.0
 var _perches: Array[StaticBody2D] = []
+var _ice_walls: Array[StaticBody2D] = []
 var _thermal: ThermalField
 
 
@@ -94,6 +97,7 @@ func build(level: LevelData, target_player: Player, thermal: ThermalField) -> vo
 		enemy.reset()
 		enemies.append(enemy)
 		_perches.append(_perch(enemy.perch.x))
+		_ice_walls.append(_ice_wall(enemy.perch))
 	threats.setup(self)
 	add_child(blocks)
 	add_child(threats)
@@ -104,16 +108,33 @@ func build(level: LevelData, target_player: Player, thermal: ThermalField) -> vo
 
 ## Solid only from above, so it can never trap him, and only while its enemy is frozen.
 func _perch(wide: float) -> StaticBody2D:
+	var body := StaticBody2D.new()
+	body.collision_layer = 0
+	body.add_child(_one_way(wide))
+	add_child(body)
+	return body
+
+
+## The sides of a frozen enemy, to slide down and wall jump from. Each is solid only from outside.
+func _ice_wall(size: Vector2) -> StaticBody2D:
+	var body := StaticBody2D.new()
+	body.collision_layer = 0
+	for side: int in [-1, 1]:
+		var face := _one_way(size.y * 2.0 - ICE_CORNER)
+		face.rotation = side * PI / 2.0
+		face.position = Vector2(side * (size.x - PERCH_DEPTH) * 0.5, ICE_CORNER * 0.5)
+		body.add_child(face)
+	add_child(body)
+	return body
+
+
+func _one_way(wide: float) -> CollisionShape2D:
 	var shape := RectangleShape2D.new()
 	shape.size = Vector2(wide, PERCH_DEPTH)
 	var collider := CollisionShape2D.new()
 	collider.shape = shape
 	collider.one_way_collision = true
-	var body := StaticBody2D.new()
-	body.collision_layer = 0
-	body.add_child(collider)
-	add_child(body)
-	return body
+	return collider
 
 
 func start_over() -> void:
@@ -209,6 +230,9 @@ func _set_perches() -> void:
 		var is_solid := enemies[i].is_perch() and not enemies[i].is_gone
 		_perches[i].position = enemies[i].position + Vector2(0, PERCH_DEPTH * 0.5 - enemies[i].perch.y)
 		_perches[i].set_collision_layer_value(Player.ONE_WAY_LAYER, is_solid)
+		_ice_walls[i].position = enemies[i].position
+		# On the ground he still walks past them, so a frozen enemy never shuts a corridor.
+		_ice_walls[i].set_collision_layer_value(Player.ONE_WAY_LAYER, is_solid and enemies[i].frozen > 0.0 and not player.is_on_floor())
 
 
 func _update_enemy(enemy: Enemy, step: float) -> void:

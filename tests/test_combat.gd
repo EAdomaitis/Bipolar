@@ -229,6 +229,21 @@ func _test_charges() -> void:
 	room.combat.freeze(room.combat.enemies[0])
 	await steps(40)
 	check(room.player.is_on_floor() and absf(room.player.global_position.y + 82.0) < 1.0, "Kelvin can stand on a frozen drone, right on top of the ice (%.1f)" % room.player.global_position.y)
+	for way: Array in [["r", 40.0, -1.0], ["l", 160.0, 1.0]]:
+		var icy := _room({"enemies": [drone(100, -60)]}, func(s: int) -> String: return way[0] + ("j" if s in range(24, 40) else ""), 3, Vector2(way[1], -75))
+		icy.combat.freeze(icy.combat.enemies[0])
+		var kicks := [0.0]
+		icy.player.wall_jumped.connect(func(side: int) -> void: kicks[0] = float(-side))
+		await steps(14)
+		check(icy.player.is_wall_sliding and absf(icy.player.global_position.x - 100.0) > 30.0, "he slides down the side of a frozen drone (%s)" % icy.player.global_position)
+		await steps(16)
+		check(kicks[0] == way[2], "and wall jumps away from it (%.0f)" % kicks[0])
+		icy.free()
+	var past := _room({"enemies": [drone(100, -20)]}, func(_s: int) -> String: return "r")
+	past.combat.freeze(past.combat.enemies[0])
+	await steps(70)
+	check(past.player.global_position.x > 160.0, "on the ground he still walks past one")
+	past.free()
 	var stages: Array[int] = []
 	for left: float in [6.0, 5.9, 4.0, 0.5]:
 		stages.append(CombatEffects.ice_frame(left, 1.0))
@@ -278,6 +293,17 @@ func _test_warden() -> void:
 
 
 func _test_drone() -> void:
+	for roam: float in [1.0, 8.0]:
+		var still := await _room({"enemies": [drone(60, -200, roam)]}, func(_s: int) -> String: return "")
+		var watcher: Drone = still.combat.enemies[0]
+		var turns := 0
+		var before := watcher.side
+		for i in 120:
+			await physics_frame
+			turns += int(watcher.side != before)
+			before = watcher.side
+		check(turns <= 1 and watcher.side == -1, "a drone with room for %d px faces Kelvin and does not spin (%d turns)" % [roam, turns])
+		still.free()
 	var idle := func(_s: int) -> String: return ""
 	var room := _room({"enemies": [drone(300, -20)]}, func(s: int) -> String: return "a" if s % 30 == 5 else "")
 	await steps(100)

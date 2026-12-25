@@ -72,6 +72,8 @@ var _last_wall_side := 0
 var _jump_buffer_left := 0.0
 var _dash_buffer_left := 0.0
 var _dash_left := 0.0
+## Dash was pressed while he aimed a rebound. It comes as soon as the launch has flown its first moment.
+var _dash_after_launch := false
 var _dash_cooldown_left := 0.0
 var _wall_push_left := 0.0
 var _shaft_assist_left := 0.0
@@ -293,6 +295,7 @@ func respawn(at: Vector2) -> void:
 	_jump_buffer_left = 0.0
 	_dash_buffer_left = 0.0
 	_dash_left = 0.0
+	_dash_after_launch = false
 	_dash_cooldown_left = 0.0
 	_wall_push_left = 0.0
 	_shaft_assist_left = 0.0
@@ -336,6 +339,7 @@ func _try_rebound() -> bool:
 	is_dashing = false
 	is_wall_sliding = false
 	_rebound_buffer_left = 0.0
+	_dash_after_launch = false
 	_aim_left = tuning.rebound_aim_time
 	_aim_keys = Vector2.ZERO
 	rebound_direction = _read_aim(0.0)
@@ -361,6 +365,7 @@ func _read_aim(delta: float) -> Vector2:
 
 func _aim_rebound(delta: float) -> void:
 	_aim_left -= delta
+	_dash_after_launch = _dash_after_launch or controls.dash_pressed
 	rebound_direction = _read_aim(delta)
 	if rebound_direction.x != 0.0:
 		facing = int(signf(rebound_direction.x))
@@ -385,6 +390,7 @@ func _aim_rebound(delta: float) -> void:
 	_safe_left = maxf(_safe_left, REBOUND_SAFE)
 	_stun_left = 0.0
 	_sprint_ready = controls.dash_held
+	_dash_buffer_left = tuning.rebound_glide + tuning.jump_buffer if _dash_after_launch else 0.0
 	var energy := rebound_target.element
 	rebound_field.launch_from(rebound_target, rebound_direction)
 	rebound_target = null
@@ -468,6 +474,10 @@ func _find_wall() -> int:
 
 
 func _try_dash() -> void:
+	if controls.dash_pressed or _glide_left <= 0.0:
+		_dash_after_launch = false
+	if _dash_after_launch:
+		return
 	var wants_dash := controls.dash_pressed or _dash_buffer_left > 0.0
 	if not wants_dash or is_dashing or _dash_cooldown_left > 0.0:
 		return

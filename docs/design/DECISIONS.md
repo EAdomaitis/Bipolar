@@ -8,6 +8,10 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-24 | **The Warden's Gap** is rebuilt: the up-right rebound lands on the ledges, a red target shows where to shoot, and a wall with a slit lets shots through but not Kelvin. | "Rebounding upwards and then not being able to dash is a bit weird. It should be a target close to the edge." | SpankyMcCracken | data/levels/frost_gap.json |
+| 2026-12-24 | A dash pressed **while aiming a rebound** comes right after the launch. It used to be lost. | Same feedback. | Claude, to test | scripts/player/player.gd |
+| 2026-12-24 | Frozen enemies have **icy sides** he can slide down and wall jump from. Only in the air: on the ground he still walks past, so ice never shuts a corridor. | "Should I be able to wall jump off the frozen enemies? Probably." | SpankyMcCracken; the ground rule is Claude's | scripts/combat/combat_field.gd |
+| 2026-12-24 | Drones that guard one spot **hover and watch Kelvin** instead of patrolling a pixel. | One was "spinning rapidly". | Claude | scripts/combat/drone.gd |
 | 2026-12-24 | **Break the Targets is built.** An island that rises on the world map once the game is beaten: six rooms, each over when its last target shatters. Timers, ghosts, Claude times and a speedrun work there too. | "Build the break the targets mode". An island needs no extra menu. | SpankyMcCracken; the rooms are Claude's, to test | tools/worlds/targets.py |
 | 2026-12-24 | Red targets with a red rim stay. White-rimmed ones break. Purple, blue and orange only break from Flow, ice and fire. A fall does not mend broken ones. | The small shot that starts a charge broke the target the ice was meant to burst on. | Claude, to test | scripts/pieces/bullseye.gd |
 | 2026-12-24 | Target rooms **do not count** toward the whole game: not its time, its speedrun or the feats about every level. | They are extra, and would undo a finished game. | Claude, to confirm | "is_extra" in data/worlds.json |
