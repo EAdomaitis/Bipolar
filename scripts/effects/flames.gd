@@ -44,6 +44,7 @@ func burst(at: Vector2, count: int, speed: float, size: float) -> void:
 
 func clear() -> void:
 	_licks.clear()
+	queue_redraw()
 
 
 func _process(delta: float) -> void:

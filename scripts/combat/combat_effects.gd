@@ -170,8 +170,8 @@ func _process(delta: float) -> void:
 				_breaking[enemy] = 0.0
 	_iced = _field.enemies.filter(func(e: Enemy) -> bool: return e.frozen > 0.0 and not e.is_gone)
 	_blast.follow(_field.shots, step)
-	if _player.attack.charge > 0.0 and _player.temperature.state() == KelvinState.FLOW and not _player.is_out:
-		_blast.charge_sparks(_field.shown_hand(), _player.attack.charge, step)
+	if _player.attack.charge > 0.0 and not _player.is_out:
+		_gather(step)
 	for ring in _rings:
 		ring.age += step * 3.4
 	_rings = _rings.filter(func(r: Dictionary) -> bool: return r.age < 1.0)
@@ -181,6 +181,20 @@ func _process(delta: float) -> void:
 		bit.at += bit.velocity * step
 	_bits = _bits.filter(func(b: Dictionary) -> bool: return b.age < b.life)
 	queue_redraw()
+
+
+## What his state is made of is drawn in: violet fire, snow or flames.
+func _gather(step: float) -> void:
+	var charge := _player.attack.charge
+	var at := _field.shown_hand()
+	if _player.temperature.state() == KelvinState.FLOW:
+		_blast.charge_sparks(at, charge, step)
+	elif _rng.randf() < step * 34.0 * charge:
+		var out := Vector2.from_angle(_rng.randf() * TAU)
+		if _player.temperature.state() == KelvinState.FIRE:
+			_flames.add(at + out * 24.0, -out * 130.0, 0.2, _rng.randf_range(9.0, 18.0), 20.0)
+		else:
+			_snow.add(at + out * 30.0, -out * 130.0, 0.24, _rng.randf_range(5.0, 9.0), 0.0, 0.0)
 
 
 ## The Fire charge, thicker and wilder than a drone's flame.
@@ -374,28 +388,13 @@ func _draw_shard(shot: CombatField.Shot) -> void:
 	draw_circle(at, 3.6, Color.WHITE)
 
 
-## Light gathers at his hand while he charges, and pulses once it is ready.
+## Energy gathers at his hand while he charges. The shot itself only appears when he lets go.
 func _draw_charge() -> void:
 	var charge := _player.attack.charge
 	if charge <= 0.0 or _player.is_out:
 		return
 	var state := _player.temperature.state()
-	var at := _field.shown_hand()
-	if state == KelvinState.FLOW:
-		_blast.draw_charge(self, at, charge, _player.attack_side())
-		return
-	var color: Color = KelvinState.COLORS[state]
-	var bright: Color = KelvinState.BRIGHT[state]
-	for i in 7:
-		var part := fposmod(_time * 2.6 + i * 0.37, 1.0)
-		var way := Vector2.from_angle(i * 2.4 + floorf(_time * 2.6 + i * 0.37) * 1.3)
-		draw_line(at + way * (26.0 * (1.0 - part) + 5.0), at + way * (20.0 * (1.0 - part) + 3.0), Color(bright, part * charge), 1.5)
-	var beat := 1.0 + 0.18 * sin(_time * 32.0) if charge >= 1.0 else 1.0
-	draw_circle(at, (4.0 + 7.0 * charge) * beat, Color(color, 0.35))
-	draw_circle(at, (2.0 + 4.0 * charge) * beat, bright)
-	if charge >= 1.0:
-		draw_circle(at, 3.0 * beat, Color.WHITE)
-		draw_arc(at, 13.0 * beat, 0.0, TAU, 28, Color(bright, 0.7), 1.5)
+	_blast.draw_charge(self, _field.shown_hand(), charge, _player.attack_side(), KelvinState.COLORS[state], KelvinState.BRIGHT[state])
 
 
 ## Which picture of the ice to show: frost creeps on, the block closes, light runs over it, then it cracks.

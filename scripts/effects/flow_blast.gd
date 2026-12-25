@@ -8,7 +8,6 @@ const CELL := Vector2(176, 128)
 ## The middle of every round picture in the sheet.
 const HEART := Vector2(108, 64)
 ## Pictures in the sheet.
-const GATHER := 4
 const SPIN := 5
 const STAR := 6
 const CRESCENTS := 7
@@ -70,6 +69,7 @@ func clear() -> void:
 	_waves.clear()
 	_landings.clear()
 	_sparks.clear()
+	queue_redraw()
 
 
 func leave(at: Vector2, way: float) -> void:
@@ -202,7 +202,7 @@ func _draw_ribbons(at: Vector2, way: float, flown: float, is_front: bool) -> voi
 
 
 ## Forked lightning, thrown anew many times a second.
-func _draw_lightning(at: Vector2, count: int, reach: float, strength: float) -> void:
+func _draw_lightning(at: Vector2, count: int, reach: float, strength: float, canvas: CanvasItem = self, color := VIOLET) -> void:
 	var dice := RandomNumberGenerator.new()
 	dice.seed = int(_time * 26.0) * 7919 + int(at.y)
 	for i in count:
@@ -213,8 +213,8 @@ func _draw_lightning(at: Vector2, count: int, reach: float, strength: float) -> 
 		for k in 5:
 			spot += way * long / 5.0 + way.orthogonal() * dice.randf_range(-6.0, 6.0)
 			points.append(spot)
-		draw_polyline(points, Color(VIOLET, 0.55 * strength), 3.4)
-		draw_polyline(points, Color(WHITE, 0.95 * strength), 1.1)
+		canvas.draw_polyline(points, Color(color, 0.55 * strength), 3.4)
+		canvas.draw_polyline(points, Color(WHITE, 0.95 * strength), 1.1)
 
 
 func _draw_wave(wave: Dictionary) -> void:
@@ -253,27 +253,37 @@ func _draw_landing(landing: Dictionary) -> void:
 		_draw_lightning(at, 5, 58.0 * size, 1.0 - part)
 
 
-## Light gathers at his hand: threads wind in, the whirl tightens, and once ready it crackles.
-func draw_charge(canvas: CanvasItem, at: Vector2, charge: float, side: float) -> void:
+## Energy gathers at his hand: threads wind in, rings close on one point, and once ready it crackles. Nothing that
+## looks like the shot itself shows before he lets go.
+func draw_charge(canvas: CanvasItem, at: Vector2, charge: float, side: float, color := VIOLET, bright := PINK) -> void:
 	var is_ready := charge >= 1.0
 	var beat := sin(_time * 32.0)
-	light(canvas, at, 18.0 + 34.0 * charge + (beat * 5.0 if is_ready else 0.0), Color(VIOLET, 0.25 + 0.4 * charge))
-	for i in 6:
-		var part := fposmod(_time * (1.7 + charge) + i / 6.0, 1.0)
+	light(canvas, at, 20.0 + 32.0 * charge + (beat * 6.0 if is_ready else 0.0), Color(color, 0.25 + 0.4 * charge))
+	for i in 8:
+		var part := fposmod(_time * (1.5 + charge) + i / 8.0, 1.0)
 		var points := PackedVector2Array()
-		for k in 7:
-			var far := clampf(part + k * 0.045, 0.0, 1.0)
-			points.append(at + Vector2.from_angle(TAU * i / 6.0 + far * 4.2 * side) * lerpf(36.0, 3.0, far * far))
-		draw_on(canvas, points, Color(PINK.lerp(WHITE, part), part * charge))
-	var size := lerpf(0.25, 0.72, charge) + (0.05 * beat if is_ready else 0.0)
-	_picture(SPIN if is_ready else GATHER, at, size, _time * (9.0 + 14.0 * charge) * side, Color.WHITE, canvas)
+		for k in 8:
+			var far := clampf(part + k * 0.04, 0.0, 1.0)
+			points.append(at + Vector2.from_angle(TAU * i / 8.0 + far * 4.2 * side) * lerpf(26.0 + 16.0 * charge, 2.0, far * far))
+		draw_on(canvas, points, Color(bright.lerp(WHITE, part), part * (0.35 + 0.65 * charge)), color)
+	# Rings close in, faster as it fills.
+	for i in 2:
+		var part := fposmod(_time * (1.6 + 1.4 * charge) + i * 0.5, 1.0)
+		canvas.draw_arc(at, lerpf(30.0, 3.0, part), 0.0, TAU, 32, Color(bright, 0.7 * part * charge), 0.6 + 1.4 * part)
+	# A glint where it all meets.
+	var long := (5.0 + 8.0 * charge) * (1.0 + 0.25 * beat)
+	for i in 4:
+		var way := Vector2.from_angle(TAU * i / 4.0 + _time * 1.5 * side)
+		canvas.draw_line(at, at + way * long * (1.0 if i % 2 == 0 else 0.6), Color(WHITE, 0.4 + 0.6 * charge), 1.4)
+	light(canvas, at, 4.0 + 6.0 * charge, WHITE)
 	if is_ready:
-		_picture(SPIN, at, 0.36, -_time * 31.0 * side, Color(1.5, 1.3, 1.6, 0.9), canvas)
-	light(canvas, at, 5.0 + 9.0 * charge, WHITE)
+		_draw_lightning(at, 4, 30.0, 0.9, canvas, color)
+		var out := fposmod(_time * 2.6, 1.0)
+		canvas.draw_arc(at, 6.0 + 24.0 * out, 0.0, TAU, 32, Color(WHITE, 0.6 * (1.0 - out)), 1.6 * (1.0 - out) + 0.4)
 
 
-static func draw_on(canvas: CanvasItem, points: PackedVector2Array, color: Color) -> void:
-	canvas.draw_polyline(points, Color(VIOLET, color.a * 0.5), 3.0)
+static func draw_on(canvas: CanvasItem, points: PackedVector2Array, color: Color, under := VIOLET) -> void:
+	canvas.draw_polyline(points, Color(under, color.a * 0.5), 3.0)
 	canvas.draw_polyline(points, color, 1.2)
 
 
@@ -285,7 +295,7 @@ func charge_sparks(at: Vector2, charge: float, step: float) -> void:
 		plasma.add(at + out * _rng.randf_range(12, 24), -out * _rng.randf_range(90, 170), _rng.randf_range(0.12, 0.24), _rng.randf_range(8, 17) * (0.6 + charge * 0.5), 10.0)
 
 
-func _picture(frame: int, at: Vector2, size: float, turn: float, tint: Color, canvas: CanvasItem = self) -> void:
-	canvas.draw_set_transform(at, turn, Vector2.ONE * size * 0.5)
-	canvas.draw_texture_rect_region(SHEET, Rect2(-HEART, CELL), Rect2(Vector2(CELL.x * frame, 0), CELL), tint)
-	canvas.draw_set_transform(Vector2.ZERO)
+func _picture(frame: int, at: Vector2, size: float, turn: float, tint: Color) -> void:
+	draw_set_transform(at, turn, Vector2.ONE * size * 0.5)
+	draw_texture_rect_region(SHEET, Rect2(-HEART, CELL), Rect2(Vector2(CELL.x * frame, 0), CELL), tint)
+	draw_set_transform(Vector2.ZERO)

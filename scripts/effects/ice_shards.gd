@@ -27,6 +27,7 @@ func _init() -> void:
 func clear() -> void:
 	for list: Array in [_pieces, _drops, _dust, _rings, _crowns]:
 		list.clear()
+	queue_redraw()
 
 
 ## `shape` is around its own middle. `ground` is where it bounces, if it can.

@@ -39,6 +39,7 @@ func bloom(at: Vector2, size: float) -> void:
 func clear() -> void:
 	_flakes.clear()
 	_blooms.clear()
+	queue_redraw()
 
 
 func _process(delta: float) -> void:
