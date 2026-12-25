@@ -429,6 +429,13 @@ func _test_foes() -> void:
 	player.velocity = Vector2.ZERO
 	await steps(12)
 	check(player.velocity.y < -300.0 and not enemy().is_gone, "and it throws him up")
+	room.combat.freeze(enemy())
+	player.global_position = Vector2(0, 0)
+	player.velocity = Vector2.ZERO
+	player.temperature.set_step(HOT)
+	await steps(4)
+	await tap_fire(2)
+	check(await soon(func() -> bool: return enemy().open > 0.0 and enemy().frozen <= 0.0, 60), "fire thaws a frozen pod")
 
 	await open({"enemies": [{"kind": "puppet", "at": [200, -60], "roam": 1, "link": "v"}], "pieces": [{"kind": "vine", "box": [500, 0, 80], "link": "v"}]}, HOT)
 	for i in 8:

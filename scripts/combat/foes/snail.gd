@@ -36,6 +36,7 @@ func is_perch() -> bool:
 ## Attacks never harm it.
 func takes(element: StringName, _kind: int) -> float:
 	if element == KelvinState.FIRE:
+		frozen = 0.0 # It thaws first, or an open pod would throw nobody.
 		open = OPEN_TIME
 		_pop = 1.0
 	return 0.0 if element != KelvinState.ICE else 0.001

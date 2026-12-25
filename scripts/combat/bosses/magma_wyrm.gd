@@ -277,4 +277,4 @@ func bot_plan(player: Player) -> Dictionary:
 	var x := position.x + from * 170.0
 	if x < arena.position.x + 24.0 or x > arena.end.x - 24.0:
 		x = position.x - from * 170.0
-	return {"x": x, "attack": "tap"}
+	return {"x": x, "attack": "tap", "keep": player.temperature.state() == KelvinState.ICE}

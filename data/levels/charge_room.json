@@ -14,7 +14,7 @@
  "platforms": [],
  "ice_walls": [
   [1290, 304],
-  [1400, 304]
+  [1326, 304]
  ],
  "checkpoints": [
   [300, 304],
@@ -92,7 +92,7 @@
   [
    210,
    200,
-   "HOLD {attack}, THEN LET GO\nA CHARGE COSTS NO HEAT OR COLD"
+   "HOLD {attack}, THEN LET GO\nIT USES UP ALL YOUR HEAT OR COLD"
   ],
   [
    560,

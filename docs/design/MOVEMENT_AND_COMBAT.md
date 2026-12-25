@@ -32,13 +32,14 @@ The controller has not been tried by hand yet. Signs in levels name actions in b
 
 ## Temperature and dashes
 State index 1..5. Initial state 3. Only 2, 3 and 4 are playable. **Flow State (3) is the goal.**
-- Using ice or fire carries Kelvin back toward Flow: at once for a tapped dash, or after ~2 seconds of holding.
+- A tapped dash is free and keeps his state. Sprinting uses the state up: ~2 seconds in all, in one go or in parts, and he is back in Flow. What is used stays used until his temperature changes, and the bar's marker shows it.
+- A charged shot uses up all of his ice or fire at once.
 - At Flow the power ends and holding on is a normal, free sprint. A dash can never kill him.
 - Ice only skates in Ice State, and fire only burns in Fire State.
 - Dash can be held through jumps, rebounds and state changes, and uses whatever state he is in.
 - Flow is the fastest: a held Ice or Fire dash runs at 90% of sprint speed.
 - Rebounds, pickups and damage can shift the state mid-dash, for a skilled refill or a fatal overcorrection. He counts as being at the step his marker is nearest to.
-- Only Ice and Fire dashes use temperature. Shooting, sprinting, running and jumping are free.
+- Only Ice and Fire sprints and charged shots use temperature. Small shots, tapped dashes, running, jumping and Flow sprints are free.
 - Ice dash temporarily creates solid skating footing on water while active. Keep water behavior accessible in tests.
 
 **Built so far (room 3), all adjustable in the "Ice and Fire" sliders:**
@@ -52,14 +53,14 @@ State index 1..5. Initial state 3. Only 2, 3 and 4 are playable. **Flow State (3
 - **Tap** fires a small shot straight ahead that keeps going until it leaves the screen. It looks like his state: a violet pulse,
   an icicle or a fireball. The damage is the same. Up to three can be in the air, and one that hits frees the next, so fast
   tapping up close does the most damage.
-- **Hold for 0.55 s, then let go** for a charged attack. It costs no temperature:
+- **Hold for 0.55 s, then let go** for a charged attack. It ends his Ice or Fire State:
   - **Flow:** a heavy bolt that goes through every enemy in line. Three damage.
   - **Fire:** a flamethrower for 0.8 s with a short reach. It also burns thorns and melts ice walls.
   - **Ice:** a spinning shard that bursts on whatever it hits and sends four pieces out diagonally. The pieces freeze enemies
     for 6 s without hurting them. A frozen enemy cannot attack, and its top is a step to stand on.
 - Only charged Fire burns things, and only shard pieces freeze. Small shots do neither.
 - **Wardens** block everything that arrives level, from either side. Ice from a slant gets through.
-- Shots are free. Only dashing uses temperature.
+- Small shots are free. A charged shot takes all of his ice or fire.
 - **Enemy height:** a drone's middle sits about 28 to 36 px above the ground, so a standing shot always lands, or about 92 px
   up, level with Kelvin at the peak of a full jump. Drones over a gap may differ, because they are stepping stones.
   `tests/test_combat.gd` checks every level. Three older drones still sit wrong (two in Thorns and Drones, one in the

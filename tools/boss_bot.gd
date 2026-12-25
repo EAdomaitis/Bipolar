@@ -94,6 +94,9 @@ func _plan() -> Dictionary:
 func _attack(plan: Dictionary) -> String:
 	var what: String = plan.get("attack", "tap")
 	var player := room.player
+	# Ice or fire he has no use for goes out with a charged shot, before a second hit of it can end him.
+	if player.temperature.state() != KelvinState.FLOW and not plan.get("keep", false):
+		return "a" if player.attack.charge < 1.0 else ""
 	if what == "":
 		return ""
 	var way: int = plan.get("face", 1 if boss.body().get_center().x > player.global_position.x else -1)
@@ -119,7 +122,7 @@ func _cost(move: String, plan: Dictionary, lasts: float) -> float:
 	var is_held := move.contains("j")
 	var cost := 0.0
 	if move.contains("s"):
-		cost += 30.0 if player.temperature.state() == KelvinState.FLOW else plan.get("dash_cost", -25.0)
+		cost += 30.0
 	if move.contains("j"):
 		cost += 6.0
 	var nearest := INF
@@ -143,8 +146,8 @@ func _cost(move: String, plan: Dictionary, lasts: float) -> float:
 		if plan.has("touch"):
 			nearest = minf(nearest, (at + Vector2(0, -20)).distance_to(plan.touch))
 		at.x = clampf(at.x, arena.position.x + 9.0, arena.end.x - 9.0)
-		if t > 0.1 and _is_hit(at, t) and not player.is_safe():
-			cost += 900.0 * (1.3 - t)
+		var hit := _hit(at, t) if t > 0.1 and not player.is_safe() else 0.0
+		cost += 900.0 * hit * (1.3 - t)
 	cost += absf(at.x - plan.x) * 0.6
 	if plan.has("touch"):
 		cost += nearest
@@ -167,7 +170,10 @@ func _surfaces() -> Array[Rect2]:
 	return tops
 
 
-func _is_hit(feet: Vector2, t: float) -> bool:
+## 0 for no hit, 1 for a hit, and more for one that would end him.
+func _hit(feet: Vector2, t: float) -> float:
+	var state := room.player.temperature.state()
+	var worst := 0.0
 	var body := Rect2(feet.x - 12.0, feet.y - 42.0, 24.0, 44.0)
 	for enemy in room.combat.enemies:
 		if not enemy.is_gone and enemy.is_harmful and enemy.is_awake:
@@ -175,12 +181,12 @@ func _is_hit(feet: Vector2, t: float) -> bool:
 			if enemy == boss:
 				area.position += _speed * t
 			if area.grow(4.0).intersects(body):
-				return true
+				worst = maxf(worst, 4.0 if state != KelvinState.FLOW and enemy.touch == state else 1.0)
 	for threat in room.combat.threats.all:
 		if threat.is_friendly:
 			continue
 		var now := maxf(t - threat.delay, 0.0)
 		var at := threat.position + threat.velocity * now + Vector2(0, threat.pull * now * now * 0.5)
 		if now > 0.0 and Rect2(at - threat.half, threat.half * 2.0).grow(3.0).intersects(body):
-			return true
-	return false
+			worst = maxf(worst, 4.0 if state != KelvinState.FLOW and threat.element == state else 1.0)
+	return worst

@@ -100,6 +100,8 @@ var _dash_carry := 0.0
 var _flight := 1.0
 var _from_wall_jump := false
 var _drop_left := 0.0
+## A charged shot was let go this step. It takes all of his ice or fire.
+var _spends := false
 var _air_dash_ready := true
 var _can_cut_jump := false
 var _sprint_ready := false
@@ -116,6 +118,7 @@ var _peak_y := 0.0
 
 func _init() -> void:
 	temperature.died.connect(func(_step: int) -> void: stop())
+	attack.charged.connect(func(_element: StringName) -> void: _spends = true)
 
 
 func _ready() -> void:
@@ -138,6 +141,9 @@ func _physics_process(delta: float) -> void:
 	if _try_rebound():
 		return
 	attack.update(delta, controls, tuning, temperature.state())
+	if _spends: # After everyone has seen which element the shot was.
+		_spends = false
+		temperature.spend()
 	if ride != null:
 		_ride_slope(delta)
 		return
@@ -261,19 +267,22 @@ func is_burning() -> bool:
 
 
 ## Uses ice or fire for as long as dash is held, even if it was held since before he changed state.
-## Jumping and rebounding do not end it. Letting go or reaching Flow State does.
+## Jumping and rebounding do not end it. Letting go or reaching Flow State does. The dash itself is free: only what
+## he holds after it uses energy.
 func _use_element(delta: float) -> void:
 	_skate_left -= delta
 	var is_used := controls.dash_held
 	if is_used and not temperature.is_acting() and temperature.state() != KelvinState.FLOW:
-		temperature.begin(true)
+		temperature.begin()
 		_sprint_ready = true
 	if temperature.is_acting():
 		if temperature.element == KelvinState.ICE:
 			_skate_left = tuning.skate_grace
-		if is_used:
+		if is_dashing:
+			pass
+		elif is_used:
 			temperature.hold(delta, tuning.element_time)
-		elif not is_dashing:
+		else:
 			temperature.finish()
 	set_collision_mask_value(WATER_LAYER, is_skating())
 

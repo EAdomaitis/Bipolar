@@ -15,7 +15,8 @@
   [80, 0]
  ],
  "targets": [
-  {"type": "float", "at": [200, -86], "element": "ice", "look": "moth"}
+  {"type": "float", "at": [200, -86], "element": "ice", "look": "moth"},
+  {"type": "float", "at": [630, -60], "element": "ice", "look": "moth"}
  ],
  "pieces": [
   {"kind": "bullseye", "at": [520, -20]},

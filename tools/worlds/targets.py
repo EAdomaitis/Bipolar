@@ -81,6 +81,7 @@ def ice():
     r = Room("targets_ice", "Shatter", "frost_citadel", 1180, -330)
     r.sign(200, -130, "TAKE THE COLD")
     r.moth(200, -86, "ice")
+    r.moth(630, -60, "ice")
     r.sign(520, -178, "HIT THE MIDDLE ONE WITH AN ICE CHARGE")
     r.anchor(520, -20)
     r.line(-85, 455, 585, needs="ice")
@@ -97,13 +98,14 @@ def ice():
 def fire():
     r = Room("targets_fire", "Slow Burn", "ember_sanctum", 1240, -330)
     r.piece("lantern", at=[190, -30], every=4, full=True)
-    r.sign(190, -110, "WARM UP")
+    r.sign(190, -110, "WARM UP\nA TAPPED DASH KEEPS THE FIRE")
     r.data["thorns"].append([330, -112, 32, 112])
     r.data["solids"].append([322, -290, 48, 178])
     r.line(-20, 420, 465)
     r.sign(650, -190, "JUMP WHILE IT BURNS")
     for y in (-25, -54, -83, -110):
         r.target(650, y, needs="fire")
+    r.piece("lantern", at=[725, -30], every=4, full=True)
     r.data["ice_walls"].append([800, 0])
     r.data["solids"].append([776, -290, 48, 190])
     r.line(-20, 890, 935)

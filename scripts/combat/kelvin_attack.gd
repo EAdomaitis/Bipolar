@@ -2,7 +2,8 @@ class_name KelvinAttack
 extends RefCounted
 ## What the attack button does. One press, one shot, straight ahead. Only so many can be out at once,
 ## so shots that hit something close come back fast and can be mashed. Holding the button charges a
-## bigger attack, let go to use it. Which one depends on his state. Attacks never touch temperature.
+## bigger attack, let go to use it. Which one depends on his state. Small shots are free;
+## a charged one takes all of his ice or fire (see Player).
 
 signal fired
 ## A full charge was let go in this state.

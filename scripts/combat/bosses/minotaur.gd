@@ -195,7 +195,7 @@ func look() -> Dictionary:
 func bot_plan(player: Player) -> Dictionary:
 	if player.temperature.state() == KelvinState.FIRE:
 		var side_ := 1.0 if player.global_position.x > position.x else -1.0
-		return {"x": position.x + side_ * 115.0, "attack": "hold", "dash_cost": 400.0}
+		return {"x": position.x + side_ * 115.0, "attack": "tap", "keep": true}
 	var lantern: Vector2 = field.room.pieces.pieces[0].point("at")
 	if act == &"charge" and not is_stunned:
 		var row: Array[Vector3] = LOW_ICE if phase % 2 == 1 else HIGH_ICE

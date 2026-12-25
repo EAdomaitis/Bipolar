@@ -28,6 +28,11 @@ var spawn := Vector2.ZERO
 var bounds := Rect2()
 var solids: Array[Rect2] = []
 var platforms: Array[Rect2] = []
+## Signs whose advice went out of date. Changing them in the level files would clear every time set there.
+const REWORDED := {
+	"THE STORM MAKES YOU COLD\nDASH TO WARM UP": "THE STORM MAKES YOU COLD\nSPRINT TO WARM UP",
+	"THIS ROOM HEATS YOU UP\nDASH IN FIRE STATE TO COOL OFF": "THIS ROOM HEATS YOU UP\nSPRINT TO COOL OFF",
+}
 var signs: Array[Dictionary] = []
 ## Decoration only: {"at": base position, "size": height}.
 var crystals: Array[Dictionary] = []
@@ -140,7 +145,8 @@ static func from_dict(data: Dictionary) -> LevelData:
 		if item is Array and item.size() == 3:
 			var n := _numbers(item.slice(0, 2), 2)
 			if not n.is_empty():
-				level.signs.append({"at": Vector2(n[0], n[1]), "text": str(item[2]).left(120)})
+				var text := str(item[2]).left(120)
+				level.signs.append({"at": Vector2(n[0], n[1]), "text": REWORDED.get(text, text)})
 	return level
 
 

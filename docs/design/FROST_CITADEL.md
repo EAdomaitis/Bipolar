@@ -61,9 +61,9 @@ His poses, his damage and his blue fire look are approved too (2026-12-24).
 **Glow (decided by SpankyMcCracken):** the neon parts of a boss pulse to the beat, the way the ground's edge does. On him that
 is his eyes, the cracks in his body and the blue fire. A warning always outshines the beat, so the two are never confused.
 
-**Why it is hard:** a dash from Fire State drops you to Flow State, so the move players trust most costs them their weapon. You have
-to dodge by running, jumping and wall jumping. The Fire charge is free, so once you are hot you can keep hurting him for as long
-as you stay clean. Taking fire twice overheats you, so you cannot store it.
+**Why it is hard:** sprinting burns your fire away, and a charged flame spends it all at once, so the strongest moves cost you your
+weapon. Dodge by tapping dash, jumping and wall jumping. Small fire shots are free, so once you are hot you can keep hurting him
+for as long as you stay clean. Taking fire twice overheats you, so you cannot store it.
 
 **The loop** (*proposed from here on*)
 1. He attacks. Each blast leaves ice behind: a wave becomes steps, and a wall of wind becomes a tall pillar.

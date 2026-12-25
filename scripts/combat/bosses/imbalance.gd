@@ -471,8 +471,13 @@ func _draw_shock(canvas: CanvasItem, part: float) -> void:
 
 func bot_plan(player: Player) -> Dictionary:
 	var state := player.temperature.state()
+	# Joined, only one element hurts the side he is on.
+	var by_ice := (player.global_position.x < position.x) != is_swapped
+	var useful := KelvinState.FIRE if by_ice else KelvinState.ICE
 	if state == KelvinState.FLOW:
 		for threat in field.threats.all:
+			if is_whole and threat.element != useful:
+				continue
 			if threat.target != null and not threat.is_friendly and threat.position.y > ground() - 120.0:
 				return {"x": threat.position.x, "touch": threat.position, "grab": true, "attack": ""}
 		return {"x": middle() + (-110.0 if player.global_position.x < middle() else 110.0), "attack": ""}
@@ -482,4 +487,6 @@ func bot_plan(player: Player) -> Dictionary:
 	var x := goal.x + (way if wants_ice else -way) * 130.0
 	if is_whole:
 		x = position.x + (-150.0 if wants_ice != is_swapped else 150.0)
-	return {"x": x, "attack": "tap", "face": 1 if goal.x > x else -1}
+		if state != useful: # Never through the middle of it.
+			return {"x": position.x + (-150.0 if player.global_position.x < position.x else 150.0), "attack": ""}
+	return {"x": x, "attack": "hold", "face": 1 if goal.x > x else -1, "keep": act not in [&"rain", &"spiral", &"cross"]}

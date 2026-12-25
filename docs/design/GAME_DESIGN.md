@@ -30,7 +30,7 @@ Five discrete checkpoints. The two endpoints are terminal death states; no secon
 | 4 | Fire | Burn obstacles, heat propulsion |
 | 5 | Overheated | Death |
 
-Running, jumping and shooting do not consume temperature. Fire powers shift the index left; ice powers shift it right. Purple dashes do not shift it. Fire sources move right; ice sources move left. **Flow State is the goal:** using ice or fire brings Kelvin back to Flow, at once for a tap or after ~2 seconds of holding, and stops there. The power ends with its state, and Flow is the fastest. Death occurs immediately on an endpoint. See movement spec for provisional timing.
+Running, jumping, small shots and tapped dashes do not consume temperature. Fire powers shift the index left; ice powers shift it right. Purple dashes do not shift it. Fire sources move right; ice sources move left. **Flow State is the goal:** using ice or fire up brings Kelvin back to Flow, after ~2 seconds of sprinting in all, or at once with a charged shot, and stops there. What he has used stays used until his temperature changes. The power ends with its state, and Flow is the fastest. Death occurs immediately on an endpoint. See movement spec for provisional timing.
 
 Hot and cold rooms shift temperature over time. Open decisions: lava, and rules at pickup/absorption when at a nearby extreme. Keep damage predictable and clearly telegraphed.
 

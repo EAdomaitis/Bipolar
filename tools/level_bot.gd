@@ -178,6 +178,12 @@ func charge(way := "r", held := "") -> void:
 	await wait(2)
 
 
+## Lets a charged shot take his ice or fire, if he has any.
+func shed(way := "r") -> void:
+	if not in_state(KelvinState.FLOW):
+		await charge(way)
+
+
 ## Waits for something to become true.
 func until(is_true: Callable, held := "") -> void:
 	while not is_true.call():
@@ -237,6 +243,8 @@ func fight(index: int, most := 150.0) -> void:
 			has_given_up = true
 			return
 	print("      beaten after %d hits" % bot.hits)
+	await wait(40)
+	await shed()
 
 
 func in_state(state: StringName) -> bool:
@@ -334,12 +342,8 @@ func follow(steps: Array) -> void:
 			"climb": await climb(step[1])
 			"rise": await rise(step[1], step[2])
 			"calm":
-				# A tapped dash brings him back to Flow.
-				for i in 6:
-					if in_state(KelvinState.FLOW):
-						break
-					await wait(2, step[1] + "s")
-					await wait(22, step[1])
+				# A charged shot brings him back to Flow.
+				await shed(step[1])
 			"freeze":
 				# Ice shots until the water stands still.
 				var fall := room.pieces.pieces[step[1]]
@@ -451,23 +455,27 @@ func play(id: String) -> void:
 			await until(func() -> bool: return room.player.is_on_floor())
 			await charge("r")
 			await until(func() -> bool: return are_broken([0, 1, 2, 3]))
+			await go(550, "")
+			await grab("r", "r")
+			await until(func() -> bool: return room.player.is_on_floor())
 			await go(680, "")
 			await jump("r", 22, 760)
 			await charge("r")
 			await until(func() -> bool: return are_broken([4, 5, 6, 7, 8, 9]))
 		"targets_fire":
 			await go(270, "")
-			await charge("r")
-			await wait(80)
+			await wait(3, "rs")
+			await go(385, "")
 			await pop([0, 1])
 			await go(560, "")
 			await charge("r")
 			await jump("r", 22, 600)
 			await pop([2])
-			await go(690, "")
-			await charge("r")
-			await until(func() -> bool: return room.thermal.walls[0].is_gone)
-			await wait(20)
+			await wait(50)
+			await go(740, "")
+			await wait(3, "rs")
+			await until(func() -> bool: return room.thermal.walls[0].is_gone, "r")
+			await go(850, "")
 			await pop([6, 7])
 			await go(940, "")
 			await jump("r", 22, 1010)
@@ -502,8 +510,8 @@ func play(id: String) -> void:
 			await charge("r")
 			await until(func() -> bool: return are_broken([3, 4, 5, 6]))
 			await go(1165, "")
-			await charge("r")
-			await wait(80)
+			await wait(3, "rs")
+			await wait(30)
 			await pop([7, 8, 9])
 			await go(1450, "")
 			await wait(6)
@@ -632,6 +640,7 @@ func play(id: String) -> void:
 			await until(func() -> bool: return in_state(KelvinState.FIRE) or room.thermal.thorns.any(func(t: ThermalField.Thorn) -> bool: return t.is_lit and t.box.position.x > 2050.0 and t.box.position.x < 2200.0))
 			await go(maxf(here, 2250.0))
 			await go(2640, "")
+			await shed()
 			await jump("r", 22, 2690)
 			await jump("l", 22, 2610)
 			await jump("r", 22, 2690)
@@ -700,10 +709,7 @@ func play(id: String) -> void:
 			await until(func() -> bool: return room.player.is_on_floor(), "r")
 			await go(1200, "")
 			await charge()
-			await wait(50)
-			await go(1310, "")
-			await charge()
-			await wait(50)
+			await wait(50, "r")
 			await shoot(3)
 			await go(1700)
 			await grab("r", "r")
@@ -780,6 +786,7 @@ func play(id: String) -> void:
 			await grab("r", "r")
 			await slide()
 			await go(2230, "")
+			await shed()
 			await shoot(0)
 			await go(2560)
 			await grab("r", "r")

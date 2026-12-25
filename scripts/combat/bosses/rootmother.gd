@@ -303,4 +303,4 @@ func bot_plan(player: Player) -> Dictionary:
 			if not one.is_shot and one.element == KelvinState.FIRE and one.rest <= 0.0:
 				return {"x": one.position.x, "touch": one.position, "grab": true, "attack": ""}
 	var from := 1.0 if player.global_position.x > position.x else -1.0
-	return {"x": position.x + from * 150.0, "attack": "tap"}
+	return {"x": position.x + from * 150.0, "attack": "tap", "keep": not is_open() and player.temperature.state() == KelvinState.FIRE}

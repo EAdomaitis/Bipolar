@@ -191,7 +191,7 @@ func _test_charges() -> void:
 	for step: int in [2, 3, 4]:
 		room = _room({}, _charge, step)
 		await steps(120)
-		check(room.player.temperature.step == step, "a charge at step %d costs no temperature" % step)
+		check(room.player.temperature.step == 3 and is_zero_approx(room.player.temperature.lean()), "a charged shot at step %d ends in Flow State" % step)
 		room.free()
 
 	room = _room({"enemies": [drone(230, -20), drone(290, -20)]}, _charge)
@@ -210,7 +210,7 @@ func _test_charges() -> void:
 	room.free()
 	room = _room({"ice_walls": [[120, 0]]}, _charge, 4)
 	await steps(90)
-	check(room.thermal.walls[0].is_gone and room.player.temperature.step == 4, "it burns an ice wall for free")
+	check(room.thermal.walls[0].is_gone and room.player.temperature.step == 3, "it burns an ice wall even though he is back in Flow State")
 	room.free()
 
 	# A block to hit, and drones on each slant from it.
