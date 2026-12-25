@@ -28,6 +28,8 @@ class Level:
         self.start = (self.x, y)
         self.tops = [y]
         # How much room there is over the floor, when another floor hangs above it.
+        # Where a mirror hangs: the middle of its flat back. Each gets a pillar from the top of the level.
+        self.hanging = []
         self.roof = None
         self.solid(-16, -wall, 16, wall + thick)
 
@@ -243,6 +245,8 @@ class Level:
         n = self.piece("switch", at=self.at(f, u), link=link, stays=stays, needs=needs)
         for mf, mu, lean in mirrors:
             hangs = {"hangs": True} if mu < -100 else {}
+            if hangs:
+                self.hanging.append(self.at(mf, mu - 20))
             self.piece("mirror", at=self.at(mf, mu), lean=lean if self.d > 0 else {"/": "\\", "\\": "/"}[lean], **hangs)
         g = gate or w - 40
         self.gate(g, 130, up=up, link=link)
@@ -417,6 +421,8 @@ class Level:
         for s in d["slides"]:
             bottoms.append(s["base"])
         d["bounds"] = [min(xs) + 16, min(self.tops) - 60, max(xs) - 16 + 16, max(bottoms)]
+        for x, y in self.hanging:
+            d["solids"].append([x - 20, d["bounds"][1], 40, y - d["bounds"][1]])
         for key in ("platforms", "water", "ice_walls", "thorns", "slides", "climates", "vents", "targets", "enemies", "pieces", "signs", "checkpoints"):
             if not d[key]:
                 del d[key]

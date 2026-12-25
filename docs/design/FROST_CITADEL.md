@@ -32,7 +32,7 @@ tint and thick snow. The rest are ordinary air.
 | 3 | **The Cold Barracks** | Combat | No | Rooms of drones, hoppers and lancers. Freeze one to reach the others |
 | 4 | **Icefall Bridge** | Platforming | **Yes** | The first storm, and four ice slides down a mountain: two right, two left. The storm gives you Ice State, the slides need it, and a dash saves you from freezing. A perfect jump off the second slide reaches a high road.  |
 | 5 | **The Gatekeeper** | Mini-boss | No | See below |
-| 6 | **Hall of Slants** | Puzzle | No | Bounce shards off mirror blocks to freeze wardens you cannot see from the ledge |
+| 6 | **Hall of Slants** | Puzzle | No | Bounce shots off slanted mirrors to open doors. The first is a ramp: shoot, run up it and jump through as the door opens |
 | 7 | **Avalanche** | Platforming | **Yes** | A wall of snow follows you over cracking ice. Never stop |
 | 8 | **The Stolen Forge** | Combat | **Yes**, until the slide | Hoppers and lancers between fire lanterns. Reach the next flame before the cold wins |
 | 9 | **The Long Dark** | Puzzle | **Yes** | Everything together while the storm cools you. Vents and lanterns decide your state |

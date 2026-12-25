@@ -50,6 +50,7 @@ Only generate the first two or three clips before evaluating the scale and fit, 
 - A frozen drone uses drone_frozen_v01.png: frost, ice, glint, cracks, burst. Kelvin stands on the flat snowy top, so the solid step and the picture must stay at the same height.
 - The first drone is design D from drone_designs_v01.png (decided 2026-12-23).
 - Doors and switches: yellow belongs to switches, red to enemies, and a door always shows what is left. Drawn by code in scripts/pieces/gate_art.gd.
+- Mirrors: the back is the world's own stone and only the slanted face is polished. Pieces do not float: hang them from a pillar, or stand them on a ledge or the floor.
 - Checkpoints: one build for every world, with its own colors and bar ends (LOOKS in scripts/level/checkpoint_spinners.gd).
 - Rebounds: gold always means "you can rebound off this" (outline, circling sparks, trail, arrowheads in reach). Never use gold like that on anything else. Code: scripts/rebound/rebound_glow.gd.
 - Enemies: reusable drone base with ice/fire cores and projectile variants; idle/motion, shoot, absorb/rebound, defeat.

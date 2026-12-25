@@ -58,7 +58,7 @@ def mirror():
     v.ground(520)
     v.pit(170)
     # Up, then back over his head.
-    n = v.switch_gate(560, 120, -170, mirrors=[(360, -20, "/"), (360, -170, "\\")])
+    n = v.switch_gate(560, 120, -132, mirrors=[(360, -20, "/"), (360, -132, "\\")])
     v.checkpoint()
     v.go(200, "")
     v.do("switch", n, v.keys("f"))

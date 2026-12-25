@@ -22,7 +22,8 @@
   [5545, 80, 32, 150],
   [4893, 360, 700, 96],
   [5593, 360, 300, 96],
-  [5893, -160, 16, 616]
+  [5893, -160, 16, 616],
+  [1290, -580, 40, 428]
  ],
  "platforms": [
   [4573, 320, 60],
@@ -49,9 +50,9 @@
   {"kind": "switch", "at": [700, -215], "link": "g0", "stays": 0, "needs": ""},
   {"kind": "mirror", "at": [700, -20], "lean": "/"},
   {"kind": "gate", "box": [740, -170, 16, 130], "link": "g0"},
-  {"kind": "switch", "at": [1070, -170], "link": "g3", "stays": 0, "needs": ""},
+  {"kind": "switch", "at": [1070, -132], "link": "g3", "stays": 0, "needs": ""},
   {"kind": "mirror", "at": [1310, -20], "lean": "/"},
-  {"kind": "mirror", "at": [1310, -170], "lean": "\\", "hangs": true},
+  {"kind": "mirror", "at": [1310, -132], "lean": "\\", "hangs": true},
   {"kind": "gate", "box": [1470, -130, 16, 130], "link": "g3"},
   {"kind": "switch", "at": [3963, 170], "link": "g7", "stays": 2.6, "needs": ""},
   {"kind": "mirror", "at": [3963, 340], "lean": "/"},

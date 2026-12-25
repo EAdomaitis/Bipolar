@@ -32,6 +32,12 @@ class Room:
     def piece(self, kind, **more):
         self.data["pieces"].append({"kind": kind, **more})
 
+    def hanging_mirror(self, x, y, lean):
+        """A mirror on a pillar that comes down from the top of the room."""
+        self.piece("mirror", at=[x, y], lean=lean, hangs=True)
+        top = self.data["bounds"][1]
+        self.data["solids"].append([x - 20, top, 40, y - 20 - top])
+
     def platform(self, x, y, w):
         self.data["platforms"].append([x, y, w])
 
@@ -133,13 +139,14 @@ def mirror():
     r.piece("mirror", at=[440, -20], lean="/")
     for y in (-85, -140, -195):
         r.target(440, y)
-    r.piece("mirror", at=[440, -260], lean="/")
+    r.hanging_mirror(440, -260, "/")
     r.line(-260, 510, 555, 650)
     r.platform(730, -75, 130)
     r.piece("mirror", at=[600, -95], lean="\\")
+    r.platform(555, -75, 90)
     r.target(600, -150)
     r.target(600, -205)
-    r.piece("mirror", at=[700, -260], lean="\\")
+    r.hanging_mirror(700, -260, "\\")
     r.target(700, -190)
     r.target(700, -120)
     # A sealed box that only a shot can enter.

@@ -25,6 +25,11 @@ var pieces: Array[Piece] = []
 var _room: MovementRoom
 
 
+## The world's stone, for pieces that are part of its walls. Null in a level with the plain look.
+var stone: Texture2D
+var stone_tint := Color.WHITE
+
+
 func build(level: LevelData, room: MovementRoom) -> void:
 	_room = room
 	for data in level.pieces:

@@ -27,7 +27,7 @@ const PARTS: Array[Dictionary] = [
 		"fields": [{"key": "hold", "name": "Holds for", "pick": [0.1, 0.2, 0.3, 0.5, 0.8, 1.2, 2.0], "usual": 0.5}],
 		"about": "Breaks soon after he steps on it, and grows back"},
 	{"id": "checkpoint", "group": "Ground", "name": "Checkpoint", "key": "checkpoints", "item": [0, 0], "form": "spot", "above": 0.0, "body": Rect2(-10, -44, 20, 44),
-		"about": "He starts again here after a fall. Players cannot see it"},
+		"about": "He starts again here after a fall. It spins when he passes"},
 	{"id": "crystal", "group": "Ground", "name": "Crystal", "key": "crystals", "item": [0, 0, 28], "form": "spot", "above": 0.0, "body": Rect2(-12, -28, 24, 28),
 		"fields": [{"key": 2, "name": "Size", "pick": [16.0, 22.0, 28.0, 34.0, 42.0, 56.0]}],
 		"about": "Only for looks. Glows to the music"},
@@ -88,7 +88,7 @@ const PARTS: Array[Dictionary] = [
 		"fields": [{"key": "speed", "name": "Speed", "pick": [140.0, 180.0, 225.0, 260.0, 300.0], "usual": 240.0}],
 		"about": "Chases him to the right once he passes this line"},
 
-	{"id": "switch", "group": "Puzzle", "name": "Star switch", "key": "pieces", "match": {"kind": "switch"}, "item": {"kind": "switch", "at": [0, 0], "link": "", "stays": 0, "needs": ""}, "form": "spot", "links": true,
+	{"id": "switch", "group": "Puzzle", "name": "Crystal switch", "key": "pieces", "match": {"kind": "switch"}, "item": {"kind": "switch", "at": [0, 0], "link": "", "stays": 0, "needs": ""}, "form": "spot", "links": true,
 		"fields": [{"key": "stays", "name": "Stays on", "pick": [0.0, 1.0, 2.0, 3.0, 4.0, 6.0, 10.0], "usual": 0.0}, {"key": "needs", "name": "Needs", "pick": ["", "flow", "ice", "fire"], "usual": ""}],
 		"about": "Shoot it to open what it is connected to"},
 	{"id": "gate", "group": "Puzzle", "name": "Gate", "key": "pieces", "match": {"kind": "gate"}, "item": {"kind": "gate", "box": [0, 0, 16, 128], "link": ""}, "form": "box", "links": true,
