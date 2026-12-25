@@ -210,7 +210,7 @@ func _sync(looks: bool, who: String) -> bool:
 func _take(theirs: Dictionary) -> void:
 	var news := SaveData.take_in(theirs, _last)
 	_last = SaveData.fingerprints(theirs)
-	if "me" in news and Online.has_name():
+	if ("me" in news or not _has_looked) and Online.has_name():
 		Online.send_all(get_tree())
 	if Online.has_name() and not _has_looked:
 		Online.refresh_name(get_tree())

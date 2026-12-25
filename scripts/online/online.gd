@@ -11,6 +11,12 @@ const SITE := "https://spankylabs.com/play/"
 const LONGEST_NAME := 16
 const CODE_LETTERS := "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
 const CODE_LENGTH := 9
+## Seconds until a time that failed is sent again. The wait doubles each time it fails.
+const RESEND_FIRST := 15.0
+const RESEND_LONGEST := 300.0
+## Seconds between late times once they get through again, and before the check when the game opens.
+const RESEND_NEXT := 1.0
+const CATCH_UP := 4.0
 const WHY := {
 	"offline": "No connection right now. Try again later", "taken": "Someone already has that name", "reserved": "That name is kept for the game's makers",
 	"bad": "That did not work", "gone": "It is not there anymore", "nobody": "Pick a name first", "full": "You have shared a lot today. Try again tomorrow",
@@ -27,6 +33,11 @@ static var _key := ""
 static var _sent := {}
 static var _loaded_from := ""
 static var _made: Online
+## Times that did not get through, by board and version. They go up one at a time, with longer waits while the server is down.
+static var _late := {}
+static var _resend_wait := 0.0
+static var _is_resending := false
+static var _has_caught_up := false
 
 
 static func _load() -> void:
@@ -36,6 +47,7 @@ static func _load() -> void:
 	_key = ""
 	player_name = ""
 	_sent = {}
+	_late = {}
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_path)) if FileAccess.file_exists(save_path) else null
 	if data is Dictionary:
 		if is_key(str(data.get("key", ""))):
@@ -156,6 +168,7 @@ static func use_key(tree: SceneTree, text: String, then: Callable) -> void:
 			_load()
 			_key = wanted
 			_sent = {}
+			_late = {}
 			_named(answer.name)
 			send_all(tree)
 		_answer(then, answer))
@@ -166,6 +179,7 @@ static func adopt(key: String, name: String) -> void:
 	_load()
 	if key != _key:
 		_sent = {}
+		_late = {}
 	_key = key
 	player_name = name.left(LONGEST_NAME)
 	if player_name != "":
@@ -189,6 +203,7 @@ static func forget(tree: SceneTree, then: Callable) -> void:
 			_key = ""
 			player_name = ""
 			_sent = {}
+			_late = {}
 			_save()
 		_answer(then, answer))
 
@@ -247,12 +262,55 @@ static func send(tree: SceneTree, board: String, stamp: String, ticks: int, run:
 		if then.is_valid():
 			get_board(tree, board, stamp, then)
 		return
-	ask(tree, "game_submit", {"p_key": _key, "p_level": board, "p_stamp": stamp, "p_ticks": ticks, "p_run": run.pack() if run != null else null}, func(answer: Dictionary) -> void:
+	_submit(tree, {"board": board, "stamp": stamp, "ticks": ticks, "run": run.pack() if run != null else null}, then)
+
+
+static func _submit(tree: SceneTree, time: Dictionary, then := Callable()) -> void:
+	var id: String = time.board + ":" + time.stamp
+	var key := _key
+	ask(tree, "game_submit", {"p_key": key, "p_level": time.board, "p_stamp": time.stamp, "p_ticks": time.ticks, "p_run": time.run}, func(answer: Dictionary) -> void:
 		var clean := clean_board(answer)
-		if not clean.has("error"):
-			_sent[id] = ticks
-			_save()
+		# The player may have changed to another name while it was on its way.
+		if key == _key:
+			if not clean.has("error"):
+				_sent[id] = mini(time.ticks, int(_sent.get(id, time.ticks)))
+				_save()
+				_resend_wait = 0.0
+				_plan_resend(tree, RESEND_NEXT)
+			elif clean.error == "offline" and is_on:
+				if not _late.has(id) or _late[id].ticks > time.ticks:
+					_late[id] = time
+				_plan_resend(tree, RESEND_FIRST)
 		_answer(then, clean))
+
+
+static func _plan_resend(tree: SceneTree, soonest: float) -> void:
+	if _is_resending or _late.is_empty():
+		return
+	_is_resending = true
+	_resend_wait = clampf(_resend_wait * 2.0, soonest, RESEND_LONGEST)
+	# Not everyone at the same moment, or a busy server would never catch up.
+	var chance := RandomNumberGenerator.new()
+	chance.randomize()
+	tree.create_timer(_resend_wait * chance.randf_range(0.7, 1.3), true, false, true).timeout.connect(_resend.bind(tree))
+
+
+static func _resend(tree: SceneTree) -> void:
+	_is_resending = false
+	for id: String in _late.keys():
+		var time: Dictionary = _late[id]
+		_late.erase(id)
+		if player_name != "" and not (_sent.has(id) and _sent[id] <= time.ticks):
+			_submit(tree, time)
+			return
+
+
+## Once each time the game opens: sends in anything the leaderboards missed last time.
+static func catch_up(tree: SceneTree) -> void:
+	if _has_caught_up or not is_on:
+		return
+	_has_caught_up = true
+	tree.create_timer(CATCH_UP, true, false, true).timeout.connect(send_all.bind(tree))
 
 
 ## Everything played before there was a name, or without a connection.

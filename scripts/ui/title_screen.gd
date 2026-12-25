@@ -53,6 +53,7 @@ var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	CloudSave.begin(get_tree())
+	Online.catch_up(get_tree())
 	TouchControls.join(get_tree())
 	_middle = get_viewport_rect().size.x * 0.5
 	get_viewport().size_changed.connect(_find_middle)

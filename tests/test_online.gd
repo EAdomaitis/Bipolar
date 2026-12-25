@@ -87,6 +87,7 @@ func _run() -> void:
 	Online.stand_in = _server
 	_test_packing()
 	await _test_names()
+	await _test_resending()
 	await _test_boards()
 	await _test_levels()
 	await _test_screens()
@@ -137,6 +138,61 @@ func _test_names() -> void:
 	check(_runs.get("first_steps" + Records.stamp_of(info), {}).has("ANABEE"), "times from before the name are sent in")
 	Online._loaded_from = ""
 	check(Online.has_name() and Online.is_key(Online.key_text()), "the name is there next time")
+
+
+## Runs the game until a number of times were sent in, and says how many frames that took.
+func _frames_until_sent(times: int, most: int) -> int:
+	for i in most:
+		if _calls.count("game_submit") >= times:
+			return i
+		await process_frame
+	return most
+
+
+func _test_resending() -> void:
+	var levels: Array = Game.world("wilds").levels
+	var first := Records.stamp_of(levels[0])
+	var second := Records.stamp_of(levels[1])
+	_is_down = true
+	_calls.clear()
+	Online.send(self, levels[0].id, first, 700, _run_of(700))
+	Online.send(self, levels[0].id, first, 650, _run_of(650))
+	Online.send(self, levels[1].id, second, 900, _run_of(900))
+	await frames(3)
+	check(_calls.count("game_submit") == 3 and Online._late.size() == 2, "times that did not get through are kept, the fastest of each level")
+	var waited := await _frames_until_sent(4, 2400)
+	check(waited > 500 and waited < 1300, "one is sent again after a while (%d frames)" % waited)
+	waited = await _frames_until_sent(5, 4000)
+	check(waited > 1100 and waited < 2500, "the wait grows while the server is down (%d frames)" % waited)
+	_is_down = false
+	await _frames_until_sent(7, 9000)
+	await frames(5)
+	check(_runs.get(levels[0].id + first, {}).get("ANABEE", {}).get("ticks") == 650.0 and _runs.get(levels[1].id + second, {}).get("ANABEE", {}).get("ticks") == 900.0, "both arrive once it is back")
+	check(_runs[levels[0].id + first].ANABEE.run != null, "with the run to race")
+	_calls.clear()
+	await frames(600)
+	check(Online._late.is_empty() and _calls.is_empty(), "and then it stops asking")
+	_is_down = true
+	Online.send(self, levels[2].id, Records.stamp_of(levels[2]), 800, _run_of(800))
+	await frames(3)
+	var key := Online.key_text()
+	Online.adopt("0123456789abcdef0123456789abcdef", "SOMEONE")
+	check(Online._late.is_empty(), "waiting times never go in under another name")
+	Online.adopt(key, "ANABEE")
+	# The game was closed before the time got through.
+	Records.offer(levels[2], _run_of(800))
+	_is_down = false
+	_calls.clear()
+	Online._has_caught_up = false
+	Online.catch_up(self)
+	Online.catch_up(self)
+	await frames(400)
+	check(_runs.get(levels[2].id + Records.stamp_of(levels[2]), {}).has("ANABEE"), "a time missed last time goes in when the game opens")
+	check(_calls.count("game_submit") == 2, "only what is missing is sent, and only once (%d)" % _calls.count("game_submit"))
+	for info: Dictionary in levels:
+		_runs.erase(info.id + Records.stamp_of(info))
+	Records.erase_best()
+	Records.offer(Game.world("tutorial").levels[0], _run_of(500))
 
 
 func _test_boards() -> void:

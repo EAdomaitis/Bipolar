@@ -2,8 +2,27 @@
     python3 tools/host_files.py builds/web builds/files https://files.spankylabs.com
 The page keeps index.html and index.js. The engine, the game and the songs go to builds/files, in folders named
 after what is in them. A changed file gets a new address, so browsers may keep every file for good.
-tools/upload_files.sh sends builds/files there."""
+tools/upload_files.sh sends builds/files there.
+If a player's network cannot reach that address, the page starts the copy that is still next to it on the website.
+That copy may be an older build, but must come from the same version of Godot."""
 import hashlib, json, os, re, shutil, sys
+
+# Tries the smallest file for real, not from the browser's cache.
+CHOOSE = """// The files next to this page, if the file host cannot be reached.
+async function chooseFiles() {
+	try {
+		const answer = await fetch(GODOT_CONFIG.executable + '.audio.position.worklet.js', { cache: 'no-store', signal: AbortSignal.timeout(6000) });
+		if (answer.ok) {
+			return {};
+		}
+	} catch (err) {
+		console.warn('The file host is out of reach, so the game comes from here.', err);
+	}
+	window.bipolarSong = {};
+	return NEAR;
+}
+
+"""
 
 web, out, address = sys.argv[1], sys.argv[2], sys.argv[3].rstrip("/")
 page = open(f"{web}/index.html").read()
@@ -24,6 +43,7 @@ parts = [f"{web}/index.{end}" for end in ("wasm", "pck", "audio.worklet.js", "au
 folder = "game/" + mark(*parts)
 os.makedirs(f"{out}/{folder}")
 config = json.loads(found.group(1))
+near = {"executable": config["executable"], "fileSizes": config["fileSizes"]}
 config["fileSizes"] = {f"{address}/{folder}/{name}": size for name, size in config["fileSizes"].items()}
 config["executable"] = f"{address}/{folder}/index"
 for path in parts:
@@ -39,5 +59,13 @@ for name in sorted(os.listdir(f"{web}/songs")):
         shutil.move(path, f"{out}/songs/{kept}")
 shutil.rmtree(f"{web}/songs")
 page = page.replace(found.group(0), f"window.bipolarSong = {json.dumps(songs)};\nconst GODOT_CONFIG = {json.dumps(config)};")
+for old, new in (
+    ("(function () {\n\tconst statusOverlay", CHOOSE.replace("NEAR", json.dumps(near)) + "(function () {\n\tconst statusOverlay"),
+    ("\t\tengine.startGame({\n", "\t\tchooseFiles().then((files) => engine.startGame({\n\t\t\t...files,\n"),
+    ("\t\t}).then(() => {\n\t\t\tsetStatusMode('hidden');", "\t\t})).then(() => {\n\t\t\tsetStatusMode('hidden');"),
+):
+    if page.count(old) != 1:
+        sys.exit(f"Godot's page has changed: {old!r}")
+    page = page.replace(old, new)
 open(f"{web}/index.html", "w").write(page)
 print(f"{folder} and {len(songs)} songs are ready in {out}")
