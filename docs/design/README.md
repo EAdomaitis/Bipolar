@@ -49,5 +49,6 @@ Use this Drive folder for portable reference material and shared asset delivery.
 - **Art:** all four worlds, Kelvin's moves, his three states, the moth and the drone are approved. The richer lighting and reflections are approved too. The new music reaction waits for feedback.
 - **Sound:** a first set of 25 effects, not yet judged by ear.
 - **Built 2026-12-24, waiting for feedback:** all four worlds, the fortress, nine bosses, speedruns, achievements, and the level editor (Build on the title).
-- **Not started:** pickups, touch controls, and a place to browse levels other people made.
+- **Touch controls (built 2026-12-25):** buttons on the screen for phones and tablets, held sideways. Tried at phone size on a computer, not yet on a real phone.
+- **Not started:** pickups, and a place to browse levels other people made.
 - **Game project:** Godot 4.8, in Git, with a private GitHub repository at github.com/EAdomaitis/Bipolar. SpankyMcCracken opens only the main folder.

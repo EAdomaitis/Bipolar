@@ -116,7 +116,7 @@ func _draw_face() -> void:
 		_draw_finish(view, middle)
 		_draw_award(view.y - 44.0 if _trial.has_beaten_world else 10.0)
 		return
-	_draw_award(10.0)
+	_draw_award(48.0 if TouchControls.is_on else 10.0)
 	if Speedrun.is_on():
 		_draw_run_clock(view)
 		return
@@ -129,10 +129,10 @@ func _draw_face() -> void:
 		PixelLetters.draw_shaded(_face, line, Vector2(view.x - 12 - PixelLetters.width(line, 1.0), 30), 1.0, KelvinState.BRIGHT[KelvinState.ICE])
 	_draw_targets(view)
 	if _trial.is_watching:
-		PixelLetters.draw_centered(_face, "WATCHING    LEFT / RIGHT  SPEED %sX    ESC  LEAVE" % String.num(_trial.pace), Vector2(middle, view.y - 14), 1.0, Color.WHITE)
+		PixelLetters.draw_centered(_face, TouchControls.hint("WATCHING    LEFT / RIGHT  SPEED %sX    ESC  LEAVE", "WATCHING    LEFT / RIGHT  SPEED %sX") % String.num(_trial.pace), Vector2(middle, view.y - 14), 1.0, Color.WHITE)
 	elif _trial.phase == TimeTrial.Phase.READY:
-		PixelLetters.draw_shaded(_face, _trial.info.name.to_upper(), Vector2(12, 10), 1.5, Color.WHITE)
-		var hint := "TAB  BACK TO BUILDING" if Game.is_building else "BREAK EVERY TARGET" if not _trial.goal.visible else "THE CLOCK STARTS WHEN YOU MOVE"
+		PixelLetters.draw_shaded(_face, _trial.info.name.to_upper(), Vector2(12 + TouchControls.corner(), 10), 1.5, Color.WHITE)
+		var hint := TouchControls.hint("TAB  BACK TO BUILDING", "PAUSE  BACK TO BUILDING") if Game.is_building else "BREAK EVERY TARGET" if not _trial.goal.visible else "THE CLOCK STARTS WHEN YOU MOVE"
 		PixelLetters.draw_centered(_face, hint, Vector2(middle, view.y - 14), 1.0, Color(1, 1, 1, 0.6 + 0.4 * sin(_shown * 4.0)))
 
 
@@ -185,7 +185,7 @@ func _draw_run_clock(view: Vector2) -> void:
 		var text := ("+" if gap > 0 else "-") + GhostRun.time_text(absi(gap))
 		PixelLetters.draw_shaded(_face, text, Vector2(view.x - 12 - PixelLetters.width(text, 1.0), 42), 1.0, KelvinState.BRIGHT[KelvinState.FIRE] if gap > 0 else KelvinState.BRIGHT[KelvinState.ICE])
 	if _trial.phase == TimeTrial.Phase.READY:
-		PixelLetters.draw_shaded(_face, _trial.info.name.to_upper(), Vector2(12, 10 if _award.is_empty() else 50), 1.5, Color.WHITE)
+		PixelLetters.draw_shaded(_face, _trial.info.name.to_upper(), Vector2(12 + TouchControls.corner(), 10 if _award.is_empty() else 50), 1.5, Color.WHITE)
 
 
 func _draw_award(y: float) -> void:

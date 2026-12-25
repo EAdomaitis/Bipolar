@@ -37,6 +37,8 @@ static func load_saved(path := save_path) -> void:
 	if _is_loaded:
 		return
 	_is_loaded = true
+	# Phones start with the lighter picture. It can be turned back on in Settings.
+	switches.effects = not TouchControls.is_phone()
 	for action: String in ACTIONS:
 		_defaults[action] = InputMap.action_get_events(action)
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
@@ -164,11 +166,14 @@ static func button_name(action: String) -> String:
 	return ""
 
 
-## Signs name actions in braces, such as {jump}, so they always show the player's own key.
+## Signs name actions in braces, such as {jump}, so they always show the player's own key, or the button on the screen.
 static func fill_keys(text: String) -> String:
 	for action: String in ACTIONS:
+		if TouchControls.is_on:
+			# "JUMP  {jump}" would read "JUMP  JUMP".
+			text = RegEx.create_from_string("(?m)^%s +\\{%s\\}" % [TouchControls.NAMES[action], action]).sub(text, TouchControls.NAMES[action] + " BUTTON")
 		if text.contains("{%s}" % action):
-			text = text.replace("{%s}" % action, key_names(action).get_slice(" / ", 0))
+			text = text.replace("{%s}" % action, TouchControls.NAMES[action] if TouchControls.is_on else key_names(action).get_slice(" / ", 0))
 	return text
 
 

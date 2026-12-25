@@ -60,6 +60,9 @@ var _at := Vector2i.ZERO
 var _from := Vector2i.ZERO
 var _moved := 1.0
 var _side := 1
+## Squares still to walk after a click or tap, and whether to open what is at the end.
+var _way: Array[Vector2i] = []
+var _opens := false
 var _time := 0.0
 var _left := 0.0
 var _state := KelvinState.FLOW
@@ -84,7 +87,9 @@ func _ready() -> void:
 	_places = world.levels if world.has("map") else Game.catalog().worlds
 	if not world.has("map"):
 		_add_parts()
-	_left = (get_viewport_rect().size.x - TILE * _rows[0].length()) * 0.5
+	TouchControls.join(get_tree())
+	_find_middle()
+	get_viewport().size_changed.connect(_find_middle)
 	_read_map(world.get("theme", ""))
 	_at = _first_spot()
 	if not can_walk(_at):
@@ -106,6 +111,17 @@ func _ready() -> void:
 	_list.visible = false
 	_list.backed.connect(func() -> void: _list.visible = false)
 	add_child(_list)
+
+
+## Turning a phone, or resizing the window, moves the middle.
+func _find_middle() -> void:
+	_left = (get_viewport_rect().size.x - TILE * _rows[0].length()) * 0.5
+	_sea_look.set_shader_parameter("origin", Vector2(_left, TOP))
+	_list.position.x = get_viewport_rect().size.x * 0.5
+
+
+func touch_mode() -> TouchControls.Mode:
+	return TouchControls.Mode.NONE if _list.visible else TouchControls.Mode.BACK
 
 
 ## The level he just left, or where he last stood. The first time, the first level he has not finished.
@@ -283,7 +299,17 @@ func _process(delta: float) -> void:
 		_arrive(delta)
 	elif not _list.visible and _moved >= 1.0:
 		var way := Vector2i(int(signf(Input.get_axis("move_left", "move_right"))), int(Input.is_action_pressed("move_down")) - int(Input.is_action_pressed("aim_up")))
-		if way.x != 0 and can_walk(_at + Vector2i(way.x, 0)):
+		if way != Vector2i.ZERO:
+			_way.clear()
+			_opens = false
+		if not _way.is_empty():
+			walk(_way.pop_front() - _at)
+		elif _opens:
+			_opens = false
+			choose()
+			if not is_inside_tree():
+				return # It opened another screen.
+		elif way.x != 0 and can_walk(_at + Vector2i(way.x, 0)):
 			walk(Vector2i(way.x, 0))
 		elif way.y != 0:
 			walk(Vector2i(0, way.y))
@@ -296,13 +322,61 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _list.visible or is_arriving():
 		return
-	if event.is_action_pressed("ui_accept"):
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		go_to(_spot_under(event.position))
+	elif event.is_action_pressed("ui_accept"):
 		choose()
 	elif event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
 		if is_level_map():
 			Game.open_map(get_tree())
 		else:
 			Game.open_title(get_tree())
+
+
+## Walks to a square that was clicked or tapped. If it is a place, he opens it when he gets there.
+func go_to(spot: Vector2i) -> void:
+	if spot == NOWHERE:
+		return
+	var way := _way_to(spot)
+	if way.is_empty() and spot != _at:
+		return
+	_way = way
+	_opens = spot in _spots or spot == _exit
+
+
+## The place whose picture was hit, or else the piece of road, or NOWHERE.
+func _spot_under(at: Vector2) -> Vector2i:
+	var best := NOWHERE
+	# Worlds are large landmarks that stand up from their square. Levels are one square.
+	var middle := Vector2.ZERO if is_level_map() else Vector2(0, -20)
+	var nearest := 17.0 if is_level_map() else 46.0
+	for spot in _spots + [_exit]:
+		var far := (_spot_middle(spot) + middle).distance_to(at)
+		if spot != NOWHERE and can_walk(spot) and far < nearest:
+			nearest = far
+			best = spot
+	if best != NOWHERE:
+		return best
+	var tile := Vector2i(((at - Vector2(_left, TOP)) / TILE).floor())
+	return tile if can_walk(tile) else NOWHERE
+
+
+## The shortest way there along the paths, without the square he stands on. Empty if there is none.
+func _way_to(goal: Vector2i) -> Array[Vector2i]:
+	var came := {_at: _at}
+	var open: Array[Vector2i] = [_at]
+	while not open.is_empty() and not came.has(goal):
+		var here: Vector2i = open.pop_front()
+		for side: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]:
+			if can_walk(here + side) and not came.has(here + side):
+				came[here + side] = here
+				open.append(here + side)
+	var way: Array[Vector2i] = []
+	if came.has(goal):
+		while goal != _at:
+			way.push_front(goal)
+			goal = came[goal]
+	return way
 
 
 func choose() -> void:
@@ -675,7 +749,7 @@ func _draw_words(view: Vector2) -> void:
 	if is_level_map():
 		PixelLetters.draw_centered(_face, world.name.to_upper(), Vector2(middle, 10), 2.0, Color.WHITE)
 	else:
-		PixelLetters.draw_shaded(_face, "WORLD MAP", Vector2(10, 8), 1.0, Color.WHITE)
+		PixelLetters.draw_shaded(_face, "WORLD MAP", Vector2(10 + TouchControls.corner(36.0), 8 + TouchControls.corner(11.0)), 1.0, Color.WHITE)
 	var index := place_here()
 	if _list.visible:
 		_draw_card(middle, _places[index], view)
@@ -698,7 +772,7 @@ func _draw_words(view: Vector2) -> void:
 		PixelLetters.draw_centered(_face, _summary(here), Vector2(middle, bar + 26), 1.0, KelvinState.BRIGHT[KelvinState.ICE])
 	if is_level_map():
 		_draw_legend(middle)
-	PixelLetters.draw_centered(_face, "ARROWS  WALK     ENTER OR Z  OPEN     ESC  BACK", Vector2(middle, view.y - 13), 1.0, Color("8f86b8"))
+	PixelLetters.draw_centered(_face, TouchControls.hint("ARROWS OR CLICK  WALK     ENTER OR Z  OPEN     ESC  BACK", "TAP WHERE YOU WANT TO GO"), Vector2(middle, view.y - 13), 1.0, Color("8f86b8"))
 
 
 ## What the symbols on this map mean.

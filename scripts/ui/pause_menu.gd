@@ -21,12 +21,17 @@ func _ready() -> void:
 	_root.add_child(_list)
 	_list.backed.connect(close)
 	visible = false
+	get_viewport().size_changed.connect(_find_middle)
+
+
+func _find_middle() -> void:
+	_root.position = Vector2(get_viewport().get_visible_rect().size.x * 0.5, 0)
 
 
 func open() -> void:
 	get_tree().paused = true
 	visible = true
-	_root.position = Vector2(get_viewport().get_visible_rect().size.x * 0.5, 0)
+	_find_middle()
 	_show_list(0)
 
 

@@ -47,7 +47,9 @@ var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
+	TouchControls.join(get_tree())
 	_middle = get_viewport_rect().size.x * 0.5
+	get_viewport().size_changed.connect(_find_middle)
 	add_child(_stage)
 	_stage.setup("luminous_wilds")
 	add_child(_shade)
@@ -80,6 +82,24 @@ func _ready() -> void:
 	elif opens_speedruns:
 		opens_speedruns = false
 		_show_speedruns()
+
+
+## Turning a phone, or resizing the window, moves the middle.
+func _find_middle() -> void:
+	var by := get_viewport_rect().size.x * 0.5 - _middle
+	_middle += by
+	for node: Variant in [_hero, _list, _settings, _about, _music_page, _times, _awards, _build]:
+		if is_instance_valid(node):
+			node.position.x += by
+	_shade.queue_redraw()
+
+
+## These two pages have no Back line to tap.
+func touch_mode() -> TouchControls.Mode:
+	for page: Variant in [_times, _awards]:
+		if is_instance_valid(page) and page.is_visible_in_tree() and not page.is_queued_for_deletion():
+			return TouchControls.Mode.BACK
+	return TouchControls.Mode.NONE
 
 
 func _show_list(first := "Start") -> void:
@@ -259,4 +279,4 @@ func _draw_front() -> void:
 		PixelLetters.draw(_front, NAME[i], spot + Vector2(0, -2), LETTER, Color(color.lightened(0.55), 0.35))
 	PixelLetters.draw_centered(_front, "A GAME BY SPANKYLABS", Vector2(_middle, NAME_Y + 76), 1.0, Color(1, 1, 1, 0.8))
 	if needs_click:
-		PixelLetters.draw_centered(_front, "CLICK OR PRESS ANY KEY", Vector2(_middle, 290), 2.0, Color(1, 1, 1, 0.65 + 0.35 * sin(_clock * 4.0)))
+		PixelLetters.draw_centered(_front, TouchControls.hint("CLICK OR PRESS ANY KEY", "TAP TO START"), Vector2(_middle, 290), 2.0, Color(1, 1, 1, 0.65 + 0.35 * sin(_clock * 4.0)))

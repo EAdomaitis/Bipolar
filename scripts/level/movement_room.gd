@@ -50,6 +50,8 @@ var guest_music: MusicReactor
 func _ready() -> void:
 	Options.load_saved()
 	Smooth.check_screen()
+	if given == null:
+		TouchControls.join(get_tree())
 	# Comes before anything moves in a step, and also while Kelvin is down.
 	get_tree().physics_frame.connect(_remember)
 	if not Game.level.is_empty():
@@ -254,6 +256,7 @@ func _show_meter() -> void:
 	meter.position = Vector2(get_viewport_rect().size.x * 0.5, 4.0)
 	layer.add_child(meter)
 	add_child(layer)
+	get_viewport().size_changed.connect(func() -> void: meter.position.x = get_viewport_rect().size.x * 0.5)
 
 
 func _on_files_dropped(files: PackedStringArray) -> void:
@@ -271,6 +274,12 @@ func restart() -> void:
 	_send_back()
 	if trial != null:
 		trial.reset()
+
+
+func touch_mode() -> TouchControls.Mode:
+	if get_tree().paused or (trial != null and trial.phase == TimeTrial.Phase.DONE):
+		return TouchControls.Mode.NONE
+	return TouchControls.Mode.WATCH if trial != null and trial.is_watching else TouchControls.Mode.PLAY
 
 
 ## After a menu, the key that closed it should not also make him jump or rebound.

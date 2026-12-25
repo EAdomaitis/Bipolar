@@ -17,6 +17,8 @@ const BOT := Color("d9b3ff")
 var rows: Array[Dictionary] = []
 var picked := 1
 var _scroll := 0.0
+## How far a finger has pulled the list since it last moved on.
+var _pulled := 0.0
 var _time := 0.0
 
 
@@ -88,10 +90,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			move(-1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
 		elif event.button_index == MOUSE_BUTTON_LEFT and _row_under(event) >= 0:
+			# A finger may be about to slide, so its first tap only picks.
+			var is_new := _row_under(event) != picked
 			picked = _row_under(event)
 			get_viewport().set_input_as_handled()
-			play()
+			if not (TouchControls.is_on and is_new):
+				play()
 			return
+	elif event is InputEventMouseMotion and TouchControls.is_on:
+		_pull(event)
+		return
 	elif event is InputEventMouseMotion:
 		if _row_under(event) >= 0:
 			picked = _row_under(event)
@@ -109,6 +117,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	SoundBoard.menu(self, &"menu_move")
 	get_viewport().set_input_as_handled()
+
+
+## Slides the list under a finger, and stops at its ends.
+func _pull(event: InputEventMouseMotion) -> void:
+	if not event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		return
+	_pulled -= event.relative.y
+	var by := int(_pulled / ROW)
+	_pulled -= by * ROW
+	var next := clampi(picked + by, 1, rows.size() - 1)
+	if not rows[next].has("level"):
+		next += 1 if by > 0 else -1
+	picked = next
 
 
 func _row_under(event: InputEventMouse) -> int:
@@ -142,7 +163,7 @@ func _draw() -> void:
 			draw_rect(Rect2(-WIDE, y + 10, WIDE * 2.0, 1), Color(color, 0.5))
 			PixelLetters.draw_shaded(self, rows[i].world.name.to_upper(), Vector2(-WIDE, y), 1.0, color)
 			_draw_totals(rows[i].levels, y, 1.0)
-	PixelLetters.draw_centered(self, "ENTER  RACE     LEFT AND RIGHT  NEXT WORLD     ESC  BACK", Vector2(0, 340), 1.0, MenuList.QUIET)
+	PixelLetters.draw_centered(self, TouchControls.hint("ENTER  RACE     LEFT AND RIGHT  NEXT WORLD     ESC  BACK", "SLIDE TO LOOK THROUGH     TAP A LEVEL TWICE TO RACE"), Vector2(0, 340), 1.0, MenuList.QUIET)
 
 
 func _draw_level(info: Dictionary, y: float, is_picked: bool) -> void:
