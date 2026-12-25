@@ -1,5 +1,5 @@
 extends Piece
-## {"box": [x, y, width]}. Ice that breaks shortly after Kelvin steps on it, and grows back. Fire melts it at once.
+## {"box": [x, y, width]}. Ice, or in Ember Sanctum lava crust, that breaks shortly after Kelvin steps on it, and grows back. Fire melts it at once.
 
 const HOLD := 0.5
 const MELT := 0.05
@@ -7,6 +7,9 @@ const BACK := 3.0
 ## Only for show: how long before it is back the ice starts to grow.
 const REGROW := 1.1
 const EDGE := Color("2f6fae")
+## In Ember Sanctum the same slab is lava that has crusted over: dark plates with fire in the seams.
+const GLOW := Color("ff7a1f")
+const HOT := Color("ffe08a")
 
 var _box := Rect2()
 var _body: StaticBody2D
@@ -24,12 +27,14 @@ var _was_part := 0.0
 var _splits: Array[PackedVector2Array] = []
 var _back_at := 9.0
 var _is_wet := false
+var _is_crust := false
 
 
 func build() -> void:
 	_box = area("box")
 	_box.size.y = 16.0
 	_body = solid(_box)
+	_is_crust = room.level.theme == "ember_sanctum"
 	_shape()
 	_cut()
 	_is_wet = room.level.water.any(func(pool: Rect2) -> bool: return pool.grow(6.0).intersects(_box))
@@ -90,13 +95,19 @@ func _crack_from(heel: float) -> void:
 ## Every piece he saw cracking comes loose. Those near him drop, and those further off tip up and slide in after.
 func _shatter() -> void:
 	var is_melted := player.is_burning()
+	# They come to rest on whatever floor is under them, unless there is water first.
+	var ground := INF
+	if not _is_wet:
+		var hit := room.combat._ray(_box.get_center() + Vector2(0, 12), _box.get_center() + Vector2(0, 260), Player.SOLID_BIT)
+		if not hit.is_empty():
+			ground = hit.position.y
 	for part in _parts:
 		var away: float = (part.middle.x - _heel) / _box.size.x
 		var near := 1.0 - minf(absf(away) * 2.2, 1.0)
 		# Under him it goes straight down. Further off it is thrown up and tips over before it lands.
 		var push := Vector2(away * 190.0 + randf_range(-45, 45), lerpf(-230.0 * randf_range(0.45, 1.0), 90.0, near))
-		field.ice.add(part.shape, _box.position + part.middle, push, away * 13.0 + randf_range(-6.0, 6.0), 0.6 if is_melted else randf_range(1.0, 2.3), INF, randf() < 0.35 + near * 0.6)
-	field.ice.chips(_box.position + Vector2(_heel, 4), 16, 240.0, 5.0, INF, Vector2(16, 3))
+		field.ice.add(part.shape, _box.position + part.middle, push, away * 13.0 + randf_range(-6.0, 6.0), 0.6 if is_melted else randf_range(1.0, 2.3), ground, randf() < 0.35 + near * 0.6)
+	field.ice.chips(_box.position + Vector2(_heel, 4), 16, 240.0, 5.0, ground, Vector2(16, 3))
 	for i in 5:
 		field.ice.puff(_box.position + Vector2(_box.size.x * (i + 0.5) / 5.0, 2), 2, 55.0, 24.0 if is_melted else 17.0)
 
@@ -181,13 +192,13 @@ func _draw_freezing(part: float) -> void:
 		var grown := smoothstep(order * 0.7, order * 0.7 + 0.3, part)
 		if grown > 0.0:
 			var at: Vector2 = _box.position + _parts[k].middle + Vector2(0, (1.0 - grown) * -4.0)
-			IceShards.draw_piece(self, _parts[k].shape, at, 0.0, 0.35 + 0.65 * grown, 0.2 + 0.8 * grown)
+			IceShards.draw_piece(self, _parts[k].shape, at, 0.0, 0.35 + 0.65 * grown, 0.2 + 0.8 * grown, field.ice.palette)
 	for side: float in [-1.0, 1.0]:
 		var edge := _box.get_center().x + side * _box.size.x * 0.5 * (1.0 - part)
-		FlowBlast.light(self, Vector2(edge, _box.position.y + 3.0), 16.0, Color(0.8, 0.95, 1.0, 0.7 * (1.0 - part * 0.5)))
+		FlowBlast.light(self, Vector2(edge, _box.position.y + 3.0), 16.0, Color(1.0, 0.55, 0.2, 0.8) if _is_crust else Color(0.8, 0.95, 1.0, 0.7 * (1.0 - part * 0.5)))
 		for i in 5:
 			var way := Vector2(-side, (i - 2) * 0.28).normalized()
-			draw_line(Vector2(edge, _box.position.y + 3.0), Vector2(edge, _box.position.y + 3.0) + way * (7.0 + 5.0 * absf(sin(time * 31.0 + i * 2.0))), Color(1, 1, 1, 0.9), 1.1)
+			draw_line(Vector2(edge, _box.position.y + 3.0), Vector2(edge, _box.position.y + 3.0) + way * (7.0 + 5.0 * absf(sin(time * 31.0 + i * 2.0))), Color(HOT if _is_crust else Color.WHITE, 0.9), 1.1)
 
 
 ## The slab sags under him, its pieces grind apart, and light shows through the cracks.
@@ -195,6 +206,9 @@ func _draw_cracking(part: float) -> void:
 	if part - _was_part > 0.22:
 		_was_part = part
 		field.ice.chips(Vector2(clampf(player.global_position.x + randf_range(-9, 9), _box.position.x, _box.end.x), _box.position.y), 3, 120.0, 3.0, _box.position.y)
+	if _is_crust:
+		for i in 5:
+			FlowBlast.light(self, _box.position + Vector2(_box.size.x * (i + 0.5) / 5.0, 10.0), 26.0 + 14.0 * part, Color(1.0, 0.45, 0.1, 0.5 + 0.4 * part))
 	for one in _parts:
 		var away: float = absf(one.middle.x - _heel) / _box.size.x
 		# The crack reaches each piece in turn.
@@ -203,7 +217,7 @@ func _draw_cracking(part: float) -> void:
 		var sag := loose * (1.0 + 3.0 * near * part)
 		var shake := Vector2(sin(time * 83.0 + one.middle.x), cos(time * 71.0 + one.middle.x)) * loose * (0.3 + part * 0.8)
 		var tilt: float = loose * part * 0.10 * signf(_heel - one.middle.x) + sin(time * 60.0 + one.middle.x) * 0.02 * loose
-		IceShards.draw_piece(self, one.shape, _box.position + one.middle + Vector2(0, sag) + shake, tilt, 1.0, 1.0 - 0.05 * loose)
+		IceShards.draw_piece(self, one.shape, _box.position + one.middle + Vector2(0, sag) + shake, tilt, 1.0, 1.0 - 0.05 * loose, field.ice.palette)
 	# Light runs out through the splits, forking and sinking into the ice.
 	for line in _splits:
 		var shown := clampf(int(line.size() * minf(part * 1.7, 1.0)) + 1, 1, line.size())
@@ -212,14 +226,17 @@ func _draw_cracking(part: float) -> void:
 		var points := at_of(line.slice(0, shown), _box.position + Vector2(0, part * 2.0))
 		for k in points.size() - 1:
 			var thin := 1.0 - 0.6 * k / line.size()
-			draw_line(points[k], points[k + 1], Color(EDGE, 0.9), (1.2 + 2.0 * part) * thin)
-			draw_line(points[k], points[k + 1], Color(1, 1, 1, 0.45 + 0.35 * sin(time * 55.0 + k)), 0.9 * thin)
+			draw_line(points[k], points[k + 1], Color(GLOW if _is_crust else EDGE, 0.9), (1.2 + (4.0 if _is_crust else 2.0) * part) * thin)
+			draw_line(points[k], points[k + 1], Color(HOT if _is_crust else Color.WHITE, 0.45 + 0.35 * sin(time * 55.0 + k)), 0.9 * thin)
 		if shown < line.size():
-			FlowBlast.light(self, points[-1], 9.0, Color.WHITE)
+			FlowBlast.light(self, points[-1], 9.0, HOT if _is_crust else Color.WHITE)
 
 
 func _draw_whole() -> void:
 	_back_at += get_process_delta_time()
+	if _is_crust:
+		_draw_crust()
+		return
 	var at := _box.position
 	var outline := PackedVector2Array([at + Vector2(_box.size.x - 1.0, 0), at + Vector2(1, 0)])
 	for low in _under:
@@ -259,6 +276,47 @@ func _draw_whole() -> void:
 		draw_colored_polygon(PackedVector2Array([at + Vector2(glint + 5.0, 1), at + Vector2(glint + 11.0, 1), at + Vector2(glint + 7.0, 6), at + Vector2(glint + 1.0, 6)]), Color(1, 1, 1, 0.85))
 	if _back_at < 0.35:
 		draw_colored_polygon(outline, Color(1, 1, 1, 0.9 * (1.0 - _back_at / 0.35)))
+
+
+## Dark plates riding on fire. The seams breathe, and what is still liquid drips from underneath.
+func _draw_crust() -> void:
+	var at := _box.position
+	var wide := _box.size.x
+	var beat := 0.5 + 0.5 * sin(time * 2.2 + at.x * 0.01)
+	for i in 5:
+		FlowBlast.light(self, at + Vector2(wide * (i + 0.5) / 5.0, 11.0), 24.0 + 4.0 * beat, Color(1.0, 0.40, 0.08, 0.38 + 0.18 * beat))
+	var body := PackedVector2Array([at + Vector2(wide - 1.0, 1), at + Vector2(1, 1)])
+	for low in _under:
+		body.append(at + low + Vector2(0, 1.5))
+	var shades := PackedColorArray()
+	for spot in body:
+		shades.append(GLOW.lerp(HOT, clampf((spot.y - at.y) / 14.0, 0.0, 1.0) * (0.55 + 0.45 * beat)))
+	draw_polygon(body, shades)
+	# Plates, each a little smaller than its place, so the fire shows between them.
+	for k in _parts.size():
+		var float_ := sin(time * 1.6 + k * 1.7) * 0.5
+		var place := Transform2D(0.0, Vector2(0.90, 0.80), 0.0, at + _parts[k].middle + Vector2(0, float_ - 0.9))
+		var plate: PackedVector2Array = place * (_parts[k].shape as PackedVector2Array)
+		draw_colored_polygon(plate, Color("3a2026").lerp(Color("54302f"), 0.5 + 0.5 * sin(k * 2.7)))
+		plate.append(plate[0])
+		draw_polyline(plate, Color("1c0c12"), 1.2)
+		draw_line(plate[0] + Vector2(1, 1), plate[1] + Vector2(-1, 1), Color("b07a68"), 1.5)
+		# Small cracks in the plate itself flicker.
+		var middle: Vector2 = at + _parts[k].middle
+		draw_line(middle + Vector2(-2.5, -1.5), middle + Vector2(1.5, 2.0), Color(GLOW, 0.35 + 0.5 * absf(sin(time * 1.9 + k * 1.3))), 1.1)
+	for i in 3:
+		var clock := time * 0.55 + i * 0.37 + at.x * 0.003
+		var part := fposmod(clock, 1.0)
+		var x := wide * (0.15 + 0.7 * fposmod(sin(i * 5.1 + floorf(clock) * 3.7) * 9.7, 1.0))
+		var root := at + Vector2(x, _depth(x) + 1.0)
+		var fall := maxf(part - 0.55, 0.0) / 0.45
+		var tip := root + Vector2(0, 7.0 * minf(part / 0.55, 1.0) + 52.0 * fall * fall)
+		if fall <= 0.0:
+			draw_line(root, tip, GLOW, 2.6)
+		draw_circle(tip, 2.4 * (1.0 - 0.4 * fall), Color(HOT, 1.0 - fall * fall))
+	MagmaArt.draw_sparks(self, Rect2(at, Vector2(wide, 4)), time, 34.0, 16.0)
+	if _back_at < 0.35:
+		draw_colored_polygon(body, Color(HOT, 0.9 * (1.0 - _back_at / 0.35)))
 
 
 static func at_of(line: PackedVector2Array, at: Vector2) -> PackedVector2Array:

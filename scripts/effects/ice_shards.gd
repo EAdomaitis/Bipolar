@@ -5,13 +5,14 @@ extends Node2D
 
 const PULL := 900.0
 const MAX := 170
-const PALE := Color("eafaff")
-const CLEAR := Color("8fd6f7")
-const DEEP := Color("3c84c8")
-const EDGE := Color("2f6fae")
+## Colors of a piece: its lit top, middle, underside, outline, and bright rim, then what splashes and its dust.
+const ICE: Array[Color] = [Color("eafaff"), Color("8fd6f7"), Color("3c84c8"), Color("2f6fae"), Color.WHITE, Color("eafaff"), Color("eafaff")]
+## Cooling lava: dark on top, glowing underneath.
+const CRUST: Array[Color] = [Color("4c3036"), Color("3a1c22"), Color("e8501a"), Color("1c0c12"), Color("b87a66"), Color("ffb347"), Color("8a4a3a")]
 
 ## Set by whoever owns it: pools the pieces can fall into.
 var water: Array[Rect2] = []
+var palette := ICE
 var _pieces: Array[Dictionary] = []
 var _drops: Array[Dictionary] = []
 var _dust: Array[Dictionary] = []
@@ -130,25 +131,25 @@ func _draw() -> void:
 		var points := PackedVector2Array()
 		for k in 25:
 			points.append(ring.at + Vector2.from_angle(TAU * k / 24.0) * Vector2(1.0, 0.13) * ring.size * (0.25 + 1.2 * sqrt(part)) + Vector2(0, 1.5))
-		draw_polyline(points, Color(PALE, 0.75 * (1.0 - part)), 1.4)
+		draw_polyline(points, Color(palette[5], 0.75 * (1.0 - part)), 1.4)
 	for crown in _crowns:
 		# Foam boils up where it went in.
 		var part: float = crown.age / 0.4
 		for i in 5:
 			var lean := (i - 2) / 2.0
 			var high: float = 9.0 * crown.size * sin(PI * part) * (1.0 - 0.5 * absf(lean))
-			FlowBlast.light(self, crown.at + Vector2(lean * (5.0 + 10.0 * part) * crown.size, -high * 0.5), (5.0 + high * 0.6), Color(PALE, 0.8 * (1.0 - part)))
+			FlowBlast.light(self, crown.at + Vector2(lean * (5.0 + 10.0 * part) * crown.size, -high * 0.5), (5.0 + high * 0.6), Color(palette[5], 0.8 * (1.0 - part)))
 	for piece in _pieces:
-		draw_piece(self, piece.shape, piece.at, piece.turn, minf((piece.life - piece.age) / 0.5, 1.0), 1.0)
+		draw_piece(self, piece.shape, piece.at, piece.turn, minf((piece.life - piece.age) / 0.5, 1.0), 1.0, palette)
 	for drop in _drops:
-		draw_line(drop.at, drop.at - drop.velocity * 0.022, Color(PALE, 0.75), drop.size)
+		draw_line(drop.at, drop.at - drop.velocity * 0.022, Color(palette[5], 0.75), drop.size)
 	for one in _dust:
 		var part: float = one.age / one.life
-		FlowBlast.light(self, one.at, one.size * (0.6 + part), Color(PALE, 0.45 * (1.0 - part)))
+		FlowBlast.light(self, one.at, one.size * (0.6 + part), Color(palette[6], 0.45 * (1.0 - part)))
 
 
 ## One piece of ice, bright where the light from above meets it whichever way it has turned.
-static func draw_piece(canvas: CanvasItem, shape: PackedVector2Array, at: Vector2, turn: float, fade: float, size: float) -> void:
+static func draw_piece(canvas: CanvasItem, shape: PackedVector2Array, at: Vector2, turn: float, fade: float, size: float, colors := ICE) -> void:
 	var points := Transform2D(turn, Vector2.ONE * size, 0.0, at) * shape
 	var high := INF
 	var low := -INF
@@ -160,7 +161,7 @@ static func draw_piece(canvas: CanvasItem, shape: PackedVector2Array, at: Vector
 	var shades := PackedColorArray()
 	for point in points:
 		var part := (point.y - high) / (low - high)
-		var shade := PALE.lerp(CLEAR, minf(part * 2.0, 1.0)).lerp(DEEP, maxf(part * 2.0 - 1.0, 0.0) * 0.7)
+		var shade := colors[0].lerp(colors[1], minf(part * 2.0, 1.0)).lerp(colors[2], maxf(part * 2.0 - 1.0, 0.0) * 0.7)
 		shades.append(Color(shade, fade * lerpf(0.97, 0.8, part)))
 	canvas.draw_polygon(points, shades)
 	var is_turned := Geometry2D.is_polygon_clockwise(points)
@@ -170,4 +171,4 @@ static func draw_piece(canvas: CanvasItem, shape: PackedVector2Array, at: Vector
 		var up := (b - a).orthogonal().normalized().y
 		if not is_turned:
 			up = -up
-		canvas.draw_line(a, b, Color(Color.WHITE if up > 0.35 else EDGE, fade * (1.0 if up > 0.35 else 0.75)), 1.8 if up > 0.35 else 1.0)
+		canvas.draw_line(a, b, Color(colors[4] if up > 0.35 else colors[3], fade * (1.0 if up > 0.35 else 0.75)), 1.8 if up > 0.35 else 1.0)

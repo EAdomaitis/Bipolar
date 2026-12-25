@@ -47,6 +47,13 @@ static func guard_numbers(from: Dictionary) -> Array[int]:
 func build(level: LevelData, room: MovementRoom) -> void:
 	_room = room
 	ice.water = level.water
+	if level.theme == "ember_sanctum":
+		# Slabs here are lava that has just crusted over, and they fall into lava.
+		ice.palette = IceShards.CRUST
+		ice.water = level.water.duplicate()
+		for piece in level.pieces:
+			if piece.kind == "lava" and piece.get("box") is PackedFloat64Array and not piece.has("rise"):
+				ice.water.append(Rect2(piece.box[0], piece.box[1], piece.box[2], piece.box[3]))
 	ice.z_index = 2 # In front of the water.
 	add_child(ice)
 	room.player.respawned.connect(ice.clear)

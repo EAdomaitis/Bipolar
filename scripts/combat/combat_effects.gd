@@ -96,7 +96,7 @@ func setup(field: CombatField, thermal: ThermalField) -> void:
 		if enemy is Warden or enemy is Drone:
 			_wrecks.append({"at": enemy.position, "velocity": Vector2(-enemy.side * 60.0, -150.0), "side": enemy.side, "age": 0.0, "is_warden": enemy is Warden})
 		_burst(enemy.position, KelvinState.FLOW, 18, 240.0))
-	field.threat_ended.connect(func(threat: Threats.Threat) -> void: _burst(threat.position, threat.element, 5, 130.0))
+	field.threat_ended.connect(_end_threat)
 	field.slammed.connect(func(at: Vector2) -> void:
 		_thermal.shake = maxf(_thermal.shake, 0.55)
 		_burst(at, KelvinState.FLOW, 14, 260.0))
@@ -117,6 +117,18 @@ func setup(field: CombatField, thermal: ThermalField) -> void:
 func _floor(at: Vector2) -> float:
 	var hit := _field._ray(at, at + Vector2(0, 260), Player.SOLID_BIT)
 	return INF if hit.is_empty() else hit.position.y
+
+
+## An enemy's shot goes out the way it was made: in flames, in splinters, or in a ring of pollen.
+func _end_threat(threat: Threats.Threat) -> void:
+	var at := threat.position
+	_ring(at, threat.element, 15.0)
+	_burst(at, threat.element, 8, 170.0)
+	if threat.element == KelvinState.FIRE:
+		_flames.burst(at, 9, 170.0, 19.0)
+	elif threat.element == KelvinState.ICE:
+		ice.chips(at, 7, 160.0, 4.5)
+		ice.puff(at, 3, 40.0, 12.0)
 
 
 func _land(at: Vector2, way: Vector2, is_wall: bool) -> void:
