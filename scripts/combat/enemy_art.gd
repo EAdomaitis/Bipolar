@@ -126,7 +126,10 @@ func _picture(canvas: CanvasItem, look: Dictionary, at: Vector2, side: int, tint
 	# The pictures face left unless the sheet says otherwise.
 	var flip := side * int(sheet.faces) if look.get("flips", true) else 1
 	canvas.draw_set_transform(at + look.get("at", Vector2.ZERO), look.get("turn", 0.0) + extra_turn, Vector2(flip, 1) * size)
-	canvas.draw_texture_rect_region(art, Rect2(-foot * 0.5, cell * 0.5), Rect2(Vector2(cell.x * look.get("frame", 0), 0), cell), tint)
+	# How deep it stands in the floor, which hides that much of it.
+	var sunk: float = look.get("sunk", 0.0)
+	var seen := Vector2(cell.x, maxf(cell.y - sunk * 2.0, 1.0))
+	canvas.draw_texture_rect_region(art, Rect2(-foot * 0.5 + Vector2(0, sunk), seen * 0.5), Rect2(Vector2(cell.x * look.get("frame", 0), 0), seen), tint)
 	canvas.draw_set_transform(Vector2.ZERO)
 
 

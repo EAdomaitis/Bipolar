@@ -76,6 +76,7 @@ func update(step: float, player: Player, combat: CombatField) -> void:
 			if health <= 0.0:
 				combat.remove(self)
 				return
+		other.show_pose(3 if is_gone else _stance(false), warning if _stance(false) == 1 else 0.0)
 	side = 1 if player.global_position.x > position.x else -1
 	box = Rect2(-26, -170, 52, 170) if not is_whole else Rect2(-52, -230, 104, 230)
 
@@ -217,24 +218,255 @@ func cross(player: Player) -> void:
 		done()
 
 
+## The drawing for one half, or for the whole body: 0 rest, 1 wind-up, 2 strike or burst, 3 beaten.
+func _stance(is_ice: bool) -> int:
+	if is_gone:
+		return 3
+	match act:
+		&"gift":
+			return 1 if warning > 0.0 else 2 if t < 1.15 else 0
+		&"shards":
+			return _strikes(is_ice, 0.7, 0.5, 1 + phase)
+		&"embers":
+			return _strikes(not is_ice, 0.7, 0.24, 4 + phase)
+		&"cross":
+			if warning > 0.0:
+				return 1
+			# They take turns, and one draws back while the other lets go.
+			if t >= 0.8 + 0.45 * 4 + 0.1:
+				return 0
+			return 2 if (int((t - 0.8) / 0.45) % 2 == 0) == is_ice else 1
+		&"waves":
+			if warning > 0.0 or phase > 1 and t > 1.4 and t < 1.7:
+				return 1
+			return 2 if t < 1.4 or phase > 1 and t < 2.3 else 0
+		&"rain":
+			return _strikes(true, 0.6, 0.48, 3 + int(phase / 2))
+		&"beams":
+			return 1 if warning > 0.0 else 2 if t < 2.2 else 0
+		&"spiral":
+			return 1 if warning > 0.0 else 2 if t < 3.7 else 0
+		&"join":
+			return 1 if t < 0.9 else 2 if t < 1.4 else 0
+		&"split":
+			return 1 if t < 0.4 else 2 if t < 1.0 else 0
+	return 0
+
+
+func _strikes(is_mine: bool, start: float, gap: float, count: int) -> int:
+	if not is_mine:
+		return 0
+	if warning > 0.0:
+		return 1
+	var now := (t - start) / gap
+	return 0 if now >= count else 2 if fposmod(now, 1.0) < 0.62 else 1
+
+
 func look() -> Dictionary:
+	var frame := _stance(true)
+	var shake := Vector2(sin(clock * 55.0) * 2.0 * warning, 0)
 	if is_whole:
-		return {"sheet": &"imbalance", "flips": false, "size": Vector2(-0.78 if is_swapped else 0.78, 0.78 * (1.0 + sin(clock * 2.0) * 0.012)), "at": Vector2(sin(clock * 50.0) * 2.0 * warning, 0)}
-	return {"sheet": &"ice_half", "at": Vector2(0, sin(clock * 1.8) * 3.0 - 3.0), "size": Vector2(1.0, 1.0 + 0.03 * warning), "tint": Color.WHITE.lerp(Color(1.4, 1.5, 1.6), warning)}
+		var whole := posed(&"imbalance", frame, 0.10 if frame == 2 else 0.06)
+		# The two breathe against each other, so the body never sits still.
+		whole.size += Vector2(-0.008, 0.013) * sin(clock * 2.0) + Vector2(-0.04, 0.03) * warning
+		if frame == 2:
+			whole.size += Vector2(0.018, 0.012) * sin(clock * 23.0)
+		if is_swapped:
+			whole.size.x *= -1.0
+		whole["at"] = shake
+		whole["turn"] = sin(clock * 1.3) * 0.012
+		return whole
+	var picture := posed(&"ice_half", frame, 0.11 if frame == 2 else 0.05, true)
+	picture.size += Vector2(-0.008, 0.012) * sin(clock * 1.8) + Vector2(0.0, 0.03) * warning
+	picture["at"] = shake * 0.7 + Vector2(0, sin(clock * 1.8) * 3.0 - 3.0)
+	return picture
 
 
-func draw_under(canvas: CanvasItem, time: float) -> void:
-	if not is_awake or is_whole or partner() == null or half.is_gone:
+func draw_under(canvas: CanvasItem, _time: float) -> void:
+	if not is_awake:
 		return
-	# The chain that still holds them together.
-	var from := position + Vector2(0, -100)
-	var to := half.position + Vector2(0, -100)
+	if is_whole:
+		_draw_halo(canvas)
+		draw_smear(canvas, Color(1.3, 0.9, 1.7))
+		return
+	draw_smear(canvas, Color(0.7, 1.2, 1.8))
+	FlowBlast.light(canvas, position + Vector2(0, -100), 110.0 + 24.0 * warning, Color(0.3, 0.7, 1.0, 0.32))
+	if partner() != null and not half.is_gone:
+		_draw_chain(canvas, position + Vector2(0, -104), half.position + Vector2(0, -104))
+
+
+func draw_over(canvas: CanvasItem, _time: float) -> void:
+	if not is_awake:
+		return
+	var frame := _stance(true)
+	if act == &"join":
+		_draw_joining(canvas)
+	elif act == &"split":
+		_draw_split(canvas)
+	if act == &"waves":
+		for i in 1 + int(phase > 1):
+			_draw_shock(canvas, since(0.8 + i * 0.9, 0.7))
+	if is_whole:
+		_draw_seam(canvas, frame)
+		return
+	_draw_cold(canvas)
+	if frame == 1:
+		var orb := position + Vector2(side * -44.0, -118)
+		draw_gather(canvas, orb, KelvinState.BRIGHT[KelvinState.ICE], 74.0, 16)
+	elif frame == 2:
+		_draw_cast(canvas, position + Vector2(side * 112.0, -155))
+
+
+## The chain that still holds them together: links that swing, with a charge running along it to whoever strikes.
+func _draw_chain(canvas: CanvasItem, from: Vector2, to: Vector2) -> void:
 	var points := PackedVector2Array()
-	for i in 25:
-		var part := i / 24.0
-		points.append(from.lerp(to, part) + Vector2(0, sin(part * PI) * 26.0 + sin(part * 22.0 + time * 9.0) * 3.0))
-	canvas.draw_polyline(points, Color(0.75, 0.3, 1.0, 0.25), 7.0)
-	canvas.draw_polyline(points, Color(0.92, 0.65, 1.0, 0.85), 1.8)
+	var pull := warning
+	for i in 33:
+		var part := i / 32.0
+		var sag := sin(part * PI) * (30.0 - 22.0 * pull + 5.0 * sin(clock * 1.7))
+		points.append(from.lerp(to, part) + Vector2(0, sag + sin(part * 24.0 + clock * 9.0) * (2.0 + 3.5 * pull)))
+	canvas.draw_polyline(points, Color(0.62, 0.22, 1.0, 0.28 + 0.25 * pull), 12.0)
+	for i in 32:
+		var a := points[i]
+		var b := points[i + 1]
+		var way := (b - a).normalized()
+		var out := way.orthogonal() * (3.4 if i % 2 == 0 else 1.2)
+		var ends := way * (a.distance_to(b) * 0.62)
+		var middle_ := (a + b) * 0.5
+		var tint := Color("6fd2ff").lerp(Color("ff8a3a"), i / 31.0).lerp(Color("e9a6ff"), 0.45)
+		canvas.draw_polyline(PackedVector2Array([middle_ - ends, middle_ + out, middle_ + ends, middle_ - out, middle_ - ends]), Color(0.10, 0.02, 0.20, 0.9), 3.4)
+		canvas.draw_polyline(PackedVector2Array([middle_ - ends, middle_ + out, middle_ + ends, middle_ - out, middle_ - ends]), tint, 1.7)
+	for i in 3:
+		var run := fposmod(clock * (0.45 + 0.8 * pull) + i / 3.0, 1.0)
+		var spot := points[int(run * 32.0)]
+		FlowBlast.light(canvas, spot, 17.0 + 9.0 * pull, Color(0.95, 0.65, 1.0, 0.9))
+		canvas.draw_circle(spot, 2.4, Color.WHITE)
+
+
+## Cold rolls off her: mist along the floor, and flakes that sink around her.
+func _draw_cold(canvas: CanvasItem) -> void:
+	for i in 6:
+		var part := fposmod(clock * 0.35 + i / 6.0, 1.0)
+		var way := -1.0 if i % 2 == 0 else 1.0
+		SteamVent.puff(canvas, i, Vector2(position.x + way * (30.0 + 62.0 * part), ground() - 5.0), 14.0 + 13.0 * part, i, Color(0.72, 0.92, 1.0, 0.42 * sin(PI * part)))
+	for i in 12:
+		var part := fposmod(clock * 0.4 + i * 0.381, 1.0)
+		var spot := position + Vector2(sin(i * 2.4) * 66.0 + sin(clock * 1.6 + i) * 9.0, -190.0 + 180.0 * part)
+		var arm := 2.6 * sin(PI * part)
+		for k in 3:
+			var way := Vector2.from_angle(PI * k / 3.0 + clock + i) * arm
+			canvas.draw_line(spot - way, spot + way, Color(0.88, 0.98, 1.0, 0.9), 0.9)
+
+
+## Splinters and a ring of frost leave her hands.
+func _draw_cast(canvas: CanvasItem, at: Vector2) -> void:
+	var part := clampf((clock - _pose_at) / 0.34, 0.0, 1.0)
+	FlowBlast.light(canvas, at, 66.0 * (1.0 - part) + 14.0, Color(0.55, 0.88, 1.0, 1.0 - 0.6 * part))
+	canvas.draw_arc(at, 8.0 + 46.0 * sqrt(part), 0.0, TAU, 40, Color(0.85, 0.98, 1.0, 1.0 - part), 3.4 * (1.0 - part) + 0.4)
+	for i in 13:
+		var way := Vector2(side, 0).rotated((i - 6) * 0.24) * (16.0 + (44.0 + 12.0 * (i * 5 % 4)) * sqrt(part))
+		var long := way.normalized() * 11.0 * (1.0 - part)
+		var thin := long.orthogonal() * 0.22
+		if long.length() > 1.0:
+			canvas.draw_colored_polygon(PackedVector2Array([at + way + long, at + way + thin, at + way - long, at + way - thin]), Color(0.82, 0.97, 1.0, 1.0 - part))
+
+
+## Behind the joined body a ring turns, frost on one side and fire on the other.
+func _draw_halo(canvas: CanvasItem) -> void:
+	var at := position + Vector2(0, -148)
+	var frame := _stance(true)
+	var size := 128.0 + 6.0 * sin(clock * 2.0) + 16.0 * float(frame == 2) - 18.0 * warning
+	var flip := -1.0 if is_swapped else 1.0
+	FlowBlast.light(canvas, at + Vector2(-54.0 * flip, 0), 130.0, Color(0.25, 0.65, 1.0, 0.38))
+	FlowBlast.light(canvas, at + Vector2(54.0 * flip, 0), 130.0, Color(1.0, 0.38, 0.08, 0.38))
+	for i in 28:
+		var way := Vector2.from_angle(TAU * i / 28.0 + clock * 0.45)
+		var root := at + way * size
+		if way.x * flip < 0.0:
+			# Icicles point outward, each its own length.
+			var long := 15.0 + 9.0 * sin(i * 2.7)
+			var out := way.orthogonal() * 4.0
+			canvas.draw_colored_polygon(PackedVector2Array([root - out, root + way * long, root + out]), Color(0.62, 0.9, 1.0, 0.85))
+			canvas.draw_line(root - out, root + way * long, Color(1, 1, 1, 0.9), 1.0)
+		else:
+			for k in 2:
+				var part := fposmod(clock * 1.8 + i * 0.37 + k * 0.5, 1.0)
+				SteamVent.puff(canvas, i + int(clock * 12.0), root + way * 22.0 * part - Vector2(0, 8.0 * part), 13.0 * (1.0 - 0.5 * part), i + part, Color(1.0, lerpf(0.75, 0.2, part), 0.1, 0.8 * (1.0 - part)))
+
+
+## The seam where they meet never closes. It spits light, and tears wide when they let go.
+func _draw_seam(canvas: CanvasItem, frame: int) -> void:
+	var gem := position + Vector2(0, [-145.0, -141.0, -150.0, -120.0][frame])
+	var beat := pow(maxf(sin(clock * 4.2), 0.0), 3.0)
+	FlowBlast.light(canvas, gem, 34.0 + 16.0 * beat + 26.0 * float(frame == 2), Color(0.95, 0.5, 1.0, 0.85))
+	for i in 2 + 2 * int(frame == 2):
+		# Lightning runs along it and jumps to both sides.
+		var dice := int(clock * 16.0) * 7 + i * 13
+		var line := PackedVector2Array([gem])
+		var way := Vector2.from_angle(fposmod(sin(dice * 1.7) * 43.7, 1.0) * TAU)
+		for k in 5:
+			line.append(line[-1] + way * (9.0 + 4.0 * float(frame == 2)) + way.orthogonal() * sin(dice * 2.3 + k * 4.1) * 8.0)
+		canvas.draw_polyline(line, Color(0.70, 0.25, 1.0, 0.6), 4.0)
+		canvas.draw_polyline(line, Color(1.0, 0.9, 1.0, 0.95), 1.4)
+	if frame == 1:
+		draw_gather(canvas, gem, Color(1.0, 0.75, 1.0), 116.0, 26)
+	elif frame == 2:
+		var part := clampf((clock - _pose_at) / 0.45, 0.0, 1.0)
+		var flip := -1.0 if is_swapped else 1.0
+		if part < 1.0:
+			for i in 3:
+				canvas.draw_arc(gem, 12.0 + (150.0 - 32.0 * i) * sqrt(part), PI * 0.5, PI * 1.5, 40, Color(Color(0.6, 0.9, 1.0) if flip > 0.0 else Color(1.0, 0.6, 0.2), 1.0 - part), 4.5 * (1.0 - part) + 0.5)
+				canvas.draw_arc(gem, 12.0 + (150.0 - 32.0 * i) * sqrt(part), -PI * 0.5, PI * 0.5, 40, Color(Color(1.0, 0.6, 0.2) if flip > 0.0 else Color(0.6, 0.9, 1.0), 1.0 - part), 4.5 * (1.0 - part) + 0.5)
+		FlowBlast.light(canvas, position + Vector2(-125.0 * flip, -168), 34.0 + 5.0 * sin(clock * 21.0), Color(0.5, 0.88, 1.0, 0.9))
+		FlowBlast.light(canvas, position + Vector2(108.0 * flip, -166), 34.0 + 5.0 * sin(clock * 27.0), Color(1.0, 0.55, 0.15, 0.9))
+
+
+## They are dragged into one: two streams meet, then everything goes white.
+func _draw_joining(canvas: CanvasItem) -> void:
+	var at := Vector2(middle(), ground() - 145.0)
+	if t < 0.9:
+		var part := t / 0.9
+		FlowBlast.light(canvas, at, 34.0 + 80.0 * part, Color(0.95, 0.6, 1.0, part))
+		for i in 34:
+			var run := fposmod(clock * 1.9 + i * 0.381, 1.0)
+			var way := -1.0 if i % 2 == 0 else 1.0
+			var spot := at + Vector2(way * 220.0 * (1.0 - run), sin(run * 6.0 + i) * 46.0 * (1.0 - run))
+			var tint := Color("8fe4ff") if way < 0.0 else Color("ff9a40")
+			canvas.draw_line(spot, spot + Vector2(way * (10.0 + 24.0 * run), 0), Color(tint, run), 1.0 + 2.0 * run)
+	_draw_flash(canvas, at, since(0.9, 0.6))
+
+
+## Torn apart again: a bright rip down the middle, and pieces of both fly.
+func _draw_split(canvas: CanvasItem) -> void:
+	var at := Vector2(middle(), ground() - 130.0)
+	if t < 0.4:
+		var wide := 9.0 * t / 0.4 + 2.0 * sin(clock * 70.0)
+		canvas.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -130), at + Vector2(maxf(wide, 1.0), 0), at + Vector2(0, 128), at + Vector2(-maxf(wide, 1.0), 0)]), Color(1, 0.9, 1.0, 0.95))
+	_draw_flash(canvas, at, since(0.4, 0.7))
+
+
+func _draw_flash(canvas: CanvasItem, at: Vector2, part: float) -> void:
+	if part < 0.0 or part >= 1.0:
+		return
+	FlowBlast.light(canvas, at, 250.0 * (1.0 - part * 0.6), Color(1.0, 0.85, 1.0, pow(1.0 - part, 2.0)))
+	for i in 3:
+		canvas.draw_arc(at, 20.0 + (250.0 - 60.0 * i) * sqrt(part), 0.0, TAU, 72, Color([Color.WHITE, Color("8fe4ff"), Color("ff9a40")][i], 1.0 - part), 6.0 * (1.0 - part) + 0.5)
+	for i in 36:
+		var way := Vector2.from_angle(TAU * i / 36.0 + sin(i * 5.0) * 0.1)
+		var spot := at + way * (30.0 + (120.0 + 26.0 * (i * 7 % 6)) * sqrt(part)) + Vector2(0, 90.0 * part * part)
+		var spin := Vector2.from_angle(part * 9.0 + i) * 6.0 * (1.0 - part)
+		if spin.length() > 0.8:
+			canvas.draw_colored_polygon(PackedVector2Array([spot + spin, spot + spin.orthogonal() * 0.6, spot - spin, spot - spin.orthogonal() * 0.6]), Color("a9ecff") if way.x < 0.0 else Color("ffab4a"))
+
+
+## The floor cracks under them when they send the waves: frost one way and fire the other.
+func _draw_shock(canvas: CanvasItem, part: float) -> void:
+	if part < 0.0 or part >= 1.0:
+		return
+	var ice_way := 1.0 if place(true).x < middle() + 1.0 else -1.0
+	draw_impact(canvas, Vector2(middle() - ice_way * (arena.size.x * 0.5 - 40.0), ground()), part, 70.0, 62.0, Color("4f7fb0"), Color(0.65, 0.93, 1.0), 18)
+	draw_impact(canvas, Vector2(middle() + ice_way * (arena.size.x * 0.5 - 40.0), ground()), part, 70.0, 62.0, Color("6b3a38"), Color(1.0, 0.55, 0.12), 18)
+	draw_impact(canvas, Vector2(middle(), ground()), part, 80.0, 40.0, Color("5a4a92"), Color(0.95, 0.7, 1.0), 16)
 
 
 func bot_plan(player: Player) -> Dictionary:

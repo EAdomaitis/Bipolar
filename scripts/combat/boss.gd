@@ -156,15 +156,15 @@ func rest_step(player: Player) -> void:
 
 
 ## For a boss with a drawing per move. It snaps into each new one and springs, so the change has weight.
-## `kick` is how far it stretches.
-func posed(sheet: StringName, frame: int, kick := 0.07) -> Dictionary:
-	if _pose != [sheet, frame]:
+## `kick` is how far it stretches. `flips` is for one that turns to Kelvin.
+func posed(sheet: StringName, frame: int, kick := 0.07, flips := false) -> Dictionary:
+	if _pose != [sheet, frame, flips]:
 		_pose_was = _pose
-		_pose = [sheet, frame]
+		_pose = [sheet, frame, flips]
 		_pose_at = clock if not _pose_was.is_empty() else -9.0
 	var age := clock - _pose_at
 	var spring := exp(-9.0 * age) * cos(age * 26.0) * kick if age >= 0.0 else 0.0
-	return {"sheet": sheet, "frame": frame, "flips": false, "size": Vector2(1.0 + spring * 0.7, 1.0 - spring)}
+	return {"sheet": sheet, "frame": frame, "flips": flips, "size": Vector2(1.0 + spring * 0.7, 1.0 - spring)}
 
 
 ## The drawing it just left hangs behind it for a moment, so wings and necks smear across the gap.
@@ -172,7 +172,7 @@ func draw_smear(canvas: CanvasItem, color: Color) -> void:
 	var age := clock - _pose_at
 	if _pose_was.is_empty() or age < 0.0 or age > 0.16 or not canvas is EnemyArt:
 		return
-	(canvas as EnemyArt)._picture(canvas, {"sheet": _pose_was[0], "frame": _pose_was[1], "flips": false}, position, side, Color(color, 0.55 * (1.0 - age / 0.16)), false)
+	(canvas as EnemyArt)._picture(canvas, {"sheet": _pose_was[0], "frame": _pose_was[1], "flips": _pose_was[2]}, position, side, Color(color, 0.55 * (1.0 - age / 0.16)), false)
 
 
 ## Light gathers from all around into one point while it winds up.
@@ -185,3 +185,44 @@ func draw_gather(canvas: CanvasItem, at: Vector2, color: Color, reach: float, co
 		var way := Vector2.from_angle(i * 2.4 + part * 1.3)
 		var far := reach * (1.0 - part * part)
 		canvas.draw_line(at + way * far, at + way * (far + 5.0 + 8.0 * part), Color(color.lerp(Color.WHITE, part), part * minf(warning * 3.0, 1.0)), 0.8 + part)
+
+
+## Where a point of the drawing is in the room. The drawings face left, so it is mirrored when he looks right.
+func mark(spot: Vector2) -> Vector2:
+	return position + Vector2(-side * spot.x, spot.y)
+
+
+## Seconds since a moment `t` was at, as a share of `long`. Outside 0 to 1 it is not happening.
+func since(at: float, long: float) -> float:
+	return (t - at) / long
+
+
+## Something heavy lands or breaks out: chunks fly up and fall, and dust rolls away along the floor.
+func draw_impact(canvas: CanvasItem, at: Vector2, part: float, wide: float, high: float, rock: Color, hot: Color, count := 20) -> void:
+	if part <= 0.0 or part >= 1.0:
+		return
+	FlowBlast.light(canvas, at + Vector2(0, -6), wide * (0.6 + 0.5 * part), Color(hot, 0.8 * pow(1.0 - part, 2.0)))
+	# The blow runs out along the floor as two bright lines.
+	for way: float in [-1.0, 1.0]:
+		var run := wide * 1.15 * sqrt(part)
+		var tip := at + Vector2(way * run, -1.0)
+		canvas.draw_colored_polygon(PackedVector2Array([tip, tip - Vector2(way * run * 0.6, 1.0 + 3.0 * (1.0 - part)), tip - Vector2(way * run * 0.6, -1.0)]), Color(hot.lerp(Color.WHITE, 0.5), 1.0 - part))
+	for i in count:
+		var way := -1.0 if i % 2 == 0 else 1.0
+		var reach := wide * (0.25 + 0.75 * fposmod(i * 0.618, 1.0))
+		var lift := high * (0.15 + 0.85 * fposmod(sin(i * 12.9) * 43.7, 1.0))
+		var spot := at + Vector2(way * reach * (0.35 + 0.65 * part), -lift * 4.0 * part * (1.0 - part))
+		var turn := Vector2.from_angle(part * (5.0 + i % 4) * way + i) * (5.0 - 2.4 * part) * (0.4 + 0.45 * (i * 5 % 4) * (0.5 + high / 160.0))
+		canvas.draw_colored_polygon(PackedVector2Array([spot + turn, spot + turn.orthogonal() * 0.8, spot - turn * 0.8, spot - turn.orthogonal()]), Color(hot if i % 3 == 0 else rock, 1.0 - pow(part, 3.0)))
+	for i in 6:
+		var way := -1.0 if i % 2 == 0 else 1.0
+		SteamVent.puff(canvas, i, at + Vector2(way * wide * (0.35 + (0.35 + 0.2 * (i / 2)) * sqrt(part)), -4.0 - 7.0 * (i / 2) * part), 14.0 + 20.0 * part, i * 1.3 + part, Color(rock.lerp(Color.WHITE, 0.45), 0.5 * (1.0 - part)))
+
+
+## A tongue of flame: hot at the root, thin and dark at its end. `seed_` keeps neighbors apart.
+func draw_tongue(canvas: CanvasItem, from: Vector2, to: Vector2, size: float, count: int, strength := 1.0) -> void:
+	for i in count:
+		var part := fposmod(clock * 2.6 + i * 0.618, 1.0)
+		var away := (to - from).orthogonal().normalized() * sin(i * 5.1 + clock * 17.0) * size * 0.45 * part
+		var spot := from.lerp(to, part) + away - Vector2(0, size * 0.5 * part * part)
+		SteamVent.puff(canvas, i + int(clock * 14.0), spot, size * (0.45 + 0.75 * part), i * 1.7 + clock * 2.0, Color(1.0, lerpf(0.92, 0.18, part), lerpf(0.55, 0.05, part), strength * (1.0 - part * part) * 0.8))
