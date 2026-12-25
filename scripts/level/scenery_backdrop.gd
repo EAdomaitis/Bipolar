@@ -76,6 +76,11 @@ func _draw() -> void:
 		pulse = reactor.flow.pulse_at(reactor.flow.center.x)
 	var at := _sky_at()
 	draw_texture_rect(sky, Rect2(at, size), false, sky_tint)
+	# A level that runs left of its start pulls the sky's edge into view. A mirrored copy joins on without a seam.
+	if at.x > 0.0:
+		draw_set_transform(at, 0.0, Vector2(-1, 1))
+		draw_texture_rect(sky, Rect2(Vector2.ZERO, size), false, sky_tint)
+		draw_set_transform(Vector2.ZERO)
 	var reach := light_radius * (2.8 + pulse * 0.55)
 	draw_texture_rect(_halo, Rect2(at + light_at - Vector2(reach, reach), Vector2(reach, reach) * 2.0), false,
 			Color(light_color, minf((0.46 + pulse * 0.26) * glow, 1.0)))
