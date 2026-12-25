@@ -130,7 +130,9 @@ func _point(event: InputEventMouse) -> void:
 			adjust(-1 if at.x < wide * 0.25 else 1)
 		else:
 			accept()
-		get_viewport().set_input_as_handled()
+		# The click may have left this screen.
+		if is_inside_tree():
+			get_viewport().set_input_as_handled()
 
 
 func _draw() -> void:

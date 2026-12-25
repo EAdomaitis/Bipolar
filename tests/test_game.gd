@@ -29,6 +29,7 @@ func _run() -> void:
 	_test_ghost_data()
 	_test_options()
 	await _test_screens()
+	await _test_mouse()
 	await _test_opening()
 	await _test_clock()
 	await _test_speedrun()
@@ -72,6 +73,53 @@ func button(index: JoyButton) -> void:
 		Input.parse_input_event(event)
 		await process_frame
 		await process_frame
+
+
+## Clicks one row of a menu, the way a mouse does.
+func click(list: MenuList, index: int) -> void:
+	list.wait = 0.0
+	for down: bool in [true, false]:
+		if not is_instance_valid(list) or not list.is_inside_tree():
+			return
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = down
+		event.position = list.get_global_transform_with_canvas() * Vector2(0, index * list.row + 4.0)
+		root.push_input(event, true)
+		await process_frame
+		await process_frame
+
+
+## A menu can close, or open another screen, while it is still answering the click.
+func _test_mouse() -> void:
+	Game.open_title(self)
+	await steps(5)
+	var list: MenuList = (current_scene as TitleScreen)._list
+	await click(list, 0)
+	await steps(5)
+	check(current_scene is MapScreen, "a click on Start opens the map")
+	Game.place = "tutorial"
+	Game.play(self, Game.world("tutorial").levels[4])
+	await steps(5)
+	await _finish_level(20)
+	await steps(90)
+	var room: MovementRoom = current_scene
+	for found: MenuList in room.find_children("*", "MenuList", true, false):
+		if found.is_visible_in_tree():
+			list = found
+	await click(list, 0)
+	await steps(10)
+	check(current_scene is MovementRoom and current_scene != room and Game.level.id == "whiteout", "a click on Next level plays it")
+	room = current_scene
+	await press(KEY_ESCAPE)
+	list = room.pause_menu._list
+	await click(list, list.items.size() - 1)
+	await steps(5)
+	check(current_scene != room and not paused, "and a click on the last line of the pause menu leaves the level")
+	Game.open_title(self)
+	await steps(5)
+	Game.place = ""
+	Records.erase_best()
 
 
 func _test_catalog() -> void:
