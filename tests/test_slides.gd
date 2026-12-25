@@ -87,7 +87,8 @@ func _play(room: MovementRoom, step: int, plan: Callable, limit := 900) -> Dicti
 	controls.plan = plan
 	player.controls = controls
 	player.temperature.set_step(step)
-	var log := {"top": 0.0, "slid": 0, "rode": 0, "off": Vector2.INF, "perfect": null, "far": 0.0, "speed": 0.0, "peak": INF, "off_line": 0.0, "end": Vector2.ZERO}
+	var log := {"top": 0.0, "slid": 0, "rode": 0, "off": Vector2.INF, "perfect": null, "far": 0.0, "speed": 0.0, "peak": INF, "off_line": 0.0, "end": Vector2.ZERO, "flip": 0}
+	var art: KelvinSprites = room.get_node("KelvinArt")
 	player.slid_off.connect(func(is_perfect: bool) -> void:
 		log.perfect = is_perfect or log.perfect == true
 		if log.off == Vector2.INF:
@@ -104,6 +105,7 @@ func _play(room: MovementRoom, step: int, plan: Callable, limit := 900) -> Dicti
 			if log.off == Vector2.INF:
 				log.off = player.global_position
 			log.speed = maxf(log.speed, absf(player.velocity.x))
+			log.flip += int(art.is_flipping())
 			log.peak = minf(log.peak, player.global_position.y)
 			if player.is_on_floor():
 				log.far = absf(player.global_position.x - log.off.x)
@@ -159,6 +161,18 @@ func _test_ride() -> float:
 		again.append((await _play(room, ICE, func(_s: int) -> String: return "r")).end)
 		room.free()
 	check(again[0] == again[1], "the same slide always lands in the same place")
+
+	# He somersaults off every slide, whenever he dashes.
+	for dash_at: int in [-1, 4, 14, 22, 28, 34]:
+		var room := _room()
+		await physics_frame
+		var player := room.player
+		var gone := [0]
+		var log := await _play(room, ICE, func(_s: int) -> String:
+			gone[0] += int(player.ride == null and player.is_flying())
+			return "rs" if gone[0] == dash_at else "r")
+		check(log.flip >= 15, "he somersaults off a slide, %s (%d frames)" % ["with no dash" if dash_at < 0 else "dashing after %d frames" % dash_at, log.flip])
+		room.free()
 	return distances[0]
 
 

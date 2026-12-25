@@ -110,7 +110,7 @@ func _draw_kelvin() -> void:
 		return
 	var at := Smooth.between(_run.place_at(_tick - 1.0), _run.place_at(_tick))
 	var fall := (_run.place_at(_tick + 1.0).y - _run.place_at(_tick - 1.0).y) * GhostRun.TICKS * 0.5
-	var picked := KelvinSprites.frame_for(GhostRun.pose_of(look), at.x * 0.075, _time, fall, _since_shot() / GhostRun.TICKS)
+	var picked := KelvinSprites.frame_for(GhostRun.pose_of(look), at.x * 0.055, _time, fall, _since_shot() / GhostRun.TICKS)
 	var sheet: Texture2D = KelvinSprites.SHEETS[GhostRun.state_of(look)][picked[0]]
 	draw_set_transform(at, 0.0, Vector2(GhostRun.facing_of(look) * picked[2], 1) * KelvinSprites.SCALE)
 	draw_texture_rect_region(sheet, Rect2(-KelvinSprites.FOOT, KelvinSprites.CELL), Rect2(Vector2(KelvinSprites.CELL.x * picked[1], 0), KelvinSprites.CELL), Color(1, 1, 1, 0.5))

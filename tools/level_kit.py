@@ -409,6 +409,10 @@ class Level:
             tops = [s for s in d["solids"] + d["platforms"] if abs(s[1] - y) < 4 and s[0] + 7 <= x <= s[0] + s[2] - 7]
             walls = [s for s in d["solids"] if s[0] < x + 8 and s[0] + s[2] > x - 8 and s[1] < y - 2 and s[1] + s[3] > y - 40]
             assert tops and not walls, f"{self.id}: nowhere to stand at the checkpoint {x}, {y}"
+            for piece in d["pieces"]:
+                if piece["kind"] == "lantern":
+                    close = abs(piece["at"][0] - x) < 90 and abs(piece["at"][1] - y) < 120
+                    assert not close, f"{self.id}: a lantern hides the checkpoint {x}, {y}"
 
     def write(self, w):
         self._check_checkpoints()

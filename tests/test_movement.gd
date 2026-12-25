@@ -357,10 +357,10 @@ func _test_keys() -> void:
 
 func _test_sprites() -> void:
 	var seen := {}
-	for i in 80:
-		var picked := KelvinSprites.frame_for(&"run", i * TAU / 80.0, 0.0)
+	for i in 240:
+		var picked := KelvinSprites.frame_for(&"run", i * TAU / 240.0, 0.0)
 		seen[picked[1]] = true
-	check(seen.size() == 8, "a full stride shows all eight run frames")
+	check(seen.size() == KelvinSprites.RUN_STEPS, "a full stride shows every run frame")
 	var fits := true
 	for pose: StringName in GhostRun.POSES + [&"land", &"stand", &"brake", &"dash_start", &"kick", &"leap"]:
 		for shot: float in [9.0, 0.02, 0.2]:

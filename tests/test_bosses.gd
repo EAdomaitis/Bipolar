@@ -11,7 +11,7 @@ const LEVELS := {
 	"mirror_knight": {"pieces": [{"kind": "portal", "a": [6, 270], "a_way": "right", "b": [754, 270], "b_way": "left"}]},
 	"astronomer": {"pieces": [{"kind": "portal", "a": [6, 270], "a_way": "right", "b": [754, 270], "b_way": "left"}]},
 	"imbalance": {"extra": [{"kind": "half", "at": [660, 304]}]},
-	"minotaur": {"pieces": [{"kind": "lantern", "at": [420, 104], "every": 7, "full": true}]},
+	"minotaur": {"pieces": [{"kind": "lantern", "at": [420, 149], "every": 7, "full": true}]},
 }
 
 var _checks := 0

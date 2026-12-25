@@ -62,11 +62,18 @@ func _process(delta: float) -> void:
 	_time += delta
 	_squash = _squash.lerp(Vector2.ONE, 1.0 - exp(-14.0 * delta))
 	if player.is_on_floor() or player.ride != null:
-		_run_phase += absf(player.velocity.x) * delta * 0.075
+		_run_phase += stride(player.velocity.x) * delta
 	_update_ghosts(delta)
 	_update_dust(delta)
 	_update_scarf(delta)
 	queue_redraw()
+
+
+## How far through his stride a second takes him. At high speed his steps get longer, not only quicker,
+## so his legs never blur.
+static func stride(speed: float) -> float:
+	speed = absf(speed)
+	return minf(speed * 0.075, 7.0 + speed * 0.0285)
 
 
 func _update_ghosts(delta: float) -> void:

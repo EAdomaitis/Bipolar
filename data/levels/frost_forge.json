@@ -70,7 +70,7 @@
  ],
  "pieces": [
   {"kind": "lantern", "at": [550, -34], "every": 6},
-  {"kind": "lantern", "at": [1030, -34], "every": 6},
+  {"kind": "lantern", "at": [1070, -34], "every": 6},
   {"kind": "lantern", "at": [1940, -34], "every": 5},
   {"kind": "gate", "box": [2480, -170, 16, 170], "guards": [2, 3]},
   {"kind": "gate", "box": [1324, 160, 16, 170], "guards": [4, 5, 6]}

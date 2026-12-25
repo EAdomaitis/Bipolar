@@ -97,12 +97,7 @@ def moves(name):
 
 
 def main():
-    # Run: 8 frames, 4 per row. Each row keeps its own ground line.
-    run = []
-    for i in range(8):
-        left, row = (i % 4) * 384, i // 4
-        run.append(((left, row * 512, left + 384, row * 512 + 512), left + 188, (444, 952)[row]))
-    strip("kelvin_balance_run_v02.png", "kelvin_run.png", run, 80 / 396)
+    # The run has 24 steps of its own: tools/build_run.py.
     idle = [((i * 543, 0, i * 543 + 543, 724), i * 543 + x, 688) for i, x in enumerate((300, 302, 302, 300))]
     strip("kelvin_balance_idle_v01.png", "kelvin_idle.png", idle, 96 / 660)
     # Rebound: coil, then launch. Exploration art standing in until final poses are made.
@@ -110,7 +105,7 @@ def main():
     poses = [((1040, 100, 1510, 600), 1275, 640), ((1570, 20, 2150, 650), 1850, 610)]
     strip("kelvin_rebound_poses_v01.png", "kelvin_rebound.png", poses, 96 / 588)
     # The Moves batch: every sheet has the run sheet's layout and size.
-    for name in ("air", "dash_wall", "shoot", "run_shoot", "slide"):
+    for name in ("air", "dash_wall", "shoot", "slide"):
         moves(name)
     standing_shots()
     # Crystals: columns violet, cyan, pink; rows small, large. Base touches the cell's bottom.

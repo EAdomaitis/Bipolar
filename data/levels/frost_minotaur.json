@@ -33,7 +33,7 @@
   {"kind": "minotaur", "at": [2707, 280], "roam": 50, "arena": [2087, -24, 760, 304]}
  ],
  "pieces": [
-  {"kind": "lantern", "at": [2507, 80], "every": 7, "full": true},
+  {"kind": "lantern", "at": [2507, 125], "every": 7, "full": true},
   {"kind": "gate", "box": [2067, 180, 16, 100], "boss": 0},
   {"kind": "gate", "box": [2851, 180, 16, 100], "boss": 0, "exit": true}
  ],

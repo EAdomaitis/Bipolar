@@ -22,7 +22,7 @@ tint and thick snow. The rest are ordinary air.
 | **Snow hopper** | A small animal in a snow shell. It leaps at where you were. Fire melts the shell, and then it can be rebounded | Built |
 | **Frost lancer** | A robot that aims a thin blue line, waits, then fires an icicle along it. The icicle can be rebounded | Built |
 | **Ice slide** | Water running down a 45 degree slope. In Ice State it freezes under Kelvin and he slides, faster and faster. The lip at the bottom launches him, and jumping right at the lip sends him about a third farther. In other states he wades slowly, up or down | Built, with its own art. Used in Icefall Bridge, with a practice room beside the arena. SpankyMcCracken's idea |
-| **Fire lantern** | A flame locked in ice. Melt or break the ice and it heats you one step, then takes time to relight | Built |
+| **Fire lantern** | A big live fire in an iron bowl. Touching it heats you one step, then it takes time to burn again | Built |
 
 ## Ten levels
 | # | Level | Focus | Cold? | What it is about |

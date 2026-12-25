@@ -15,6 +15,8 @@ from build_sprites import cut_out, shrink
 
 # Color ramps from dark to light: (brightness, color).
 ICE = ((0.0, "070b1c"), (0.16, "121c3c"), (0.30, "1d3f86"), (0.48, "2f86e6"), (0.68, "6cc8ff"), (0.86, "c4efff"), (1.0, "ffffff"))
+# Kelvin's own violet, for moths that change nothing.
+FLOW = ((0.0, "12061f"), (0.16, "2a1048"), (0.30, "5a1fa0"), (0.48, "a03cf0"), (0.68, "d58cff"), (0.86, "f3d6ff"), (1.0, "ffffff"))
 FIRE = ((0.0, "140606"), (0.16, "33100f"), (0.30, "8c1a12"), (0.46, "e2401a"), (0.64, "ff8420"), (0.84, "ffc043"), (1.0, "fff3b8"))
 
 
@@ -59,7 +61,7 @@ def targets():
 
 
 def moth():
-    """The flying Luminous Wilds creature, in its own colors, ice and fire. Faces left.
+    """The flying Luminous Wilds creature: violet for Flow, blue for ice, orange for fire. Faces left.
     Eight frames of one wingbeat. Its body is the middle of each 104 x 106 cell."""
     art = cut_out("art/source/moth_fly_v01.png")
     sheet = Image.new("RGBA", (104 * 8, 106))
@@ -68,7 +70,7 @@ def moth():
         left, top = i % 4 * 384, (80, 585)[i // 4]
         cell = shrink(art.crop((left, top, left + 384, top + 390)), scale)
         sheet.alpha_composite(cell, (i * 104 + 52 - round(180 * scale), 0))
-    sheet.save("art/sprites/moth.png")
+    recolor(sheet, FLOW, (150, 345)).save("art/sprites/moth.png")
     recolor(sheet, ICE, (150, 345)).save("art/sprites/moth_ice.png")
     recolor(sheet, FIRE, (150, 345)).save("art/sprites/moth_fire.png")
 

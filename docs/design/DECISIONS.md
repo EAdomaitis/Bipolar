@@ -8,6 +8,13 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-24 | Thin ice is ragged, see-through ice floating on the water, each slab with its own cracks. | "What's with the visual on the water": it looked like a row of tiles | Claude | scripts/pieces/crack_floor.gd |
+| 2026-12-24 | Lanterns burn with a big, moving fire that stays orange, and only embers are left while it grows back. The Minotaur's is a hanging chandelier, and any of its bowls lights him. | "The fire needs to be a lot more clearly animated ... it should be a hanging chandelier" | SpankyMcCracken | scripts/pieces/fire_lantern.gd |
+| 2026-12-24 | A lantern never stands within 90 px of a checkpoint. The level tool refuses it. | "The lanterns shouldn't be covering the checkpoints" | SpankyMcCracken | tools/level_kit.py |
+| 2026-12-24 | The run has 24 steps instead of 8. The legs are built from his own boots over the drawn poses, and his strides get longer at speed. | "The running animation looks extremely choppy" | SpankyMcCracken | tools/build_run.py |
+| 2026-12-24 | Off an ice slide the somersault starts before the peak, and a dash only delays it. | "It doesn't do the flip animation when I do the ice slide" | SpankyMcCracken | scripts/player/kelvin_sprites.gd |
+| 2026-12-24 | Moths that change nothing are violet. Blue is only for ice and orange only for fire. | "Non elemental moths need to be purple" | SpankyMcCracken | tools/build_states.py |
+| 2026-12-24 | Open: a dash clears the cold, so cold rooms hold little risk. Left as it is for now. | "It's fine for now" | SpankyMcCracken | FROST_CITADEL |
 | 2026-12-24 | A frozen enemy in the air is one solid block from the sides and above. Feet that miss its top by 9 pixels or less are lifted onto it. He still passes up through it from below, and walks past it on the ground. | "I jumped into the upper corner and fell through and that felt bad" | SpankyMcCracken | scripts/combat/combat_field.gd |
 | 2026-12-24 | **Nothing that affects Kelvin may look like decoration.** It has to move, glow or stand out from the background, and show it when it acts on him. | "Always think about intuition - a player needs to know something isn't a background decoration" | SpankyMcCracken | ART_AND_ANIMATION.md |
 | 2026-12-24 | Fire lanterns are a live fire in an iron bowl, on a pole or a chain, and the fire leaps to Kelvin when it lights him. | "The lanterns are blue and unanimated so it isn't intuitive" | SpankyMcCracken | scripts/pieces/fire_lantern.gd |

@@ -7,6 +7,7 @@ const FOOT := Vector2(64, 104)
 const MIDDLE := Vector2(0, -22)
 const SCALE := 0.5
 const IDLE_FPS := 4.0
+const RUN_STEPS := 24
 const CHANGE_TIME := 0.34
 const FLIP_TIME := 0.42
 ## Each turn after the first adds this much of it.
@@ -15,6 +16,8 @@ const EXTRA_TURN := 0.7
 const FLAT_FLIP_FROM := 90.0
 ## He has to leave a slide going up at least this fast to turn.
 const SLIDE_FLIP_RISE := 60.0
+## It starts while he still rises this fast, so it carries him over the peak and is done before he lands.
+const SLIDE_FLIP_FROM := -230.0
 const STRIP := 4.0
 const ICE_BLOCK := preload("res://art/sprites/ice_wall.png")
 const RUN := preload("res://art/sprites/kelvin_run.png")
@@ -67,6 +70,8 @@ var is_frozen := false
 var forced_pose := &""
 ## A somersault after a rebound or a jump off an ice slide: waits for the top, then runs from 0 to 1.
 var _flip_ready := false
+## He has had his somersault for this flight off a slide.
+var _slide_flipped := false
 var _flip := 1.0
 ## How fast he falls before it starts, and how many times he turns.
 var _flip_from := 0.0
@@ -87,8 +92,11 @@ func setup(target: Player) -> void:
 		_turns = 1
 		_flip = 1.0)
 	player.slid_off.connect(func(is_perfect: bool) -> void: _turns = 2 if is_perfect else 1)
-	# A dash cuts a somersault short, but one still to come waits until the dash is over.
-	player.dashed.connect(func(_direction: int) -> void: _flip = 1.0)
+	# A dash cuts a somersault short, and he turns once the dash is over instead.
+	player.dashed.connect(func(_direction: int) -> void:
+		if _flip < 0.6:
+			_flip_ready = true
+		_flip = 1.0)
 	var stop := func(_ignored: Variant = null) -> void: _stop_flip()
 	player.rebound_started.connect(stop)
 	player.landed.connect(stop)
@@ -170,10 +178,14 @@ func _process(delta: float) -> void:
 		_since.stop = 0.0
 	_was_fast = speed > 200.0 and player.is_on_floor()
 	if forced_pose == &"run":
-		_run_phase += absf(player.velocity.x) * delta * 0.075
+		_run_phase += stride(player.velocity.x) * delta
 	if player.is_flying() and player.velocity.y < -SLIDE_FLIP_RISE:
-		_flip_ready = true
-		_flip_from = 0.0
+		if not _slide_flipped:
+			_slide_flipped = true
+			_flip_ready = true
+			_flip_from = SLIDE_FLIP_FROM
+	elif not player.is_flying():
+		_slide_flipped = false
 	if player.is_on_floor() or player.ride != null or player.is_wall_sliding or forced_pose in [&"run", &"idle", &"wall"]:
 		_stop_flip()
 	elif _flip_ready and player.velocity.y >= _flip_from and not player.is_aiming_rebound and not player.is_dashing:
@@ -231,7 +243,7 @@ static func frame_for(pose: StringName, phase: float, time: float, fall := 0.0, 
 				return [SHOOT, 1 if shot < KICK_TIME else 0, 1]
 			return [IDLE, int(time * IDLE_FPS) % 4, 1]
 		&"run":
-			return [RUN_SHOOT if is_aiming else RUN, int(phase / TAU * 8.0) % 8, 1]
+			return [RUN_SHOOT if is_aiming else RUN, posmod(int(phase / TAU * RUN_STEPS), RUN_STEPS), 1]
 		&"dash":
 			return [SHOOT, 4 + beat, 1] if is_aiming else [DASH_WALL, 1 + beat, 1]
 		&"wall":
