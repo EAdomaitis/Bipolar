@@ -8,7 +8,13 @@ const MIDDLE := Vector2(0, -22)
 const SCALE := 0.5
 const IDLE_FPS := 4.0
 const CHANGE_TIME := 0.34
-const FLIP_TIME := 0.46
+const FLIP_TIME := 0.42
+## Each turn after the first adds this much of it.
+const EXTRA_TURN := 0.7
+## A sideways rebound has no top, so he turns once he is falling this fast.
+const FLAT_FLIP_FROM := 90.0
+## He has to leave a slide going up at least this fast to turn.
+const SLIDE_FLIP_RISE := 60.0
 const STRIP := 4.0
 const ICE_BLOCK := preload("res://art/sprites/ice_wall.png")
 const RUN := preload("res://art/sprites/kelvin_run.png")
@@ -59,9 +65,12 @@ var is_gone := false
 var is_frozen := false
 ## A recorded run sets this, because a puppet has no floor under him to judge by.
 var forced_pose := &""
-## A somersault after an upward rebound: waits for the top, then runs from 0 to 1.
+## A somersault after a rebound or a jump off an ice slide: waits for the top, then runs from 0 to 1.
 var _flip_ready := false
 var _flip := 1.0
+## How fast he falls before it starts, and how many times he turns.
+var _flip_from := 0.0
+var _turns := 1
 ## Seconds since each of these happened.
 var _since := {"shot": 9.0, "land": 9.0, "stop": 9.0, "wall": 9.0, "dash": 9.0, "slide": 9.0, "lip": 9.0}
 var _was_fast := false
@@ -73,12 +82,17 @@ func setup(target: Player) -> void:
 	effect.setup(player)
 	add_child(effect)
 	player.rebounded.connect(func(direction: Vector2) -> void:
-		_flip_ready = direction.y < -0.5
+		_flip_ready = direction.y < 0.1
+		_flip_from = 0.0 if direction.y < -0.3 else FLAT_FLIP_FROM
+		_turns = 1
 		_flip = 1.0)
+	player.slid_off.connect(func(is_perfect: bool) -> void: _turns = 2 if is_perfect else 1)
+	# A dash cuts a somersault short, but one still to come waits until the dash is over.
+	player.dashed.connect(func(_direction: int) -> void: _flip = 1.0)
 	var stop := func(_ignored: Variant = null) -> void: _stop_flip()
 	player.rebound_started.connect(stop)
 	player.landed.connect(stop)
-	player.dashed.connect(stop)
+	player.slide_started.connect(stop)
 	player.wall_jumped.connect(stop)
 	player.respawned.connect(stop)
 	var note := func(what: String) -> Callable: return func(_ignored: Variant = null) -> void: _since[what] = 0.0
@@ -157,12 +171,15 @@ func _process(delta: float) -> void:
 	_was_fast = speed > 200.0 and player.is_on_floor()
 	if forced_pose == &"run":
 		_run_phase += absf(player.velocity.x) * delta * 0.075
-	if player.is_on_floor() or player.is_wall_sliding or forced_pose in [&"run", &"idle", &"wall"]:
+	if player.is_flying() and player.velocity.y < -SLIDE_FLIP_RISE:
+		_flip_ready = true
+		_flip_from = 0.0
+	if player.is_on_floor() or player.ride != null or player.is_wall_sliding or forced_pose in [&"run", &"idle", &"wall"]:
 		_stop_flip()
-	elif _flip_ready and player.velocity.y >= 0.0 and not player.is_aiming_rebound:
+	elif _flip_ready and player.velocity.y >= _flip_from and not player.is_aiming_rebound and not player.is_dashing:
 		_flip_ready = false
 		_flip = 0.0
-	_flip = move_toward(_flip, 1.0, delta / FLIP_TIME)
+	_flip = move_toward(_flip, 1.0, delta / (FLIP_TIME * (1.0 + EXTRA_TURN * (_turns - 1))))
 
 
 ## Holds the launch pose while a rebound is still rising or moving fast.
@@ -267,7 +284,7 @@ func _draw_figure(at: Vector2, side: int, phase: float, pose: StringName, squash
 	draw_set_transform(at, lean, Vector2(squash.x * side, squash.y) * SCALE)
 	if is_flipping() and not is_ghost:
 		# Turn forward around his middle, quickest at the start.
-		var turn := TAU * (1.0 - pow(1.0 - _flip, 1.6)) * side
+		var turn := TAU * _turns * (1.0 - pow(1.0 - _flip, 1.6)) * side
 		var size := Vector2(side, 1) * SCALE
 		var spin := Transform2D(turn, size, 0.0, at + MIDDLE)
 		draw_set_transform_matrix(spin * Transform2D(0.0, -MIDDLE / SCALE))

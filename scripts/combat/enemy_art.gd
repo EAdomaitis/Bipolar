@@ -44,18 +44,8 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	for enemy in _field.enemies:
-		if enemy.is_gone:
-			continue
-		enemy.draw_under(self, _time)
-		var look := enemy.look()
-		if not look.is_empty():
-			var tint: Color = look.get("tint", Color.WHITE)
-			if enemy.frozen > 0.0:
-				tint = Color(0.55, 0.85, 1.35)
-			_picture(self, look, enemy.position, enemy.side, tint.lerp(Color(4, 4, 4), enemy.flash * (0.35 if enemy.is_boss else 1.0)), false)
-			if enemy.frozen > 0.0:
-				_ice(enemy)
-		enemy.draw_over(self, _time)
+		if not enemy.is_gone:
+			enemy.draw_smoothly(_draw_enemy.bind(enemy))
 	for one in _fallen:
 		var part: float = one.age / (BOSS_FALL_TIME if one.is_boss else FALL_TIME)
 		var at: Vector2 = one.at
@@ -64,6 +54,19 @@ func _draw() -> void:
 		else:
 			at += Vector2(-one.side * 60.0 * one.age, -150.0 * one.age + 450.0 * one.age * one.age)
 		_picture(self, one.look, at, one.side, Color(1 + 2.0 * part, 1 + 2.0 * part, 1 + 2.0 * part, 1.0 - part * part), false, 0.0 if one.is_boss else one.age * 5.0 * one.side)
+
+
+func _draw_enemy(enemy: Enemy) -> void:
+	enemy.draw_under(self, _time)
+	var look := enemy.look()
+	if not look.is_empty():
+		var tint: Color = look.get("tint", Color.WHITE)
+		if enemy.frozen > 0.0:
+			tint = Color(0.55, 0.85, 1.35)
+		_picture(self, look, enemy.position, enemy.side, tint.lerp(Color(4, 4, 4), enemy.flash * (0.35 if enemy.is_boss else 1.0)), false)
+		if enemy.frozen > 0.0:
+			_ice(enemy)
+	enemy.draw_over(self, _time)
 
 
 func draw_glow(canvas: CanvasItem) -> void:
@@ -78,7 +81,7 @@ func draw_glow(canvas: CanvasItem) -> void:
 		var strength := clampf((light - 0.3) * 1.25, 0.05, 0.8)
 		if enemy.warning > 0.0:
 			strength = 1.0 + 0.2 * sin(_time * 40.0)
-		_picture(canvas, look, enemy.position, enemy.side, Color(1, 1, 1, strength), true)
+		_picture(canvas, look, Smooth.between(enemy.was_at, enemy.position), enemy.side, Color(1, 1, 1, strength), true)
 
 
 func _picture(canvas: CanvasItem, look: Dictionary, at: Vector2, side: int, tint: Color, is_glow: bool, extra_turn := 0.0) -> void:

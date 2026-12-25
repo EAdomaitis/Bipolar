@@ -219,17 +219,8 @@ func _draw() -> void:
 	if _player == null:
 		return
 	for enemy in _field.enemies:
-		if enemy.is_gone or not (enemy is Warden or enemy is Drone):
-			continue
-		if enemy is Warden:
-			_draw_warden(enemy)
-		else:
-			if enemy.frozen > 0.0:
-				_draw_ice(enemy)
-			elif _breaking.has(enemy):
-				_draw_ice_frame(ICE_BURST, enemy.position, enemy.side, Color.WHITE)
-			else:
-				_draw_drone(enemy)
+		if not enemy.is_gone and (enemy is Warden or enemy is Drone):
+			enemy.draw_smoothly(_draw_enemy.bind(enemy))
 	for wreck in _wrecks:
 		draw_set_transform(wreck.at, wreck.age * 5.0 * wreck.side, Vector2(-wreck.side, 1))
 		var fade := Color(1, 1, 1, 1.0 - pow(wreck.age / WRECK_LIFE, 3.0))
@@ -262,6 +253,17 @@ static func core_frame(enemy: Enemy, time: float) -> int:
 	if enemy.cooling > 0.0:
 		return CORE_FILL + mini(int(enemy.cooling * (CORE_STEPS - 1)), CORE_STEPS - 2)
 	return int(time * 1.5) % 2
+
+
+func _draw_enemy(enemy: Enemy) -> void:
+	if enemy is Warden:
+		_draw_warden(enemy)
+	elif enemy.frozen > 0.0:
+		_draw_ice(enemy)
+	elif _breaking.has(enemy):
+		_draw_ice_frame(ICE_BURST, enemy.position, enemy.side, Color.WHITE)
+	else:
+		_draw_drone(enemy)
 
 
 func _draw_drone(enemy: Enemy) -> void:

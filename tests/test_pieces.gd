@@ -345,6 +345,9 @@ func _test_ice() -> void:
 	await open({"pieces": [{"kind": "lantern", "at": [60, -34], "every": 1}]}, COLD)
 	await hold("r", 20)
 	check(player.temperature.step > COLD, "a lantern warms him")
+	await open({"solids": [[-400, 0, 400, 60], [100, 0, 400, 60]], "pieces": [{"kind": "crack", "box": [0, 0, 100, 16], "hold": 3}]}, HOT, Vector2(50, 0))
+	player.temperature.element = KelvinState.FIRE
+	check(await soon(func() -> bool: return player.global_position.y > 30.0, 30), "fire melts thin ice at once")
 
 
 func _test_foes() -> void:

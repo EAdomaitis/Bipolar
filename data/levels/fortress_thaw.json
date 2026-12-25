@@ -53,10 +53,10 @@
  ],
  "pieces": [
   {"kind": "hot", "box": [875, 0, 230], "height": 370},
-  {"kind": "lantern", "at": [755, -334], "every": 5},
   {"kind": "crack", "box": [585, -300, 90, 16], "hold": 0.5},
   {"kind": "crack", "box": [495, -300, 90, 16], "hold": 0.5},
   {"kind": "crack", "box": [405, -300, 90, 16], "hold": 0.5},
+  {"kind": "lantern", "at": [325, -334], "every": 5},
   {"kind": "steam", "at": [180, -300], "reach": 276, "every": 3, "lasts": 2},
   {"kind": "gate", "box": [985, -700, 16, 170], "guards": [0, 1]}
  ],

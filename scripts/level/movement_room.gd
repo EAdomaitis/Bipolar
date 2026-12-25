@@ -50,6 +50,8 @@ var guest_music: MusicReactor
 func _ready() -> void:
 	Options.load_saved()
 	Smooth.check_screen()
+	# Comes before anything moves in a step, and also while Kelvin is down.
+	get_tree().physics_frame.connect(_remember)
 	if not Game.level.is_empty():
 		level_path = Game.level_path(Game.level)
 	level = given if given != null else LevelData.load_file(level_path)
@@ -289,6 +291,24 @@ func _on_died(step: int) -> void:
 	$KelvinArt.die(step)
 	thermal.shake = 1.0
 	_take_out(DEATH_TIME)
+
+
+## Notes where everything is, so it can be drawn gliding from there.
+func _remember() -> void:
+	player.was_at = player.global_position
+	if player.rebound_field != null:
+		for target in player.rebound_field.targets:
+			target.was_at = target.position
+	if combat != null:
+		for enemy in combat.enemies:
+			enemy.was_at = enemy.position
+		for shot in combat.shots:
+			shot.was_at = shot.position
+		for threat in combat.threats.all:
+			threat.was_at = threat.position
+	if pieces != null:
+		for piece in pieces.pieces:
+			piece.remember()
 
 
 func _on_temperature_changed(step: int, _cause: StringName) -> void:

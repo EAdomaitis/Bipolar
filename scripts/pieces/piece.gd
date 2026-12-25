@@ -25,6 +25,10 @@ func start_over() -> void:
 
 
 ## One physics step.
+func remember() -> void:
+	pass
+
+
 func step(_delta: float) -> void:
 	pass
 

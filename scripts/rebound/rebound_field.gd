@@ -5,6 +5,7 @@ extends Node2D
 
 class Target:
 	var position := Vector2.ZERO
+	var was_at := Vector2.INF
 	var home := Vector2.ZERO
 	var goal := Vector2.ZERO
 	var travel_time := 0.0
@@ -171,7 +172,7 @@ func _draw() -> void:
 		var color := HOT if is_active else color_of(target.element)
 		var fade := 1.0 if ready else 0.35
 		var bob := Vector2.ZERO if target.is_shot else Vector2(0, sin(now * 2.2 + target.home.x) * 1.5)
-		var at := target.position + bob
+		var at := Smooth.between(target.was_at, target.position) + bob
 		if target.is_moth:
 			_draw_moth(target, at, is_active, now)
 			if ready:
@@ -191,7 +192,7 @@ func _draw() -> void:
 		if target.pop > 0.0:
 			draw_arc(at, 12.0 + (1.0 - target.pop) * 30.0, 0, TAU, 32, Color(HOT, target.pop * 0.8), 2.0)
 	if active != null and not player.is_aiming_rebound:
-		ReboundGlow.arrows(self, active.position, REACH_RING, _reached_for, now)
+		ReboundGlow.arrows(self, Smooth.between(active.was_at, active.position), REACH_RING, _reached_for, now)
 	if player.is_aiming_rebound:
 		_draw_aim()
 

@@ -23,7 +23,7 @@ class Shot:
 	var kind := Kind.PELLET
 	var element := KelvinState.FLOW
 	var position := Vector2.ZERO
-	var was_at := Vector2.ZERO
+	var was_at := Vector2.INF
 	var way := Vector2.RIGHT
 	var flown := 0.0
 	var is_over := false
@@ -201,7 +201,6 @@ func _add(kind: Kind, element: StringName, at: Vector2, way: Vector2, met: Array
 	shot.kind = kind
 	shot.element = element
 	shot.position = at
-	shot.was_at = at
 	shot.way = way
 	shot.met = met
 	if view.is_valid():
@@ -324,7 +323,6 @@ func _stop_flame() -> void:
 
 func _move_shot(shot: Shot, step: float) -> void:
 	var from := shot.position
-	shot.was_at = from
 	var far: float = SPEED.get(shot.kind, player.tuning.blast_speed) * step
 	var to := from + shot.way * far
 	var wall := _ray(from, to, Player.SOLID_BIT | Player.THORN_BIT)
@@ -370,7 +368,6 @@ func _in_path(shot: Shot, from: Vector2, to: Vector2) -> Array[Enemy]:
 func end_shot(shot: Shot, at: Vector2) -> void:
 	shot.is_over = true
 	shot.position = at
-	shot.was_at = at
 	if shot.kind != Kind.SHARD:
 		shot_ended.emit(shot)
 		return

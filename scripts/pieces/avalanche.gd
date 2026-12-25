@@ -20,8 +20,11 @@ func start_over() -> void:
 	_is_running = false
 
 
-func step(delta: float) -> void:
+func remember() -> void:
 	_was_x = _x
+
+
+func step(delta: float) -> void:
 	if not _is_running:
 		_is_running = player.global_position.x > number("starts", 0.0) and player.global_position.x < number("to", 0.0)
 		return

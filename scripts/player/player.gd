@@ -109,7 +109,8 @@ var _stun_left := 0.0
 var _is_hurt := false
 var _touch := KinematicCollision2D.new()
 var _air_time := 0.0
-var _was_at := Vector2.ZERO
+## Where he was a step ago, kept by the room. Only for drawing.
+var was_at := Vector2.INF
 var _peak_y := 0.0
 
 
@@ -125,7 +126,6 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_was_at = global_position
 	if is_puppet:
 		return
 	controls.poll()
@@ -327,7 +327,7 @@ func respawn(at: Vector2) -> void:
 
 ## Where to draw him right now. Use this for pictures and the camera, and `global_position` for rules.
 func shown_at() -> Vector2:
-	return Smooth.between(_was_at, global_position) if is_physics_processing() else global_position
+	return Smooth.between(was_at, global_position)
 
 
 func shown_chest() -> Vector2:

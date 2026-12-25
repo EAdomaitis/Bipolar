@@ -88,6 +88,19 @@ func _test_room() -> void:
 	_check(not early, "no somersault while still rising")
 	_check(flips == 1, "one somersault after the top (%d)" % flips)
 	_check(not art.is_flipping() and player.is_on_floor(), "it ends by the time he lands")
+	for how: Array in [["a sideways rebound", Vector2(440, -60), Vector2.RIGHT, false], ["a rebound with a dash on the way up", Vector2(200, -440), Vector2(0.4, -0.9), true]]:
+		player.respawn(Vector2(200, 100))
+		await physics_frame
+		player.velocity = how[1]
+		player.rebounded.emit(how[2])
+		if how[3]:
+			await process_frame
+			player.dashed.emit(1)
+		var turned := false
+		for i in 90:
+			await process_frame
+			turned = turned or art.is_flipping()
+		_check(turned, "a somersault after " + how[0])
 	room.free()
 
 

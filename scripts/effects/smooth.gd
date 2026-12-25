@@ -18,6 +18,7 @@ static func check_screen() -> void:
 		Engine.physics_jitter_fix = 0.0 # It nudges the clock, which would show as a stutter.
 
 
+## `was` is Vector2.INF for something that has only just appeared.
 static func between(was: Vector2, now: Vector2) -> Vector2:
 	if not is_on or was.distance_squared_to(now) > JUMP * JUMP:
 		return now

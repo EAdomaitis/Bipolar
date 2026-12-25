@@ -4,6 +4,8 @@ extends RefCounted
 ## list it in CombatField.kinds and LevelData.ENEMIES.
 
 var position := Vector2.ZERO
+## Where it was a step ago, kept by the room. Only for drawing.
+var was_at := Vector2.INF
 var home := Vector2.ZERO
 ## How far it wanders to each side of home.
 var roam := 50.0
@@ -50,6 +52,14 @@ var touch := KelvinState.FLOW
 var grab: ReboundField.Target
 ## Set by CombatField.
 var field: CombatField
+
+
+## Runs `draw` with the enemy where it should be seen right now, so its own art needs no changes.
+func draw_smoothly(draw: Callable) -> void:
+	var real := position
+	position = Smooth.between(was_at, position)
+	draw.call()
+	position = real
 
 
 func reset() -> void:
