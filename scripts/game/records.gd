@@ -83,12 +83,38 @@ static func offer(info: Dictionary, run: GhostRun) -> bool:
 	else:
 		file.store_string(JSON.stringify(run.to_dict()))
 	_loaded[path] = run
+	CloudSave.touch()
 	return true
+
+
+## The run in the player's own file, whatever version of the level it was for.
+static func saved_run(id: String) -> GhostRun:
+	var path := "%s/%s.json" % [folder, id]
+	if not _loaded.has(path):
+		_loaded[path] = GhostRun.from_dict(JSON.parse_string(FileAccess.get_file_as_string(path))) if FileAccess.file_exists(path) else null
+	return _loaded[path]
+
+
+## Puts in a run from another device, or takes one away with null.
+static func put_run(id: String, run: GhostRun) -> void:
+	var path := "%s/%s.json" % [folder, id]
+	if run == null:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
+	else:
+		DirAccess.make_dir_recursive_absolute(folder)
+		var file := FileAccess.open(path, FileAccess.WRITE)
+		if file == null:
+			push_warning("Could not save the run")
+			return
+		file.store_string(JSON.stringify(run.to_dict()))
+	_loaded[path] = run
 
 
 static func erase_best() -> void:
 	_loaded.clear()
 	Speedrun.erase()
+	CloudSave.touch()
 	if not DirAccess.dir_exists_absolute(folder):
 		return
 	for file in DirAccess.get_files_at(folder):

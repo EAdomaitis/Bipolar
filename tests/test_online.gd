@@ -227,7 +227,7 @@ func _test_screens() -> void:
 	check(title._board._list.items[0].label == "Start the run" and title._board._list.items[1].value == "Unbeaten", "a speedrun has a leaderboard and a start")
 	title._board.closed.emit()
 	title._open_name()
-	check(title._name_page._list.items.size() == 5, "a name can be changed, moved and deleted")
+	check(title._name_page._list.items.size() == 6, "a name can be changed, moved and deleted")
 	title._name_page.closed.emit()
 	title._open_build()
 	var page: MyLevelsPage = title._build

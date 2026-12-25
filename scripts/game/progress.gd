@@ -46,6 +46,17 @@ static func _save() -> void:
 		push_warning("Could not save progress")
 		return
 	file.store_string(JSON.stringify({"finished": _data.finished.keys(), "seen": _data.seen.keys()}))
+	CloudSave.touch()
+
+
+## What another device and this one have together.
+static func replace(data: Dictionary) -> void:
+	_load()
+	for part: String in _data:
+		_data[part] = {}
+		for id: String in data.get(part, []):
+			_data[part][id] = true
+	_save()
 
 
 static func finish(info: Dictionary) -> void:

@@ -80,8 +80,15 @@ static var _last_spot := {}
 static var came_from := ""
 
 
+## Progress from another device can open more of the map.
+func _on_arrived() -> void:
+	get_tree().reload_current_scene.call_deferred()
+
+
 func _ready() -> void:
 	var world := Game.world(Game.place)
+	if is_instance_valid(CloudSave.here):
+		CloudSave.here.arrived.connect(_on_arrived)
 	add_child(_stage)
 	_stage.setup(world.get("theme", "astral_ruins"))
 	_rows = world.map.duplicate() if world.has("map") else Game.catalog().map.duplicate()

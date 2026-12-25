@@ -58,6 +58,7 @@ static func write(id: String, data: Dictionary) -> bool:
 	file.store_string(JSON.stringify(clean(data)))
 	file.close()
 	Records.level_changed(path_of(id))
+	CloudSave.touch()
 	return true
 
 
@@ -72,6 +73,7 @@ static func remove(id: String) -> void:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)
 	Records.level_changed(path_of(id))
+	CloudSave.touch()
 
 
 # Checking.

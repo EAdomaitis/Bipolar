@@ -47,6 +47,15 @@ static func save() -> void:
 		push_warning("Could not save achievements")
 		return
 	file.store_string(text)
+	CloudSave.touch()
+
+
+## What another device and this one have together. Awards that came from there are not shown again.
+static func replace(data: Dictionary) -> void:
+	_load()
+	for part: String in _data:
+		_data[part] = data.get(part, {}).duplicate(true)
+	save()
 
 
 static func add(what: String, much := 1) -> void:

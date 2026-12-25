@@ -826,5 +826,14 @@ func _test_clock() -> void:
 	held.way = 1.0
 	await steps(240)
 	check(room.trial.ticks > 200 and room.trial.phase == TimeTrial.Phase.RUNNING, "falling costs time but does not stop the run")
+	PlayCounts._waiting = {}
+	PlayCounts.is_on = true
+	PlayCounts._sent_at = Time.get_ticks_msec()
+	room._send_back()
+	room.restart()
+	var sums: Dictionary = PlayCounts._waiting.values()[0] if not PlayCounts._waiting.is_empty() else {}
+	check(sums.get("falls") == 1 and sums.get("seconds", 0) >= 3 and sums.get("finishes") == 0, "a fall is counted, a restart is not one (%s)" % sums)
+	PlayCounts._waiting = {}
+	PlayCounts.is_on = false
 	room.free()
 	Game.level = {}

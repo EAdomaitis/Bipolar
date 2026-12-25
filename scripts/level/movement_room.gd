@@ -267,6 +267,10 @@ func _on_files_dropped(files: PackedStringArray) -> void:
 	lab.use_song(files[0])
 
 
+## True while Kelvin goes back because the player chose to, not because he fell.
+var is_restarting := false
+
+
 func restart() -> void:
 	_respawn_at = Game.start_at if Game.start_at.is_finite() and Game.is_custom() else level.spawn
 	spinners.start_over()
@@ -275,7 +279,9 @@ func restart() -> void:
 	pieces.mend()
 	if combat != null:
 		combat.forget()
+	is_restarting = true
 	_send_back()
+	is_restarting = false
 	if trial != null:
 		trial.reset()
 

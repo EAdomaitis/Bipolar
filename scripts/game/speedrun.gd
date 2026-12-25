@@ -134,6 +134,17 @@ static func _save() -> void:
 		push_warning("Could not save the speedrun")
 		return
 	file.store_string(JSON.stringify(_saved))
+	CloudSave.touch()
+
+
+## Puts in a run from another device, or takes one away with nothing in it.
+static func replace(id: String, data: Dictionary) -> void:
+	_load()
+	if data.is_empty():
+		_saved.erase(id)
+	else:
+		_saved[id] = data
+	_save()
 
 
 static func erase() -> void:

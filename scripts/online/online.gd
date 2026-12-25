@@ -1,7 +1,7 @@
 class_name Online
 extends Node
 ## Leaderboards, other players' runs and levels shared by a short code. They live in the database of spankylabs.com.
-## Nobody signs in. The game makes up a secret key, and the first player to take a name keeps it with that key.
+## Nobody has to sign in. The game makes up a secret key, and the first player to take a name keeps it with that key.
 ## Nothing is ever sent until the player picks a name. Everything that comes back is checked like any other file.
 
 const BASE := "https://auth.spankylabs.com/rest/v1/rpc/"
@@ -49,6 +49,7 @@ static func _save() -> void:
 	var file := FileAccess.open(save_path, FileAccess.WRITE)
 	if file != null:
 		file.store_string(JSON.stringify({"key": _key, "name": player_name, "sent": _sent}))
+	CloudSave.touch()
 
 
 static func is_key(text: String) -> bool:
@@ -94,7 +95,8 @@ static func _answer(then: Callable, answer: Dictionary) -> void:
 
 func _send(what: String, with: Dictionary, then: Callable) -> void:
 	var request := HTTPRequest.new()
-	request.timeout = 20.0
+	var is_save := what.begins_with("player_save_")
+	request.timeout = 60.0 if is_save else 20.0
 	# The browser already unpacks what the server packed.
 	request.accept_gzip = not OS.has_feature("web")
 	request.body_size_limit = 4 * 1024 * 1024
@@ -105,6 +107,9 @@ func _send(what: String, with: Dictionary, then: Callable) -> void:
 		var is_good := result == HTTPRequest.RESULT_SUCCESS and status == 200 and reader.parse(body.get_string_from_utf8()) == OK and reader.data is Dictionary
 		_answer(then, reader.data if is_good else {"error": "offline"}))
 	var headers := PackedStringArray(["apikey: " + PUBLIC_KEY, "Content-Type: application/json"])
+	if is_save:
+		# Tells the database whose save it is.
+		headers.append("Authorization: Bearer " + Account.state().get("token", ""))
 	if request.request(BASE + what, headers, HTTPClient.METHOD_POST, JSON.stringify(with)) != OK:
 		request.queue_free()
 		_answer(then, {"error": "offline"})
@@ -154,6 +159,26 @@ static func use_key(tree: SceneTree, text: String, then: Callable) -> void:
 			_named(answer.name)
 			send_all(tree)
 		_answer(then, answer))
+
+
+## The name and key from another device. Times made here are then sent in under that name by send_all.
+static func adopt(key: String, name: String) -> void:
+	_load()
+	if key != _key:
+		_sent = {}
+	_key = key
+	player_name = name.left(LONGEST_NAME)
+	if player_name != "":
+		Options.maker = player_name
+	_save()
+
+
+## The makers can change a name, so ask what it is now.
+static func refresh_name(tree: SceneTree) -> void:
+	var key := key_text()
+	ask(tree, "game_me", {"p_key": key}, func(answer: Dictionary) -> void:
+		if answer.get("name") is String and key == _key and clean_name(answer.name) != player_name:
+			_named(clean_name(answer.name)))
 
 
 ## Takes the player off every leaderboard, with their shared levels.

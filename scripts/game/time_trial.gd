@@ -61,6 +61,9 @@ func setup(room: MovementRoom, level_info: Dictionary, ghost: GhostView) -> void
 	room.thermal.burned.connect(func(kind: StringName, index: int) -> void: _note(kind, index))
 	room.combat.killed.connect(func(enemy: Enemy) -> void: _note("kill", room.combat.enemies.find(enemy)))
 	room.pieces.target_broken.connect(func(target: Piece) -> void: _note("target", room.pieces.pieces.find(target)))
+	player.respawned.connect(func() -> void:
+		if phase == Phase.RUNNING and not _room.is_restarting:
+			PlayCounts.add(info, "falls"))
 	_count_feats()
 
 
@@ -82,10 +85,20 @@ func _count_feats() -> void:
 
 func _exit_tree() -> void:
 	if not is_watching:
+		_count_time()
 		Achievements.save()
 
 
+## Adds this try to the play counts, once.
+func _count_time() -> void:
+	if phase != Phase.RUNNING or is_watching:
+		return
+	PlayCounts.add(info, "seconds", int(ticks / GhostRun.TICKS))
+	PlayCounts.send(get_tree())
+
+
 func reset() -> void:
+	_count_time()
 	phase = Phase.READY
 	ticks = 0
 	run = GhostRun.new()
@@ -115,6 +128,8 @@ func _hold_world(is_held: bool) -> void:
 
 func _begin() -> void:
 	phase = Phase.RUNNING
+	if not is_watching:
+		PlayCounts.add(info, "tries")
 	_hold_world(false)
 
 
@@ -155,6 +170,8 @@ func _physics_process(_delta: float) -> void:
 
 
 func _finish() -> void:
+	PlayCounts.add(info, "finishes")
+	_count_time()
 	phase = Phase.DONE
 	goal.is_reached = true
 	run.add(_room.player.global_position, run.looks[-1])
