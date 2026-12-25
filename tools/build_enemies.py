@@ -33,8 +33,9 @@ def neon(sheet):
     return soft
 
 
-def sheet(name, frames, cell, foot, scale):
-    """frames: (source picture, crop box, middle x, foot or middle y). `foot` is where that point goes in each cell."""
+def sheet(name, frames, cell, foot, scale, light=1.0):
+    """frames: (source picture, crop box, middle x, foot or middle y). `foot` is where that point goes in each cell.
+    `light` is how strong its neon is: big bright shapes need less, or their color washes out."""
     out = Image.new("RGBA", (cell[0] * len(frames), cell[1]))
     for i, (source, box, x, y) in enumerate(frames):
         piece = shrink(load(source).crop(box), scale)
@@ -42,7 +43,10 @@ def sheet(name, frames, cell, foot, scale):
         place.paste(piece, (foot[0] - round((x - box[0]) * scale), foot[1] - round((y - box[1]) * scale)))
         out.alpha_composite(place, (cell[0] * i, 0))
     out.save("art/sprites/%s.png" % name)
-    neon(out).save("art/sprites/%s_glow.png" % name)
+    glow = neon(out)
+    if light < 1.0:
+        glow.putalpha(glow.getchannel("A").point(lambda v: int(v * light)))
+    glow.save("art/sprites/%s_glow.png" % name)
 
 
 ART = {}
@@ -73,6 +77,26 @@ def grid(source, columns, rows, middle=None, ground=None, only=None):
     return found
 
 
+def poses(source, middles, feet):
+    """Two by two poses, each with its own middle and foot line, counted from the corner of its cell."""
+    found = []
+    for i in range(4):
+        x, y = i % 2 * 768, i // 2 * 512
+        found.append((source, (x, y, x + 768, y + 512), x + middles[i], y + feet[i]))
+    return found
+
+
+def bosses():
+    """The bosses with a drawing for every move. The frames are: rest, wind-up, strike, then one of its own."""
+    size, foot = (640, 404), (320, 394)
+    sheet("rootmother", poses("rootmother_v02.png", (408, 383, 403, 385), (462, 462, 469, 470)), size, foot, 0.84, 0.55)
+    sheet("rootmother_between", poses("rootmother_between_v02.png", (409, 381, 403, 379), (462, 461, 470, 470)), size, foot, 0.84, 0.55)
+    size, foot = (576, 336), (288, 326)
+    sheet("lockjaw", poses("lockjaw_purple_v02.png", (394, 402, 405, 394), (441, 443, 448, 448)), size, foot, 0.715, 0.3)
+    sheet("lockjaw_blue", poses("lockjaw_blue_v02.png", (399, 401, 400, 399), (439, 439, 439, 438)), size, foot, 0.715, 0.3)
+    sheet("lockjaw_orange", poses("lockjaw_orange_v02.png", (398, 399, 399, 399), (439, 439, 439, 439)), size, foot, 0.715, 0.3)
+
+
 def build():
     sheet("hopper", grid("snow_hopper_v01.png", 4, 2, ground=[436, 942]), (104, 120), (52, 112), 0.25)
     # The hull's lens is the middle, so the shot leaves along one line.
@@ -94,8 +118,7 @@ def build():
     rub_out(f, (1024, 470, 1160, 590))
     sheet("snail", [(w, (80, 10, 720, 490), 400, 470)], (152, 116), (76, 112), 0.22)
     sheet("puppet", [(w, (940, 0, 1360, 506), 1150, 0)], (104, 124), (52, 0), 0.24)
-    sheet("lockjaw", [(w, (20, 512, 756, 1010), 388, 996)], (448, 310), (224, 304), 0.6)
-    sheet("rootmother", [(w, (772, 512, 1530, 1010), 1156, 998)], (560, 380), (280, 370), 0.72)
+    bosses()
     sheet("bat", [(e, (120, 20, 650, 460), 385, 230)], (120, 104), (60, 52), 0.22)
     sheet("crab", [(e, (860, 10, 1440, 490), 1152, 476)], (136, 116), (68, 112), 0.22)
     sheet("bellows", [(e, (40, 520, 730, 1010), 384, 998)], (420, 300), (210, 294), 0.6)

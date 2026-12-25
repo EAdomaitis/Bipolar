@@ -56,6 +56,37 @@ func _draw() -> void:
 		var part: float = one.age / BOSS_FALL_TIME
 		var at: Vector2 = one.at + Vector2(sin(_time * 60.0) * 3.0 * (1.0 - part), part * part * 26.0)
 		_picture(self, one.look, at, one.side, Color(1 + 2.0 * part, 1 + 2.0 * part, 1 + 2.0 * part, 1.0 - part * part), false)
+		_draw_passing(one, part)
+
+
+## A beaten boss comes apart into light: beams split it, motes stream up, and a last ring leaves with it.
+func _draw_passing(one: Dictionary, part: float) -> void:
+	var sheet: Dictionary = EnemySheets.ALL[one.look.sheet]
+	var cell: Vector2 = sheet.cell * 0.5
+	var middle: Vector2 = one.at + Vector2(0, cell.y * 0.5 - sheet.foot.y * 0.5 + cell.y * 0.12)
+	FlowBlast.light(self, middle, cell.x * (0.25 + 0.35 * part), Color(0.85, 0.75, 1.0, 0.65 * sin(PI * part)))
+	for i in 7:
+		var grown := clampf(part * 9.0 - i, 0.0, 1.0)
+		if grown <= 0.0:
+			continue
+		var way := Vector2.from_angle(-PI * (0.08 + 0.84 * fposmod(i * 0.381, 1.0)) + sin(_time * 0.8 + i) * 0.08)
+		var out := way.orthogonal() * (5.0 + 7.0 * part)
+		var far := cell.x * 0.75 * grown
+		var bright := Color(1.0, 0.95, 1.0, 0.6 * (1.0 - part))
+		draw_polygon(PackedVector2Array([middle, middle + way * far + out, middle + way * far - out]), PackedColorArray([bright, Color(bright, 0.0), Color(bright, 0.0)]))
+	for i in 46:
+		var born := 0.75 * fposmod(i * 0.618, 1.0)
+		var age := (part - born) / 0.35
+		if age <= 0.0 or age >= 1.0:
+			continue
+		var root := middle + Vector2((fposmod(i * 0.381, 1.0) - 0.5) * cell.x * 0.8, (fposmod(i * 0.271, 1.0) - 0.35) * cell.y * 0.6)
+		var spot := root + Vector2(sin(age * 5.0 + i) * 9.0, -95.0 * age * age - 12.0 * age)
+		var color := Color("ff9df0") if i % 3 == 0 else Color("9ff4ff") if i % 3 == 1 else Color.WHITE
+		FlowBlast.light(self, spot, 7.0 * (1.0 - age), Color(color, 0.8))
+		draw_rect(Rect2(spot - Vector2.ONE * 1.5 * (1.0 - age), Vector2.ONE * 3.0 * (1.0 - age)), Color(color.lerp(Color.WHITE, 0.4), 1.0 - age))
+	if part > 0.8:
+		var last := (part - 0.8) / 0.2
+		draw_arc(middle, cell.x * 0.7 * sqrt(last), 0.0, TAU, 60, Color(1, 1, 1, 1.0 - last), 4.0 * (1.0 - last) + 0.5)
 
 
 func _draw_enemy(enemy: Enemy) -> void:

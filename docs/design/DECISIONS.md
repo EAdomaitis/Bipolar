@@ -8,6 +8,7 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-24 | The Rootmother and the Lockjaw have a drawing for every move (8 and 12), and a beaten mouth of the Lockjaw withers. Every beaten boss comes apart into light. Looks only: attacks, timing and hit areas are unchanged | One picture moved by code was below the design bar, and the drawings show which mouth is about to spit | SpankyMcCracken (approved the drawings), Claude (the animation) | [ART_AND_ANIMATION.md](ART_AND_ANIMATION.md) |
 | 2026-12-24 | Steam vents, enemy shots, the fuse and the vine bridge are redrawn with full animation. Ember Sanctum's thin ice is now cooling lava crust that cracks and falls. Looks only: hit sizes, timing and levels are unchanged | They were below the design bar, and ice made no sense in a lava world | SpankyMcCracken (approved the list), Claude (the designs) | [ART_AND_ANIMATION.md](ART_AND_ANIMATION.md) |
 | 2026-12-24 | While he charges, only energy gathers at the shooting point. The shot itself first shows when he lets go, in every state. | "The \"bullet\" shouldn't be visible before it's released" | SpankyMcCracken | scripts/effects/flow_blast.gd |
 | 2026-12-24 | Frost Citadel is about ready to be called done; its update goes to GitHub. | "I think it's about ready to mark it done" | SpankyMcCracken | RELEASE_PLAN.md |

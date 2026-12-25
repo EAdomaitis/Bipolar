@@ -15,6 +15,10 @@ var t := 0.0
 var pause := 0.7
 var clock := 0.0
 var _turn := 0
+## The drawing it shows, the one before it, and when it changed.
+var _pose: Array = []
+var _pose_was: Array = []
+var _pose_at := -9.0
 var _step := 0.0
 var _rng := RandomNumberGenerator.new()
 
@@ -149,3 +153,35 @@ func new_phase() -> void:
 
 func rest_step(player: Player) -> void:
 	face(player)
+
+
+## For a boss with a drawing per move. It snaps into each new one and springs, so the change has weight.
+## `kick` is how far it stretches.
+func posed(sheet: StringName, frame: int, kick := 0.07) -> Dictionary:
+	if _pose != [sheet, frame]:
+		_pose_was = _pose
+		_pose = [sheet, frame]
+		_pose_at = clock if not _pose_was.is_empty() else -9.0
+	var age := clock - _pose_at
+	var spring := exp(-9.0 * age) * cos(age * 26.0) * kick if age >= 0.0 else 0.0
+	return {"sheet": sheet, "frame": frame, "flips": false, "size": Vector2(1.0 + spring * 0.7, 1.0 - spring)}
+
+
+## The drawing it just left hangs behind it for a moment, so wings and necks smear across the gap.
+func draw_smear(canvas: CanvasItem, color: Color) -> void:
+	var age := clock - _pose_at
+	if _pose_was.is_empty() or age < 0.0 or age > 0.16 or not canvas is EnemyArt:
+		return
+	(canvas as EnemyArt)._picture(canvas, {"sheet": _pose_was[0], "frame": _pose_was[1], "flips": false}, position, side, Color(color, 0.55 * (1.0 - age / 0.16)), false)
+
+
+## Light gathers from all around into one point while it winds up.
+func draw_gather(canvas: CanvasItem, at: Vector2, color: Color, reach: float, count := 12) -> void:
+	if warning <= 0.0:
+		return
+	FlowBlast.light(canvas, at, reach * (0.25 + 0.45 * warning), Color(color, 0.7 * warning))
+	for i in count:
+		var part := fposmod(clock * 1.9 + i * 0.381, 1.0)
+		var way := Vector2.from_angle(i * 2.4 + part * 1.3)
+		var far := reach * (1.0 - part * part)
+		canvas.draw_line(at + way * far, at + way * (far + 5.0 + 8.0 * part), Color(color.lerp(Color.WHITE, part), part * minf(warning * 3.0, 1.0)), 0.8 + part)
