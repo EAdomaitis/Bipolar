@@ -18,6 +18,10 @@ var _floor := 0.0
 var _step_body: StaticBody2D
 
 
+func pictures() -> Array[StringName]:
+	return [&"icicle", &"icicle_stuck"]
+
+
 func build() -> void:
 	_at = point("at")
 	_step_body = solid(Rect2(-15, 0, 30, 8), Player.ONE_WAY_LAYER, true)
@@ -79,7 +83,7 @@ func _draw() -> void:
 	if _doing == Doing.AWAY:
 		return
 	var sheet := &"icicle_stuck" if _doing == Doing.STUCK else &"icicle"
-	var look: Dictionary = EnemySheets.ALL[sheet]
+	var look: Dictionary = EnemySheets.of(sheet)
 	var at := Vector2(_at.x, _tip if _doing == Doing.STUCK else _tip - LONG)
 	if _doing == Doing.SHAKE:
 		at.x += sin(time * 70.0) * 1.6

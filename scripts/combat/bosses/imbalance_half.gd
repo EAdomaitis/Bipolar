@@ -61,6 +61,10 @@ func update(step: float, player: Player, _combat: CombatField) -> void:
 	side = 1 if player.global_position.x > position.x else -1
 
 
+func pictures() -> Array[StringName]:
+	return [&"fire_half"]
+
+
 func look() -> Dictionary:
 	if is_joined:
 		return {}

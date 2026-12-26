@@ -148,6 +148,10 @@ func _between() -> Vector2i:
 	return Vector2i(-1, 0)
 
 
+func pictures() -> Array[StringName]:
+	return [&"minotaur_attack", &"minotaur_body", &"minotaur_damage", &"minotaur_rage_attack", &"minotaur_rage_body", &"minotaur_walk", &"minotaur_blizzard_between", &"minotaur_body_between"]
+
+
 func look() -> Dictionary:
 	var sheet := &"minotaur_attack"
 	var frame := int(clock * 1.6) % 2

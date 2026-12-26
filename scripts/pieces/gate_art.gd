@@ -44,8 +44,8 @@ static func _picture_of(enemy: Enemy) -> Dictionary:
 	var look := enemy.look()
 	if not look.is_empty():
 		name = look.sheet
-		art = EnemySheets.ALL[name].art
-		cell = EnemySheets.ALL[name].cell
+		art = EnemySheets.of(name).art
+		cell = EnemySheets.of(name).cell
 	if not _pictures.has(name):
 		var whole := art.get_image()
 		var part := Rect2(Vector2.ZERO, cell)

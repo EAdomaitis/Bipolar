@@ -124,6 +124,10 @@ func _bites(start: float, gap: float, count: int) -> int:
 	return 2 if fposmod(now, 1.0) < 0.62 or int(now) == count - 1 else 1
 
 
+func pictures() -> Array[StringName]:
+	return SHEETS
+
+
 func look() -> Dictionary:
 	var row := mini(phase, 3) - 1
 	if is_gone:

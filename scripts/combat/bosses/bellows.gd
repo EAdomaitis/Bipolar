@@ -142,6 +142,10 @@ func _frame() -> int:
 	return 0
 
 
+func pictures() -> Array[StringName]:
+	return [&"bellows", &"bellows_more"]
+
+
 func look() -> Dictionary:
 	var frame := _frame()
 	var landed := frame == 4 and warning <= 0.0

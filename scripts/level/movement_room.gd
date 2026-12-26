@@ -114,6 +114,7 @@ func _ready() -> void:
 	pieces.build(level, self)
 	add_child(pieces)
 	move_child(pieces, thermal.get_index())
+	_load_enemies()
 	climate = ClimateField.new()
 	climate.build(level, player)
 	add_child(climate)
@@ -166,6 +167,16 @@ func _ready() -> void:
 		_camera.global_position = _camera_target()
 		music.seek(_carried.song)
 	_carried = {}
+
+
+## Every enemy picture this level can show, before it starts.
+func _load_enemies() -> void:
+	var pictures: Array[StringName] = []
+	for enemy in combat.enemies:
+		pictures.append_array(enemy.pictures())
+	for piece in pieces.pieces:
+		pictures.append_array(piece.pictures())
+	EnemySheets.use(pictures)
 
 
 ## Only for looking at: nothing moves, listens to keys or makes a sound. Lights still follow the music.

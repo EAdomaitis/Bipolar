@@ -8,6 +8,8 @@ const SIGHT := 400.0
 
 var _clock := 0.0
 var _left := 0.0
+## The side Kelvin is on. Only for drawing: it turns from its twin to throw at him.
+var _aim := 1
 
 
 func _init() -> void:
@@ -42,6 +44,7 @@ func update(step: float, player: Player, combat: CombatField) -> void:
 	var other := partner()
 	var offset := player.chest() - position
 	side = (1 if other.position.x > position.x else -1) if other != null and not other.is_gone else (1 if offset.x > 0.0 else -1)
+	_aim = 1 if offset.x > 0.0 else -1
 	if offset.length() > SIGHT or not combat.can_see(position, player.chest()):
 		_left = maxf(_left, 0.7)
 		return
@@ -78,5 +81,24 @@ func draw_under(canvas: CanvasItem, time: float) -> void:
 		canvas.draw_circle(position.lerp(other.position, 0.5 + 0.5 * sin(time * 2.0)), 3.5, Color(1.0, 0.97, 0.8))
 
 
+func pictures() -> Array[StringName]:
+	return [&"twin"]
+
+
 func look() -> Dictionary:
-	return {"sheet": &"twin", "size": Vector2.ONE * (1.0 + 0.08 * warning)}
+	# Wings up, level, down, level.
+	var frame: int = [0, 1, 2, 1][int(_clock * 9.0) % 4]
+	var other := partner() if field != null else null
+	var since := EVERY - _left
+	if _left < 0.45:
+		frame = 3
+	elif since < 0.16:
+		frame = 4
+	elif since < 0.4:
+		frame = 5
+	elif other != null and other.is_gone:
+		frame = 7
+	if is_hurt():
+		frame = 6
+	var turned := _aim * side if frame in [3, 4, 5] else 1
+	return {"sheet": &"twin", "frame": frame, "size": Vector2(turned, 1) * (1.0 + 0.05 * warning)}

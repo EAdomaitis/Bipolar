@@ -323,6 +323,8 @@ func _help_onto_ice(step: float) -> void:
 func _update_enemy(enemy: Enemy, step: float) -> void:
 	enemy.flash = move_toward(enemy.flash, 0.0, step * 7.0)
 	enemy.guard = move_toward(enemy.guard, 0.0, step * 5.0)
+	if enemy.frozen <= 0.0:
+		enemy.sore = move_toward(enemy.sore, 0.0, step * 3.5)
 	if enemy.is_gone:
 		enemy.rest -= step
 		if enemy.rest <= 0.0:
@@ -469,6 +471,7 @@ func damage(enemy: Enemy, amount: float, at := Vector2.INF) -> void:
 	if enemy.is_gone or amount <= 0.0:
 		return
 	enemy.flash = 1.0
+	enemy.sore = 1.0
 	enemy.health -= amount
 	if enemy.health > 0.0:
 		hit.emit(enemy.position if at == Vector2.INF else at)

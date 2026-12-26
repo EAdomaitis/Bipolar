@@ -19,6 +19,11 @@ func build() -> void:
 	pass
 
 
+## Every sheet from EnemySheets it can show, so they are loaded before the level starts.
+func pictures() -> Array[StringName]:
+	return []
+
+
 ## Back to how the level began. Also called each time Kelvin starts again from a checkpoint.
 func start_over() -> void:
 	pass

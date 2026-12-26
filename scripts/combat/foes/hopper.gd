@@ -78,6 +78,10 @@ func update(step: float, player: Player, combat: CombatField) -> void:
 				_left = 0.55
 
 
+func pictures() -> Array[StringName]:
+	return [&"hopper"]
+
+
 func look() -> Dictionary:
 	var frame := 1 if fmod(_clock, 1.9) < 0.14 else 0
 	match doing:

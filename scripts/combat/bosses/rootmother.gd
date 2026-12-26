@@ -166,6 +166,10 @@ func _frame() -> int:
 	return 0 if fposmod(clock, 1.9) < 1.0 else 4
 
 
+func pictures() -> Array[StringName]:
+	return [&"rootmother", &"rootmother_between"]
+
+
 func look() -> Dictionary:
 	var frame := _frame()
 	var soft := frame == 0 or frame == 4

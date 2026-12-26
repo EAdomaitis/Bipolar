@@ -262,6 +262,10 @@ func _strikes(is_mine: bool, start: float, gap: float, count: int) -> int:
 	return 0 if now >= count else 2 if fposmod(now, 1.0) < 0.62 else 1
 
 
+func pictures() -> Array[StringName]:
+	return [&"imbalance", &"ice_half"]
+
+
 func look() -> Dictionary:
 	var frame := _stance(true)
 	var shake := Vector2(sin(clock * 55.0) * 2.0 * warning, 0)

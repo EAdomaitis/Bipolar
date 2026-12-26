@@ -60,6 +60,8 @@ Only generate the first two or three clips before evaluating the scale and fit, 
 - Checkpoints: one build for every world, with its own colors and bar ends (LOOKS in scripts/level/checkpoint_spinners.gd).
 - Rebounds: gold always means "you can rebound off this" (outline, circling sparks, trail, arrowheads in reach). Never use gold like that on anything else. Code: scripts/rebound/rebound_glow.gd.
 - Enemies: reusable drone base with ice/fire cores and projectile variants; idle/motion, shoot, absorb/rebound, defeat.
+- Each enemy lists its sheets in `pictures()`. A level loads only those, because all of them together use over 200 MB.
+- A regular enemy has about eight drawings in one 1536 x 1024 sheet (four by two): idle, moving, wind-up, attack, recovery and hurt. `eight()` in tools/build_enemies.py cuts it, `look()` picks the drawing, and `is_hurt()` says when to show the hurt one. Drawing never changes a rule. Film one doing everything with tools/video/film/film_foes.gd (`KIND=crab`).
 - FX: emissive maps, flame jets, ice track, purple afterimages, projectile glow, transformations and impact effects. Prefer separate alpha and/or grayscale masks for programmable glow.
 
 ## From concept animation to playable assets

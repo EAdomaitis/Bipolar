@@ -143,6 +143,10 @@ const MOUTHS: Array[Vector2] = [Vector2(-32, -128), Vector2(-40, -118), Vector2(
 const STONES: Array[Vector2] = [Vector2(9, -88), Vector2(12, -104), Vector2(-8, -88), Vector2(2, -107), Vector2(-3, -124), Vector2(-84, -121), Vector2(8, -115), Vector2(0, -50)]
 
 
+func pictures() -> Array[StringName]:
+	return [&"wyrm", &"wyrm_more"]
+
+
 func look() -> Dictionary:
 	if _deep >= 0.99:
 		return {}

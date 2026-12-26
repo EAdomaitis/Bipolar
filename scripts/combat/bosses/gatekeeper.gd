@@ -126,6 +126,10 @@ func charge(player: Player) -> void:
 		done()
 
 
+func pictures() -> Array[StringName]:
+	return [&"gatekeeper"]
+
+
 func look() -> Dictionary:
 	var frame := 0 if are_sides_shut else 1
 	if is_open:

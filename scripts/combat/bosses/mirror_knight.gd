@@ -114,6 +114,10 @@ const FACES: Array[Vector2] = [Vector2(-6, -94), Vector2(-20, -91), Vector2(-22,
 const SWORD_UP := Vector2(-41, -148)
 
 
+func pictures() -> Array[StringName]:
+	return [&"mirror_knight", &"mirror_knight_more"]
+
+
 func look() -> Dictionary:
 	var frame := _frame()
 	var picture := posed(&"mirror_knight" if frame < 4 else &"mirror_knight_more", frame % 4, 0.13 if frame == 2 or frame == 5 else 0.06, true)

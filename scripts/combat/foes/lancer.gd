@@ -73,6 +73,10 @@ func draw_under(canvas: CanvasItem, time: float) -> void:
 	canvas.draw_line(position + _aim * 26.0, position + _aim * far, color, 1.0 + warning)
 
 
+func pictures() -> Array[StringName]:
+	return [&"lancer"]
+
+
 func look() -> Dictionary:
 	var frame := int(_clock * 2.5) % 2
 	if warning > 0.0:

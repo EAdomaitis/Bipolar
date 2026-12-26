@@ -146,4 +146,6 @@ static func open_title(tree: SceneTree) -> void:
 
 static func _go(tree: SceneTree, scene: String) -> void:
 	tree.paused = false
+	if tree.current_scene != null:
+		ArtShelf.keep(tree.current_scene.scene_file_path)
 	tree.change_scene_to_file(scene)

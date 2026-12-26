@@ -201,7 +201,7 @@ func _draw_one(threat: Threat) -> void:
 				var spot := at + way * size * lerpf(-1.2, 1.7, glint)
 				draw_line(spot - out * 0.45, spot + out * 0.45, Color(1, 1, 1, sin(glint * PI) * fade), 2.0)
 		&"hand":
-			var art: Dictionary = EnemySheets.ALL[&"hand"]
+			var art: Dictionary = EnemySheets.of(&"hand")
 			draw_line(Vector2(at.x, at.y), Vector2(at.x, at.y + 420.0), Color(1.0, 0.9, 0.55, 0.22 * float(threat.delay > 0.0)), 26.0)
 			draw_set_transform(at, PI * 0.5, Vector2(0.9, 0.9))
 			draw_texture_rect_region(art.art, Rect2(-art.foot, art.cell), Rect2(Vector2.ZERO, art.cell), Color(1, 1, 1, fade))

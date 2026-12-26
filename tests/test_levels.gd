@@ -63,6 +63,7 @@ func _test_level(info: Dictionary) -> void:
 		await physics_frame
 	var is_done := room.trial.phase == TimeTrial.Phase.DONE
 	check(is_done, "%s: a bot finishes it (%s, x %.0f, y %.0f)" % [info.name, GhostRun.time_text(room.trial.ticks), player.global_position.x, player.global_position.y])
+	check(EnemySheets.late.is_empty(), "every enemy picture was loaded before it started %s" % [EnemySheets.late])
 	print("      ", ", ".join(log))
 	print("      twitches stopped: %d" % bot.turns_refused)
 	var end := player.global_position

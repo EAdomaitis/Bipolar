@@ -140,6 +140,10 @@ func _frame() -> int:
 const STARS: Array[Vector2] = [Vector2(0, -129), Vector2(0, -111), Vector2(0, -135), Vector2(9, -137), Vector2(0, -130), Vector2(0, -88), Vector2(0, -138), Vector2(5, -86)]
 
 
+func pictures() -> Array[StringName]:
+	return [&"astronomer", &"astronomer_more", &"hand"]
+
+
 func look() -> Dictionary:
 	var frame := _frame()
 	var picture := posed(&"astronomer" if frame < 4 else &"astronomer_more", frame % 4, 0.02 if frame == 0 or frame == 4 else 0.09, frame == 3)
@@ -282,7 +286,7 @@ func _draw_mark(canvas: CanvasItem) -> void:
 
 ## Six golden hands. They circle him, close in while he winds up, spread as he lets go, and point where he aims.
 func _draw_hands(canvas: CanvasItem, is_front: bool) -> void:
-	var sheet: Dictionary = EnemySheets.ALL[&"hand"]
+	var sheet: Dictionary = EnemySheets.of(&"hand")
 	var frame := _frame()
 	for i in HANDS:
 		var turn := TAU * i / HANDS + clock * 0.55 + (sin(clock * 9.0) * 0.12 if frame == 6 else 0.0)

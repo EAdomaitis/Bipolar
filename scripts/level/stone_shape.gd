@@ -76,4 +76,10 @@ static func _corners(area: Rect2) -> PackedVector2Array:
 
 
 static func is_open(point: Vector2, level: LevelData) -> bool:
-	return level.bounds.has_point(point) and not level.solids.any(func(r: Rect2) -> bool: return r.has_point(point))
+	if not level.bounds.has_point(point):
+		return false
+	# Asked thousands of times while a level opens, so it is a plain loop.
+	for rect in level.solids:
+		if rect.has_point(point):
+			return false
+	return true

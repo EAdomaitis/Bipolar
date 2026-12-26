@@ -61,7 +61,7 @@ func _draw() -> void:
 
 ## A beaten boss comes apart into light: beams split it, motes stream up, and a last ring leaves with it.
 func _draw_passing(one: Dictionary, part: float) -> void:
-	var sheet: Dictionary = EnemySheets.ALL[one.look.sheet]
+	var sheet: Dictionary = EnemySheets.of(one.look.sheet)
 	var cell: Vector2 = sheet.cell * 0.5
 	var middle: Vector2 = one.at + Vector2(0, cell.y * 0.5 - sheet.foot.y * 0.5 + cell.y * 0.12)
 	FlowBlast.light(self, middle, cell.x * (0.25 + 0.35 * part), Color(0.85, 0.75, 1.0, 0.65 * sin(PI * part)))
@@ -118,7 +118,7 @@ func draw_glow(canvas: CanvasItem) -> void:
 
 
 func _picture(canvas: CanvasItem, look: Dictionary, at: Vector2, side: int, tint: Color, is_glow: bool, extra_turn := 0.0) -> void:
-	var sheet: Dictionary = EnemySheets.ALL[look.sheet]
+	var sheet: Dictionary = EnemySheets.of(look.sheet)
 	var art: Texture2D = sheet.glow if is_glow else sheet.art
 	var cell: Vector2 = sheet.cell
 	var foot: Vector2 = sheet.foot
@@ -242,7 +242,7 @@ func _draw_broken(one: Dictionary) -> void:
 	age -= BREAK_AT
 	var part := age / (FALL_TIME - BREAK_AT)
 	var look: Dictionary = one.look
-	var sheet: Dictionary = EnemySheets.ALL[look.sheet]
+	var sheet: Dictionary = EnemySheets.of(look.sheet)
 	var cell: Vector2 = sheet.cell
 	var tile := cell / Vector2(PIECES)
 	var flip: int = one.side * int(sheet.faces) if look.get("flips", true) else 1
