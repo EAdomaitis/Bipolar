@@ -7,8 +7,10 @@ static var save_path := "user://options.json"
 ## What can be given another key, in the order shown.
 const ACTIONS := {
 	"move_left": "Move left", "move_right": "Move right", "jump": "Jump", "move_down": "Down", "aim_up": "Aim up",
-	"dash": "Dash", "attack": "Shoot", "rebound": "Rebound", "reset_room": "Restart",
+	"dash": "Dash", "attack": "Shoot", "turbo": "Turbo shots", "rebound": "Rebound", "reset_room": "Restart",
 }
+## Added later than the rest, so its usual key and button make way for whatever the player had already chosen.
+const YIELDS := "turbo"
 ## Triggers are numbered from here, after all the buttons.
 const TRIGGERS := 1000
 const BUTTON_NAMES := {
@@ -110,6 +112,8 @@ static func reset_keys() -> void:
 
 static func _user_of(event: InputEvent, except: String) -> String:
 	for other: String in ACTIONS:
+		if other == YIELDS and not (keys if event is InputEventKey else buttons).has(YIELDS):
+			continue
 		if other != except and InputMap.action_has_event(other, event):
 			return ACTIONS[other]
 	return ""
@@ -117,6 +121,12 @@ static func _user_of(event: InputEvent, except: String) -> String:
 
 ## The usual controls, with the player's own key and button in place of the main ones.
 static func _apply(action: String) -> void:
+	_fill(action)
+	if action != YIELDS:
+		_fill(YIELDS)
+
+
+static func _fill(action: String) -> void:
 	var own_key := keys.has(action)
 	var own_button := buttons.has(action)
 	InputMap.action_erase_events(action)
@@ -128,6 +138,8 @@ static func _apply(action: String) -> void:
 		elif own_button and button_code(event) >= 0:
 			event = _button_event(buttons[action])
 			own_button = false
+		elif action == YIELDS and _user_of(event, YIELDS) != "":
+			continue
 		InputMap.action_add_event(action, event)
 
 
@@ -168,6 +180,9 @@ static func button_name(action: String) -> String:
 
 ## Signs name actions in braces, such as {jump}, so they always show the player's own key, or the button on the screen.
 static func fill_keys(text: String) -> String:
+	# The first sign about shooting also tells of turbo. The level files stay as they are, or their times would be cleared.
+	if RegEx.create_from_string("^SHOOT +\\{attack\\}$").search(text) != null and (TouchControls.is_on or key_names(YIELDS) != ""):
+		text += "\nTAP {turbo} TO KEEP FIRING" if TouchControls.is_on else "\nHOLD {turbo} TO KEEP FIRING"
 	for action: String in ACTIONS:
 		if TouchControls.is_on:
 			# "JUMP  {jump}" would read "JUMP  JUMP".

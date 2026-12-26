@@ -453,6 +453,10 @@ func _test_options() -> void:
 	check(Options.set_button("dash", JOY_BUTTON_RIGHT_SHOULDER) == "" and Options.button_name("dash") == "RB" and Options.key_names("dash") == "L", "dash can move to another button, and keeps its key")
 	check(Options.set_button("move_left", Options.TRIGGERS + JOY_AXIS_TRIGGER_RIGHT) == "" and Options.button_name("move_left") == "RT", "a freed trigger can be used")
 	check(InputMap.action_get_events("move_left").any(func(e: InputEvent) -> bool: return e is InputEventJoypadMotion and e.axis == JOY_AXIS_LEFT_X), "the stick always moves him")
+	check(Options.key_names("turbo") == "A" and Options.button_name("turbo") == "LB", "turbo has its own key and button")
+	check(Options.set_key("move_left", KEY_A) == "" and Options.key_names("move_left").begins_with("A") and Options.key_names("turbo") == "", "but makes way for someone who moves with A")
+	check(Options.set_key("turbo", KEY_Q) == "" and Options.set_key("aim_up", KEY_Q) == "Turbo shots", "until it is given a key of its own")
+	check(Options.fill_keys("SHOOT   {attack}") == "SHOOT   X\nHOLD Q TO KEEP FIRING", "the first sign about shooting tells of it")
 	var path := "user://test_options_%d.json" % OS.get_process_id()
 	Options.switches.show_timer = false
 	Options.save(path)

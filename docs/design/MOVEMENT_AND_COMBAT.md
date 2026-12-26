@@ -10,6 +10,7 @@ All physical tuning values are draft parameters, not locked. Target: 60 physics 
 | aim_up / move_down | Up / Down arrows | Left stick or D-pad | Aim a rebound. Down + jump drops through thin platforms |
 | dash | C | Right trigger | Tap for short dash. Hold to sprint in Flow State, or for sustained elemental movement in Ice and Fire |
 | attack | X | X | Tap to shoot. Up to three shots at once |
+| turbo | A | LB | Hold to keep firing small shots, ten a second. Never charges. On a phone, one tap turns it on or off |
 | rebound | S | B | Target and directional launch / elemental absorption |
 | reset_room | R | Back | Restart |
 | pause | Esc | Start | Pause |
@@ -72,7 +73,7 @@ State index 1..5. Initial state 3. Only 2, 3 and 4 are playable. **Flow State (3
   saved time. In a level file: `"slides": [{"at": [x, y], "way": "right", "drop": 320, "lip": 35, "base": y}]`.
 - **Damage is temperature.** A flame heats him one step and knocks him back, and he cannot be hit again for 1 s. Touching a
   drone only knocks him back.
-- **A plain hit in Flow State costs time.** It has no element, so his temperature stays put. It knocks him down for 0.8 s
+- **A plain hit costs time, in every state.** It has no element, so his temperature stays put. It knocks him down for 0.8 s
   instead: he cannot dash, jump, rebound or shoot. Nothing can hit him then, or for 0.6 s after. All told it costs 1.0 to
   1.2 s, so going around is faster than running through. Stars around his head go out one by one until he is up.
 - After a rebound nothing can hit him for 0.35 s. A Fire dash burns drones it touches.

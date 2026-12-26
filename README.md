@@ -21,6 +21,7 @@ power and his way through each puzzle: too cold or too hot, and he's gone.
 | Down + jump | Down + A | Drop through thin platforms |
 | S | B | Rebound: hold near a floating target or moth to aim with the arrows or stick, release to launch |
 | X | X | Shoot. Three shots at a time, so get close and tap fast. Hold and let go for a charged attack, different in each state |
+| A | Left shoulder | Turbo: hold to keep firing small shots, as fast as quick tapping. On a phone, tap it on and off |
 | Esc | Start | Pause |
 | R | Back | Restart |
 | M | | Music on or off |

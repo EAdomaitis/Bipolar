@@ -103,7 +103,7 @@ func _show_controls(first := 0) -> void:
 		_note = "ALL KEYS AND BUTTONS ARE BACK TO NORMAL"})
 	items.append({"label": "Back", "act": func() -> void: _show_main(10)})
 	_list.position = Vector2(0, 54)
-	_list.row = 17.0
+	_list.row = 15.6
 	_list.letter = 1.5
 	_list.show_items(items, first)
 

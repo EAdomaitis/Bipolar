@@ -22,6 +22,7 @@ class Plan extends PlayerControls:
 		rebound_pressed = rebound_held and not _before.contains("k")
 		attack_held = now.contains("a")
 		attack_pressed = attack_held and not _before.contains("a")
+		turbo_held = now.contains("t")
 		_before = now
 
 const FLOOR := [-2000, 0, 4000, 50]
@@ -43,6 +44,7 @@ func _run() -> void:
 	await _test_running_away()
 	await _test_drone()
 	await _test_daze()
+	await _test_turbo()
 	await _test_thorns()
 	await _test_climate()
 	print("%d checks, %d failed" % [_checks, _failures])
@@ -433,12 +435,33 @@ func _test_drone() -> void:
 	room.free()
 
 
-## A plain hit in Flow State costs time that no button gets back. Ice and fire hits cost temperature instead.
+## Holding turbo shoots as fast as quick tapping, and never charges.
+func _test_turbo() -> void:
+	var counts := {}
+	for how: String in ["turbo", "taps", "both"]:
+		var plan := func(s: int) -> String: return "" if s < 5 else "t" if how == "turbo" else "ta" if how == "both" else "a" if s % 6 < 3 else ""
+		var room := _room({"solids": [FLOOR, [60, -200, 40, 200]]}, plan, 2)
+		var shots := [0]
+		var charged := [0]
+		room.player.attack.fired.connect(func() -> void: shots[0] += 1)
+		room.player.attack.charged.connect(func(_e: StringName) -> void: charged[0] += 1)
+		await steps(125)
+		counts[how] = shots[0]
+		if how == "turbo":
+			check(charged[0] == 0 and room.player.attack.charge == 0.0 and room.player.temperature.step == 2, "turbo never charges or spends his ice")
+		if how == "both":
+			check(room.player.attack.charge == 1.0, "a held charge still builds with turbo down")
+		room.free()
+	check(absi(counts.turbo - counts.taps) <= 1 and counts.turbo >= 18, "holding turbo is as fast as ten taps a second (%s)" % counts)
+	check(counts.both <= 1, "and it rests while a charge builds")
+
+
+## A plain hit costs time in every state, and no button gets it back. Ice and fire hits cost temperature instead.
 func _test_daze() -> void:
 	var stamp := JSON.stringify(Records.official_tuning())
 	check(not stamp.contains("daze"), "the daze is not a tuning value, which would clear every saved time")
 	var mash := func(s: int) -> String: return "r" + ("sjka" if s % 6 < 3 else "")
-	for case: Array in [[KelvinState.FLOW, 3, true], [KelvinState.FIRE, 3, false], [KelvinState.FLOW, 2, false], [KelvinState.FLOW, 4, false]]:
+	for case: Array in [[KelvinState.FLOW, 3, true], [KelvinState.FIRE, 3, false], [KelvinState.FLOW, 2, true], [KelvinState.FLOW, 4, true]]:
 		var room := _room({"targets": [{"at": [40, -20]}]}, mash, case[1])
 		var player := room.player
 		await steps(4)

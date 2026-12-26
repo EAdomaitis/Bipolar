@@ -11,7 +11,7 @@ signal respawned
 signal rebound_started
 signal rebounded(direction: Vector2)
 signal was_hurt(element: StringName)
-## A plain hit in Flow State knocked the wind out of him.
+## A plain hit knocked the wind out of him.
 signal dazed
 ## Thrown up by a hot floor.
 signal blasted
@@ -37,7 +37,7 @@ const EARLY_SWITCH_TIME := 0.1
 const AIM_MEMORY := 0.25
 ## How long a hit takes away control, and how long nothing can hit him after a rebound.
 const STUN_TIME := 0.16
-## A plain hit in Flow State leaves his temperature alone, so it costs time instead: more than going around would.
+## A plain hit leaves his temperature alone, so it costs time instead: more than going around would.
 ## These are not in MovementTuning, because a new value there would clear every saved time.
 const DAZE_TIME := 0.8
 ## Nothing can hit him while he is dazed, or for this long after.
@@ -192,7 +192,7 @@ func hurt(from: Vector2, element: StringName) -> bool:
 	var away := signf(global_position.x - from.x)
 	velocity = Vector2(away if away != 0.0 else -facing, -0.6) * tuning.hurt_push
 	_safe_left = tuning.hurt_safe
-	_is_dazed = element == KelvinState.FLOW and temperature.state() == KelvinState.FLOW
+	_is_dazed = element == KelvinState.FLOW
 	_stun_left = DAZE_TIME if _is_dazed else STUN_TIME
 	if _is_dazed:
 		facing = int(-signf(velocity.x)) # He falls back from what struck him.

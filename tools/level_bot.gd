@@ -3,7 +3,7 @@ extends PlayerControls
 ## Plays the tutorial levels like a person would, one simple instruction at a time.
 ## The tests use it to prove every level can be finished, and it can perform for a video.
 
-## Held actions as letters: l r u d directions, j jump, s dash, k rebound, a attack.
+## Held actions as letters: l r u d directions, j jump, s dash, k rebound, a attack, t turbo.
 var keys := ""
 var room: MovementRoom
 var has_given_up := false
@@ -37,6 +37,7 @@ func poll() -> void:
 	rebound_pressed = rebound_held and not _before.contains("k")
 	attack_held = keys.contains("a")
 	attack_pressed = attack_held and not _before.contains("a")
+	turbo_held = keys.contains("t")
 	_before = keys
 
 

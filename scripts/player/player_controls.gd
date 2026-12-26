@@ -13,11 +13,13 @@ var rebound_pressed := false
 var rebound_held := false
 var attack_pressed := false
 var attack_held := false
+## Keeps firing small shots for as long as it is held, instead of tapping.
+var turbo_held := false
 
 
 ## True when anything at all is being asked for.
 func is_any() -> bool:
-	return move != 0.0 or jump_held or dash_held or rebound_held or attack_held
+	return move != 0.0 or jump_held or dash_held or rebound_held or attack_held or turbo_held
 
 
 func poll() -> void:
@@ -32,3 +34,4 @@ func poll() -> void:
 	rebound_held = Input.is_action_pressed("rebound")
 	attack_pressed = Input.is_action_just_pressed("attack")
 	attack_held = Input.is_action_pressed("attack")
+	turbo_held = Input.is_action_pressed("turbo")

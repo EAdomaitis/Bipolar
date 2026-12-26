@@ -14,7 +14,7 @@ enum Mode {
 ## What signs call each action when there are no keys.
 const NAMES := {
 	"move_left": "LEFT", "move_right": "RIGHT", "move_down": "DOWN", "aim_up": "UP",
-	"jump": "JUMP", "dash": "DASH", "attack": "SHOOT", "rebound": "REBOUND", "reset_room": "RESTART",
+	"jump": "JUMP", "dash": "DASH", "attack": "SHOOT", "turbo": "TURBO", "rebound": "REBOUND", "reset_room": "RESTART",
 }
 ## Fingers press this much beyond a button's edge.
 const REACH := 1.3
@@ -34,6 +34,8 @@ var fingers := {}
 var _face := Node2D.new()
 var _turn_notice := Control.new()
 var _held := {}
+## Turbo stays on after one tap, since the same thumb also has to jump and dash.
+var _is_turbo := false
 ## How far in each button is pressed, from 0 to 1, and the ring that leaves it.
 var _press := {}
 var _ring := {}
@@ -122,6 +124,7 @@ func buttons(for_mode := mode()) -> Array[Dictionary]:
 		found.append({"act": "dash", "at": view - Vector2(114, 34), "size": 26.0})
 		found.append({"act": "attack", "at": view - Vector2(101, 95), "size": 26.0})
 		found.append({"act": "rebound", "at": view - Vector2(38, 118), "size": 26.0})
+		found.append({"act": "turbo", "at": view - Vector2(96, 149), "size": 21.0})
 	return found
 
 
@@ -183,6 +186,8 @@ func _touch(event: InputEventScreenTouch) -> void:
 		_ring[act] = 0.0
 		_emit(act, true)
 		_emit(act, false)
+	elif act == "turbo":
+		_is_turbo = not _is_turbo
 	elif act != "":
 		fingers[event.index] = {"at": event.position, "pad": false}
 	elif _has_pad(now) and _in_pad_area(event.position):
@@ -204,6 +209,7 @@ func _set_on(on: bool) -> void:
 
 
 func let_go() -> void:
+	_is_turbo = false
 	fingers.clear()
 	_send()
 
@@ -218,8 +224,10 @@ func _send() -> void:
 			_steer(finger.at, wanted)
 		else:
 			var act := _button_under(finger.at, now)
-			if act not in ["", "pause", "reset_room"]:
+			if act not in ["", "pause", "reset_room", "turbo"]:
 				wanted[act] = true
+	if _is_turbo and now == Mode.PLAY:
+		wanted["turbo"] = true
 	for act: String in _held.keys():
 		if not wanted.has(act):
 			_held.erase(act)
@@ -261,7 +269,7 @@ func _process(delta: float) -> void:
 	var now := mode()
 	if scene != _scene or now != _mode:
 		# Nothing stays pressed when a menu opens or the screen changes.
-		if not fingers.is_empty() and (now != _mode or scene != _scene):
+		if (not fingers.is_empty() or _is_turbo) and (now != _mode or scene != _scene):
 			let_go()
 		_scene = scene
 		_mode = now
@@ -345,6 +353,12 @@ func _draw_button(button: Dictionary, color: Color) -> void:
 			for i in 4:
 				var way := Vector2.from_angle(TAU * i / 4.0 + PI * 0.25 + _time * 3.0 * press)
 				_line([way * (12.0 - 3.0 * press), way * 8.0], at, Color(ink, ink.a * 0.7), 1.5)
+		"turbo":
+			at.y -= 5.0
+			# Three shots in a row, flying while it is on.
+			for i in 3:
+				var along := fposmod(i / 3.0 + _time * 3.0 * press, 1.0)
+				_face.draw_circle(at + Vector2(-9.0 + 18.0 * along, 0), 2.2 + 1.2 * press, Color(ink, ink.a * (sin(PI * along) * 0.8 + 0.2)), true, -1.0, true)
 		"rebound":
 			at.y -= 5.0
 			# In, off the wall and away.

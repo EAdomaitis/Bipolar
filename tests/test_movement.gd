@@ -331,7 +331,7 @@ func _test_data() -> void:
 
 func _test_keys() -> void:
 	var expected := {"move_left": [KEY_LEFT], "move_right": [KEY_RIGHT], "move_down": [KEY_DOWN], "aim_up": [KEY_UP],
-			"jump": [KEY_Z], "dash": [KEY_C], "attack": [KEY_X], "rebound": [KEY_S]}
+			"jump": [KEY_Z], "dash": [KEY_C], "attack": [KEY_X], "turbo": [KEY_A], "rebound": [KEY_S]}
 	for action: String in expected:
 		for code: Key in expected[action]:
 			var event := InputEventKey.new()
@@ -342,7 +342,7 @@ func _test_keys() -> void:
 	up.physical_keycode = KEY_UP
 	up.pressed = true
 	check(not up.is_action_pressed("jump"), "Up only aims")
-	var buttons := {"jump": JOY_BUTTON_A, "attack": JOY_BUTTON_X, "rebound": JOY_BUTTON_B, "pause": JOY_BUTTON_START, "move_left": JOY_BUTTON_DPAD_LEFT}
+	var buttons := {"jump": JOY_BUTTON_A, "attack": JOY_BUTTON_X, "turbo": JOY_BUTTON_LEFT_SHOULDER, "rebound": JOY_BUTTON_B, "pause": JOY_BUTTON_START, "move_left": JOY_BUTTON_DPAD_LEFT}
 	for action: String in buttons:
 		var button := InputEventJoypadButton.new()
 		button.button_index = buttons[action]

@@ -131,7 +131,7 @@ func _attack(plan: Dictionary) -> String:
 		turn = "r" if way > 0 else "l"
 	if what == "hold":
 		return turn + ("a" if player.attack.charge < 1.0 or player.facing != way else "")
-	return turn + ("a" if _tick % 8 < 4 else "")
+	return turn + "t"
 
 
 ## How bad it is to make a move and hold its direction for `lasts` seconds.
