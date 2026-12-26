@@ -42,6 +42,7 @@ func _run() -> void:
 	await _test_warden()
 	await _test_running_away()
 	await _test_drone()
+	await _test_daze()
 	await _test_thorns()
 	await _test_climate()
 	print("%d checks, %d failed" % [_checks, _failures])
@@ -430,6 +431,37 @@ func _test_drone() -> void:
 		high = maxf(high, room.combat.enemies[0].position.x)
 	check(absf(low - 260.0) < 2.0 and absf(high - 340.0) < 2.0, "a drone patrols left and right (%.0f to %.0f)" % [low, high])
 	room.free()
+
+
+## A plain hit in Flow State costs time that no button gets back. Ice and fire hits cost temperature instead.
+func _test_daze() -> void:
+	var stamp := JSON.stringify(Records.official_tuning())
+	check(not stamp.contains("daze"), "the daze is not a tuning value, which would clear every saved time")
+	var mash := func(s: int) -> String: return "r" + ("sjka" if s % 6 < 3 else "")
+	for case: Array in [[KelvinState.FLOW, 3, true], [KelvinState.FIRE, 3, false], [KelvinState.FLOW, 2, false], [KelvinState.FLOW, 4, false]]:
+		var room := _room({"targets": [{"at": [40, -20]}]}, mash, case[1])
+		var player := room.player
+		await steps(4)
+		player.is_aiming_rebound = false
+		player._safe_left = 0.0
+		var did := [0]
+		var hit := player.hurt(player.global_position + Vector2(10, 0), case[0])
+		player.dashed.connect(func(_way: int) -> void: did[0] += 1)
+		player.jumped.connect(func() -> void: did[0] += 1)
+		player.rebound_started.connect(func() -> void: did[0] += 1)
+		player.attack.fired.connect(func() -> void: did[0] += 1)
+		var from := player.global_position.x
+		check(hit and player.is_dazed() == case[2], "a %s hit at step %d %s" % [case[0], case[1], "dazes him" if case[2] else "does not daze him"])
+		await steps(int(Player.DAZE_TIME * 60.0) - 3)
+		if case[2]:
+			check(did[0] == 0 and player.is_dazed() and player.global_position.x < from, "mashing every button does not get him out of it")
+			check(not player.hurt(Vector2.ZERO, KelvinState.FLOW), "and nothing can hit him while he is down")
+			await steps(12)
+			check(not player.is_dazed() and did[0] > 0, "then he is up and moving again")
+			check(player.is_safe(), "with a moment to get away")
+		else:
+			check(did[0] > 0, "so he can act right away")
+		room.free()
 
 
 func _test_thorns() -> void:

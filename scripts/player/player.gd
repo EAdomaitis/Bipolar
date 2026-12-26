@@ -11,6 +11,8 @@ signal respawned
 signal rebound_started
 signal rebounded(direction: Vector2)
 signal was_hurt(element: StringName)
+## A plain hit in Flow State knocked the wind out of him.
+signal dazed
 ## Thrown up by a hot floor.
 signal blasted
 signal slide_started
@@ -35,6 +37,13 @@ const EARLY_SWITCH_TIME := 0.1
 const AIM_MEMORY := 0.25
 ## How long a hit takes away control, and how long nothing can hit him after a rebound.
 const STUN_TIME := 0.16
+## A plain hit in Flow State leaves his temperature alone, so it costs time instead: more than going around would.
+## These are not in MovementTuning, because a new value there would clear every saved time.
+const DAZE_TIME := 0.8
+## Nothing can hit him while he is dazed, or for this long after.
+const DAZE_SAFE := 0.6
+## How quickly he skids to a stop on the ground while dazed.
+const DAZE_DRAG := 7.0
 const REBOUND_SAFE := 0.35
 
 var tuning := MovementTuning.new()
@@ -108,6 +117,7 @@ var _sprint_ready := false
 var _skate_left := 0.0
 var _safe_left := 0.0
 var _stun_left := 0.0
+var _is_dazed := false
 var _is_hurt := false
 var _touch := KinematicCollision2D.new()
 var _air_time := 0.0
@@ -138,6 +148,9 @@ func _physics_process(delta: float) -> void:
 		_aim_rebound(delta)
 		return
 	_update_timers(delta)
+	if is_dazed():
+		_move(delta)
+		return
 	if _try_rebound():
 		return
 	attack.update(delta, controls, tuning, temperature.state())
@@ -179,7 +192,11 @@ func hurt(from: Vector2, element: StringName) -> bool:
 	var away := signf(global_position.x - from.x)
 	velocity = Vector2(away if away != 0.0 else -facing, -0.6) * tuning.hurt_push
 	_safe_left = tuning.hurt_safe
-	_stun_left = STUN_TIME
+	_is_dazed = element == KelvinState.FLOW and temperature.state() == KelvinState.FLOW
+	_stun_left = DAZE_TIME if _is_dazed else STUN_TIME
+	if _is_dazed:
+		facing = int(-signf(velocity.x)) # He falls back from what struck him.
+		_safe_left = maxf(_safe_left, DAZE_TIME + DAZE_SAFE)
 	_is_hurt = true
 	is_dashing = false
 	is_sprinting = false
@@ -191,6 +208,8 @@ func hurt(from: Vector2, element: StringName) -> bool:
 	_leave_slope()
 	_sprint_ready = controls.dash_held
 	was_hurt.emit(element)
+	if _is_dazed:
+		dazed.emit()
 	temperature.absorb(element)
 	return true
 
@@ -200,9 +219,19 @@ func is_safe() -> bool:
 	return _safe_left > 0.0
 
 
+## True while a plain hit keeps him from doing anything.
+func is_dazed() -> bool:
+	return _is_dazed and _stun_left > 0.0 and not is_out
+
+
+## How much of the daze is left, from 1 to 0.
+func daze_left() -> float:
+	return clampf(_stun_left / DAZE_TIME, 0.0, 1.0) if is_dazed() else 0.0
+
+
 ## True after a hit until he can be hit again.
 func is_blinking() -> bool:
-	return _is_hurt and is_safe() and not is_out
+	return _is_hurt and is_safe() and not is_out and not is_dazed()
 
 
 ## Which way attacks go: forward, or away from the wall he is sliding down.
@@ -292,6 +321,7 @@ func respawn(at: Vector2) -> void:
 	_skate_left = 0.0
 	_safe_left = 0.0
 	_stun_left = 0.0
+	_is_dazed = false
 	_is_hurt = false
 	attack.reset()
 	_leave_slope()
@@ -436,6 +466,8 @@ func _move_gliding(delta: float) -> void:
 
 func _move_stunned(delta: float) -> void:
 	velocity.y = minf(velocity.y + tuning.fall_gravity() * delta, tuning.max_fall_speed)
+	if _is_dazed and is_on_floor():
+		velocity.x *= exp(-DAZE_DRAG * delta)
 	move_and_slide()
 
 

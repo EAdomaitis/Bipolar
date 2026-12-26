@@ -61,6 +61,8 @@ const LAUNCH_PALM := Vector2(106, 18)
 const CURLED_PALM := Vector2(90, 62)
 const BRAKE_TIME := 0.12
 const WALL_KICK_TIME := 0.16
+## The last part of a daze, when he gets back on his feet.
+const GET_UP := 0.24
 const DROP_IN_TIME := 0.12
 const SPRING_TIME := 0.16
 
@@ -93,6 +95,9 @@ func setup(target: Player) -> void:
 	effect.setup(player)
 	add_child(effect)
 	add_child(ice_death)
+	var stars := DazeStars.new()
+	stars.setup(player)
+	add_child(stars)
 	player.rebounded.connect(func(direction: Vector2) -> void:
 		_flip_ready = direction.y < 0.1
 		_flip_from = 0.0 if direction.y < -0.3 else FLAT_FLIP_FROM
@@ -155,6 +160,8 @@ func die(step: int) -> void:
 ## The look a recorded run saves. Runs have no picture of their own for sliding.
 func pose() -> StringName:
 	var now := _pose()
+	if now == &"dazed":
+		return &"idle" if player.is_on_floor() else &"fall"
 	return &"dash" if now == &"slide" else &"rise" if now == &"soar" else now
 
 
@@ -226,6 +233,8 @@ func _pose() -> StringName:
 		return &"coil"
 	if forced_pose != &"":
 		return forced_pose
+	if player.is_dazed():
+		return &"dazed"
 	if player.is_aiming_rebound:
 		return &"coil"
 	if player.is_launched():
@@ -236,6 +245,10 @@ func _pose() -> StringName:
 ## Short in-between pictures, only for the Kelvin being played.
 func _moment(pose: StringName) -> StringName:
 	match pose:
+		&"dazed":
+			# Down on his seat, then up again just before he can move.
+			if player.is_on_floor() and player.daze_left() < GET_UP:
+				return &"land" if player.daze_left() > GET_UP * 0.4 else &"stand"
 		&"idle":
 			if _since.land < LAND_TIME:
 				return &"land" if _since.land < LAND_TIME * 0.6 else &"stand"
@@ -305,13 +318,17 @@ static func frame_for(pose: StringName, phase: float, time: float, fall := 0.0, 
 			return [SLIDE, 6, 1]
 		&"soar":
 			return [SHOOT, 2, 1] if is_aiming else [SLIDE, 7, 1]
+		&"dazed":
+			return [SLIDE, 4 + int(time * 5.0) % 2, 1]
 		&"coil":
 			return [REBOUND, 0, 1]
 	return [REBOUND, 1, 1]
 
 
-## He leans with the ramp he slides on.
+## He leans with the ramp he slides on, and is thrown back by a plain hit.
 func _lean(pose: StringName) -> float:
+	if pose == &"dazed" and not player.is_on_floor():
+		return -0.5 * player.facing
 	if pose != &"slide":
 		return 0.0
 	return player.velocity.angle() if player.velocity.x >= 0.0 else (-player.velocity).angle()
