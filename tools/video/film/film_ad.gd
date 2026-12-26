@@ -71,6 +71,17 @@ class Actor:
 		await charge("l")
 		await wait(100)
 		await go(625, "")
+	## Only the right side: a small shot that lights one, a long look at the room, then the one that works.
+	func one_shot_slow() -> void:
+		await wait(60)
+		await go(345, "")
+		await jump("r", 22, 455)
+		await wait(10)
+		await flip("l", 0)
+		await wait(330)
+		await charge("l")
+		await wait(170)
+		await go(625, "")
 	## Shoots his shield, then turns his back on him and shoots away.
 	func knight() -> void:
 		var boss := room.combat.enemies[0]
