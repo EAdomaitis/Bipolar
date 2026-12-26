@@ -779,8 +779,8 @@ func _catch_slope(delta: float, was_grounded: bool) -> void:
 	if found.is_empty():
 		return
 	var way: Vector2 = found.slope.along(found.far)
-	# Still on his way up and off it.
-	if not found.steps_on and velocity.dot(Vector2(-way.y, way.x) * found.slope.way) < -1.0:
+	# Still on his way up and off it. Someone standing on it, such as after a hit, is not.
+	if not found.steps_on and not is_on_floor() and velocity.dot(Vector2(-way.y, way.x) * found.slope.way) < -1.0:
 		return
 	ride = found.slope
 	ride_at = found.far

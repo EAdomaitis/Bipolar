@@ -134,6 +134,8 @@ static func _fill(action: String) -> void:
 		if own_key and event is InputEventKey:
 			event = InputEventKey.new()
 			event.physical_keycode = keys[action] as Key
+			# Any keyboard, like the usual keys, so the two can be compared.
+			event.device = -1
 			own_key = false
 		elif own_button and button_code(event) >= 0:
 			event = _button_event(buttons[action])

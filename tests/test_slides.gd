@@ -218,20 +218,27 @@ func _test_leaving(plain: float) -> void:
 	check(jumped[0] > 300.0 and jumped[1], "a jump on the way down keeps his speed, and he lands back on the ice (%.0f)" % jumped[0])
 	room.free()
 
-	# A hit knocks him off, and he is caught again instead of falling through.
+	# A hit knocks him down on the ice. He never falls through, and once up he slides on to the end.
 	room = _room(1, 35.0, 700.0)
 	await physics_frame
 	player = room.player
 	var was_hit := [false]
 	var lowest := [-INF]
-	var log := await _play(room, ICE, func(_s: int) -> String:
+	var again := [0]
+	var plan := func(_s: int) -> String:
 		if player.ride != null and player.ride_at > 200.0 and not was_hit[0]:
 			was_hit[0] = true
 			player.hurt(player.global_position + Vector2(20, 0), KelvinState.FLOW)
+		again[0] += int(was_hit[0] and player.is_sliding())
 		if player.global_position.x < 700.0 and player.global_position.x > 0.0:
 			lowest[0] = maxf(lowest[0], player.global_position.y - player.global_position.x)
-		return "r")
-	check(was_hit[0] and lowest[0] < 60.0 and log.far > 200.0, "a hit on the slope never drops him through it (%.0f)" % lowest[0])
+		return "r"
+	var log := await _play(room, ICE, plan)
+	# That stops where he lands on the ice, so follow him further.
+	for i in 240:
+		await physics_frame
+	check(was_hit[0] and lowest[0] < 60.0, "a hit on the slope never drops him through it (%.0f)" % lowest[0])
+	check(again[0] > 20 and player.global_position.x > 900.0, "and once he is up he slides on to the end (%d steps, at %.0f)" % [again[0], player.global_position.x])
 	room.free()
 
 	# Dashing off a launch keeps his speed.
