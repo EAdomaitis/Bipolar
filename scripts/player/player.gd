@@ -118,6 +118,9 @@ var _skate_left := 0.0
 var _safe_left := 0.0
 var _stun_left := 0.0
 var _is_dazed := false
+## Getting up from a plain hit he is safe for a moment, to get away in. Attacking gives that up, so standing in a
+## boss and shooting through its hits does not work.
+var _was_knocked := false
 var _is_hurt := false
 var _touch := KinematicCollision2D.new()
 var _air_time := 0.0
@@ -154,6 +157,9 @@ func _physics_process(delta: float) -> void:
 	if _try_rebound():
 		return
 	attack.update(delta, controls, tuning, temperature.state())
+	if _was_knocked and attack.did_attack:
+		_safe_left = minf(_safe_left, 0.0)
+		_was_knocked = false
 	if _spends: # After everyone has seen which element the shot was.
 		_spends = false
 		temperature.spend()
@@ -193,6 +199,7 @@ func hurt(from: Vector2, element: StringName) -> bool:
 	velocity = Vector2(away if away != 0.0 else -facing, -0.6) * tuning.hurt_push
 	_safe_left = tuning.hurt_safe
 	_is_dazed = element == KelvinState.FLOW
+	_was_knocked = _is_dazed
 	_stun_left = DAZE_TIME if _is_dazed else STUN_TIME
 	if _is_dazed:
 		facing = int(-signf(velocity.x)) # He falls back from what struck him.
@@ -209,6 +216,7 @@ func hurt(from: Vector2, element: StringName) -> bool:
 	_sprint_ready = controls.dash_held
 	was_hurt.emit(element)
 	if _is_dazed:
+		attack.drop_charge()
 		dazed.emit()
 	temperature.absorb(element)
 	return true
@@ -322,6 +330,7 @@ func respawn(at: Vector2) -> void:
 	_safe_left = 0.0
 	_stun_left = 0.0
 	_is_dazed = false
+	_was_knocked = false
 	_is_hurt = false
 	attack.reset()
 	_leave_slope()

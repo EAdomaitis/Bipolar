@@ -2,6 +2,11 @@ class_name LevelView
 extends Node2D
 ## Builds collisions for a LevelData and draws it as a clean greybox.
 
+## Walls this close to the top of a level, and shaped like this, have no way over them.
+const SKY_GAP := 64.0
+const WALL_WIDE := 40.0
+const WALL_TALL := 200.0
+const SKY_MORE := 4000.0
 const TILE := 16.0
 const FACE := Color("241d3f")
 const FACE_GRID := Color("32295a")
@@ -24,7 +29,7 @@ func build(data: LevelData) -> void:
 	for child in get_children():
 		child.free()
 	for rect in level.solids:
-		_add_body(rect, Player.SOLID_LAYER, false)
+		_add_body(up_to_the_sky(rect, level.bounds), Player.SOLID_LAYER, false)
 	for rect in level.platforms:
 		_add_body(rect, Player.ONE_WAY_LAYER, true)
 	queue_redraw()
@@ -80,3 +85,12 @@ func _draw_signs() -> void:
 			var at: Vector2 = sign_data.at + Vector2(-width * 0.5, i * 11.0)
 			draw_string_outline(font, at, lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 4, SIGN_SHADOW)
 			draw_string(font, at, lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, SIGN)
+
+
+## A wall that ends at the top of the picture goes on above it, so nobody can climb over the edge of a level and
+## drop down beside its finish. The level file stays as it is, so its times still count.
+static func up_to_the_sky(rect: Rect2, bounds: Rect2) -> Rect2:
+	var gap := rect.position.y - bounds.position.y
+	if gap > SKY_GAP or rect.size.x > WALL_WIDE or rect.size.y < WALL_TALL:
+		return rect
+	return rect.grow_side(SIDE_TOP, SKY_MORE)

@@ -4,6 +4,8 @@ extends Boss
 ## high up, so ride the steam and shoot in from the side. He leaps from wall to wall.
 
 const HEAD := 100.0
+## Kelvin may ride one jet of steam for this long. Then the furnace jumps on it.
+const CAMP_TIME := 3.0
 
 var _is_glowing := false
 
@@ -22,14 +24,29 @@ func _init() -> void:
 func reset() -> void:
 	super()
 	side = -1
+	_camped = 0.0
+	_is_hunting = false
 
 
 func takes(_element: StringName, _kind: int) -> float:
 	return 1.0 if hit_at.y < position.y - HEAD else 0.0
 
 
+func update(step: float, player: Player, combat: CombatField) -> void:
+	super(step, player, combat)
+	var at := player.global_position
+	if not is_awake or at.y > ground() - 50.0 or absf(at.x - _camp_x) > 40.0:
+		_camp_x = at.x
+		_camped = 0.0
+	else:
+		_camped += step
+
+
 func rest_step(player: Player) -> void:
 	face(player)
+	if _camped > CAMP_TIME:
+		_is_hunting = true
+		begin(&"leap")
 
 
 ## Coals thrown in an arc.
@@ -58,11 +75,13 @@ func stomp(_player: Player) -> void:
 		done()
 
 
-## Leaps to the other side of the room. Run under him.
-func leap(_player: Player) -> void:
+## Leaps to the other side of the room, or onto Kelvin's steam if he never leaves it. Run under him.
+func leap(player: Player) -> void:
 	if warn(0.85):
 		_from = position.x
 		_goal = arena.position.x + 180.0 if position.x > middle() else arena.end.x - 180.0
+		if _is_hunting:
+			_goal = clampf(player.global_position.x, arena.position.x + 66.0, arena.end.x - 66.0)
 		return
 	var part := minf((t - 0.85) / 1.05, 1.0)
 	position = Vector2(lerpf(_from, _goal, part), ground() - 4.0 * 175.0 * part * (1.0 - part))
@@ -71,9 +90,14 @@ func leap(_player: Player) -> void:
 		for way: int in [-1, 1]:
 			field.threats.wave(Vector2(position.x + way * 70.0, ground()), way * 260.0, KelvinState.FIRE, 22.0)
 	if t > 2.4:
+		_is_hunting = false
+		_camped = 0.0
 		done()
 
 
+var _camp_x := 0.0
+var _camped := 0.0
+var _is_hunting := false
 var _goal := 0.0
 var _from := 0.0
 

@@ -18,6 +18,7 @@ func _init() -> void:
 	max_health = 90.0
 	box = Rect2(-44, -40, 88, 80)
 	chip_damage = 3.0
+	touch = KelvinState.ICE
 	pause = 0.55
 	stages = [0.5]
 	plans = [[&"turn", &"fan", &"turn", &"sweep", &"charge"], [&"turn", &"icicles", &"fan", &"turn", &"sweep", &"icicles", &"charge"]]

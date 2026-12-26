@@ -453,7 +453,22 @@ func follow(steps: Array) -> void:
 			"vents": await pass_vents(step[1], step[2], step[3])
 
 
+## Levels that go fastest without ever stopping: dash, hop and keep firing, and every switch is hit on the way.
+const ON_THE_RUN := ["astral_corner"]
+
+
+func run_and_gun() -> void:
+	for t in 60 * 40:
+		if room.trial.phase == TimeTrial.Phase.DONE:
+			break
+		await wait(1, "rt" + ("j" if (t + 1) % 34 < 20 else "") + ("s" if (t + 1) % 30 < 14 else ""))
+	keys = ""
+
+
 func play(id: String) -> void:
+	if id in ON_THE_RUN:
+		await run_and_gun()
+		return
 	var route := "res://tools/routes/%s.json" % id
 	if FileAccess.file_exists(route):
 		await follow(JSON.parse_string(FileAccess.get_file_as_string(route)))
