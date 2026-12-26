@@ -9,6 +9,7 @@ const NAMES: Array[StringName] = [
 	&"drone_charge", &"drone_flame", &"drone_break", &"finish", &"menu_move", &"menu_pick",
 	&"charge_ready", &"bolt", &"flamethrower", &"shard", &"shard_burst", &"enemy_freeze", &"blocked", &"vent",
 	&"boss_warn", &"boss_wake", &"boss_fall", &"slam", &"switch", &"gate", &"portal", &"award",
+	&"crack", &"seal", &"shatter",
 ]
 const CHANGES := {KelvinState.ICE: &"to_ice", KelvinState.FIRE: &"to_fire", KelvinState.FLOW: &"to_flow"}
 const CHARGES := {KelvinState.ICE: &"shard", KelvinState.FIRE: &"flamethrower", KelvinState.FLOW: &"bolt"}
@@ -132,6 +133,9 @@ func follow(room: MovementRoom) -> void:
 	_player.rebound_started.connect(func() -> void: play(&"aim"))
 	_player.rebounded.connect(func(_way: Vector2) -> void: play(&"rebound"))
 	_player.was_hurt.connect(func(_element: StringName) -> void: play(&"hurt"))
+	_player.cracked.connect(func(_from: Vector2) -> void: play(&"crack"))
+	_player.sealed.connect(func() -> void: play(&"seal", Vector2.INF, 0.0))
+	_player.shattered.connect(func(_from: Vector2) -> void: play(&"shatter", Vector2.INF, 0.02))
 	_player.attack.fired.connect(func() -> void: play(&"shot"))
 	_player.attack.charged.connect(func(element: StringName) -> void: play(CHARGES[element]))
 	_combat.burst.connect(func(at: Vector2) -> void: play(&"shard_burst", at))

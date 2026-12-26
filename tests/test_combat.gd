@@ -44,6 +44,7 @@ func _run() -> void:
 	await _test_running_away()
 	await _test_drone()
 	await _test_daze()
+	await _test_cracks()
 	await _test_turbo()
 	await _test_thorns()
 	await _test_climate()
@@ -485,6 +486,57 @@ func _test_daze() -> void:
 		else:
 			check(did[0] > 0, "so he can act right away")
 		room.free()
+
+
+## A plain hit cracks him. Another one before he changes state or reaches a checkpoint shatters him.
+func _test_cracks() -> void:
+	var still := func(_s: int) -> String: return ""
+	var blow := func(player: Player, element: StringName) -> void:
+		player._safe_left = 0.0
+		player.hurt(player.global_position + Vector2(10, 0), element)
+	for step: int in [2, 3, 4]:
+		var room := _room({}, still, step)
+		var player := room.player
+		var art: KelvinSprites = room.get_node("KelvinArt")
+		var did := {"cracked": 0, "sealed": 0, "shattered": 0, "back": 0, "broke": 0}
+		player.cracked.connect(func(_f: Vector2) -> void: did.cracked += 1)
+		player.sealed.connect(func() -> void: did.sealed += 1)
+		player.shattered.connect(func(_f: Vector2) -> void: did.shattered += 1)
+		player.respawned.connect(func() -> void: did.back += 1)
+		art.glass_death.broke.connect(func(_at: Vector2) -> void: did.broke += 1)
+		await steps(4)
+		blow.call(player, KelvinState.FLOW)
+		check(player.is_cracked and did.cracked == 1 and not player.is_out, "a plain hit at step %d cracks him" % step)
+		await steps(6)
+		check(room.meter != null and room.meter.is_cracked and art.cracks.is_shown(), "his body and the bar both show it")
+		await steps(300)
+		check(player.is_cracked, "and it does not heal by itself")
+		blow.call(player, KelvinState.FLOW)
+		check(did.shattered == 1 and player.is_out and art.is_frozen and art.glass_death.is_on, "a second one shatters him")
+		await steps(int(MovementRoom.DEATH_TIME * 60.0) + 4)
+		check(did.broke == 1 and did.back == 1 and not player.is_out and not player.is_cracked and not room.meter.is_cracked and not art.glass_death.is_on, "he bursts once, and comes back whole")
+		check(did.sealed == 0, "which is not a seal")
+		room.free()
+	# Every way to be sealed, and one that is not enough.
+	for case: Array in [[3, KelvinState.FIRE, true], [3, KelvinState.ICE, true], [2, KelvinState.FIRE, true], [4, KelvinState.ICE, true]]:
+		var room := _room({}, still, case[0])
+		await steps(4)
+		blow.call(room.player, KelvinState.FLOW)
+		await steps(10)
+		blow.call(room.player, case[1])
+		check(room.player.is_cracked != case[2] and not room.player.is_out, "a %s hit at step %d changes his state and seals him" % [case[1], case[0]])
+		blow.call(room.player, KelvinState.FLOW)
+		check(room.player.is_cracked and not room.player.is_out, "so the next plain hit only cracks him again")
+		room.free()
+	var safe := _room({"checkpoints": [[120, 0]]}, func(s: int) -> String: return "r" if s > 60 else "")
+	await steps(4)
+	blow.call(safe.player, KelvinState.FLOW)
+	await steps(50)
+	check(safe.player.is_cracked, "he is cracked on the way to a checkpoint")
+	await steps(90)
+	check(safe.player.global_position.x > 110.0 and not safe.player.is_cracked, "and the checkpoint seals him")
+	safe.free()
+	check(not JSON.stringify(Records.official_tuning()).contains("crack"), "cracks are not a tuning value, which would clear every saved time")
 
 
 func _test_thorns() -> void:

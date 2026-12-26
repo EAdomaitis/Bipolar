@@ -1,5 +1,6 @@
 extends SceneTree
-## Players with no plan must not win: they hug the boss and hold turbo, hop in its face, or stand still and charge.
+## Players with no plan must not win: they hug the boss and hold turbo, hop, dash back and forth, hide in a corner, or
+## stand still and charge. (Charging does beat the Gatekeeper, the first boss, in about 40 seconds.)
 ## BOSSES=gatekeeper,wyrm tries only those. HOWS=dash,corner tries other habits, and only prints what happens.
 ##   Godot --headless --fixed-fps 60 --path . --audio-driver Dummy -s tests/test_cheese.gd
 
@@ -85,7 +86,7 @@ func _run() -> void:
 			for how in habits.split(","):
 				await _fight(kind, how)
 			continue
-		for how: String in ["hug", "hughop"] + (["charge"] if kind == "bellows" else []):
+		for how: String in ["hug", "hughop", "dash", "corner", "stand", "hop"] + ([] if kind == "gatekeeper" else ["charge"]):
 			check(not await _fight(kind, how), "%s is not beaten by a player who only does this: %s" % [kind, how])
 	print("%d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)

@@ -1,326 +1,173 @@
 class_name IceDeath
 extends Node2D
-## How Kelvin freezes to death: frost climbs him, crystals burst out and lock him in, the ice cracks, and he shatters
-## into pieces that carry his own picture. Visual only. It has to fit in MovementRoom.DEATH_TIME.
+## How Kelvin freezes to death: frost climbs him as he reaches out, crystals burst up, a block of ice slams shut around
+## him, light runs over it, it cracks from his chest, and it bursts into chunks with pieces of him inside.
+## Frozen in the air, the block drops and lands. Visual only. It has to fit in MovementRoom.DEATH_TIME.
 
 signal broke(at: Vector2)
 
-const FROST_TIME := 0.2
-const LOCK_AT := 0.27
-const CRACK_AT := 0.38
-const BREAK_AT := 0.6
-const CRACK := Color("0b2352")
-## Half the size of the ice around him, and its middle above his feet.
-const SHELL := Vector2(19, 30)
-const HEART := Vector2(0, -25)
-const CORNERS := 11
-## How his picture is cut up: columns and rows.
-const CUTS := Vector2i(5, 5)
-const CUT_AREA := Rect2(22, 0, 84, 106)
+const SHEET := preload("res://art/sprites/kelvin_ice_death.png")
+const CHUNKS := preload("res://art/sprites/ice_chunks.png")
+const CELL := Vector2(160, 144)
+const FOOT := Vector2(80, 136)
+const CHUNK := 56.0
+## Where the middle of each chunk is as the block bursts, measured from his feet in the picture's pixels.
+## tools/build_breaks.py prints these. The first are the big ones.
+const SPOTS: Array[Vector2] = [Vector2(-11, -93), Vector2(-27, -35), Vector2(24, -50), Vector2(26, -83), Vector2(-30, -68), Vector2(3, -27),
+	Vector2(20, -105), Vector2(47, -68), Vector2(-19, -15), Vector2(-38, -89), Vector2(-47, -45), Vector2(42, -33), Vector2(30, -111), Vector2(38, -72), Vector2(-38, -49), Vector2(31, -27)]
+const BIG := 6
+## When each picture starts: frost, crystals, closing in, shut, gleam, shut, cracked, breaking up, and what is left.
+const TIMES: Array[float] = [0.0, 0.07, 0.13, 0.19, 0.29, 0.37, 0.41, 0.51, 0.62]
+const FRAMES: Array[int] = [0, 1, 2, 3, 4, 3, 5, 6, 7]
+const SHUT_AT := 0.19
+const CRACK_AT := 0.41
+const BREAK_AT := 0.62
+const HEART := Vector2(0, -29)
+const STUMP_LIFE := 0.7
 
 var is_on := false
-var _sheet: Texture2D
-var _frame := 0
 var _feet := Vector2.ZERO
 var _side := 1.0
-var _lean := 0.0
-var _on_floor := false
 var _age := 0.0
 var _time := 0.0
-var _locked := false
-var _broken := false
-var _shell := PackedVector2Array()
-var _crystals: Array[Dictionary] = []
-var _cracks: Array[PackedVector2Array] = []
-var _bits: Array[Dictionary] = []
+var _ground := INF
+var _falling := 0.0
+var _step := -1
+var _left := 0.0
+var _thud := 0.0
 var _rng := RandomNumberGenerator.new()
 var _ice := IceShards.new()
 var _snow := Snowflakes.new()
+var _chunks := Fragments.new()
 
 
 func _init() -> void:
+	add_child(_chunks)
 	add_child(_ice)
 	add_child(_snow)
 
 
-## Freezes the picture he was in. `picked` comes from KelvinSprites.frame_for.
-func start(sheet: Texture2D, picked: Array, feet: Vector2, side: float, lean: float, on_floor: bool) -> void:
-	_sheet = sheet
-	_frame = picked[1]
+## `ground` is how high the floor under him is, or INF.
+func start(feet: Vector2, side: float, ground: float) -> void:
 	_feet = feet
 	_side = side
-	_lean = lean
-	_on_floor = on_floor
+	_ground = ground
+	_falling = 0.0
 	_age = 0.0
-	_locked = false
-	_broken = false
+	_step = -1
+	_left = 0.0
+	_thud = 0.0
 	is_on = true
 	_rng.seed = int(absf(feet.x) * 7.0 + absf(feet.y))
-	_grow_shell()
-	_grow_crystals()
-	_grow_cracks()
+	_snow.burst(feet + HEART, 10, 150.0, 8.0)
 	queue_redraw()
 
 
-## He is back. Pieces already flying melt quickly, so nothing hides him.
+## He is back. What is still there melts.
 func stop() -> void:
-	for bit in _bits:
-		bit.life = minf(bit.life, bit.age + 0.3)
 	is_on = false
+	_chunks.hurry()
+	_left = minf(_left, 0.3)
 	queue_redraw()
 
 
-func _grow_shell() -> void:
-	_shell.clear()
-	for i in CORNERS:
-		var way := Vector2.from_angle(TAU * (i + _rng.randf_range(-0.22, 0.22)) / CORNERS - PI * 0.5)
-		var at := HEART + way * SHELL * _rng.randf_range(0.9, 1.14)
-		if _on_floor:
-			at.y = minf(at.y, 0.0)
-		_shell.append(at)
-
-
-func _grow_crystals() -> void:
-	_crystals.clear()
-	# On the ground they stand up around his feet. In the air they point every way.
-	var count := 12
-	for i in count:
-		var is_front := i % 3 == 0
-		var from := Vector2.ZERO
-		var way := Vector2.UP
-		if _on_floor and i < 9:
-			var across := lerpf(-1.0, 1.0, (i + _rng.randf_range(0.1, 0.9)) / 9.0)
-			from = Vector2(across * 21.0, 2.0)
-			way = Vector2.UP.rotated(across * 0.85 + _rng.randf_range(-0.12, 0.12))
-		else:
-			way = Vector2.from_angle(TAU * i / count + _rng.randf_range(-0.2, 0.2) if not _on_floor else -PI * 0.5 + (i - 10) * 0.95)
-			from = HEART + way * SHELL * 0.72
-		var long := _rng.randf_range(15.0, 25.0) * (0.62 if is_front else 1.0) + (6.0 if i % 4 == 1 else 0.0)
-		_crystals.append({"from": from, "way": way, "long": long, "fat": long * 0.17 + 1.2, "front": is_front, "at": 0.05 + 0.17 * i / count})
-
-
-func _grow_cracks() -> void:
-	_cracks.clear()
-	for i in 6:
-		var spot := HEART + Vector2(_rng.randf_range(-3, 3), _rng.randf_range(-3, 3))
-		var way := Vector2.from_angle(TAU * (i + _rng.randf_range(-0.3, 0.3)) / 6.0)
-		var line := PackedVector2Array([spot])
-		for k in 5:
-			spot += way.rotated(_rng.randf_range(-0.75, 0.75)) * SHELL * 0.21
-			line.append(spot)
-		_cracks.append(line)
+func _on_floor() -> bool:
+	return _feet.y >= _ground - 3.0
 
 
 func _process(delta: float) -> void:
 	_time += delta
-	for bit in _bits:
-		bit.age += delta
-		bit.velocity.y += IceShards.PULL * delta
-		bit.at += bit.velocity * delta
-		bit.turn += bit.spin * delta
-		if bit.at.y > bit.ground - 3.0 and bit.velocity.y > 0.0:
-			bit.at.y = bit.ground - 3.0
-			bit.velocity *= Vector2(0.55, -0.32)
-			bit.spin *= 0.5
-	if not _bits.is_empty():
-		_bits = _bits.filter(func(b: Dictionary) -> bool: return b.age < b.life)
+	_thud = move_toward(_thud, 0.0, delta * 6.0)
+	if _left > 0.0:
+		_left -= delta
 		queue_redraw()
 	if not is_on:
 		return
 	_age += delta
-	if _age < LOCK_AT and _rng.randf() < delta * 40.0:
-		var edge := _feet + Vector2(_rng.randf_range(-12, 12), -50.0 * _age / FROST_TIME)
-		_snow.add(edge, Vector2(_rng.randf_range(-30, 30), -20), 0.6, _rng.randf_range(5, 9))
-	if _age >= LOCK_AT and not _locked:
-		_locked = true
-		_ice.puff(_feet + Vector2(0, -4), 7, 100.0, 9.0)
-		_ice.chips(_feet + HEART, 7, 190.0, 3.4, _feet.y if _on_floor else INF, Vector2(14, 20))
-	if _age >= BREAK_AT and not _broken:
-		_shatter()
+	if _step < TIMES.size() - 1 and _age >= TIMES[_step + 1]:
+		_step += 1
+		_start_step()
+	if _age < SHUT_AT:
+		if _rng.randf() < delta * 60.0:
+			_snow.add(_feet + Vector2(_rng.randf_range(-18, 18), _rng.randf_range(-50, 0)), Vector2(_rng.randf_range(-40, 40), -30), 0.6, _rng.randf_range(5, 9))
+	elif _age < BREAK_AT and not _on_floor():
+		_falling += 900.0 * delta
+		_feet.y = minf(_feet.y + _falling * delta, _ground)
+		if _on_floor():
+			_thud = 1.0
+			_ice.puff(_feet, 8, 130.0, 10.0)
+			_ice.chips(_feet, 8, 200.0, 3.6, _ground, Vector2(16, 2))
+	if _age > CRACK_AT and _age < BREAK_AT and _rng.randf() < delta * 26.0:
+		_ice.chips(_feet + HEART + Vector2(_rng.randf_range(-18, 18), _rng.randf_range(-24, 24)), 1, 90.0, 3.2, _ground)
 	queue_redraw()
 
 
-func _shatter() -> void:
-	_broken = true
-	var ground := _feet.y if _on_floor else INF
+func _start_step() -> void:
+	match _step:
+		1, 2:
+			_ice.chips(_feet + Vector2(0, -8.0 * _step), 5, 230.0, 3.0, _ground, Vector2(18, 4))
+			_ice.puff(_feet + Vector2(0, -3), 4, 90.0, 9.0)
+		3:
+			_thud = 1.0
+			_ice.chips(_feet + HEART, 12, 260.0, 3.8, _ground, Vector2(20, 26))
+			_ice.puff(_feet + HEART, 9, 150.0, 12.0)
+			_snow.bloom(_feet + HEART, 52.0)
+		8:
+			_burst()
+
+
+func _burst() -> void:
 	var heart := _feet + HEART
-	var cut := CUT_AREA.size / Vector2(CUTS)
-	# The corners inside are shared, so the pieces fit together until they fly.
-	var corners := {}
-	for y in CUTS.y + 1:
-		for x in CUTS.x + 1:
-			var loose := Vector2(float(x > 0 and x < CUTS.x), float(y > 0 and y < CUTS.y)) * 0.46
-			corners[Vector2i(x, y)] = CUT_AREA.position + (Vector2(x, y) + Vector2(_rng.randf_range(-1, 1), _rng.randf_range(-1, 1)) * loose) * cut
-	var pose := _pose()
-	var image := _sheet.get_image()
-	if image.is_compressed():
-		image.decompress()
-	for y in CUTS.y:
-		for x in CUTS.x:
-			var a: Vector2 = corners[Vector2i(x, y)]
-			var b: Vector2 = corners[Vector2i(x + 1, y)]
-			var c: Vector2 = corners[Vector2i(x + 1, y + 1)]
-			var d: Vector2 = corners[Vector2i(x, y + 1)]
-			# Two shards out of each cut, split either way.
-			for from: Array in ([[a, b, c], [a, c, d]] if _rng.randf() < 0.5 else [[a, b, d], [b, c, d]]):
-				_add_bit(from, pose, image, ground)
-	_ice.chips(heart, 26, 330.0, 5.5, ground, Vector2(12, 24))
-	_ice.puff(heart, 10, 150.0, 14.0)
-	_snow.burst(heart, 12, 280.0, 9.0)
+	for i in SPOTS.size():
+		var at := _feet + SPOTS[i] * Vector2(_side, 1) * KelvinSprites.SCALE
+		var out := (at - heart).normalized()
+		var speed := _rng.randf_range(120, 230) if i < BIG else _rng.randf_range(200, 380)
+		_chunks.throw(CHUNKS, Rect2(CHUNK * i, 0, CHUNK, CHUNK), at, out * speed + Vector2(0, -_rng.randf_range(90, 200)),
+				_rng.randf_range(2.5, 7.0) * (1.0 if out.x > 0.0 else -1.0), KelvinSprites.SCALE * (1.12 if i < BIG else 1.4), _side, _ground, _rng.randf_range(0.85, 1.25), Color(0.5, 0.85, 1.0, 0.5))
+	_ice.chips(heart, 24, 360.0, 5.0, _ground, Vector2(14, 24))
+	_ice.puff(heart, 12, 180.0, 16.0)
+	_snow.burst(heart, 14, 300.0, 10.0)
+	_left = STUMP_LIFE
 	broke.emit(heart)
 
 
-## Only pieces with some of him in them.
-func _add_bit(from: Array, pose: Transform2D, image: Image, ground: float) -> void:
-	var middle: Vector2 = (from[0] + from[1] + from[2]) / 3.0
-	var filled := 0
-	for spot: Vector2 in [middle, (from[0] + middle) * 0.5, (from[1] + middle) * 0.5, (from[2] + middle) * 0.5]:
-		var pixel := Vector2i(spot + Vector2(KelvinSprites.CELL.x * _frame, 0)).clamp(Vector2i.ZERO, image.get_size() - Vector2i.ONE)
-		filled += int(image.get_pixelv(pixel).a > 0.3)
-	if filled < 2:
-		return
-	var at := pose * (middle - KelvinSprites.FOOT)
-	var shape := PackedVector2Array()
-	var spots := PackedVector2Array()
-	for corner: Vector2 in from:
-		shape.append(pose.basis_xform(corner - middle))
-		spots.append((corner + Vector2(KelvinSprites.CELL.x * _frame, 0)) / _sheet.get_size())
-	var out := (at - _feet - HEART).normalized()
-	_bits.append({"shape": shape, "spots": spots, "sheet": _sheet, "at": at, "turn": 0.0, "spin": _rng.randf_range(-13, 13), "ground": ground,
-			"velocity": out * _rng.randf_range(80, 250) + Vector2(0, -_rng.randf_range(50, 200)), "age": 0.0, "life": _rng.randf_range(0.65, 1.0)})
-
-
-## From a point in his picture, measured from his feet, to the world.
-func _pose() -> Transform2D:
-	return Transform2D(_lean, Vector2(_side, 1) * KelvinSprites.SCALE, 0.0, _feet + _shiver())
-
-
-func _shiver() -> Vector2:
-	if _age < LOCK_AT:
-		return Vector2(sin(_time * 95.0) * 0.7, 0)
-	var worn := clampf((_age - CRACK_AT) / (BREAK_AT - CRACK_AT), 0.0, 1.0)
-	return Vector2(sin(_time * 110.0) * 1.7, cos(_time * 83.0) * 0.6) * worn * worn
-
-
 func _draw() -> void:
-	for bit in _bits:
-		_draw_bit(bit)
+	if _left > 0.0 and _on_floor():
+		_picture(7, Color(1, 1, 1, minf(_left / 0.3, 1.0)), Vector2(1, 0.4 + 0.6 * minf(_left / 0.3, 1.0)))
 	if not is_on:
 		return
-	if _broken:
-		# One white star where he stood, gone at once.
-		var gone := (_age - BREAK_AT) / 0.13
-		if gone < 0.95:
-			var heart := _feet + HEART
-			FlowBlast.light(self, heart, 46.0 + 20.0 * gone, Color(0.8, 0.95, 1.0, 0.7 * (1.0 - gone)))
-			for i in 8:
-				var way := Vector2.from_angle(TAU * i / 8.0 + 0.2)
-				var wide := way.orthogonal() * 3.0 * (1.0 - gone)
-				draw_colored_polygon(PackedVector2Array([heart + wide, heart + way * (34.0 + 40.0 * gone) * (1.0 if i % 2 else 0.6), heart - wide]), Color(1, 1, 1, 1.0 - gone))
+	var heart := _feet + HEART
+	if _age >= BREAK_AT:
+		star(self, heart, (_age - BREAK_AT) / 0.16, Color(0.75, 0.93, 1.0), 1.0)
 		return
-	var at := _feet + _shiver()
-	var flash := clampf(1.0 - absf(_age - LOCK_AT) / 0.09, 0.0, 1.0)
-	FlowBlast.light(self, at + HEART, 48.0 + 26.0 * flash, Color(0.4, 0.8, 1.0, minf(_age / LOCK_AT, 1.0) * 0.3 + flash * 0.4))
-	_draw_crystals(at, false, flash)
-	_draw_depth(at)
-	_draw_him()
-	_draw_shell(at, flash)
-	_draw_crystals(at, true, flash)
-	_draw_cracks(at)
+	var near_break := clampf((_age - CRACK_AT) / (BREAK_AT - CRACK_AT), 0.0, 1.0)
+	FlowBlast.light(self, heart, 50.0 + 26.0 * _thud + 20.0 * near_break, Color(0.45, 0.82, 1.0, minf(_age / SHUT_AT, 1.0) * 0.3 + _thud * 0.4 + near_break * 0.35))
+	# He slams shut a little too wide and settles, and shivers just before he goes.
+	var grown := Vector2(1.0 + 0.13 * _thud, 1.0 - 0.07 * _thud)
+	var flash := maxf(1.0 - (_age - TIMES[maxi(_step, 0)]) / 0.05, 0.0) * (0.9 if _step in [0, 3, 6, 7] else 0.35)
+	var hot := 1.0 + flash * 1.6
+	_picture(FRAMES[maxi(_step, 0)], Color(hot, hot, hot), grown)
+	if near_break > 0.0:
+		FlowBlast.light(self, heart, 10.0 + 26.0 * near_break, Color(0.9, 0.98, 1.0, 0.75 * near_break * near_break))
 
 
-## His picture, turning to pale ice from his boots up behind a ragged white line.
-func _draw_him() -> void:
-	draw_set_transform_matrix(_pose())
-	var line := lerpf(KelvinSprites.FOOT.y + 6.0, -12.0, _age / FROST_TIME)
-	# His own light goes out once he is locked in.
-	var dim := smoothstep(LOCK_AT, BREAK_AT, _age)
-	var iced := Color(0.95, 1.25, 1.5).lerp(Color(0.6, 0.86, 1.2), dim)
-	var x := 0.0
-	while x < KelvinSprites.CELL.x:
-		var edge := clampf(roundf(line + (absf(fmod(x, 20.0) - 10.0) - 5.0) * 3.0), 0.0, KelvinSprites.CELL.y)
-		_strip(x, 0.0, edge, Color.WHITE)
-		_strip(x, edge, minf(edge + 8.0, KelvinSprites.CELL.y), Color(3.5, 3.5, 3.5))
-		_strip(x, edge + 8.0, KelvinSprites.CELL.y, iced)
-		x += KelvinSprites.STRIP
+func _picture(frame: int, tint: Color, grown: Vector2) -> void:
+	var worn := clampf((_age - CRACK_AT) / (BREAK_AT - CRACK_AT), 0.0, 1.0) if frame != 7 else 0.0
+	var shiver := Vector2(sin(_time * 110.0) * 1.8, cos(_time * 83.0) * 0.5) * worn * worn
+	draw_set_transform(_feet + shiver, 0.0, Vector2(_side, 1) * grown * KelvinSprites.SCALE)
+	draw_texture_rect_region(SHEET, Rect2(-FOOT, CELL), Rect2(CELL.x * frame, 0, CELL.x, CELL.y), tint)
 	draw_set_transform(Vector2.ZERO)
 
 
-func _strip(left: float, top: float, bottom: float, tint: Color) -> void:
-	if bottom > top:
-		draw_texture_rect_region(_sheet, Rect2(-KelvinSprites.FOOT + Vector2(left, top), Vector2(KelvinSprites.STRIP, bottom - top)),
-				Rect2(KelvinSprites.CELL.x * _frame + left, top, KelvinSprites.STRIP, bottom - top), tint)
-
-
-## Deep blue ice behind him, so he stands out inside it.
-func _draw_depth(at: Vector2) -> void:
-	var come := smoothstep(0.1, LOCK_AT, _age)
-	if come <= 0.2:
+## A star of light where something burst, gone at once. `part` runs from 0 to 1.
+static func star(canvas: CanvasItem, at: Vector2, part: float, color: Color, size: float) -> void:
+	if part < 0.0 or part >= 1.0:
 		return
-	var points := PackedVector2Array()
-	var shades := PackedColorArray()
-	for corner in _shell:
-		points.append(at + HEART + (corner - HEART) * come)
-		shades.append(Color(Color("1a4fa6").lerp(Color("0a1f5c"), clampf(-corner.y / 55.0, 0.0, 1.0)), 0.88))
-	draw_polygon(points, shades)
-
-
-## Clear ice in facets. The low ones form first, and the light comes from above on the left.
-func _draw_shell(at: Vector2, flash: float) -> void:
-	var middle := HEART + Vector2(-3, -5)
-	for i in CORNERS:
-		var a := _shell[i]
-		var b := _shell[(i + 1) % CORNERS]
-		var come := clampf((_age - 0.08 + ((a.y + b.y) * 0.5 / 60.0) * 0.12) / 0.09, 0.0, 1.0)
-		if come <= 0.2 or absf((a - middle).cross(b - middle)) < 4.0:
-			continue
-		var over := 1.0 + 0.14 * sin(come * PI)
-		var facet := PackedVector2Array([at + middle, at + middle + (a - middle) * come * over, at + middle + (b - middle) * come * over])
-		var out := ((a + b) * 0.5 - middle).normalized()
-		var lit := out.dot(Vector2(-0.5, -0.86)) * 0.5 + 0.5
-		var deep := Color("2f7fd6").lerp(Color("dff7ff"), lit)
-		draw_polygon(facet, PackedColorArray([Color(deep, 0.02 + flash * 0.4), Color(deep, 0.3 + flash * 0.4), Color(deep, 0.3 + flash * 0.4)]))
-		draw_line(facet[0].lerp(facet[1], 0.35), facet[1], Color(1, 1, 1, 0.3 * come), 0.8)
-		draw_line(facet[1], facet[2], Color(0.04, 0.10, 0.34, come), 2.6)
-		draw_line(facet[1], facet[2], Color(Color("7cc6ff").lerp(Color.WHITE, lit), come), 1.3)
-	# A gleam runs over it once.
-	var run := (_age - LOCK_AT) / 0.16
-	if run > 0.0 and run < 1.0:
-		var y := lerpf(-46.0, -8.0, run)
-		for band: Vector2 in [Vector2(0, 5), Vector2(8, 1.6)]:
-			var reach := SHELL.x * 0.8 * sqrt(maxf(1.0 - pow((y + band.x - HEART.y) / SHELL.y, 2.0), 0.05))
-			draw_colored_polygon(PackedVector2Array([at + Vector2(-reach, y + band.x + 5), at + Vector2(reach, y + band.x - 5), at + Vector2(reach, y + band.x - 5 + band.y), at + Vector2(-reach, y + band.x + 5 + band.y)]), Color(1, 1, 1, 0.6 * sin(PI * run)))
-
-
-func _draw_crystals(at: Vector2, front: bool, flash: float) -> void:
-	for one in _crystals:
-		var come := clampf((_age - one.at) / 0.1, 0.0, 1.0)
-		if one.front != front or come < 0.25:
-			continue
-		# Out fast, a little too far, and back.
-		var size := sin(come * PI * 0.5) + 0.22 * sin(come * PI)
-		FlowBlast.crystal(self, at + one.from, one.way, one.long * size, one.fat * minf(size, 1.0), 1.0, maxf(1.0 - come, flash))
-
-
-func _draw_cracks(at: Vector2) -> void:
-	var worn := (_age - CRACK_AT) / (BREAK_AT - CRACK_AT - 0.04)
-	if worn <= 0.0:
-		return
-	for line in _cracks:
-		var shown := mini(2 + int(worn * 5.0), line.size())
-		var points := Transform2D(0.0, at) * line.slice(0, shown)
-		draw_polyline(points, CRACK, 1.6 + worn)
-		draw_polyline(Transform2D(0.0, Vector2(0.8, 0.8)) * points, Color(1, 1, 1, 0.8), 0.8)
-	# Light breaks out through them just before it goes.
-	FlowBlast.light(self, at + HEART, 8.0 + 24.0 * worn, Color(0.85, 0.97, 1.0, 0.6 * worn * worn * worn))
-
-
-## A piece of him inside a piece of ice.
-func _draw_bit(bit: Dictionary) -> void:
-	var fade := minf((bit.life - bit.age) / 0.35, 1.0)
-	IceShards.draw_piece(self, bit.shape, bit.at, bit.turn, fade * 0.8, 1.35)
-	if absf((bit.shape[1] - bit.shape[0]).cross(bit.shape[2] - bit.shape[0])) < 2.0:
-		return
-	draw_set_transform(bit.at, bit.turn)
-	draw_colored_polygon(bit.shape, Color(0.8, 1.05, 1.3, fade), bit.spots, bit.sheet)
-	draw_set_transform(Vector2.ZERO)
+	var left := 1.0 - part
+	FlowBlast.light(canvas, at, (54.0 + 30.0 * part) * size, Color(color, 0.85 * left))
+	for i in 12:
+		var way := Vector2.from_angle(TAU * i / 12.0 + 0.2)
+		var wide := way.orthogonal() * (4.5 if i % 3 == 0 else 2.4) * left * size
+		var far := (64.0 if i % 3 == 0 else 34.0 if i % 3 == 1 else 46.0) * (0.55 + 0.6 * part) * size
+		if wide.length() > 0.25:
+			canvas.draw_colored_polygon(PackedVector2Array([at + wide, at + way * far, at - wide]), Color(1, 1, 1, left))

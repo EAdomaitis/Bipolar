@@ -27,7 +27,27 @@ const ART_MIDDLE := Vector2(320, 107)
 const PULL := 260.0
 const SETTLE := 21.0
 
+## How the glass splits when Kelvin does: jagged lines from his marker, in pixels. The tube is 12 high.
+const SPLITS := [[Vector2(0, 0), Vector2(16, -3), Vector2(24, 2), Vector2(37, -2), Vector2(49, 3), Vector2(66, -1)], [Vector2(0, 0), Vector2(-17, 2), Vector2(-27, -3), Vector2(-38, 1), Vector2(-54, -2)],
+	[Vector2(24, 2), Vector2(29, 6)], [Vector2(37, -2), Vector2(33, -6)], [Vector2(-27, -3), Vector2(-31, -6)], [Vector2(-38, 1), Vector2(-42, 6)]]
+## The same on his medallion, from where the blow landed.
+const BLOW := Vector2(4, 3)
+const FACE_SPLITS := [[Vector2(-3, -3), Vector2(-4, -8), Vector2(-9, -13)], [Vector2(3, -4), Vector2(2, -9), Vector2(5, -15)], [Vector2(5, 1), Vector2(9, -1)], [Vector2(1, 5), Vector2(3, 10)], [Vector2(-5, 2), Vector2(-9, 1), Vector2(-15, 5)]]
+
 var step := 3
+## Kelvin is cracked, so the bar is too. The states that would seal him call out until he reaches one.
+var is_cracked := false:
+	set(value):
+		if value and not is_cracked:
+			_struck = 1.0
+			_shed(12, 90.0, 26.0)
+		elif is_cracked and not value:
+			_mend = 1.0
+		is_cracked = value
+var _split := 0.0
+var _struck := 0.0
+var _mend := 0.0
+var _slivers := IceShards.new()
 ## How far a held dash is toward Flow State, from -1 to 1. The marker creeps to show it coming.
 var lean := 0.0
 var _shown := 3.0
@@ -56,7 +76,8 @@ func _init() -> void:
 	_violet.make_violet()
 	_tube.draw.connect(func() -> void: _tube.draw_rect(Rect2(-TUBE * 0.5, TUBE), Color.WHITE))
 	_front.draw.connect(_draw_front)
-	for layer: Node2D in [_tube, _fire, _violet, _snow, _front]:
+	_slivers.palette = CrackArt.glass(KelvinState.ICE)
+	for layer: Node2D in [_tube, _fire, _violet, _snow, _front, _slivers]:
 		add_child(layer)
 
 
@@ -67,6 +88,16 @@ func set_step(value: int) -> void:
 		_wave_from = _along(_shown)
 		_burst(Vector2(_along(value), LINE_Y), value)
 	step = value
+
+
+## A second blow: all the glass goes.
+func shatter() -> void:
+	_struck = 1.0
+	_shed(34, 150.0, TUBE.x)
+
+
+func _shed(count: int, speed: float, wide: float) -> void:
+	_slivers.chips(Vector2(_along(_shown), LINE_Y) if wide < TUBE.x else Vector2(0, LINE_Y), count, speed, 2.6, INF, Vector2(wide * 0.5, 5))
 
 
 ## How close he is to dying, from 0 (in Ice or Fire State, or between) to 1.
@@ -82,6 +113,13 @@ func _process(delta: float) -> void:
 	_speed += ((goal - _shown) * PULL - _speed * SETTLE) * delta
 	_shown = clampf(_shown + _speed * delta, 1.0, 5.0)
 	_bump = move_toward(_bump, 0.0, delta * 2.2)
+	_struck = move_toward(_struck, 0.0, delta * 2.6)
+	_mend = move_toward(_mend, 0.0, delta * 2.4)
+	_split = move_toward(_split, float(is_cracked), delta * (9.0 if is_cracked else 2.4))
+	# A blow rocks the whole bar.
+	var rock := Vector2(sin(_time * 71.0), cos(_time * 57.0)) * _struck * _struck * 3.0
+	_tube.position = Vector2(0, LINE_Y) + rock
+	_front.position = rock
 	var dead := step == KelvinState.FROZEN or step == KelvinState.OVERHEATED
 	_taken = move_toward(_taken, float(dead), delta * (3.4 if dead else 5.0))
 	# The heart beats faster the nearer he is to an end.
@@ -175,7 +213,11 @@ func _draw_front() -> void:
 		_part(_front, CRYSTALS[i], CRYSTALS[i].get_center(), 0.96 + awake * 0.2 + knock * 0.16 * float(awake > 0.4), Color.WHITE.lerp(Color(1.5, 1.5, 1.5), knock * awake))
 	for i in 3:
 		var near := clampf(1.0 - absf(_shown - (i + 2)), 0.0, 1.0)
-		_part(_front, RINGS[i], RINGS[i].get_center(), 0.95 + near * 0.3, Color.WHITE.darkened(0.25 * (1.0 - near)))
+		# While he is cracked, the places that would seal him call out.
+		var call := _split * (1.0 - near) * (0.5 + 0.5 * sin(_time * 7.0)) if is_cracked else 0.0
+		if call > 0.0:
+			FlowBlast.light(_front, Vector2(STEPS[i + 1], LINE_Y), 20.0 + 6.0 * call, Color(KelvinState.COLORS[KelvinState.at_step(i + 2)], 0.75 * call))
+		_part(_front, RINGS[i], RINGS[i].get_center(), 0.95 + near * 0.3 + call * 0.22, Color.WHITE.darkened(0.25 * (1.0 - near) * (1.0 - call)))
 	var at := Vector2(_along(_shown), LINE_Y)
 	var color: Color = KelvinState.COLORS[state]
 	var bright: Color = KelvinState.BRIGHT[state]
@@ -207,6 +249,8 @@ func _draw_front() -> void:
 	_front.draw_arc(at, 11.8 * size, 0.0, TAU, 40, bright.lerp(Color.WHITE, maxf(_bump, knock)), 1.5)
 	# A glint runs around the ring.
 	_front.draw_arc(at, 11.8 * size, _time * 2.4, _time * 2.4 + 0.9, 10, Color.WHITE, 2.0)
+	if _split > 0.0:
+		_draw_splits(at, size, state)
 	var label: String = KelvinState.LABELS[state]
 	if dead:
 		label = "FROZEN SOLID" if step == KelvinState.FROZEN else "OVERHEATED"
@@ -214,3 +258,34 @@ func _draw_front() -> void:
 	var place := Vector2(-PixelLetters.width(label, letter) * 0.5, 66.0)
 	PixelLetters.draw(_front, label, place + Vector2(1, 1), letter, Color("0d0720"))
 	PixelLetters.draw(_front, label, place, letter, bright.lerp(Color.WHITE, _bump))
+
+
+## Cracks across the tube and over his face: dark depth with a bright edge, and light in them that beats.
+func _draw_splits(at: Vector2, size: float, state: StringName) -> void:
+	var beat := pow(0.5 + 0.5 * sin(_time * 6.0), 2.0)
+	var bright: Color = KelvinState.BRIGHT[state].lerp(Color.WHITE, 0.3 + 0.7 * maxf(_struck, _mend))
+	var fade := _split if not is_cracked else 1.0
+	for line: Array in SPLITS:
+		_draw_split(line, at, 1.0, Rect2(-TUBE.x * 0.5 + 1.0, LINE_Y - 5.5, TUBE.x - 2.0, 11.0), bright, fade, 1.0 + 0.4 * beat)
+	# The medallion hides where they start.
+	for line: Array in FACE_SPLITS:
+		_draw_split([Vector2.ZERO] + line, at + BLOW * size, size, Rect2(at - Vector2.ONE * 15.0 * size, Vector2.ONE * 30.0 * size), bright, fade * 0.9, 0.7 + 0.3 * beat)
+	FlowBlast.light(_front, at + BLOW * size, 6.0 + 3.0 * beat + 16.0 * _struck, Color(bright, (0.55 + 0.35 * beat) * fade))
+	for i in 5:
+		var way := Vector2.from_angle(TAU * i / 5.0 + 0.6)
+		_front.draw_line(at + BLOW * size, at + BLOW * size + way * (2.5 + beat), Color(Color.WHITE, fade), 1.0)
+
+
+func _draw_split(line: Array, from: Vector2, size: float, inside: Rect2, color: Color, fade: float, wide: float) -> void:
+	var shown := (line.size() - 1) * _split if is_cracked else float(line.size() - 1)
+	for i in line.size() - 1:
+		if shown <= i:
+			return
+		var a: Vector2 = from + line[i] * size
+		var b: Vector2 = from + line[i + 1] * size
+		if not inside.has_point(a):
+			return
+		b = b.clamp(inside.position, inside.end)
+		var thin := 1.0 - 0.55 * i / maxf(line.size() - 1, 1.0)
+		_front.draw_line(a, b, Color(0.03, 0.01, 0.08, fade), (wide + 1.2) * thin)
+		_front.draw_line(a, b, Color(color, fade), wide * thin)

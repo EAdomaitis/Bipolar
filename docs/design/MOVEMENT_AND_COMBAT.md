@@ -76,6 +76,11 @@ State index 1..5. Initial state 3. Only 2, 3 and 4 are playable. **Flow State (3
 - **A plain hit costs time, in every state.** It has no element, so his temperature stays put. It knocks him down for 0.8 s
   instead: he cannot dash, jump, rebound or shoot. Nothing can hit him then, or for 0.6 s after. All told it costs 1.0 to
   1.2 s, so going around is faster than running through. Stars around his head go out one by one until he is up.
+- **Two plain hits without a change of state shatter him.** The first one cracks him: light splits his body and the glass of
+  the temperature bar, and pulses with the song. There is no timer. Any change of state seals him, hotter or colder, and so
+  does a checkpoint. A second plain hit while he is cracked ends the try. Coming back makes him whole. Until a player has
+  sealed him once, a sign over his head says "CRACKED! CHANGE STATE TO SEAL IT". Shooting no longer ends the 0.6 s in which
+  nothing can hit him. The rule is in `Player.hurt()` and `Player.seal()`, not in the tuning, so saved times stand.
 - After a rebound nothing can hit him for 0.35 s. A Fire dash burns drones it touches.
 
 ## Hot and cold rooms

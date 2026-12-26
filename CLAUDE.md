@@ -31,8 +31,9 @@ M1, the movement room, as defined in PRODUCTION_ROADMAP.md. Preserve input consi
 - `tools/video/` films the game and cuts vertical videos to the beat (see its README). Its films, songs and settings are in `builds/video_library/`, never in Git. It never posts.
 - Run `tests/test_online.gd` after any change to leaderboards, names, sharing or the online files. Tests never talk to the real server. Run `tests/test_saves.gd` after any change to Google sign-in, online saves, play counts or anything that saves progress. A new kind of saved progress also needs a part in `scripts/online/save_data.gd`.
 - After adding a part to the editor, write the AI's level guide again with `tools/level_guide.gd` and copy it to the website.
-- The bot must never flip left and right. `tests/test_levels.gd` prints how many flips it held back in each level: a high number means two of its rules are fighting, so fix the rule. `TURN_COST=90` or `120` tries a steadier fighter when a boss time gets slower (The Imbalance is recorded with it).
+- The bot must never flip left and right. `tests/test_levels.gd` prints how many flips it held back in each level: a high number means two of its rules are fighting, so fix the rule. `TURN_COST=90` or `120` tries a steadier fighter when a boss time gets slower, and `25` a quicker one. The Astronomer, The Imbalance, the Magma Wyrm and the Rootmother are recorded with 25, and Storm Front with 90. The Astronomer needs it: with the usual 45 the bot loses.
 - The Minotaur's ice pillars are drawn by `tools/build_ledges.py`; a new pillar size needs a picture there and in `BriefBlocks.SIZES`.
+- Kelvin's cracks, his frozen death and his shattering are made by `tools/build_breaks.py`. Run it again after any change to his sprite sheets, or the cracks will not fit him.
 - One-screen puzzle rooms are made by `tools/worlds/puzzles.py`. The bot solves them in `tools/level_bot.gd`.
 - Target rooms are made by `tools/worlds/targets.py`, and the bot's way through them is in `tools/level_bot.gd`.
 - A new piece or enemy also needs an entry in `scripts/editor/level_parts.gd`, so players can build with it. `tests/test_editor.gd` fails without one.

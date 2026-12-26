@@ -78,7 +78,6 @@ func setup(field: CombatField, thermal: ThermalField) -> void:
 	field.blocked.connect(func(at: Vector2) -> void: _burst(at, KelvinState.FLOW, 6, 190.0))
 	_player.was_hurt.connect(func(element: StringName) -> void:
 		_thermal.shake = maxf(_thermal.shake, 0.6)
-		_ring(_player.chest(), element, 34.0)
 		if element == KelvinState.FIRE:
 			_flames.burst(_player.chest(), 14, 240.0, 26.0)
 		else:

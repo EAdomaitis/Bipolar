@@ -20,8 +20,6 @@ const CHARGE_TIME := 0.55
 ## Set by CombatField: how many shots are still flying, and whether his flame is still burning.
 var shots_out := 0
 var is_busy := false
-## True on a step in which he shot or let go of a charge.
-var did_attack := false
 ## 0 to 1. At 1 it is ready.
 var charge := 0.0
 var _held := 0.0
@@ -47,7 +45,6 @@ func drop_charge() -> void:
 
 
 func update(delta: float, controls: PlayerControls, tuning: MovementTuning, state := KelvinState.FLOW) -> void:
-	did_attack = false
 	_cooldown_left -= delta
 	_press_left = EARLY_PRESS if controls.attack_pressed else _press_left - delta
 	_turbo_left -= delta
@@ -57,7 +54,6 @@ func update(delta: float, controls: PlayerControls, tuning: MovementTuning, stat
 		charge = clampf((_held - TAP_TIME) / CHARGE_TIME, 0.0, 1.0)
 	else:
 		if charge >= 1.0 and not is_busy:
-			did_attack = true
 			charged.emit(state)
 		_held = 0.0
 		charge = 0.0
@@ -65,5 +61,4 @@ func update(delta: float, controls: PlayerControls, tuning: MovementTuning, stat
 		_press_left = 0.0
 		_turbo_left = TURBO_WAIT
 		_cooldown_left = tuning.blast_cooldown
-		did_attack = true
 		fired.emit()

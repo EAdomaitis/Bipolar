@@ -7,6 +7,8 @@ extends Node2D
 
 const FALL_MARGIN := 60.0
 const CHECKPOINT_REACH := 190.0
+## How close to a checkpoint's post he has to stand for it to seal his cracks.
+const SEAL_REACH := 28.0
 const DEATH_TIME := 0.9
 const SPLASH_TIME := 0.35
 ## Shots fly on until they are this far off screen. The camera trails a little behind Kelvin.
@@ -73,7 +75,9 @@ func _ready() -> void:
 			level.checkpoints[i] = level.footing(level.checkpoints[i])
 	spinners = CheckpointSpinners.new()
 	spinners.build(level.checkpoints, level.theme, player)
-	spinners.passed.connect(func(at: Vector2) -> void: _respawn_at = at)
+	spinners.passed.connect(func(at: Vector2) -> void:
+		_respawn_at = at
+		player.seal())
 	$ReboundField.build(level, player)
 	$KelvinArt.setup(player)
 	$AbsorbEffect.setup(player, $KelvinArt)
@@ -117,6 +121,17 @@ func _ready() -> void:
 	thermal.fell_in.connect(func() -> void: _take_out(SPLASH_TIME))
 	player.temperature.changed.connect(_on_temperature_changed)
 	player.temperature.died.connect(_on_died)
+	player.shattered.connect(_on_shattered)
+	player.cracked.connect(func(_from: Vector2) -> void: _show_crack(true))
+	player.respawned.connect(func() -> void: _show_crack(false))
+	player.sealed.connect(func() -> void:
+		_show_crack(false)
+		# The sign over his head has done its work.
+		if load_saved_settings and not Options.switches.knows_cracks:
+			Options.switches.knows_cracks = true
+			Options.save()
+		$KelvinArt.cracks.hint = false)
+	$KelvinArt.cracks.hint = given == null and not Options.switches.knows_cracks
 	if not level.water.is_empty() or not level.ice_walls.is_empty() or not level.enemies.is_empty() or not level.climates.is_empty() or not level.vents.is_empty() or not level.slides.is_empty() or not level.pieces.is_empty() or level.targets.any(func(t: Dictionary) -> bool: return t.element != KelvinState.FLOW):
 		_show_meter()
 	$PathPreview.setup(player)
@@ -249,6 +264,13 @@ func next_state() -> void:
 	sounds.play(SoundBoard.CHANGES[next], Vector2.INF, 0.0)
 
 
+func _show_crack(is_cracked: bool) -> void:
+	if is_cracked:
+		_show_meter() # Even where nothing else changes his temperature.
+	if meter != null:
+		meter.is_cracked = is_cracked
+
+
 func _show_meter() -> void:
 	if meter != null:
 		return
@@ -309,6 +331,14 @@ func _take_out(time: float) -> void:
 	_out_left = time
 
 
+func _on_shattered(from: Vector2) -> void:
+	$KelvinArt.shatter(from)
+	if meter != null:
+		meter.shatter()
+	thermal.shake = 1.2
+	_take_out(DEATH_TIME)
+
+
 func _on_died(step: int) -> void:
 	$KelvinArt.die(step)
 	thermal.shake = 1.0
@@ -358,6 +388,8 @@ func _physics_process(delta: float) -> void:
 			var offset := player.global_position - point
 			if absf(offset.x) < CHECKPOINT_REACH and absf(offset.y) < 4.0:
 				reached = point
+				if absf(offset.x) < SEAL_REACH:
+					player.seal()
 		_respawn_at = reached
 
 

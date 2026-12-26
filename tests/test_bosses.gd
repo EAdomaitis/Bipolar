@@ -65,6 +65,8 @@ func _fight(kind: String) -> void:
 	var start := 0
 	var tries := 0
 	while tries < 3 and not boss.is_gone:
+		# Each try is a slightly different careful player, or it would only make the same mistake again.
+		OS.set_environment("TURN_COST", ["45", "60", "90"][tries])
 		tries += 1
 		bot.has_given_up = false
 		await bot.go(140.0, "")

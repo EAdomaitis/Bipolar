@@ -172,7 +172,7 @@ func _cost(move: String, plan: Dictionary, lasts: float) -> float:
 		if plan.has("touch"):
 			nearest = minf(nearest, (at + Vector2(0, -20)).distance_to(plan.touch))
 		at.x = clampf(at.x, arena.position.x + 9.0, arena.end.x - 9.0)
-		var hit := _hit(at, t) if t > 0.1 and not player.is_safe() else 0.0
+		var hit := _hit(at, t) if t > 0.1 and t > player._safe_left else 0.0
 		cost += 900.0 * hit * (1.3 - t)
 	cost += absf(at.x - plan.x) * 0.6
 	if plan.has("touch"):
@@ -207,12 +207,21 @@ func _hit(feet: Vector2, t: float) -> float:
 			if enemy == boss:
 				area.position += _speed * t
 			if area.grow(4.0).intersects(body):
-				worst = maxf(worst, 4.0 if state != KelvinState.FLOW and enemy.touch == state else 1.0)
+				worst = maxf(worst, _harm(state, enemy.touch))
 	for threat in room.combat.threats.all:
 		if threat.is_friendly:
 			continue
 		var now := maxf(t - threat.delay, 0.0)
 		var at := threat.position + threat.velocity * now + Vector2(0, threat.pull * now * now * 0.5)
 		if now > 0.0 and Rect2(at - threat.half, threat.half * 2.0).grow(3.0).intersects(body):
-			worst = maxf(worst, 4.0 if state != KelvinState.FLOW and threat.element == state else 1.0)
+			worst = maxf(worst, _harm(state, threat.element))
 	return worst
+
+
+## Too much of one element ends him, and so does a second plain hit. While he is cracked, the other kind seals him.
+func _harm(state: StringName, element: StringName) -> float:
+	if element == KelvinState.FLOW:
+		return 4.0 if room.player.is_cracked else 1.0
+	if element == state:
+		return 4.0
+	return 0.3 if room.player.is_cracked else 1.0

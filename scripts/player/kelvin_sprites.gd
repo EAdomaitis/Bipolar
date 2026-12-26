@@ -70,10 +70,15 @@ var state := KelvinState.FLOW
 var effect: StateEffect
 var _old_state := KelvinState.FLOW
 var _change := 1.0
-## Set by the room when he dies: gone in a burst, or frozen, which ice_death draws.
+## Set by the room when he dies: gone in a burst, or frozen or shattered, which ice_death and glass_death draw.
 var is_gone := false
 var is_frozen := false
 var ice_death := IceDeath.new()
+var glass_death := GlassDeath.new()
+var cracks := CrackArt.new()
+## The picture he was last drawn with, and where: [sheet, frame, side]. The cracks are drawn over it.
+var shown_picture := []
+var shown_place := Transform2D.IDENTITY
 ## A recorded run sets this, because a puppet has no floor under him to judge by.
 var forced_pose := &""
 ## A somersault after a rebound or a jump off an ice slide: waits for the top, then runs from 0 to 1.
@@ -94,7 +99,10 @@ func setup(target: Player) -> void:
 	effect = StateEffect.new()
 	effect.setup(player)
 	add_child(effect)
+	cracks.setup(player, self)
+	add_child(cracks)
 	add_child(ice_death)
+	add_child(glass_death)
 	var stars := DazeStars.new()
 	stars.setup(player)
 	add_child(stars)
@@ -130,7 +138,8 @@ func setup(target: Player) -> void:
 			_since[what] = 9.0
 		is_gone = false
 		is_frozen = false
-		ice_death.stop())
+		ice_death.stop()
+		glass_death.stop())
 
 
 ## Changes his look: the new colors sweep up from his boots to his hair.
@@ -149,12 +158,26 @@ func die(step: int) -> void:
 	is_gone = step >= KelvinState.OVERHEATED
 	is_frozen = not is_gone
 	if is_frozen:
-		var pose := _pose()
-		var picked := frame_for(_moment(pose), _run_phase, _time, player.velocity.y, _since.shot)
-		ice_death.start(SHEETS[KelvinState.ICE][picked[0]], picked, player.shown_at(), player.facing * picked[2], _lean(pose), player.is_on_floor())
+		ice_death.start(player.shown_at(), player.facing, _ground())
 		return
 	effect.burst(state, 3.2)
 	effect.state = KelvinState.FLOW # No more flames once he is gone.
+
+
+## A second plain hit while he was cracked.
+func shatter(_from: Vector2) -> void:
+	is_frozen = true
+	glass_death.start(state, player.shown_at(), player.facing, _ground())
+
+
+## How high the floor under him is, for pieces to land on.
+func _ground() -> float:
+	var at := player.global_position
+	if player.is_on_floor():
+		return at.y
+	var ray := PhysicsRayQueryParameters2D.create(at + Vector2(0, -2), at + Vector2(0, 400), (1 << (Player.SOLID_LAYER - 1)) | (1 << (Player.ONE_WAY_LAYER - 1)))
+	var hit := player.get_world_2d().direct_space_state.intersect_ray(ray)
+	return INF if hit.is_empty() else hit.position.y
 
 
 ## The look a recorded run saves. Runs have no picture of their own for sliding.
@@ -344,12 +367,16 @@ func _draw_figure(at: Vector2, side: int, phase: float, pose: StringName, squash
 	side *= picked[2]
 	var lean := _lean(pose)
 	draw_set_transform(at, lean, Vector2(squash.x * side, squash.y) * SCALE)
+	if not is_ghost:
+		shown_picture = picked
+		shown_place = Transform2D(lean, Vector2(squash.x * side, squash.y) * SCALE, 0.0, at)
 	if is_flipping() and not is_ghost:
 		# Turn forward around his middle, quickest at the start.
 		var turn := TAU * _turns * (1.0 - pow(1.0 - _flip, 1.6)) * side
 		var size := Vector2(side, 1) * SCALE
 		var spin := Transform2D(turn, size, 0.0, at + MIDDLE)
-		draw_set_transform_matrix(spin * Transform2D(0.0, -MIDDLE / SCALE))
+		shown_place = spin * Transform2D(0.0, -MIDDLE / SCALE)
+		draw_set_transform_matrix(shown_place)
 	if is_ghost or _change >= 1.0:
 		_draw_rows(picked, state, 0.0, CELL.y, tint if is_ghost else Color.WHITE)
 		return
