@@ -71,7 +71,7 @@ Progress is kept apart from best times, so changing a level or erasing times nev
 | **Ember Sanctum** (fire) | Movement, going **up** | Hot floors: sprinting in Fire State charges the dash, then one huge blast straight up ends in Flow State |
 | **Astral Ruins** | Flow State **combat**, close to a bullet hell | Portals with no button: walk in and come out. Shots go through them too, and can hit switches or enemies elsewhere. Some rooms open only when linked enemies are beaten |
 | **Luminous Wilds** (jungle) | **Puzzles** | The obvious answer is a trap: burn the vine and the gap can no longer be crossed. Put a fire out with ice before time runs out. Freeze a waterfall to make a wall to climb |
-| **The fortress** | Everything | All four mechanics together |
+| **The fortress** (The Equinox) | Everything | All four mechanics together, in a fortress where ice and fire are held in balance and it is coming apart |
 
 ## Level directions
 Levels do not all have to run left to right. A level can go right to left, climb, drop, or turn around partway. Enemies face the

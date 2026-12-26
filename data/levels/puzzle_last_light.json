@@ -1,0 +1,36 @@
+{
+ "name": "Last Light",
+ "theme": "the_equinox",
+ "spawn": [150, 0],
+ "goal": [600, 0],
+ "bounds": [0, -300, 640, 60],
+ "solids": [
+  [-16, -316, 16, 392],
+  [640, -316, 16, 392],
+  [-16, -316, 672, 16],
+  [0, 0, 640, 60],
+  [557, -300, 32, 170]
+ ],
+ "checkpoints": [
+  [150, 0]
+ ],
+ "targets": [
+  {"type": "float", "at": [205, -84], "element": "ice", "look": "moth"},
+  {"type": "float", "at": [370, -84], "element": "ice", "look": "moth"}
+ ],
+ "pieces": [
+  {"kind": "lantern", "at": [40, -30], "every": 3, "full": true},
+  {"kind": "switch", "at": [450, -20], "link": "a", "stays": 7, "needs": "fire"},
+  {"kind": "switch", "at": [487, -20], "link": "a", "stays": 5, "needs": "flow"},
+  {"kind": "switch", "at": [524, -20], "link": "a", "stays": 1.6, "needs": "ice"},
+  {"kind": "gate", "box": [565, -130, 16, 130], "link": "a"}
+ ],
+ "crystals": [
+  [100, 0, 26],
+  [290, 0, 30],
+  [612, 0, 22]
+ ],
+ "signs": [
+  [200, -150, "THREE LIGHTS, THREE STATES.\nLIGHT THE SHORTEST ONE LAST"]
+ ]
+}

@@ -227,6 +227,21 @@ rose, ivory marble and bright gold. It must not look like the violet Luminous Wi
 | A4 | From the left, a broken marble arch; in the center, a huge golden ring sculpture on a pedestal; from the top, strings of gold stars | astral_big_v01.png |
 | A5 | Two gold star flowers, two rose crystals, a broken column and a small globe on a stand; hanging: a star mobile and a moon lamp | astral_decor_v01.png |
 
+### The Equinox (Q1-Q8): ice and fire in balance, coming apart
+Everything is split: cold and frosted on the left, scorched on the right, joined by a jagged violet line. Pale
+lavender-cream stone. All made and in the game on 2026-12-25; cut by tools/build_equinox.py.
+
+| ID | What to draw | File in art/source |
+|---|---|---|
+| Q1 | A sky split down the middle: teal night with snow clouds, dark red dawn, and one moon in two halves, half ice and half ember | equinox_sky_v01.png |
+| Q2 | Broken pieces of a floating castle, some frozen and some burning, joined by bridges and light over dark clouds | equinox_middle_v01.png |
+| Q3 | Pale fortress blocks with a snowflake-and-flame emblem, a violet line under a smooth cream walking surface | equinox_stone_v01.png |
+| Q4 | A great forked pillar with a crystal between its horns; from the left, a broken battlement; from the top, three upside-down towers | equinox_big_v01.png |
+| Q5 | The moving parts: a balance beam, a pan of ice, a pan of coals and five loose stones | equinox_scales_v01.png |
+| Q6 | Eight decorations: a pillar with scales, a helmet and shield, a two-colored flower, a broken window, a split rock, a fallen column; hanging: a banner and a caged crystal | equinox_decor_v01.png |
+| Q7 | Eight more: a headless knight, loose slabs, a sundial, a spear rack, fallen battlements, a mended urn; hanging: broken stones and small scales | equinox_decor_v02.png |
+| Q8 | Rounded stones for corners, sides and undersides | equinox_edges_v01.png |
+
 ## Luminous Wilds scenery batch
 **Status: complete on 2026-12-22.** Claude marked all five KEEP on the first try, and they are in the
 game. SpankyMcCracken approved the look. Do not make these again.

@@ -64,5 +64,9 @@ func _run() -> void:
 		check(shapes == room.level.solids.size() + room.level.platforms.size() + 1, world + " adds no collisions")
 		room.free()
 	MovementRoom.picked_world = MovementRoom.NO_PICK
+	# The Equinox has a look of its own, and its level files stay as they are so nobody's time is cleared.
+	for info: Dictionary in Game.built_levels("fortress"):
+		check(LevelData.load_file(Game.level_path(info)).theme == "the_equinox", info.name + " looks like The Equinox")
+	check(LevelData.RELOOKED.keys().all(func(id: String) -> bool: return FileAccess.file_exists("res://data/levels/%s.json" % id)), "every level with another look exists")
 	print("%d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures else 0)

@@ -1,4 +1,4 @@
-"""Break the Targets: six small rooms that end when the last target shatters.
+"""Break the Targets: seven small rooms that end when the last target shatters.
 
 PYTHONPATH=tools python3 tools/worlds/targets.py
 The floor is at 0 and up is negative. A target at floor height minus 20 is level with his shots.
@@ -16,7 +16,7 @@ class Room:
         self.data = {"name": name, "theme": theme, "spawn": [spawn, 0], "bounds": [0, top, width, 96],
                      "solids": [[0, 0, width, 96], [-16, top - 200, 16, 296 - top], [width, top - 200, 16, 296 - top]],
                      "platforms": [], "ice_walls": [], "thorns": [], "checkpoints": [[spawn, 0]], "targets": [], "pieces": [],
-                     "crystals": [], "signs": []}
+                     "crystals": [], "signs": [], "climates": []}
 
     def target(self, x, y, **more):
         self.data["pieces"].append({"kind": "bullseye", "at": [x, y], "breaks": True, **more})
@@ -177,5 +177,27 @@ def every():
     r.write()
 
 
-for build in (line, ice, fire, moving, mirror, every):
+def tipping():
+    """Winter on one side, a furnace on the other. Each lends him its state, and neither lets him stay."""
+    r = Room("targets_tipping", "Tipping Point", "the_equinox", 1320, -360, 660)
+    r.sign(660, -150, "COLD ON THE LEFT, HOT ON THE RIGHT\nONE STEP IS POWER. TWO IS TOO MANY")
+    r.data["climates"] += [{"kind": "cold", "area": [0, -560, 470, 656], "every": 2.2},
+                           {"kind": "hot", "area": [850, -560, 470, 656], "every": 2.2}]
+    # Purple in the middle, one line to each side of the ledge.
+    r.platform(600, -75, 120)
+    r.line(-95, 500, 545, 775, 820, needs="flow")
+    # One ice charge from the ledge breaks these four.
+    r.platform(330, -75, 90)
+    r.anchor(180, -95)
+    r.line(-160, 115, 245, needs="ice")
+    r.line(-30, 115, 245, needs="ice")
+    # A flame has to climb this one, and the last two swing in and out of its reach.
+    for y in (-25, -54, -83, -110):
+        r.target(1010, y, needs="fire")
+    r.target(1200, -55, needs="fire", rise=40, every=2.8)
+    r.crystals((40, 0, 34), (430, 0, 24), (890, 0, 24), (1280, 0, 34))
+    r.write()
+
+
+for build in (line, ice, fire, moving, mirror, every, tipping):
     build()

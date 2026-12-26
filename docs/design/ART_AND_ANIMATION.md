@@ -40,6 +40,7 @@ Only generate the first two or three clips before evaluating the scale and fit, 
 - Interactive assets: crystals, barriers (intact/burning/destroyed), water and lava overlays, pickups, checkpoints.
 - Walls are never cut straight. scripts/level/stone_shape.gd gives every block worn stones, rounded corners and a hanging underside, and
   each world has its own round stones for corners, sides and undersides (wall_edges_v01.png, cut by tools/build_edges.py). Tops stay flat, and collisions do not change.
+- The Equinox moves more than the other worlds (scripts/level/equinox_backdrop.gd): the moon's halves, the crack of light, snow and embers, loose stones, and scales that tip with Kelvin's temperature. Its fire is dim and its crystal fades out high up, so neither passes for something he can use. A world with a `_stone_glow` picture also gets light in its stone that follows the music (scripts/level/stone_light.gd). A stone sheet 328 tall has plain pieces too, laid between the busy ones.
 - Decorations and crystals are background: faded, behind the ground's edge and never brighter than drawn. Bright means
   usable or dangerous.
 - Fire is ragged, always-moving flame with no hard edges. Ice is snowflakes in twelve different designs. Both are made by tools/build_effects.py.

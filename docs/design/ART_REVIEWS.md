@@ -4,6 +4,10 @@ Claude writes this file; ChatGPT reads it before each new image. Newest review f
 KEEP means no changes needed. REDO means remake it once with only the listed fixes.
 Only SpankyMcCracken approves final art.
 
+## The Equinox (Q1 to Q8): KEEP
+- All eight share one stone, one outline and one light, and the split reads at a glance. In the game, waiting for SpankyMcCracken's approval.
+- The moon, crystal, beam, pans and loose stones are cut apart so the game can move them.
+
 ## minotaur_rage_attack (E11): KEEP
 - Size, horns and blue fire match the approved poses, and the raised hands read clearly. In the game.
 

@@ -81,9 +81,8 @@ func _draw() -> void:
 		draw_set_transform(at, 0.0, Vector2(-1, 1))
 		draw_texture_rect(sky, Rect2(Vector2.ZERO, size), false, sky_tint)
 		draw_set_transform(Vector2.ZERO)
-	var reach := light_radius * (2.8 + pulse * 0.55)
-	draw_texture_rect(_halo, Rect2(at + light_at - Vector2(reach, reach), Vector2(reach, reach) * 2.0), false,
-			Color(light_color, minf((0.46 + pulse * 0.26) * glow, 1.0)))
+	_draw_light(at, glow, pulse)
+	_draw_far(view, climb)
 	for strip in strips:
 		var width: float = strip.art.get_width() * SCALE
 		var tall: float = strip.art.get_height() * SCALE
@@ -100,12 +99,34 @@ func _draw() -> void:
 			x += width
 		if y + tall < view.y:
 			draw_rect(Rect2(0, y + tall - 1.0, view.x, view.y), strip.get("below", Color("0c1626")))
+	_draw_near(view, climb)
 	for prop in props:
 		_draw_prop(prop, view, climb)
+	_draw_front(view, climb)
 	var top := Color(haze, 0.05)
 	var low := Color(haze, 0.30)
 	draw_polygon(PackedVector2Array([Vector2(0, view.y * 0.35), Vector2(view.x, view.y * 0.35), view, Vector2(0, view.y)]),
 			PackedColorArray([top, top, low, low]))
+
+
+## The sky's light: a sun, a moon, or whatever a world has.
+func _draw_light(at: Vector2, glow: float, pulse: float) -> void:
+	var reach := light_radius * (2.8 + pulse * 0.55)
+	draw_texture_rect(_halo, Rect2(at + light_at - Vector2(reach, reach), Vector2(reach, reach) * 2.0), false,
+			Color(light_color, minf((0.46 + pulse * 0.26) * glow, 1.0)))
+
+
+## For worlds with more that moves: behind the strips, in front of them, and in front of the big pieces.
+func _draw_far(_view: Vector2, _climb: float) -> void:
+	pass
+
+
+func _draw_near(_view: Vector2, _climb: float) -> void:
+	pass
+
+
+func _draw_front(_view: Vector2, _climb: float) -> void:
+	pass
 
 
 func _draw_prop(prop: Dictionary, view: Vector2, climb: float) -> void:

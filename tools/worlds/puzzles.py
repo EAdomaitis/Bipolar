@@ -1,4 +1,4 @@
-"""One-Room Riddles: eight puzzles that each fit on one screen, 640 by 360.
+"""One-Room Riddles: nine puzzles that each fit on one screen, 640 by 360.
 
 PYTHONPATH=tools python3 tools/worlds/puzzles.py
 The floor is at 0 and up is negative. A shot flies 20 above his feet. "/" sends a shot going right up, and one
@@ -189,5 +189,20 @@ def one_shot():
     r.write()
 
 
-for build in (both_ways, in_a_line, friendly_fire, outrun_it, hold_still, burning_bridges, hot_and_cold, one_shot):
+def last_light():
+    """Purple, then ice, then fire comes naturally, and the blue light is out by then. It has to be lit last, so he starts with fire."""
+    r = Room("puzzle_last_light", "Last Light", "the_equinox", 150)
+    r.sign(200, -150, "THREE LIGHTS, THREE STATES.\nLIGHT THE SHORTEST ONE LAST")
+    r.piece("lantern", at=[40, -30], every=3, full=True)
+    r.moth(205, -84, "ice")
+    r.moth(370, -84, "ice")
+    r.switch(450, -20, 7, "fire")
+    r.switch(487, -20, 5, "flow")
+    r.switch(524, -20, 1.6, "ice")
+    r.door(565)
+    r.crystals((100, 0, 26), (290, 0, 30), (612, 0, 22))
+    r.write()
+
+
+for build in (both_ways, in_a_line, friendly_fire, outrun_it, hold_still, burning_bridges, hot_and_cold, one_shot, last_light):
     build()
