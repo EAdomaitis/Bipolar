@@ -18,3 +18,16 @@ trailer's pixel letters (read from `scripts/ui/pixel_letters.gd`). The picture n
 
 `journey.py` makes the three-day progress video, and `bosses.py` the shorts about the redrawn bosses and charged shots:
 `python3 tools/video/bosses.py <out folder> [name ...]`. Both need films in `builds/video_library/rec_now/`, named `<level>_<song>`.
+
+`ads.py` makes the sample shorts for puzzle, speed and boss players: `python3 tools/video/ads.py <out folder> [puzzle|speed|combat]` (`KEEP=1` skips
+stacking the films again). Its films come from `film/film_ad.sh`, which has its own cameras, can replay a recorded run, and never goes online or
+touches the player's files. It films in `builds/video_library/mkt`, a copy of the game with `upright_camera.patch` applied except for `movement_room.gd`,
+and `Z` in `scenery_backdrop.gd` read from `SKY`. The commands used are at the end of `ads.py`.
+
+`trailer.py` cuts the wide trailer (1920x1080): `python3 tools/video/trailer.py <out.mp4>` (`KEEP=1` keeps the race and typing scenes from last time). The
+list at the top holds every shot, the moment in it that lands on a beat, and the words. Its opening and end come from `film/film_card.sh`, which brings
+the fire and ice picture to life using `tools/share_picture.gd` without changing it. The map, level builder and Build menu come from
+`film/film_screens.sh`. The commands for the other films are at the end of `trailer.py`.
+
+Every filming script starts Godot through `film/quiet.sh`, a private copy that never takes the keyboard and stays behind other windows. Use it for any
+Godot that opens a window: `sh tools/video/film/quiet.sh <Godot's arguments>`. A covered window stops drawing, so a script must force each frame, as `film_ad.gd` does.

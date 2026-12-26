@@ -1,0 +1,90 @@
+diff --git a/project.godot b/project.godot
+index efb460d..15ec9eb 100644
+--- a/project.godot
++++ b/project.godot
+@@ -26,8 +26,9 @@ general/default_playback_type.web=0
+ 
+ window/size/viewport_width=640
+ window/size/viewport_height=360
+-window/size/window_width_override=1280
+-window/size/window_height_override=720
++window/size/no_focus=true
++window/size/window_width_override=1920
++window/size/window_height_override=1080
+ window/stretch/mode="canvas_items"
+ window/stretch/aspect="expand"
+ window/stretch/aspect.web="keep_height"
+diff --git a/scripts/level/level_view.gd b/scripts/level/level_view.gd
+index 0b83c9f..b97b749 100644
+--- a/scripts/level/level_view.gd
++++ b/scripts/level/level_view.gd
+@@ -49,7 +49,7 @@ func _draw() -> void:
+ 		return
+ 	if show_blocks:
+ 		_draw_blocks()
+-	_draw_signs()
++	pass  # Hints are left out while filming.
+ 
+ 
+ func _draw_blocks() -> void:
+diff --git a/scripts/level/scenery_backdrop.gd b/scripts/level/scenery_backdrop.gd
+index 1abf513..0cd06c0 100644
+--- a/scripts/level/scenery_backdrop.gd
++++ b/scripts/level/scenery_backdrop.gd
+@@ -4,6 +4,7 @@ extends Node2D
+ ## Skies are darkened so Kelvin and anything glowing stand out.
+ 
+ const SCALE := 0.5
++var Z := float(OS.get_environment("SKY")) if OS.get_environment("SKY") != "" else 2.15
+ const SKY_DEPTH := 0.05
+ 
+ ## Repeating strips in front of the sky, far to near:
+@@ -32,6 +33,7 @@ var _air_look := ShaderMaterial.new()
+ 
+ 
+ func _ready() -> void:
++	scale = Vector2(Z, Z)
+ 	var fade := Gradient.new()
+ 	fade.set_color(0, Color(1, 1, 1, 0.75))
+ 	fade.set_color(1, Color(1, 1, 1, 0))
+@@ -53,20 +55,20 @@ func _ready() -> void:
+ 
+ func _process(_delta: float) -> void:
+ 	_air.visible = Options.switches.effects
+-	_air.size = get_viewport_rect().size
++	_air.size = (get_viewport_rect().size / Z)
+ 	_air_look.set_shader_parameter("size", _air.size)
+ 	_air_look.set_shader_parameter("scroll", scroll.x * 0.6)
+ 	queue_redraw()
+ 
+ 
+ func _sky_at() -> Vector2:
+-	var view := get_viewport_rect().size
++	var view := (get_viewport_rect().size / Z)
+ 	var size := sky.get_size() * SCALE
+-	return Vector2(-minf(scroll.x * SKY_DEPTH, size.x - view.x), minf(view.y - size.y + maxf(ground_view - scroll.y, 0.0) * 0.12, 0.0))
++	return Vector2(-clampf(scroll.x * SKY_DEPTH, 0.0, maxf(size.x - view.x, 0.0)), minf(view.y - size.y + maxf(ground_view - scroll.y, 0.0) * 0.12, 0.0))
+ 
+ 
+ func _draw() -> void:
+-	var view := get_viewport_rect().size
++	var view := (get_viewport_rect().size / Z)
+ 	var climb := maxf(ground_view - scroll.y, 0.0)
+ 	var size := sky.get_size() * SCALE
+ 	var glow := 1.0
+diff --git a/scripts/ui/map_screen.gd b/scripts/ui/map_screen.gd
+index 422c2bf..90719f8 100644
+--- a/scripts/ui/map_screen.gd
++++ b/scripts/ui/map_screen.gd
+@@ -22,9 +22,9 @@ const FORTRESS := preload("res://art/sprites/map_fortress.png")
+ ## How large landmarks are drawn on the world map.
+ const LANDMARK_SIZE := 0.42
+ ## Seconds for a world to come down, or up, and for the clouds to leave all four.
+-const ARRIVE_TIME := {"sky": 6.0, "sea": 3.6, "mist": 4.0}
++const ARRIVE_TIME := {"sky": 6.0, "sea": 3.6, "mist": 3.85}
+ ## The clouds leave one world after the other: how much later each is, and how long each takes.
+-const CLOUD_GAP := 0.45
++const CLOUD_GAP := 0.4
+ const CLOUD_TIME := 2.65
+ const NOWHERE := Vector2i(-99, -99)
+ ## Which landmark each place uses. A world's own map shows it too.

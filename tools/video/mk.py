@@ -138,7 +138,7 @@ def build(spec, out):
     if spec.get("title"): t = text_image(spec["title"], 6, 940); lay(t, (1080 - t.width) // 2, 1640 - t.height, 0, stop, False)
     # Words sit low, over a soft shade, as in the trailer. "title" is the big name, "small" is for longer lines.
     for c in spec["caps"]:
-        a, b, text, where = c[:4]; size = {"small": 6}.get(where, 8)
+        a, b, text, where = c[:4]; size = {"small": 6, "held": 7, "big": 14}.get(where, 8)
         im = text_image(text, size, 960); mid = c[4] if len(c) > 4 else spec.get("text_y", 1430)
         if len(c) < 5: g = shade(im.height + 200); lay(g, 0, mid - g.height // 2, a, min(b, stop), False)
         lay(im, (1080 - im.width) // 2, mid - im.height // 2, a, min(b, stop), False)
