@@ -33,7 +33,8 @@ static var _kept := {"path": "", "stream": null, "at": 0.0, "ear": null, "flow":
 static var _bag: Array = []
 ## The song that was picked and is still being downloaded, or "". What was playing goes on until it is here.
 static var _waiting := ""
-var _player: AudioStreamPlayer
+## An AudioStreamPlayer, or BrowserSong, which has the same parts.
+var _player: Node
 var _spectrum: AudioEffectSpectrumAnalyzerInstance
 
 
@@ -47,13 +48,25 @@ func _ready() -> void:
 		analyzer.fft_size = AudioEffectSpectrumAnalyzer.FFT_SIZE_2048 # Fine enough to tell a kick from a bass line.
 		AudioServer.add_bus_effect(bus, analyzer)
 	_spectrum = AudioServer.get_bus_effect_instance(bus, 0)
-	_player = AudioStreamPlayer.new()
-	_player.bus = BUS
-	add_child(_player)
-	_player.finished.connect(play_next)
+	_add_player(BrowserSong.make())
 	if SongDownloads.is_on:
 		_ready_downloads()
 	apply_volume()
+
+
+## Without a browser's own player, the game plays the song.
+func _add_player(by_browser: BrowserSong) -> void:
+	_player = by_browser if by_browser != null else AudioStreamPlayer.new()
+	_player.bus = BUS
+	add_child(_player)
+	_player.finished.connect(play_next)
+	if by_browser != null:
+		by_browser.broke.connect(func() -> void:
+			by_browser.queue_free()
+			_add_player(null)
+			apply_volume()
+			if _kept.stream != null:
+				_go_on())
 
 
 func _ready_downloads() -> void:
@@ -228,6 +241,8 @@ func toggle_pause() -> bool:
 ## Volume is applied after the analyzer so quiet playback still drives the visuals.
 func apply_volume() -> void:
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(BUS), linear_to_db(settings.volume / 100.0))
+	if _player is BrowserSong:
+		_player.loudness = settings.volume / 100.0
 
 
 func _process(delta: float) -> void:
@@ -235,10 +250,14 @@ func _process(delta: float) -> void:
 		_kept.at = position()
 		if SongDownloads.is_on and not is_waiting() and settings.song_path != "" and _kept.at > ASK_AFTER:
 			SongDownloads.here(get_tree()).ask(next_path())
-		clock.advance(delta, position() + AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency())
+		clock.advance(delta, _player.heard_at() if _player is BrowserSong \
+				else position() + AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency())
 	var raw := {}
 	for layer: String in SongEar.LAYERS:
 		var pitch: Vector2 = SongEar.LAYERS[layer]
+		if _player is BrowserSong:
+			raw[layer] = _player.layers.get(layer, 0.0) if is_playing() else 0.0
+			continue
 		raw[layer] = _spectrum.get_magnitude_for_frequency_range(pitch.x, pitch.y).length() \
 				if is_playing() and _spectrum != null else 0.0
 	feed(raw, delta)
