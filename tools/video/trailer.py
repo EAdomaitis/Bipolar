@@ -26,7 +26,7 @@ SHOTS = [
     ["too_cold", 2.432, 3, 4], ["too_hot", 1.52, 3, 4],
     ["race", 0, 0, 12], ["screen_map", .901, 1, 8],
     ["b_rootmother", 4.55, 0, 4], ["b_minotaur", 6.8, 0, 4], ["b_astronomer", 4.83, 0, 4], ["b_bellows", 15.1, 0, 4],
-    ["b_knight", 19.6, 0, 4], ["b_gatekeeper", 32.45, 2, 4], ["b_wyrm", 8.8, 0, 4],
+    ["b_knight", 22.05, 0, 4], ["b_gatekeeper", 32.45, 2, 4], ["b_wyrm", 8.8, 0, 4],
     ["b_lockjaw", 20.12, 2, 4], ["b_minotaur", 23.9, 2, 4], ["b_imbalance", 43.53, 2, 4],
     ["screen_build", .4, 0, 8], ["prompt", 0, 0, 8],
     ["t_dragon", 1.68, 1, 4], ["b_dragon", 5.7, 0, 4], ["b_dragon", 13.08, 2, 4],
@@ -162,7 +162,7 @@ if __name__ == "__main__": build(sys.argv[1])
 #   b_wyrm ember_wyrm 1.4 boss 93 bot -
 #   b_lockjaw wilds_lockjaw 1.4 boss 93 bot 3000
 #   b_rootmother wilds_rootmother 1.4 boss 93 bot 3000
-#   b_knight astral_knight 1.4 boss 93 bot -
+#   b_knight astral_knight 1.4 boss 93 bot 1800 (from cb95527 or later: a plain hit now knocks him down)
 #   b_astronomer astral_astronomer 1.4 boss 93 bot 3000
 #   b_imbalance fortress_imbalance 1.2 boss 112 bot 3600
 #   b_dragon dragon 1.4 boss 93 dragon -
