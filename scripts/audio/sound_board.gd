@@ -19,6 +19,9 @@ const HEARING := 620.0
 ## The same sound never restarts sooner than this, so many at once do not add up to a roar.
 const GAP := 0.045
 const LAND_AIR := 0.12
+## In the browser, effects go straight to the browser's own player. They come at once, and a slow picture cannot break
+## them up. The song is mixed by the game, with a long buffer (output_latency.web in the project settings).
+static var how := AudioServer.PLAYBACK_TYPE_SAMPLE if OS.has_feature("web") else AudioServer.PLAYBACK_TYPE_DEFAULT
 
 ## Counts what was asked for, for tests.
 var played := {}
@@ -51,6 +54,7 @@ static func menu(from: Node, sound: StringName) -> void:
 	var voice := AudioStreamPlayer.new()
 	voice.stream = load("res://audio/sfx/%s.wav" % sound)
 	voice.bus = BUS
+	voice.playback_type = how
 	voice.process_mode = Node.PROCESS_MODE_ALWAYS
 	voice.finished.connect(voice.queue_free)
 	from.get_tree().root.add_child(voice)
@@ -66,6 +70,7 @@ func _ready() -> void:
 	for i in VOICES:
 		var voice := AudioStreamPlayer.new()
 		voice.bus = BUS
+		voice.playback_type = how
 		add_child(voice)
 		_voices.append(voice)
 
