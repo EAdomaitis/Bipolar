@@ -80,6 +80,16 @@ def poses(source, middles, feet):
     return found
 
 
+def eight(source, middles, feet, order=range(8)):
+    """Four by two poses, each with its own middle and foot line, counted from the corner of its cell. `order` is the
+    order they take in the game."""
+    found = []
+    for i in order:
+        x, y = i % 4 * 384, i // 4 * 512
+        found.append((source, (x, y, x + 384, y + 512), x + middles[i], y + feet[i]))
+    return found
+
+
 def lines_out(source, feet):
     """Clears the thin ground line drawn between a figure's feet: dark, a few pixels thick, with nothing on top of it."""
     art = load(source)
@@ -134,6 +144,28 @@ def bosses():
     sheet("fire_half", poses("fire_half_v02.png", (386, 363, 358, 340), (488, 488, 484, 483)), (600, 440), (255, 430), 0.89, 0.4)
 
 
+def foes():
+    """The six enemies with eight drawings each. The scale keeps each one the size of its first single drawing."""
+    # Bunched up, stretched, between them, pod opening, pod open, bursting, closing, hurt. Its pod stays put in every one.
+    sheet("snail", eight("snail_poses_v01.png", (200, 199, 205, 199, 207, 206, 202, 202), (384, 380, 384, 384, 374, 374, 374, 374)),
+          (152, 124), (76, 120), 0.375, 0.8)
+    # Still, trailing left, trailing right, seeds held, thrown, limp, hurt, burning. It hangs from the top of its cell.
+    sheet("puppet", eight("puppet_poses_v01.png", (194, 212, 178, 193, 196, 202, 193, 193), (38, 38, 38, 39, 34, 34, 34, 34)),
+          (128, 140), (64, 0), 0.31)
+    # Awake, asleep, about to drop, wings up, level, down, diving, hurt.
+    sheet("bat", eight("bat_poses_v01.png", (191, 191, 192, 193, 191, 191, 191, 199), (239, 239, 239, 290, 256, 240, 247, 243), (1, 0, 2, 3, 4, 5, 6, 7)),
+          (132, 132), (66, 68), 0.33, 0.4)
+    # Standing, left step, right step, lid rattling one way and the other, blown open, winded, hurt.
+    sheet("crab", eight("crab_poses_v01.png", (192, 192, 192, 192, 192, 192, 192, 192), (413, 413, 413, 406, 410, 402, 410, 396)),
+          (136, 124), (68, 120), 0.31, 0.7)
+    # Asleep, stirring, awake, firing, spent, resting, hurt, cracked. The middle of its ring stays put.
+    sheet("star_turret", eight("star_turret_poses_v01.png", (193, 193, 193, 192, 194, 192, 191, 192), (232, 233, 232, 231, 230, 231, 233, 230)),
+          (128, 128), (64, 64), 0.32, 0.8)
+    # Wings up, level, down, winding up, throwing, following through, hurt, alarmed.
+    sheet("twin", eight("twin_poses_v01.png", (188, 190, 185, 188, 198, 194, 193, 186), (243, 243, 228, 235, 239, 239, 246, 226)),
+          (108, 124), (54, 58), 0.27)
+
+
 def build():
     sheet("hopper", grid("snow_hopper_v01.png", 4, 2, ground=[436, 942]), (104, 120), (52, 112), 0.25)
     # The hull's lens is the middle, so the shot leaves along one line.
@@ -151,13 +183,8 @@ def build():
     w, e, a = "wilds_enemies_v01.png", "ember_enemies_v01.png", "astral_enemies_v01.png"
     # The Astronomer's hands move on their own.
     sheet("hand", [(a, (788, 730, 945, 835), 866, 782)], (80, 64), (40, 32), 0.42)
-    sheet("snail", [(w, (80, 10, 720, 490), 400, 470)], (152, 116), (76, 112), 0.22)
-    sheet("puppet", [(w, (940, 0, 1360, 506), 1150, 0)], (104, 124), (52, 0), 0.24)
     bosses()
-    sheet("bat", [(e, (120, 20, 650, 460), 385, 230)], (120, 104), (60, 52), 0.22)
-    sheet("crab", [(e, (860, 10, 1440, 490), 1152, 476)], (136, 116), (68, 112), 0.22)
-    sheet("star_turret", [(a, (120, 8, 650, 482), 386, 242)], (120, 112), (60, 56), 0.22)
-    sheet("twin", [(a, (776, 70, 1066, 470), 930, 270)], (88, 112), (44, 56), 0.26)
+    foes()
     traps = "frost_traps_v01.png"
     sheet("icicle", [(traps, (870, 100, 1050, 436), 960, 112)], (72, 96), (36, 4), 0.26)
     sheet("icicle_stuck", [(traps, (1224, 100, 1464, 436), 1344, 424)], (72, 96), (36, 92), 0.26)

@@ -8,6 +8,7 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-25 | **The snail, puppet, bat, crab, star turret and linked twins have eight drawings each**: idle, moving, wind-up, attack, recovery and hurt. A hit shows the hurt drawing for about 0.3 seconds, and ice holds it. The puppet's vine is braided, the turret's warning lights are stars, and a twin turns to Kelvin to throw. Looks only: attacks, timing, hit areas and levels are unchanged, so saved times stay | One picture stretched by code was below the design bar | SpankyMcCracken (asked for basic animation to go), Claude (the drawings and animation) | [ART_AND_ANIMATION.md](ART_AND_ANIMATION.md) |
 | 2026-12-25 | **Attacking ends the safe moment after a plain hit, and a knockdown loses the charge he was building.** So standing in a boss and shooting through its hits no longer wins. | Hugging the boss with turbo held beat the Gatekeeper, the Mirror Knight, the Astronomer and the Rootmother | SpankyMcCracken (asked for cheap tricks to go), Claude (the rule) | `Player._was_knocked`, `KelvinAttack.drop_charge()`, `tests/test_cheese.gd` |
 | 2026-12-25 | **The Gatekeeper's body freezes, like every other ice or fire boss.** | It was the only one of them whose touch did nothing to his temperature | Claude | `Gatekeeper.touch` |
 | 2026-12-25 | **The Bellows leaps onto a jet of steam that Kelvin rides for over 3 seconds.** | The corner jet was a spot where nothing ever hit him | Claude | `Bellows.CAMP_TIME` |

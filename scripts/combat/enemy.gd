@@ -25,6 +25,8 @@ var cooling := 0.0
 ## The heat it is breathing out right now, or an empty area.
 var flame := Rect2()
 var flash := 0.0
+## 1 right after a hit, falling to 0 more slowly than the flash. It holds while frozen. Only for drawing.
+var sore := 0.0
 ## Seconds left frozen. It hangs still, does no harm, and Kelvin can stand on it.
 var frozen := 0.0
 ## The step it makes while frozen: how wide, and how far above its middle.
@@ -69,6 +71,7 @@ func reset() -> void:
 	warning = 0.0
 	cooling = 0.0
 	flash = 0.0
+	sore = 0.0
 	frozen = 0.0
 	guard = 0.0
 	flame = Rect2()
@@ -112,6 +115,11 @@ func meets(area: Rect2, share := 1.0) -> bool:
 ## How to draw it: {"sheet", "frame"} and maybe "at", "flip", "size", "turn", "tint". Empty for those with art of their own.
 func look() -> Dictionary:
 	return {}
+
+
+## True while its hurt drawing should show: just hit, held in ice, or beaten.
+func is_hurt() -> bool:
+	return is_gone or sore > 0.0 or frozen > 0.0
 
 
 ## Anything extra, like a line that shows where it aims. Drawn under it.

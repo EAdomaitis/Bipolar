@@ -52,6 +52,14 @@ func draw_over(canvas: CanvasItem, time: float) -> void:
 
 
 func look() -> Dictionary:
-	var walk := sin(_clock * 11.0) if warning <= 0.0 and steam() <= 0.0 else 0.0
-	return {"sheet": &"crab", "at": Vector2(sin(_clock * 70.0) * 1.5 * warning, 20.0 - absf(walk) * 2.0), "turn": walk * 0.05, "flips": false,
-			"size": Vector2(1.0 + 0.08 * warning, 1.0 - 0.1 * warning + 0.08 * steam())}
+	var frame: int = [1, 0, 2, 0][int(_clock * 7.5) % 4]
+	if steam() > 0.0:
+		frame = 5
+	elif warning > 0.0:
+		# The lid rattles from side to side.
+		frame = 3 + int(_clock * 14.0) % 2
+	elif _clock > EVERY and fmod(_clock, EVERY) < 0.24:
+		frame = 6
+	if is_hurt():
+		frame = 7
+	return {"sheet": &"crab", "frame": frame, "at": Vector2(sin(_clock * 70.0) * 1.2 * warning, 20.0), "flips": false}

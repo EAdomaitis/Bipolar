@@ -61,9 +61,16 @@ func update(step: float, player: Player, _combat: CombatField) -> void:
 
 
 func look() -> Dictionary:
-	var breath := sin(_clock * 5.0) * 0.03 if open <= 0.0 else sin(_clock * 12.0) * 0.05
-	var size := Vector2(1.0 + breath + (0.12 if open > 0.0 else 0.0), 1.0 - breath + _pop * 0.35)
-	return {"sheet": &"snail", "at": Vector2(0, 24), "size": size, "tint": Color(1.5, 1.2, 1.0) if open > 0.0 else Color.WHITE}
+	# Bunched up, on the way, stretched, on the way.
+	var frame: int = [0, 2, 1, 2][int(_clock * 4.6) % 4]
+	var breath := 0.0
+	if open > 0.0:
+		var age := OPEN_TIME - open
+		breath = sin(_clock * 12.0) * 0.03
+		frame = 3 if age < 0.1 else 5 if _pop > 0.2 else 6 if open < 0.7 else 4
+	if frozen > 0.0:
+		frame = 7
+	return {"sheet": &"snail", "frame": frame, "at": Vector2(0, 24), "size": Vector2(1.0 + breath, 1.0 - breath + _pop * 0.12)}
 
 
 func draw_over(canvas: CanvasItem, time: float) -> void:

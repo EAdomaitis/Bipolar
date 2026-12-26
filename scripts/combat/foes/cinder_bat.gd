@@ -74,9 +74,25 @@ func update(step: float, player: Player, combat: CombatField) -> void:
 
 
 func look() -> Dictionary:
-	var is_flying := doing in [Doing.DIVE, Doing.HOVER, Doing.RETURN]
-	var flap := 1.0 + 0.32 * sin(_clock * 26.0) if is_flying else 1.0
-	return {"sheet": &"bat", "size": Vector2(flap, -1.0 if is_flying else 1.0), "tint": Color(1.6, 1.2, 1.0) if warning > 0.0 else Color.WHITE}
+	# Wings up, level, down, level.
+	var frame: int = [3, 4, 5, 4][int(_clock * 17.0) % 4]
+	var turn := 0.0
+	match doing:
+		Doing.HANG:
+			frame = 0 if _left > 0.4 else 1
+		Doing.WAKE:
+			frame = 0 if warning < 0.35 else 2
+		Doing.DIVE:
+			frame = 6
+			turn = _way.angle() - PI * 0.5
+		Doing.RETURN:
+			# It turns over to take hold of the ceiling.
+			if position.distance_to(home) < 14.0:
+				frame = 2
+	if is_hurt():
+		frame = 7
+		turn = 0.0
+	return {"sheet": &"bat", "frame": frame, "turn": turn}
 
 
 func bot_plan(player: Player) -> Dictionary:

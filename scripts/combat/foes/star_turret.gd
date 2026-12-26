@@ -12,6 +12,8 @@ var _clock := 0.0
 var _left := 0.0
 var _turn := 0.0
 var _sent := 0
+## When it last fired. Only for drawing.
+var _fired_at := -9.0
 
 
 func _init() -> void:
@@ -26,6 +28,7 @@ func reset() -> void:
 	_left = 1.0
 	_turn = 0.0
 	_sent = 0
+	_fired_at = -9.0
 
 
 func update(step: float, player: Player, combat: CombatField) -> void:
@@ -40,14 +43,32 @@ func update(step: float, player: Player, combat: CombatField) -> void:
 	if _left <= 0.0:
 		combat.threats.ring(position, 8, SPEED, _turn, KelvinState.ICE if _sent % 2 == 0 else KelvinState.FIRE)
 		_sent += 1
+		_fired_at = _clock
 		_left = 0.42 if _sent % maxi(int(roam / 50.0), 1) != 0 else EVERY
 
 
 func draw_over(canvas: CanvasItem, _time: float) -> void:
 	for i in 8:
 		var at := position + Vector2.from_angle(_turn + TAU * i / 8.0) * (30.0 + 4.0 * warning)
-		canvas.draw_circle(at, 2.0 + 2.5 * warning, Color(1.0, 0.92, 0.6, 0.3 + 0.7 * warning))
+		# Four-pointed stars that grow and turn where the shots will leave.
+		var points := PackedVector2Array()
+		for k in 8:
+			points.append(at + Vector2.from_angle(_turn + TAU * i / 8.0 + PI * 0.25 * k + warning * PI) * ((3.0 + 6.0 * warning) if k % 2 == 0 else (1.0 + 1.4 * warning)))
+		FlowBlast.light(canvas, at, 5.0 + 9.0 * warning, Color(1.0, 0.8, 0.35, 0.15 + 0.4 * warning))
+		canvas.draw_colored_polygon(points, Color(1.0, 0.95, 0.7, 0.3 + 0.7 * warning))
 
 
 func look() -> Dictionary:
-	return {"sheet": &"star_turret", "flips": false, "size": Vector2.ONE * (1.0 + 0.08 * warning)}
+	var frame := 0 if health >= max_health * 0.5 else 7
+	var since := _clock - _fired_at
+	if since < 0.18:
+		frame = 3
+	elif _left < 0.5:
+		frame = 1 if warning < 0.35 else 2
+	elif since < 0.45:
+		frame = 4
+	elif since < 0.9:
+		frame = 5
+	if is_hurt():
+		frame = 6
+	return {"sheet": &"star_turret", "frame": frame, "flips": false, "size": Vector2.ONE * (1.0 + 0.05 * warning)}

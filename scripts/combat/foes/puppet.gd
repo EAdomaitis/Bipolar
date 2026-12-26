@@ -59,13 +59,36 @@ func fall() -> void:
 
 
 func look() -> Dictionary:
-	return {"sheet": &"puppet", "turn": -_swing(), "at": home - position + Vector2(sin(_swing()), cos(_swing())) * 26.0, "flips": false}
+	# The vines trail behind the swing, and hang straight where it turns around.
+	var speed := cos(_clock * 1.7 + home.x)
+	var frame := 1 if speed > 0.45 else 2 if speed < -0.45 else 0
+	var since := EVERY - _left
+	if _left < 0.5:
+		frame = 3
+	elif since < 0.24:
+		frame = 4
+	elif since < 0.6:
+		frame = 5
+	if is_hurt():
+		frame = 7 if _is_burning else 6
+	return {"sheet": &"puppet", "frame": frame, "turn": -_swing(), "at": home - position + Vector2(sin(_swing()), cos(_swing())) * 26.0, "flips": false}
 
 
 func draw_under(canvas: CanvasItem, _time: float) -> void:
 	var end := home + Vector2(sin(_swing()), cos(_swing())) * 28.0
-	canvas.draw_line(home, end, Color("16303c"), 7.0)
-	canvas.draw_line(home, end, Color("2f6f7d"), 3.5)
+	# Two strands wound around each other, as in the picture. They meet it a little apart.
+	var side_way := (end - home).orthogonal().normalized()
+	var strands: Array[PackedVector2Array] = [PackedVector2Array(), PackedVector2Array()]
+	for i in 15:
+		var part := i / 14.0
+		var out := side_way * cos(part * TAU * 1.5 + PI) * 2.6
+		strands[0].append(home.lerp(end, part) + out)
+		strands[1].append(home.lerp(end, part) - out)
+	for strand in strands:
+		canvas.draw_polyline(strand, Color("0c1c28"), 5.5)
+	for strand in strands:
+		canvas.draw_polyline(strand, Color("1d5a78"), 3.5)
+		canvas.draw_polyline(Transform2D(0.0, Vector2(-0.7, 0)) * strand, Color("3d8fae"), 1.0)
 
 
 ## For the bot: jump shots from where the seeds do not reach.
