@@ -5,7 +5,7 @@ extends SceneTree
 const ARENA := [0, 0, 760, 304]
 const LEVELS := {
 	"lockjaw": {"targets": [{"type": "float", "at": [185, 204], "element": "ice", "look": "moth"}, {"type": "float", "at": [65, 204], "element": "fire", "look": "moth"}, {"type": "float", "at": [275, 114], "element": "flow", "look": "moth"}, {"type": "float", "at": [485, 114], "element": "flow", "look": "moth"}, {"type": "float", "at": [575, 204], "element": "fire", "look": "moth"}, {"type": "float", "at": [695, 204], "element": "ice", "look": "moth"}]},
-	"rootmother": {"targets": [{"type": "float", "at": [150, 205], "element": "fire", "look": "moth"}, {"type": "float", "at": [610, 205], "element": "fire", "look": "moth"}]},
+	"rootmother": {"targets": [{"type": "float", "at": [130, 205], "element": "fire", "look": "moth"}, {"type": "float", "at": [630, 205], "element": "fire", "look": "moth"}, {"type": "float", "at": [45, 124], "element": "flow", "look": "moth"}, {"type": "float", "at": [225, 124], "element": "flow", "look": "moth"}, {"type": "float", "at": [380, 92], "element": "flow", "look": "moth"}, {"type": "float", "at": [535, 124], "element": "flow", "look": "moth"}, {"type": "float", "at": [715, 124], "element": "flow", "look": "moth"}]},
 	"bellows": {"pieces": [{"kind": "steam", "at": [60, 304], "reach": 122}, {"kind": "steam", "at": [380, 304], "reach": 122}, {"kind": "steam", "at": [700, 304], "reach": 122}]},
 	"wyrm": {"targets": [{"type": "float", "at": [245, 205], "element": "ice", "look": "moth"}, {"type": "float", "at": [515, 205], "element": "ice", "look": "moth"}]},
 	"mirror_knight": {"pieces": [{"kind": "portal", "a": [6, 270], "a_way": "right", "b": [754, 270], "b_way": "left"}]},

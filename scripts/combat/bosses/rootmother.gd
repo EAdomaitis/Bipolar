@@ -2,18 +2,27 @@ class_name Rootmother
 extends Boss
 ## The jungle's boss. Living bark covers her heart. Only fire burns the bark away, and then everything hurts her
 ## until it has grown back. Her wings push Kelvin about, and her roots come up through the floor.
+## She covers a third of her arena, so each attack shows where it starts: buds open on her antlers, seeds fly up from
+## them, ice forms at the tips of her wings, and roots run along the floor from her feet.
 
 const BARK := 5.0
 const OPEN_TIME := 6.5
 ## Where her chest and her antlers are in the drawings.
 const CHEST := Vector2(0, -94)
 const CROWN := Vector2(0, -166)
+## How far to each side her wings and her roots reach.
+const WINGS := 112.0
+const FEET := 104.0
+## A petal hangs on her antlers this long before it flies.
+const BUD := 0.4
 
 var bark := BARK
 var _open_left := 0.0
 var _wind := 0.0
 var _shut_at := -9.0
 var _singed_at := -9.0
+## What is on its way from her to where it will strike. Only drawn.
+var _sent: Array[Dictionary] = []
 
 
 func _init() -> void:
@@ -34,6 +43,7 @@ func reset() -> void:
 	_wind = 0.0
 	_shut_at = -9.0
 	_singed_at = -9.0
+	_sent.clear()
 
 
 func is_open() -> bool:
@@ -71,6 +81,7 @@ func update(step: float, player: Player, combat: CombatField) -> void:
 			bark = BARK
 			_shut_at = clock
 	super(step, player, combat)
+	_sent = _sent.filter(func(one: Dictionary) -> bool: return clock < one.at + one.long + 0.35)
 
 
 func rest_step(_player: Player) -> void:
@@ -84,28 +95,37 @@ func roots(player: Player) -> void:
 	var index := beat(0.4, 0.55, 3 + phase)
 	if index >= 0:
 		var x := player.global_position.x + player.velocity.x * 0.25
-		spout(x, 0.6, KelvinState.FLOW, 96.0)
+		_root(x, 0.6)
 		if phase > 1:
-			spout(x + (90.0 if index % 2 == 0 else -90.0), 0.7, KelvinState.FLOW, 96.0)
+			_root(x + (90.0 if index % 2 == 0 else -90.0), 0.7)
 	if t > 0.4 + 0.55 * (3 + phase) + 0.5:
 		done()
 
 
-## Slow petals that turn after him.
+## A root runs along the floor to `x`, and bursts out there after `delay`.
+func _root(x: float, delay: float) -> void:
+	x = clampf(x, arena.position.x + 14.0, arena.end.x - 14.0)
+	spout(x, delay, KelvinState.FLOW, 96.0)
+	_sent.append({"is_root": true, "from": Vector2(clampf(x, position.x - FEET, position.x + FEET), ground()), "to": Vector2(x, ground()), "at": clock, "long": delay})
+
+
+## Petals open along her antlers one by one. Each hangs there for a moment, then turns after him, slowly.
 func petals(player: Player) -> void:
 	if warn(0.7):
 		return
-	var index := beat(0.7, 0.22, 4 + phase * 2)
+	var count := 4 + phase * 2
+	var index := beat(0.7, 0.22, count)
 	if index >= 0:
-		var way := Vector2.from_angle(-PI * 0.5 + (index - 3) * 0.55)
-		var petal := field.threats.throw(heart() + way * 40.0, way * 150.0, KelvinState.FIRE if index % 3 == 0 else KelvinState.ICE, &"star", 6.0)
+		var way := Vector2.from_angle(lerpf(-PI + 0.25, -0.25, float(index) / (count - 1)))
+		var petal := field.threats.throw(position + CROWN + way * Vector2(56, 26), way * 150.0, KelvinState.FIRE if index % 3 == 0 else KelvinState.ICE, &"star", 6.0)
+		petal.delay = BUD
 		petal.homing = 1.3
 		petal.life = 4.2
-	if t > 2.6:
+	if t > 2.6 + BUD:
 		done()
 
 
-## Her wings blow him toward the wall, with ice seeds on the wind.
+## Her wings blow him toward the wall. Ice forms at their tips and rides the wind.
 func gust(player: Player) -> void:
 	if warn(0.8):
 		return
@@ -115,18 +135,22 @@ func gust(player: Player) -> void:
 		player.velocity.x += way * 900.0 * _step
 	var index := beat(0.8, 0.26, 6)
 	if index >= 0:
-		field.threats.throw(Vector2(position.x + way * 60.0, ground() - 24.0 - (index % 3) * 46.0), Vector2(way * 270.0, 0), KelvinState.ICE, &"icicle", 6.0)
+		var ice := field.threats.throw(Vector2(position.x + way * WINGS, ground() - 24.0 - (index % 3) * 46.0), Vector2(way * 270.0, 0), KelvinState.ICE, &"icicle", 6.0)
+		ice.delay = 0.25
 	if t > 2.7:
 		_wind = 0.0
 		done()
 
 
+## Seeds fly up from her antlers to the ceiling, and fall from there.
 func seeds(player: Player) -> void:
 	if warn(0.6):
 		return
 	var index := beat(0.6, 0.2, 6 + phase)
 	if index >= 0:
-		drop(arena.position.x + fposmod(player.global_position.x - arena.position.x + index * 143.0, arena.size.x), 0.6, KelvinState.ICE if index % 2 else KelvinState.FLOW, &"orb", 7.0)
+		var x := clampf(arena.position.x + fposmod(player.global_position.x - arena.position.x + index * 143.0, arena.size.x), arena.position.x + 12.0, arena.end.x - 12.0)
+		drop(x, 0.6, KelvinState.ICE if index % 2 else KelvinState.FLOW, &"orb", 7.0)
+		_sent.append({"is_root": false, "from": position + CROWN, "to": Vector2(x, arena.position.y + 14.0), "at": clock, "long": 0.45, "color": KelvinState.COLORS[KelvinState.ICE] if index % 2 else Color("ff5fae")})
 	if t > 2.7:
 		done()
 
@@ -137,7 +161,7 @@ func spiral(_player: Player) -> void:
 	var index := beat(0.8, 0.13, 20)
 	if index >= 0:
 		for i in 2:
-			field.threats.throw(heart(), Vector2.from_angle(index * 0.42 + i * PI) * 145.0, KelvinState.ICE if i == 0 else KelvinState.FIRE, &"star", 5.0)
+			field.threats.throw(position + CROWN, Vector2.from_angle(index * 0.42 + i * PI) * 145.0, KelvinState.ICE if i == 0 else KelvinState.FIRE, &"star", 5.0)
 	if t > 3.8:
 		done()
 
@@ -201,6 +225,11 @@ func draw_under(canvas: CanvasItem, _time: float) -> void:
 func draw_over(canvas: CanvasItem, _time: float) -> void:
 	if not is_awake:
 		return
+	for one in _sent:
+		if one.is_root:
+			_draw_root(canvas, one)
+		else:
+			_draw_seed(canvas, one)
 	var at := position + CHEST
 	var frame := _frame()
 	if is_open():
@@ -283,6 +312,47 @@ func _draw_dirt(canvas: CanvasItem, part: float) -> void:
 		canvas.draw_rect(Rect2(spot, Vector2.ONE * (3.6 - 2.0 * part)), Color(Color("8a5a48") if i % 3 else Color("ff8ad8"), 1.0 - part * part))
 	for way: float in [-1.0, 1.0]:
 		SteamVent.puff(canvas, 2, position + Vector2(way * (50.0 + 34.0 * part), -5.0), 20.0 + 16.0 * part, way, Color(0.72, 0.58, 0.78, 0.55 * (1.0 - part)))
+
+
+## A root on its way under the floor: it heaves up a crest of earth, and glows behind where it has been.
+func _draw_root(canvas: CanvasItem, one: Dictionary) -> void:
+	var age: float = clock - one.at
+	var run := clampf(age / (one.long * 0.7), 0.0, 1.0)
+	var fade := 1.0 - clampf((age - one.long) / 0.35, 0.0, 1.0)
+	var from: Vector2 = one.from
+	var head := from.lerp(one.to, 1.0 - pow(1.0 - run, 2.0))
+	var line := PackedVector2Array()
+	for k in 25:
+		var spot := from.lerp(head, k / 24.0)
+		line.append(spot + Vector2(0, -3.0 + 2.4 * sin(spot.x * 0.16) + 1.4 * sin(spot.x * 0.37)))
+	if from.distance_to(head) > 1.0:
+		canvas.draw_polyline(line, Color(1.0, 0.30, 0.75, 0.35 * fade), 9.0)
+		canvas.draw_polyline(line, Color(0.22, 0.12, 0.16, fade), 5.5)
+		canvas.draw_polyline(line, Color(0.80, 0.56, 0.36, fade), 3.2)
+		canvas.draw_polyline(line, Color(1.0, 0.72, 0.92, (0.55 + 0.45 * sin(clock * 30.0)) * fade), 1.1)
+	FlowBlast.light(canvas, head, 26.0 + 5.0 * sin(clock * 34.0), Color(1.0, 0.45, 0.85, 0.75 * fade))
+	if age < one.long:
+		for i in 8:
+			var part := fposmod(clock * 3.2 + i * 0.381, 1.0)
+			var spot := head + Vector2(sin(i * 2.7) * 15.0 * part, -30.0 * part * (1.0 - part) * (1.0 + 0.4 * (i % 3)) - 2.0)
+			canvas.draw_rect(Rect2(spot, Vector2.ONE * (3.4 - 2.2 * part)), Color(Color("8a5a48") if i % 3 else Color("ff8ad8"), 1.0 - part))
+
+
+## A seed thrown from her antlers to where it will fall from.
+func _draw_seed(canvas: CanvasItem, one: Dictionary) -> void:
+	var age: float = clock - one.at
+	var part := clampf(age / one.long, 0.0, 1.0)
+	var fade := 1.0 - clampf((age - one.long) / 0.2, 0.0, 1.0)
+	var bend: Vector2 = Vector2((one.from as Vector2).x * 0.6 + one.to.x * 0.4, one.to.y - 8.0)
+	var last := Vector2.INF
+	for k in 13:
+		var along := maxf(part - (12 - k) * 0.035, 0.0)
+		var spot: Vector2 = (one.from as Vector2).lerp(bend, along).lerp(bend.lerp(one.to, along), along)
+		if last != Vector2.INF and spot != last:
+			canvas.draw_line(last, spot, Color(one.color, k / 12.0 * fade), 0.6 + 3.4 * k / 12.0)
+		last = spot
+	FlowBlast.light(canvas, last, 17.0, Color(one.color, 0.9 * fade))
+	canvas.draw_circle(last, 2.8, Color(1, 1, 1, fade))
 
 
 ## The wind off her wings: long curls that bend as they run, with leaves on them.

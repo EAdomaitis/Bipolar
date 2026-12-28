@@ -96,6 +96,9 @@ func _ready() -> void:
 	foes.setup(combat)
 	add_child(foes)
 	move_child(foes, $KelvinArt.get_index())
+	# In front of the enemies. Behind a big boss, nobody could see where its shots come from.
+	combat.threats.reparent(self)
+	move_child(combat.threats, $KelvinArt.get_index())
 	var effects := CombatEffects.new()
 	effects.setup(combat, thermal)
 	add_child(effects)

@@ -67,7 +67,7 @@ func _draw_passing(one: Dictionary, part: float) -> void:
 	FlowBlast.light(self, middle, cell.x * (0.25 + 0.35 * part), Color(0.85, 0.75, 1.0, 0.65 * sin(PI * part)))
 	for i in 7:
 		var grown := clampf(part * 9.0 - i, 0.0, 1.0)
-		if grown <= 0.0:
+		if grown <= 0.02:
 			continue
 		var way := Vector2.from_angle(-PI * (0.08 + 0.84 * fposmod(i * 0.381, 1.0)) + sin(_time * 0.8 + i) * 0.08)
 		var out := way.orthogonal() * (5.0 + 7.0 * part)

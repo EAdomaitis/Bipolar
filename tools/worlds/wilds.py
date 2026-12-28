@@ -248,8 +248,9 @@ def rootmother():
     v.shaft(180)
     v.ground(260)
     v.sign(-130, "BURN THE BARK")
-    v.moth(130, -99, "fire")
-    v.moth(630, -99, "fire")
+    # Fire on each side for the bark. The purple ones cost him nothing: a way up both sides and over her.
+    for f, u, element in ((130, -99, "fire"), (630, -99, "fire"), (45, -180, "flow"), (225, -180, "flow"), (380, -212, "flow"), (535, -180, "flow"), (715, -180, "flow")):
+        v.moth(f, u, element)
     v.arena("rootmother", x=380)
     v.finish(320)
 

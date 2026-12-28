@@ -25,7 +25,12 @@
  ],
  "targets": [
   {"type": "float", "at": [1126, -279], "element": "fire", "look": "moth"},
-  {"type": "float", "at": [1626, -279], "element": "fire", "look": "moth"}
+  {"type": "float", "at": [1626, -279], "element": "fire", "look": "moth"},
+  {"type": "float", "at": [1041, -360], "element": "flow", "look": "moth"},
+  {"type": "float", "at": [1221, -360], "element": "flow", "look": "moth"},
+  {"type": "float", "at": [1376, -392], "element": "flow", "look": "moth"},
+  {"type": "float", "at": [1531, -360], "element": "flow", "look": "moth"},
+  {"type": "float", "at": [1711, -360], "element": "flow", "look": "moth"}
  ],
  "enemies": [
   {"kind": "rootmother", "at": [1376, -180], "roam": 50, "arena": [996, -484, 760, 304]}
