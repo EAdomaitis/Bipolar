@@ -4,6 +4,8 @@ extends RefCounted
 ## A run only counts for the exact level and speed rules it was made with.
 
 const CREATORS := {"spankymccracken": "SpankyMcCracken"}
+## The names creators play under online. The server keeps these for them, so nobody else can take one.
+const ONLINE_NAMES := {"spankymccracken": "SPANKYMCCRACKEN"}
 ## Runs the test bot made by playing. Not a person, so never counted as a creator.
 const BOTS := {"claude": "Claude (a bot)"}
 const CREATOR_FOLDER := "res://data/records/%s/%s.json"
@@ -38,8 +40,21 @@ static func level_changed(path: String) -> void:
 	_loaded.erase("%s/%s" % [folder, path.get_file()])
 
 
-## `who` is "best", "maker" for whoever built a shared level, or a creator. Returns null when there is no run for the level as it is now.
+## A creator's fastest known run: the one shipped with the game, or a newer one from the leaderboard or from this computer.
 static func run_of(who: String, info: Dictionary) -> GhostRun:
+	var found := _run_of(who, info)
+	if not CREATORS.has(who) or Game.is_custom(info):
+		return found
+	var name: String = ONLINE_NAMES.get(who, "")
+	for other: String in ["online:" + name] + (["best"] if name != "" and Online.name_or_blank() == name else []):
+		var run := _run_of(other, info)
+		if run != null and (found == null or run.ticks < found.ticks):
+			found = run
+	return found
+
+
+## `who` is "best", "maker" for whoever built a shared level, or a creator. Returns null when there is no run for the level as it is now.
+static func _run_of(who: String, info: Dictionary) -> GhostRun:
 	if who == "maker":
 		return _maker_run(info)
 	if who == "last":

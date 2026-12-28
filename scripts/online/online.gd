@@ -232,8 +232,18 @@ static func get_board(tree: SceneTree, board: String, stamp: String, then: Calla
 	if board == "":
 		_answer.call_deferred(then, {"error": "gone"})
 		return
+	var key := _key
 	ask(tree, "game_board", {"p_level": board, "p_stamp": stamp, "p_key": _key if player_name != "" else null}, func(answer: Dictionary) -> void:
-		_answer(then, clean_board(answer)))
+		var clean := clean_board(answer)
+		_heed_name(clean, key)
+		_answer(then, clean))
+
+
+## The makers can change a player's name, and every leaderboard says what it is now.
+static func _heed_name(board: Dictionary, key: String) -> void:
+	var name: String = board.get("me", {}).get("name", "")
+	if name != "" and name != player_name and player_name != "" and key == _key:
+		_named(name)
 
 
 ## Keeps only what a board can hold.
@@ -273,6 +283,7 @@ static func _submit(tree: SceneTree, time: Dictionary, then := Callable()) -> vo
 		# The player may have changed to another name while it was on its way.
 		if key == _key:
 			if not clean.has("error"):
+				_heed_name(clean, key)
 				_sent[id] = mini(time.ticks, int(_sent.get(id, time.ticks)))
 				_save()
 				_resend_wait = 0.0

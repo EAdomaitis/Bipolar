@@ -59,9 +59,35 @@ func _on_board(answer: Dictionary) -> void:
 		_note = "YOU ARE NUMBER %d OF %d" % [answer.me.rank, answer.total]
 	else:
 		_note = "%d %s ON THIS LEADERBOARD" % [answer.total, "PLAYER IS" if answer.total == 1 else "PLAYERS ARE"]
+	_refresh()
+	_fetch_creators()
+
+
+func _refresh() -> void:
 	# He may already be reading one of the choices.
 	if _back == _close:
 		_show_board(_list.picked)
+
+
+## Gets a creator's run when they have been faster than the one that came with the game.
+func _fetch_creators() -> void:
+	if is_speedrun or Game.is_custom(info):
+		return
+	for who: String in Records.CREATORS:
+		var row := _online_row(who)
+		var known := Records.run_of(who, info)
+		if row.get("has_run", false) and (known == null or row.ticks < known.ticks):
+			Online.get_run(get_tree(), info, row.name, func(answer: Dictionary) -> void:
+				if not answer.has("error"):
+					_refresh())
+
+
+## A creator's place on this leaderboard, or nothing.
+func _online_row(who: String) -> Dictionary:
+	for row: Dictionary in _board.get("top", []):
+		if row.name == Records.ONLINE_NAMES.get(who, ""):
+			return row
+	return {}
 
 
 func _board_id() -> String:
@@ -121,8 +147,10 @@ func _show_board(first := 0) -> void:
 func _goals() -> Array[Dictionary]:
 	var items: Array[Dictionary] = []
 	if is_speedrun:
+		var theirs := _online_row("spankymccracken")
 		var bots := Records.total("claude", Speedrun.levels_of(speedrun))
-		items.append({"rank": "", "label": "SpankyMcCracken", "value": "Unbeaten", "color": GOAL, "act": func() -> void: _note = "UNBEATEN BY SPANKYMCCRACKEN"})
+		items.append({"rank": "", "label": "SpankyMcCracken", "value": GhostRun.time_text(theirs.ticks) if not theirs.is_empty() else "Unbeaten", "color": GOAL,
+			"act": func() -> void: _note = "UNBEATEN BY SPANKYMCCRACKEN" if theirs.is_empty() else "A WHOLE RUN CANNOT BE WATCHED YET, ONLY SINGLE LEVELS"})
 		items.append({"rank": "", "label": Records.name_of("claude"), "value": GhostRun.time_text(bots.ticks), "color": GOAL, "act": func() -> void: _note = "ITS LEVEL TIMES ADDED UP"})
 		return items
 	if info.get("has_run", false):

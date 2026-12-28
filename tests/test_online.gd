@@ -195,6 +195,47 @@ func _test_resending() -> void:
 	Records.offer(Game.world("tutorial").levels[0], _run_of(500))
 
 
+## A creator's newest time on the leaderboard is their time in the game, without a new version of it.
+func _test_creator_online(info: Dictionary, stamp: String) -> void:
+	var shipped := Records.run_of("spankymccracken", info)
+	_runs["first_steps" + stamp]["ERIC"] = {"ticks": 190, "run": _run_of(190).pack()}
+	_runs["first_steps" + stamp]["SPANKYMCCRACKEN"] = {"ticks": 200, "run": _run_of(200).pack()}
+	var page := BoardPage.new()
+	page.info = info
+	page.wants = "race"
+	root.add_child(page)
+	await frames(8)
+	check(page._list.items[0].label == "SpankyMcCracken" and page._list.items[0].value == GhostRun.time_text(200), "a creator's faster time online becomes the time to beat (%s)" % page._list.items[0].value)
+	check(Records.run_of("spankymccracken", info).ticks == 200 and Records.run_of("spankymccracken", info).ticks < shipped.ticks, "everywhere, and only under the name kept for them")
+	page.free()
+	for name: String in ["ERIC", "SPANKYMCCRACKEN"]:
+		_runs["first_steps" + stamp].erase(name)
+	Records._online.clear()
+	check(Records.run_of("spankymccracken", info) == shipped, "without it, the shipped time stands")
+	var other: Dictionary = Game.world("wilds").levels[1]
+	var before := Records.run_of("spankymccracken", other).ticks
+	Records.offer(other, _run_of(150))
+	check(Records.run_of("spankymccracken", other).ticks == before, "a player's own time is not taken for a creator's")
+	var name := Online.player_name
+	Online.player_name = "SPANKYMCCRACKEN"
+	check(Records.run_of("spankymccracken", other).ticks == 150, "but on the creator's own computer their new best counts at once")
+	Online.player_name = name
+	Records.put_run(other.id, null)
+	# The makers rename him while he plays, as on the admin page.
+	var mine: Dictionary = _runs["first_steps" + stamp].ANABEE
+	_names[Online.key_text()] = "ANA2"
+	_runs["first_steps" + stamp].erase("ANABEE")
+	_runs["first_steps" + stamp].ANA2 = mine
+	Online.get_board(self, "first_steps", stamp, func(_b: Dictionary) -> void: pass)
+	await frames(3)
+	check(Online.name_or_blank() == "ANA2", "a player who was renamed has the new name after opening any leaderboard")
+	_names[Online.key_text()] = "ANABEE"
+	_runs["first_steps" + stamp].erase("ANA2")
+	_runs["first_steps" + stamp].ANABEE = mine
+	Online.get_board(self, "first_steps", stamp, func(_b: Dictionary) -> void: pass)
+	await frames(3)
+
+
 func _test_boards() -> void:
 	var info: Dictionary = Game.world("tutorial").levels[0]
 	var stamp := Records.stamp_of(info)
@@ -225,13 +266,14 @@ func _test_boards() -> void:
 	check(current_scene.trial.rival != null and current_scene.trial.rival.ticks == 250 and Records.name_of(Game.rival) == "BOB", "and it is their run")
 	page.free()
 	var unbeaten := BoardPage.new()
-	unbeaten.info = Game.world("wilds").levels[0]
+	unbeaten.info = Game.world("puzzles").levels.filter(func(i: Dictionary) -> bool: return i.id == "puzzle_last_light")[0]
 	root.add_child(unbeaten)
 	await frames(4)
 	check(unbeaten._list.items[0].value == "Unbeaten", "a level without SpankyMcCracken's time says so")
 	unbeaten._list.items[0].act.call()
 	check(unbeaten._note.begins_with("UNBEATEN BY SPANKYMCCRACKEN"), "in full when picked")
 	unbeaten.free()
+	await _test_creator_online(info, stamp)
 	_is_down = true
 	var down := BoardPage.new()
 	down.info = info

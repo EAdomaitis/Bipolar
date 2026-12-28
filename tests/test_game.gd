@@ -820,7 +820,8 @@ func _test_achievements() -> void:
 func _test_claude_times() -> void:
 	for info: Dictionary in TimesPage.all_levels() + Game.world("targets").levels + Game.world("puzzles").levels:
 		check(Records.run_of("claude", info) != null, "%s has a Claude time" % info.name)
-	check(Records.fastest_creator(Game.world("ember").levels[0]) == "", "a bot is never counted as a creator")
+	var unbeaten: Array = Game.world("puzzles").levels.filter(func(i: Dictionary) -> bool: return i.id == "puzzle_last_light")
+	check(Records.fastest_creator(unbeaten[0]) == "", "a bot is never counted as a creator")
 
 
 func _key_down(key: Key) -> InputEventKey:
