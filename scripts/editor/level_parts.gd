@@ -172,7 +172,7 @@ static func part_of(key: String, item: Variant) -> Dictionary:
 		if entry.key != key or item is Array != entry.item is Array:
 			continue
 		var wanted: Dictionary = entry.get("match", {})
-		if item is Array or wanted.keys().all(func(k: String) -> bool: return item.get(k, "flow" if k == "element" else null) == wanted[k]):
+		if item is Array or wanted.keys().all(func(k: String) -> bool: return is_same(item.get(k, "flow" if k == "element" else null), wanted[k])):
 			return entry
 	return {}
 

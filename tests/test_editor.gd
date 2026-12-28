@@ -147,6 +147,48 @@ func _test_bosses() -> void:
 		check(draft.data.enemies.size() == 1 and not draft.data.pieces.any(func(p: Dictionary) -> bool: return p.has("boss")), "%s takes the doors away with it" % entry.name)
 
 
+## Levels made to break the game: wrong kinds of values everywhere, file paths, code and web page tricks.
+func _test_hostile_levels() -> void:
+	var chance := RandomNumberGenerator.new()
+	chance.seed = 7
+	var unsafe := 0
+	for i in 1500:
+		var level := {"name": _junk(chance), "author": _junk(chance), "theme": _junk(chance), "spawn": [0, 0], "goal": [500, 0], "script": "res://evil.gd", "maker_run": _junk(chance), "code": _junk(chance)}
+		for key: String in LevelDraft.LISTS:
+			level[key] = range(4).map(func(_n: int) -> Variant:
+				var part: Variant = _junk(chance)
+				if part is Dictionary and chance.randf() < 0.6:
+					part.kind = (PieceField.KINDS.keys() + LevelData.ENEMIES).pick_random()
+				return part)
+		var out := MyLevels.from_code(JSON.stringify(level))
+		LevelData.from_dict(out)
+		if not _is_plain(out) or out.has("script") or out.theme not in LevelData.THEMES or out.has("code"):
+			unsafe += 1
+	check(unsafe == 0, "1500 hostile levels leave nothing but plain level data (%d did not)" % unsafe)
+
+
+func _junk(chance: RandomNumberGenerator, deep := 0) -> Variant:
+	match chance.randi() % (8 if deep < 3 else 5):
+		0: return ["res://evil.gd", "user://online.json", "../../x", "<script>alert(1)</script>", "');alert(1);//", "%s{0}", "queue_free", "drone", "portal", "hot"][chance.randi() % 10]
+		1: return chance.randf_range(-1e6, 1e6)
+		2: return [1e308, 0, -1, 1e-300][chance.randi() % 4]
+		3: return null
+		4: return chance.randf() < 0.5
+		5, 6: return range(chance.randi() % 5).map(func(_i: int) -> Variant: return _junk(chance, deep + 1))
+	var made := {}
+	for i in chance.randi() % 6:
+		made[["kind", "at", "box", "link", "path", "script", "way", "every", "arena", "to", "returns", "element"][chance.randi() % 12]] = _junk(chance, deep + 1)
+	return made
+
+
+func _is_plain(value: Variant) -> bool:
+	if value is Array:
+		return value.all(_is_plain)
+	if value is Dictionary:
+		return value.keys().all(_is_plain) and value.values().all(_is_plain)
+	return typeof(value) in [TYPE_NIL, TYPE_BOOL, TYPE_INT, TYPE_FLOAT, TYPE_STRING, TYPE_STRING_NAME]
+
+
 func _test_codes() -> void:
 	for text: String in ["", "hello", "BIPOLAR1:", "BIPOLAR1:!!!!", "BIPOLAR1:AAAA", "{", "[]", "{}", "BIPOLAR1:" + Marshalls.raw_to_base64("{\"spawn\":5}".to_utf8_buffer().compress(FileAccess.COMPRESSION_DEFLATE))]:
 		check(MyLevels.from_code(text).is_empty(), "\"%s\" is not a level" % text.left(20))
@@ -158,6 +200,7 @@ func _test_codes() -> void:
 			"pieces": [{"kind": "gate", "box": [1, 2, 3]}, {"kind": "fuse", "path": [1, 2, 3]}, {"kind": "portal", "a": [0, 0], "b": [9, 9]}, {"kind": "../../evil"}],
 			"signs": [[0, 0, 5], [0, 0, "HI"]], "slides": [{"at": [0, 0]}], "vents": [{"at": [0, 0]}]}))
 	check(odd.solids.size() == 1 and odd.enemies.size() == 1 and not odd.enemies[0].has("extra") and odd.pieces.size() == 1 and odd.signs.size() == 1 and not odd.has("script"), "only sound parts of a level are kept")
+	_test_hostile_levels()
 	check(odd.slides[0].way == "right" and odd.vents[0].way == "up" and odd.pieces[0].a_way == "left", "missing directions are filled in")
 	check(not odd.has("is_shared") and odd.name == "<SCRIPT>RES://X", "names only keep letters the game can draw")
 	var draft := LevelDraft.new(odd)
