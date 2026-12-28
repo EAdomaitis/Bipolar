@@ -58,6 +58,10 @@ func _show_list(first: int) -> void:
 	]
 	if _can_race():
 		items.insert(4, {"label": "Race my best", "act": func() -> void: Game.play(get_tree(), Game.level, "best")})
+	if _room().dials != null and not _room().trial.is_watching:
+		items.insert(1, {"label": "Change the rules", "act": func() -> void:
+			visible = false
+			_room().dials.open()})
 	if _has_board():
 		items.insert(items.size() - 1, {"label": "Leaderboard", "act": _open_board})
 	_list.show_items(items, first)

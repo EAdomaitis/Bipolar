@@ -1,0 +1,15 @@
+{
+ "name": "Rubber",
+ "theme": "astral_ruins",
+ "spawn": [360, 0],
+ "goal": [495, -690],
+ "bounds": [0, -1050, 920, 150],
+ "dials": [{"key": "bounce", "from": 0.0, "to": 1.5}],
+ "solids": [[0, 134, 200, 16], [200, 0, 320, 150], [520, 134, 400, 16]],
+ "platforms": [[430, -220, 130], [180, -450, 130], [430, -690, 130]],
+ "checkpoints": [[360, 0]],
+ "targets": [],
+ "pieces": [{"kind": "void", "box": [0, 40, 200, 94]}, {"kind": "void", "box": [520, 40, 400, 94]}],
+ "crystals": [[240, 0, 28]],
+ "signs": [[360, -110, "JUMP ONCE. THEN LET IT BUILD"]]
+}

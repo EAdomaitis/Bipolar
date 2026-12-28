@@ -70,7 +70,7 @@ static func has_finished(info: Dictionary) -> bool:
 
 static func is_beaten(world: Dictionary) -> bool:
 	var levels: Array = world.get("levels", [])
-	return not levels.is_empty() and levels.all(func(info: Dictionary) -> bool: return Game.is_built(info) and has_finished(info))
+	return not levels.is_empty() and levels.all(func(info: Dictionary) -> bool: return Game.is_built(info) and (has_finished(info) or info.get("is_lab", false)))
 
 
 static func is_unlocked(world: Dictionary) -> bool:

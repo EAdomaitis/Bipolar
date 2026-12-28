@@ -172,6 +172,11 @@ static func _button_event(code: int) -> InputEvent:
 
 
 ## An action's main controller button, by its Xbox name.
+## True when no action uses this controller button.
+static func is_free(code: int) -> bool:
+	return _user_of(_button_event(code), "") == ""
+
+
 static func button_name(action: String) -> String:
 	for event in InputMap.action_get_events(action):
 		var code := button_code(event)

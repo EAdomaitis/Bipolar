@@ -217,6 +217,8 @@ static func report(tree: SceneTree, kind: String, target: String, then: Callable
 
 ## What a level's leaderboard is called, or "" if it has none: a player's own level gets one once it is shared.
 static func board_of(info: Dictionary) -> String:
+	if info.get("is_local", false):
+		return "" # Its times stay on this device, next to Claude's.
 	if not Game.is_custom(info):
 		return info.get("id", "")
 	return info.get("code", "") if info.get("code_stamp", "") == Records.stamp_of(info) else ""

@@ -116,6 +116,8 @@ var _drop_left := 0.0
 ## A charged shot was let go this step. It takes all of his ice or fire.
 var _spends := false
 var _air_dash_ready := true
+## Extra jumps used since he last stood somewhere. Only the Experimental Arena gives him any.
+var _air_jumps := 0
 var _can_cut_jump := false
 var _sprint_ready := false
 var _skate_left := 0.0
@@ -525,6 +527,7 @@ func _update_timers(delta: float) -> void:
 	if is_on_floor():
 		_coyote_left = tuning.coyote_time
 		_wall_coyote_left = 0.0
+		_air_jumps = 0
 		_air_dash_ready = true
 		_from_wall_jump = false
 		_from_rebound = false
@@ -642,6 +645,14 @@ func _try_jump() -> void:
 		_air_dash_ready = true
 		_from_rebound = false
 		wall_jumped.emit(side)
+	elif controls.jump_pressed and _air_jumps < int(tuning.extra_jumps):
+		_air_jumps += 1
+		if is_dashing:
+			_end_dash()
+		_from_rebound = false
+		_from_wall_jump = false
+		_launch(tuning.jump_height)
+		jumped.emit()
 
 
 ## Seconds needed to cross to a wall within shaft_assist, or 0 when there is none.
@@ -901,6 +912,16 @@ func _boost_launch() -> void:
 	slid_off.emit(true)
 
 
+## Back up after a fall, when the arena's Bounce is on.
+func _bounce(fallen: float) -> void:
+	var height := minf(fallen * tuning.bounce, MovementTuning.HIGHEST_BOUNCE)
+	if height < 8.0 or controls.down or is_dashing:
+		return
+	_launch(height)
+	_can_cut_jump = false
+	jumped.emit()
+
+
 func _rate(speed: float, time: float) -> float:
 	return speed / maxf(time, 0.001)
 
@@ -926,6 +947,7 @@ func _track_landing(delta: float) -> void:
 			last_jump_distance = absf(global_position.x - takeoff_position.x)
 			last_air_time = _air_time
 			landed.emit(_air_time)
+			_bounce(global_position.y - _peak_y)
 		takeoff_position = global_position
 		_peak_y = global_position.y
 		_air_time = 0.0

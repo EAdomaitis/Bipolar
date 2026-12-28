@@ -36,6 +36,8 @@ var sounds: SoundBoard
 ## Only in levels opened from the map: the clock, the ghost and the menus.
 var trial: TimeTrial
 var pause_menu: PauseMenu
+## Only in the arena's challenges.
+var dials: DialPanel
 var _out_left := 0.0
 
 ## Set both before adding the room to see it without playing it, as the level editor does.
@@ -136,7 +138,8 @@ func _ready() -> void:
 			Options.save()
 		$KelvinArt.cracks.hint = false)
 	$KelvinArt.cracks.hint = given == null and not Options.switches.knows_cracks
-	if not level.water.is_empty() or not level.ice_walls.is_empty() or not level.enemies.is_empty() or not level.climates.is_empty() or not level.vents.is_empty() or not level.slides.is_empty() or not level.pieces.is_empty() or level.targets.any(func(t: Dictionary) -> bool: return t.element != KelvinState.FLOW):
+	# The arena's challenges are about other numbers, and the bar would cover the line of his jump.
+	if level.dials.is_empty() and (not level.water.is_empty() or not level.ice_walls.is_empty() or not level.enemies.is_empty() or not level.climates.is_empty() or not level.vents.is_empty() or not level.slides.is_empty() or not level.pieces.is_empty() or level.targets.any(func(t: Dictionary) -> bool: return t.element != KelvinState.FLOW)):
 		_show_meter()
 	$PathPreview.setup(player)
 	if load_saved_settings:
@@ -230,6 +233,10 @@ func _set_up_level() -> void:
 	add_child(trial)
 	trial.setup(self, Game.level, ghost)
 	hold_until_release()
+	if not level.dials.is_empty():
+		dials = DialPanel.new()
+		add_child(dials)
+		dials.setup(self, Game.level.get("id", ""))
 
 
 func _unhandled_input(event: InputEvent) -> void:

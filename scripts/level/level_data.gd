@@ -59,6 +59,8 @@ var slides: Array[Dictionary] = []
 var goal := Vector2.INF
 ## {"kind", "at", "roam": distance it wanders to each side, "returns": comes back after a while}.
 var enemies: Array[Dictionary] = []
+## Settings the player may change here, and how far: {"key", "from", "to"}. Only the arena's challenges have any.
+var dials: Array[Dictionary] = []
 ## Everything in scripts/pieces, like gates, portals and lava: {"kind", and whatever that piece reads}.
 var pieces: Array[Dictionary] = []
 
@@ -145,6 +147,12 @@ static func from_dict(data: Dictionary) -> LevelData:
 		var slide := _slide(item)
 		if not slide.is_empty():
 			level.slides.append(slide)
+	for item: Variant in _items(data, "dials").slice(0, 5):
+		var spec := MovementTuning.spec_of(str(item.get("key", ""))) if item is Dictionary else {}
+		var ends := _numbers([item.get("from"), item.get("to")], 2) if not spec.is_empty() else PackedFloat64Array()
+		if not ends.is_empty() and ends[0] < ends[1]:
+			# A little past the sliders, but never so far that a jump divides by nothing.
+			level.dials.append({"key": spec.key, "from": clampf(ends[0], spec.min * 0.5, spec.max * 2.0), "to": clampf(ends[1], spec.min * 0.5, spec.max * 2.0)})
 	var goal_values := _numbers(data.get("goal"), 2)
 	if not goal_values.is_empty():
 		level.goal = Vector2(goal_values[0], goal_values[1])

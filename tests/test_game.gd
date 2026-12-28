@@ -382,7 +382,7 @@ func _test_opening() -> void:
 	await press(KEY_ENTER)
 	var page := (current_scene as TitleScreen)._times
 	check(page != null and page.is_visible_in_tree(), "Leaderboards opens from the title")
-	check(page.rows.filter(func(r: Dictionary) -> bool: return r.has("level")).size() == TimesPage.all_levels().size() + Game.world("targets").levels.size() + Game.world("puzzles").levels.size() and not TimesPage.all_levels().any(func(l: Dictionary) -> bool: return l.get("is_lab", false)), "it lists every timed level")
+	check(page.rows.filter(func(r: Dictionary) -> bool: return r.has("level")).size() == TimesPage.all_levels().size() + Game.world("targets").levels.size() + Game.world("puzzles").levels.size() + TimesPage.timed_levels(Game.world("arena")).size() and not TimesPage.all_levels().any(func(l: Dictionary) -> bool: return l.get("is_lab", false)), "it lists every timed level")
 	await press(KEY_RIGHT)
 	check(page.rows[page.picked].world.id == "wilds" and page.rows[page.picked].has("level"), "right jumps to the next world")
 	await press(KEY_LEFT)
@@ -695,10 +695,10 @@ func _test_screens() -> void:
 	check(room.pause_menu._list.picked == 1, "one push of the stick moves one line")
 	await button(JOY_BUTTON_B)
 	check(not paused, "and B goes back")
-	Game.play(self, Game.world("arena").levels[0])
+	Game.play(self, Game.world("arena").levels.filter(func(l: Dictionary) -> bool: return l.id == "arena")[0])
 	await steps(5)
 	room = current_scene
-	check(room.trial == null and room.lab.visible and room.lab.is_open() and room.pause_menu != null, "the arena has the sliders and no clock")
+	check(room.trial == null and room.lab.visible and room.lab.is_open() and room.pause_menu != null, "the arena's free room has the sliders and no clock")
 	await press(KEY_V)
 	check(room.player.temperature.step != 3, "and the practice keys")
 	Game.open_title(self)

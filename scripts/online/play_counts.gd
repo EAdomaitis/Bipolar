@@ -12,7 +12,7 @@ static var _sent_at := -EVERY_MSEC
 
 
 static func add(info: Dictionary, what: String, much := 1) -> void:
-	if not is_on or not Options.switches.count_plays or info.get("is_lab", false):
+	if not is_on or not Options.switches.count_plays or info.get("is_lab", false) or info.get("is_local", false):
 		return
 	var board := Online.board_of(info)
 	if board == "":

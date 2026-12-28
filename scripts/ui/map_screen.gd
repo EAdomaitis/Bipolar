@@ -43,6 +43,8 @@ const FOCUS := {
 	"combat": {"icon": ["#.....#", ".#...#.", "..#.#..", "...#...", "..#.#..", "##...##", "##...##"], "color": Color("ff8a70"), "name": "COMBAT"},
 	"puzzle": {"icon": [".###...", "#...#..", "#...#..", ".###...", "..#....", "..###..", "..##..."], "color": Color("7fd4ff"), "name": "PUZZLE"},
 	"boss": {"icon": ["#.....#", "##...##", ".#####.", ".#.#.#.", ".#####.", "..###..", "..#.#.."], "color": Color("ff6fd8"), "name": "BOSS"},
+	"rules": {"icon": ["..#.#..", ".#####.", "##...##", ".#.#.#.", "##...##", ".#####.", "..#.#.."], "color": Color("ffd27a"), "name": "NEW RULES"},
+	"free": {"icon": ["..#....", "..##...", "..###..", "..####.", "..###..", "..##...", "..#...."], "color": Color("c9b8ff"), "name": "FREE PLAY"},
 	"targets": {"icon": ["..###..", ".#...#.", "#..#..#", "#.###.#", "#..#..#", ".#...#.", "..###.."], "color": Color("ff6f88"), "name": "TARGETS"},
 }
 
@@ -880,9 +882,9 @@ func _draw_words(view: Vector2) -> void:
 	elif _note_left > 0.0:
 		PixelLetters.draw_centered(_face, _note, Vector2(middle, bar + 14), 1.5, DONE)
 	elif _at == _exit:
-		var left := _places.filter(func(info: Dictionary) -> bool: return Game.is_built(info) and not Progress.has_finished(info)).size()
+		var left := _places.filter(func(info: Dictionary) -> bool: return Game.is_built(info) and not Progress.has_finished(info) and not info.get("is_lab", false)).size()
 		PixelLetters.draw_centered(_face, "BACK TO THE WORLD MAP", Vector2(middle, bar + 7), 2.0, Color.WHITE)
-		if not world.levels.any(func(info: Dictionary) -> bool: return info.get("is_lab", false)):
+		if not world.levels.all(func(info: Dictionary) -> bool: return info.get("is_lab", false)):
 			PixelLetters.draw_centered(_face, "%s COMPLETE" % world.name.to_upper() if left == 0 else "%d LEFT TO FINISH HERE" % left, Vector2(middle, bar + 26), 1.0, DONE if left == 0 else KelvinState.BRIGHT[KelvinState.ICE])
 	elif index >= 0:
 		var here: Dictionary = _places[index]

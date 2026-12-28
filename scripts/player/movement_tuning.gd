@@ -52,6 +52,18 @@ const SPECS: Array[Dictionary] = [
 	{"key": "corner_nudge", "group": "Forgiveness", "label": "Corner nudge", "min": 0.0, "max": 12.0, "step": 1.0, "unit": "px", "help": "Slides Kelvin around a corner his head clips when jumping."},
 ]
 
+## Settings only the Experimental Arena has. They are off everywhere else, and they are not in SPECS, because a new
+## value there would clear every saved time.
+const EXPERIMENTS: Array[Dictionary] = [
+	{"key": "extra_jumps", "group": "Experiments", "label": "Extra jumps", "min": 0.0, "max": 9.0, "step": 1.0, "unit": "", "help": "How many more times Kelvin can jump before he lands."},
+	{"key": "bounce", "group": "Experiments", "label": "Bounce", "min": 0.0, "max": 1.5, "step": 0.1, "unit": "x", "help": "Over 1, every bounce goes higher. Hold down to stop."},
+]
+## However far he falls, he bounces no higher than this.
+const HIGHEST_BOUNCE := 420.0
+
+var extra_jumps := 0.0
+var bounce := 0.0
+
 var run_speed := 180.0
 var accel_time := 0.08
 var stop_time := 0.06
@@ -144,6 +156,14 @@ func rebound_path(direction: Vector2) -> PackedVector2Array:
 		at += velocity * dt
 		points.append(at)
 	return points
+
+
+## The row that describes a setting, experiments too. Empty for a name nothing has.
+static func spec_of(key: String) -> Dictionary:
+	for spec: Dictionary in SPECS + EXPERIMENTS:
+		if spec.key == key:
+			return spec
+	return {}
 
 
 func to_dict() -> Dictionary:

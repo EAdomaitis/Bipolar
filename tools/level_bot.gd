@@ -205,6 +205,50 @@ func charge(way := "r", held := "") -> void:
 	await wait(2)
 
 
+## Sets the arena's dials.
+func dial(to: Dictionary) -> void:
+	for one in room.level.dials:
+		if to.has(one.key):
+			Dials.change(Game.level.id, one, to[one.key])
+	Dials.apply(Game.level.id, room.level.dials, room.player.tuning)
+
+
+## Bounces in place until one bounce goes high enough, then steers over to a platform and lands on it.
+func bounce_to(spot: Vector2) -> void:
+	var player := room.player
+	var home := x()
+	await until(func() -> bool: return player.is_on_floor())
+	await wait(16, "j")
+	while true:
+		var rise := maxf(-player.velocity.y, 0.0)
+		var top := player.global_position.y - rise * rise / (2.0 * player.tuning.rise_gravity())
+		var aim := spot.x if top < spot.y - 24.0 or absf(player.global_position.y - spot.y) < 90.0 and player.global_position.y < spot.y else home
+		keys = "" if absf(aim - x()) < 10.0 else "r" if aim > x() else "l"
+		if absf(player.global_position.y - spot.y) < 3.0 and absf(x() - spot.x) < 70.0 and player.velocity.y <= 0.0:
+			return
+		if not await _step():
+			return
+
+
+## Flies from sill to sill, tapping jump whenever he sinks too low.
+func flap(spots: Array) -> void:
+	var player := room.player
+	var since := 99
+	for spot: Vector2 in spots:
+		while x() < spot.x:
+			since += 1
+			var is_low := player.global_position.y > spot.y - 14.0 and player.velocity.y > -40.0
+			if player.is_on_floor():
+				is_low = true
+			if is_low and since > 17:
+				since = 0
+			keys = "r" + ("j" if since < 15 else "")
+			if not await _step():
+				return
+		# Standing on a sill gives him all his jumps again.
+		await until(func() -> bool: return player.is_on_floor())
+
+
 ## Lets a charged shot take his ice or fire, if he has any.
 func shed(way := "r") -> void:
 	if not in_state(KelvinState.FLOW):
@@ -533,6 +577,62 @@ func play(id: String) -> void:
 			await go(492, "")
 			await jump("r", 22, 590)
 			await pop([7, 8, 9])
+		"arena_moonwalk":
+			dial({"rise_time": 0.8, "fall_multiplier": 0.3})
+			await go(134, "")
+			await jump("r", 60)
+			await go(724, "")
+			await jump("r", 60)
+			await go(1360, "s")
+			await jump("rs", 60)
+			await go(9999)
+		"arena_low":
+			dial({"jump_height": 24, "rise_time": 0.8})
+			for hole: Array in [[170, 620], [760, 1210], [1350, 9999]]:
+				await go(hole[0] - 14)
+				await jump("rs", 60, hole[1])
+			await go(9999)
+		"arena_rubber":
+			dial({"bounce": 1.5})
+			for spot: Vector2 in [Vector2(495, -220), Vector2(245, -450), Vector2(495, -690)]:
+				await bounce_to(spot)
+			await go(495, "")
+		"arena_flap":
+			dial({"extra_jumps": 9, "jump_height": 60})
+			await flap([Vector2(632, 0), Vector2(1156, -95), Vector2(1680, -25), Vector2(2204, -130), Vector2(2800, 0)])
+			await go(9999)
+		"arena_race":
+			dial({"sprint_speed": 600, "jump_height": 60})
+			var edge := 760.0
+			for hole: Array in [[170, 420], [210, 380], [150, 300], [230, 460], [190, 360], [250, 680]]:
+				await go(edge - 16)
+				await jump("rs", 22)
+				edge += hole[0] + hole[1]
+			await go(9999)
+		"arena_sling":
+			dial({"rebound_speed": 900, "rebound_glide": 0.4})
+			await grab("ru", "r")
+			await until(func() -> bool: return room.player.is_on_floor(), "r")
+			await go(1200, "")
+			await grab("r", "r")
+			await until(func() -> bool: return room.player.is_on_floor(), "r")
+			await go(1874, "")
+			await wait(10)
+			await grab("u", "")
+			await go(1990, "")
+			await until(func() -> bool: return room.player.is_on_floor())
+			await go(9999)
+		"arena_mind":
+			dial({"jump_height": 200, "rise_time": 0.8})
+			await go(146)
+			await jump("rs", 60)
+			dial({"jump_height": 24, "rise_time": 0.8})
+			await go(826)
+			await jump("rs", 60)
+			dial({"jump_height": 80, "rise_time": 0.32, "bounce": 1.5})
+			await go(1610)
+			await bounce_to(Vector2(1685, -380))
+			await go(1685, "")
 		"targets_mirror":
 			await charge("l")
 			await until(func() -> bool: return are_broken([10, 11]))

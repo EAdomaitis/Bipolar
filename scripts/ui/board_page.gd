@@ -52,7 +52,7 @@ func _fetch() -> void:
 func _on_board(answer: Dictionary) -> void:
 	_board = answer
 	if answer.has("error"):
-		_note = "SHARE THIS LEVEL TO GIVE IT A LEADERBOARD" if _board_id() == "" else "NO CONNECTION. ONLY YOUR OWN TIMES ARE SHOWN"
+		_note = "TRY TO BEAT CLAUDE. THESE TIMES STAY ON THIS DEVICE" if info.get("is_local", false) else "SHARE THIS LEVEL TO GIVE IT A LEADERBOARD" if _board_id() == "" else "NO CONNECTION. ONLY YOUR OWN TIMES ARE SHOWN"
 	elif answer.total == 0:
 		_note = "NOBODY IS ON THIS LEADERBOARD YET. BE THE FIRST"
 	elif not answer.me.is_empty():

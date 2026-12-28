@@ -26,7 +26,10 @@ static func is_over() -> bool:
 
 ## The levels of a world, or of the whole game for "".
 static func levels_of(id: String) -> Array:
-	return TimesPage.all_levels() if id == "" else TimesPage.timed_levels(Game.world(id))
+	if id == "":
+		return TimesPage.all_levels()
+	# In the arena every level has other rules, so it is not a race.
+	return TimesPage.timed_levels(Game.world(id)).filter(func(info: Dictionary) -> bool: return not info.get("is_local", false))
 
 
 ## A world can be run once it is beaten, and the game once all of it is.
