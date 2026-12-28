@@ -35,6 +35,7 @@ M1, the movement room, as defined in PRODUCTION_ROADMAP.md. Preserve input consi
 - The Minotaur's ice pillars are drawn by `tools/build_ledges.py`; a new pillar size needs a picture there and in `BriefBlocks.SIZES`.
 - Kelvin's cracks, his frozen death and his shattering are made by `tools/build_breaks.py`. Run it again after any change to his sprite sheets, or the cracks will not fit him.
 - One-screen puzzle rooms are made by `tools/worlds/puzzles.py`. The bot solves them in `tools/level_bot.gd`.
+- The arena's challenges are made by `tools/worlds/arena.py`. Run `tests/test_dials.gd` after any change to them, to the dials, or to `MovementTuning.EXPERIMENTS`: a quick bot must not finish any of them on the usual settings. New settings go in `EXPERIMENTS`, never in `SPECS`, which would clear every saved time.
 - Target rooms are made by `tools/worlds/targets.py`, and the bot's way through them is in `tools/level_bot.gd`.
 - A new piece or enemy also needs an entry in `scripts/editor/level_parts.gd`, so players can build with it. `tests/test_editor.gd` fails without one.
 - An enemy or piece lists every sheet it can show in `pictures()`, so it loads before the level starts. `tests/test_levels.gd` fails when one loads during play.

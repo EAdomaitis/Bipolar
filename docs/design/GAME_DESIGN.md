@@ -55,7 +55,7 @@ Maps and levels are plain data (`data/worlds.json` and `data/levels/`), ready fo
    assumptions).
 3. **The floating fortress** comes down from the sky once all four are beaten. It combines every world's key mechanic and everything
    built so far. Its working name is **The Equinox** (Claude's).
-4. **The Experimental Arena** rises from the sea only after the fortress is beaten.
+4. **The Experimental Arena** rises from the sea only after the fortress is beaten. Its challenges are won by changing the rules: float, bounce, flap.
 5. **The endgame is time.** Beating the game adds **Level times** to Records: every level in one list, your time beside SpankyMcCracken's and Claude's,
    with totals for each world and for the whole game. The aim is to beat SpankyMcCracken.
 
