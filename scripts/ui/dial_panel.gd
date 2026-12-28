@@ -158,5 +158,5 @@ func _draw_hint() -> void:
 	var parts: Array[String] = []
 	for dial in _room.level.dials:
 		parts.append("%s %s" % [MovementTuning.spec_of(dial.key).label, _text(dial)])
-	PixelLetters.draw_centered(_face, TouchControls.hint("TAB  CHANGE THE RULES", "PAUSE TO CHANGE THE RULES"), Vector2(0, -24), 1.0, Color(1, 1, 1, 0.6 + 0.25 * sin(_time * 3.0)))
-	PixelLetters.draw_centered(_face, "     ".join(parts).to_upper(), Vector2(0, -12), 1.0, MenuList.QUIET)
+	PixelLetters.draw_centered(_face, TouchControls.hint("TAB  CHANGE THE RULES", "PAUSE TO CHANGE THE RULES"), Vector2(0, -42), 1.0, Color(1, 1, 1, 0.6 + 0.25 * sin(_time * 3.0)))
+	PixelLetters.draw_centered(_face, "     ".join(parts).to_upper(), Vector2(0, -30), 1.0, MenuList.QUIET)
