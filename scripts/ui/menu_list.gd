@@ -2,13 +2,16 @@ class_name MenuList
 extends Node2D
 ## A list of choices, for keyboard or mouse. Used by every menu.
 ## Items: {"label": text, "act": what Enter does, "value": text shown on the right, "adjust": what
-## left and right do, called with -1 or 1, "color": its own color, "line": true for a line above it}. "label" and "value" can also be functions that return text.
+## left and right do, called with -1 or 1, "color": its own color, "line": true for a line above it,
+## "rank": a place, in a column of its own ("" leaves it empty), "tag": small words after the label, "band": true to shade the row}. "label" and "value" can also be functions that return text.
 
 signal backed
 
 const ROW := 20.0
 const LETTER := 2.0
 const QUIET := Color("a89fd0")
+## Where names start in a list with places, counted from its left side.
+const RANKS := 40.0
 
 var items: Array[Dictionary] = []
 var picked := 0
@@ -141,6 +144,8 @@ func _draw() -> void:
 		var is_picked := i == picked
 		var y := i * row
 		var color: Color = Color.WHITE if is_picked else item.get("color", QUIET)
+		if item.get("band", false):
+			draw_rect(Rect2(-wide * 0.5 - 10.0, y - (row - 7.0 * letter) * 0.5, wide + 20.0, row), Color(QUIET, 0.08))
 		if item.get("line", false):
 			draw_rect(Rect2(-wide * 0.5, y - 4.0, wide, 1.0), Color(QUIET, 0.4))
 		var label := _text(item.label)
@@ -156,7 +161,14 @@ func _draw() -> void:
 			PixelLetters.draw_centered(self, label, Vector2(0, y), letter, color)
 			continue
 		var value := _text(item.value)
-		PixelLetters.draw_shaded(self, label, Vector2(-wide * 0.5, y), letter, color)
+		var left := -wide * 0.5
+		if item.has("rank"):
+			var rank := _text(item.rank)
+			PixelLetters.draw_shaded(self, rank, Vector2(left + RANKS - 14.0 - PixelLetters.width(rank, letter), y), letter, color)
+			left += RANKS
+		PixelLetters.draw_shaded(self, label, Vector2(left, y), letter, color)
+		if item.has("tag"):
+			PixelLetters.draw_shaded(self, _text(item.tag), Vector2(left + PixelLetters.width(label, letter) + 12.0, y + 7.0 * (letter - 1.0) * 0.5), 1.0, Color(color, 0.75))
 		if is_picked and item.has("adjust"):
 			value = "< %s >" % value
 		PixelLetters.draw_shaded(self, value, Vector2(wide * 0.5 - PixelLetters.width(value, letter), y), letter, KelvinState.BRIGHT[KelvinState.FIRE] if is_picked else color)

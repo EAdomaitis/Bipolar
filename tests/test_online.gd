@@ -198,7 +198,7 @@ func _test_resending() -> void:
 func _test_boards() -> void:
 	var info: Dictionary = Game.world("tutorial").levels[0]
 	var stamp := Records.stamp_of(info)
-	_runs["first_steps" + stamp]["BOB"] = {"ticks": 300, "run": _run_of(300).pack()}
+	_runs["first_steps" + stamp]["BOB"] = {"ticks": 250, "run": _run_of(250).pack()}
 	for i in 20:
 		_runs["first_steps" + stamp]["P%d" % i] = {"ticks": 600 + i, "run": null}
 	_calls.clear()
@@ -211,18 +211,18 @@ func _test_boards() -> void:
 	root.add_child(page)
 	await frames(4)
 	var labels: Array = page._list.items.map(func(i: Dictionary) -> String: return str(i.label))
-	check(labels[0] == "SpankyMcCracken" and labels[1] == "Claude (a bot)" and labels[2] == "You (ANABEE)", "the times to beat and your own come first (%s)" % [labels])
-	check(labels[3] == "World record: BOB" and labels[4] == "2. ANABEE", "then the world record, and everyone else")
+	check(labels[0] == "SpankyMcCracken" and labels[1] == "Claude (a bot)" and labels[2] == "ANABEE" and page._list.items[2].tag == "You" and page._list.items[2].rank == "2", "the times to beat and your own come first (%s)" % [labels])
+	check(labels[3] == "BOB" and page._list.items[3].tag == "World record" and page._list.items[3].rank == "1" and labels[4] == "ANABEE", "then the world record, and everyone else")
 	check(page._note == "YOU ARE NUMBER 2 OF 22", "it says where you stand (%s)" % page._note)
 	page._list.items[labels.find("Page")].adjust.call(1)
-	check(str(page._list.items[3].label) == "9. P6" and page._list.items[page._list.picked].label == "Page", "more pages can be turned (%s)" % page._list.items[3].label)
+	check(page._list.items[3].label == "P6" and page._list.items[3].rank == "9" and page._list.items[page._list.picked].label == "Page", "more pages can be turned (%s)" % page._list.items[3].label)
 	page._list.items[3].act.call()
 	check(page._note.contains("KEEP THEIR RUN"), "someone without a run cannot be raced")
 	page._list.items[page._list.items.size() - 2].adjust.call(-1)
 	page._list.items[3].act.call()
 	await frames(5)
 	check(current_scene is MovementRoom and Game.rival == "online:BOB" and not Game.is_watching, "picking the record holder races their ghost")
-	check(current_scene.trial.rival != null and current_scene.trial.rival.ticks == 300 and Records.name_of(Game.rival) == "BOB", "and it is their run")
+	check(current_scene.trial.rival != null and current_scene.trial.rival.ticks == 250 and Records.name_of(Game.rival) == "BOB", "and it is their run")
 	page.free()
 	var unbeaten := BoardPage.new()
 	unbeaten.info = Game.world("wilds").levels[0]

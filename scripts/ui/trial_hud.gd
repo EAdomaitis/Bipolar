@@ -100,6 +100,9 @@ func _on_finished(_ticks: int, is_best: bool) -> void:
 		if Records.run_of("best", _trial.info) != null:
 			items.append({"label": "Race my best", "act": func() -> void: Game.play(get_tree(), _trial.info, "best")})
 			items.append({"label": "Watch my best", "act": func() -> void: Game.play(get_tree(), _trial.info, "best", true)})
+			if not is_best:
+				Records.last = _trial.run
+				items.append({"label": "Watch this run", "act": func() -> void: Game.play(get_tree(), _trial.info, "last", true)})
 			_add_online(items)
 	items.append({"label": "Stay on this map" if items[0].label == "World map" else Game.exit_name(), "act": _to_map})
 	_list.row = 18.0 if items.size() > 6 else MenuList.ROW

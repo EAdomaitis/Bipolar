@@ -644,6 +644,9 @@ func _test_screens() -> void:
 	check(room.player.temperature.step == 3, "practice keys do nothing in them")
 	await press(KEY_ESCAPE)
 	check(paused and room.pause_menu.visible, "Esc pauses")
+	await press(KEY_R)
+	check(not paused and not room.pause_menu.visible, "the restart key works from there")
+	await press(KEY_ESCAPE)
 	var before := room.trial.ticks
 	await steps(20)
 	check(room.trial.ticks == before, "the clock stops while paused")
@@ -848,6 +851,23 @@ func _test_clock() -> void:
 	room.restart()
 	await steps(5)
 	check(room.trial.ticks == 0 and field.targets[5].position == field.targets[5].home and room.player.global_position.x == 80.0, "restarting puts everything back")
+	var hold := InputEventJoypadButton.new()
+	hold.button_index = HoldRestart.BUTTON
+	for case: Array in [[8, false], [40, true]]:
+		held.way = 1.0
+		await steps(20)
+		held.way = 0.0
+		hold.pressed = true
+		Input.parse_input_event(hold.duplicate())
+		await steps(case[0])
+		hold.pressed = false
+		Input.parse_input_event(hold.duplicate())
+		await steps(3)
+		check((room.player.global_position.x == 80.0) == case[1], "%s Triangle %s" % (["holding", "starts over"] if case[1] else ["tapping", "does nothing"]))
+	Records.last = GhostRun.new()
+	Records.last.stamp = Records.stamp_of(info)
+	check(Records.run_of("last", info) == Records.last and Records.run_of("last", Game.world("tutorial").levels[0]) == null, "the latest run can be watched, on its own level only")
+	Records.last = null
 	var slow := GhostRun.new()
 	slow.add(Vector2.ZERO, 0)
 	slow.ticks = 900

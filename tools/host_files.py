@@ -104,5 +104,5 @@ open(f"{web}/index.html", "w").write(page)
 script = open(f"{web}/index.js").read()
 if script.count("\t\treturn fetch(file).then(") != 1:
     sys.exit("Godot's index.js has changed: it no longer downloads with fetch(file)")
-open(f"{web}/index.js", "w").write(script.replace("\t\treturn fetch(file).then(", "\t\treturn keptFetch(file).then("))
+open(f"{web}/index.js", "w").write(script.replace("\t\treturn fetch(file).then(", "\t\treturn (window.keptFetch || fetch)(file).then("))
 print(f"{folder} and {len(songs)} songs are ready in {out}")

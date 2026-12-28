@@ -16,7 +16,7 @@ signal warned(at: Vector2)
 signal slammed(at: Vector2)
 
 ## PELLET is a tap. BOLT is the Flow charge: it goes through every enemy. SHARD is the Ice charge: it
-## bursts on whatever it meets and throws four CHIPs on the slant, which freeze what they touch.
+## bursts on whatever it meets and throws four CHIPs on the slant. Every ice shot freezes, a charged one for longer.
 enum Kind { PELLET, BOLT, SHARD, CHIP }
 
 ## How far a shot flies before the way it is drawn meets the way it really goes.
@@ -55,6 +55,8 @@ const DAMAGE := {Kind.PELLET: 1.0, Kind.BOLT: 3.0, Kind.SHARD: 1.0, Kind.CHIP: 0
 const CHIP_REACH := 230.0
 const SLANTS: Array[Vector2] = [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]
 const FREEZE_TIME := 6.0
+## How long a small ice shot freezes.
+const CHILL_TIME := 3.0
 ## The Fire charge: how long it pours, how far, how fast it gets there, and what it does each beat.
 const FLAME_TIME := 0.8
 const FLAME_REACH := 140.0
@@ -417,8 +419,10 @@ func _move_shot(shot: Shot, step: float) -> void:
 			blocked.emit(at)
 			end_shot(shot, at)
 			return
-		if shot.kind in [Kind.SHARD, Kind.CHIP] and enemy.can_freeze:
+		if enemy.can_freeze and shot.kind in [Kind.SHARD, Kind.CHIP]:
 			freeze(enemy)
+		elif enemy.can_freeze and shot.element == KelvinState.ICE and enemy.frozen <= 0.0:
+			freeze(enemy, CHILL_TIME)
 		var harm: float = DAMAGE[shot.kind] * share + (enemy.chip_damage if shot.kind == Kind.CHIP else 0.0)
 		if harm > 0.0:
 			damage(enemy, harm, at)
@@ -453,8 +457,9 @@ func end_shot(shot: Shot, at: Vector2) -> void:
 		_add(Kind.CHIP, shot.element, at, slant.normalized(), shot.met.duplicate())
 
 
-func freeze(enemy: Enemy) -> void:
-	enemy.frozen = FREEZE_TIME
+func freeze(enemy: Enemy, how_long := FREEZE_TIME) -> void:
+	enemy.frozen = how_long
+	enemy.froze_for = how_long
 	enemy.warning = 0.0
 	enemy.cooling = 0.0
 	enemy.flame = Rect2()

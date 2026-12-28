@@ -137,7 +137,7 @@ func _picture(canvas: CanvasItem, look: Dictionary, at: Vector2, side: int, tint
 ## slides over it, and before it lets go it shakes, cracks and drips.
 func _ice(enemy: Enemy) -> void:
 	var thaw := clampf(1.0 - enemy.frozen / CombatEffects.THAW_SIGN, 0.0, 1.0)
-	var age := CombatField.FREEZE_TIME - enemy.frozen
+	var age := enemy.froze_for - enemy.frozen
 	var shut := 1.0 - pow(1.0 - clampf(age / 0.22, 0.0, 1.0), 3.0)
 	var dice := RandomNumberGenerator.new()
 	dice.seed = int(enemy.home.x) + 5

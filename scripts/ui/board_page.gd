@@ -6,7 +6,7 @@ extends Node2D
 signal closed
 
 const PER_PAGE := 8
-const WIDE := 400.0
+const WIDE := 340.0
 const GOAL := Color("ffd27a")
 const HEADINGS := {"race": "RACE", "watch": "WATCH", "": "LEADERBOARD"}
 
@@ -29,7 +29,7 @@ var _back := Callable()
 
 func _ready() -> void:
 	_list.wide = WIDE
-	_list.position = Vector2(0, 66)
+	_list.position = Vector2(0, 78)
 	_list.letter = 1.5
 	add_child(_list)
 	_list.backed.connect(func() -> void: _back.call())
@@ -79,7 +79,7 @@ func _close() -> void:
 func _show(items: Array[Dictionary], back: Callable, first := 0) -> void:
 	_back = back
 	items.append({"label": "Back", "act": back})
-	_list.row = minf(18.0, 252.0 / items.size())
+	_list.row = minf(18.0, 262.0 / items.size())
 	_list.show_items(items, first, 0.1)
 
 
@@ -91,14 +91,18 @@ func _show_board(first := 0) -> void:
 		items.append({"label": "Start the run", "act": func() -> void: Speedrun.start(get_tree(), speedrun)})
 	items.append_array(_goals())
 	var mine := _my_ticks()
-	items.append({"label": "You" if not Online.has_name() else "You (%s)" % Online.name_or_blank(), "value": GhostRun.time_text(mine) if mine > 0 else "No time yet", "color": Color.WHITE,
+	var me: Dictionary = _board.get("me", {})
+	items.append({"label": "You" if not Online.has_name() else Online.name_or_blank(), "tag": "" if not Online.has_name() else "You", "rank": str(me.rank) if not me.is_empty() else "", "value": GhostRun.time_text(mine) if mine > 0 else "No time yet", "color": Color.WHITE,
 		"act": _pick.bind("best", mine > 0)})
 	var top: Array = _board.get("top", [])
 	_page = clampi(_page, 0, maxi(top.size() - 1, 0) / PER_PAGE)
 	for row: Dictionary in top.slice(_page * PER_PAGE, (_page + 1) * PER_PAGE):
 		var is_record: bool = row.rank == 1 and row.ticks <= _creator_ticks()
-		var line := {"label": ("World record: %s" % row.name) if is_record else "%d. %s" % [row.rank, row.name], "value": GhostRun.time_text(row.ticks),
+		var line := {"rank": str(row.rank), "label": row.name, "value": GhostRun.time_text(row.ticks), "band": row.rank % 2 == 1,
 			"act": _pick.bind("best" if row.name == Online.name_or_blank() and mine > 0 else "online:" + row.name, row.has_run)}
+		if is_record:
+			line.tag = "World record"
+			line.color = GOAL
 		if row.rank == _page * PER_PAGE + 1:
 			line.line = true
 		items.append(line)
@@ -118,18 +122,18 @@ func _goals() -> Array[Dictionary]:
 	var items: Array[Dictionary] = []
 	if is_speedrun:
 		var bots := Records.total("claude", Speedrun.levels_of(speedrun))
-		items.append({"label": "SpankyMcCracken", "value": "Unbeaten", "color": GOAL, "act": func() -> void: _note = "UNBEATEN BY SPANKYMCCRACKEN"})
-		items.append({"label": Records.name_of("claude"), "value": GhostRun.time_text(bots.ticks), "color": GOAL, "act": func() -> void: _note = "ITS LEVEL TIMES ADDED UP"})
+		items.append({"rank": "", "label": "SpankyMcCracken", "value": "Unbeaten", "color": GOAL, "act": func() -> void: _note = "UNBEATEN BY SPANKYMCCRACKEN"})
+		items.append({"rank": "", "label": Records.name_of("claude"), "value": GhostRun.time_text(bots.ticks), "color": GOAL, "act": func() -> void: _note = "ITS LEVEL TIMES ADDED UP"})
 		return items
 	if info.get("has_run", false):
 		var theirs := Records.run_of("maker", info)
-		items.append({"label": "%s, who made it" % (info.author if info.author != "" else "The maker"), "value": GhostRun.time_text(theirs.ticks) if theirs != null else "-", "color": GOAL, "act": _pick.bind("maker", theirs != null)})
+		items.append({"rank": "", "label": "%s, who made it" % (info.author if info.author != "" else "The maker"), "value": GhostRun.time_text(theirs.ticks) if theirs != null else "-", "color": GOAL, "act": _pick.bind("maker", theirs != null)})
 	if Game.is_custom(info):
 		return items
 	for who: String in Records.CREATORS.keys() + Records.BOTS.keys():
 		var run := Records.run_of(who, info)
 		var name := Records.name_of(who)
-		items.append({"label": name, "value": GhostRun.time_text(run.ticks) if run != null else "Unbeaten", "color": GOAL,
+		items.append({"rank": "", "label": name, "value": GhostRun.time_text(run.ticks) if run != null else "Unbeaten", "color": GOAL,
 			"act": _pick.bind(who, true) if run != null else func() -> void: _note = "UNBEATEN BY %s. YOU CAN BE FIRST" % name.to_upper()})
 	return items
 
@@ -202,4 +206,4 @@ func _draw() -> void:
 	draw_rect(Rect2(-WIDE * 0.5 - 24, 6, WIDE + 48, 346), Color(KelvinState.COLORS[KelvinState.FLOW], 0.6), false, 1.0)
 	PixelLetters.draw_centered(self, HEADINGS[wants] if not is_speedrun else "SPEEDRUN", Vector2(0, 14), 1.0, KelvinState.BRIGHT[KelvinState.ICE])
 	PixelLetters.draw_centered(self, _title.to_upper(), Vector2(0, 27), minf(2.5, WIDE / PixelLetters.width(_title, 1.0)), Color.WHITE)
-	PixelLetters.draw_centered(self, _note, Vector2(0, 50), 1.0, MenuList.QUIET)
+	PixelLetters.draw_centered(self, _note, Vector2(0, 54), 1.0, MenuList.QUIET)

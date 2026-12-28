@@ -48,16 +48,33 @@ func _room() -> MovementRoom:
 
 func _show_list(first: int) -> void:
 	_list.position = Vector2(0, 122)
-	_list.show_items([
+	var items: Array[Dictionary] = [
 		{"label": "Keep going", "act": close},
-		{"label": "Restart", "act": func() -> void:
-			close()
-			_room().restart()},
+		{"label": "Restart", "act": _restart},
 		{"label": "Settings", "act": _open_settings},
 		{"label": "Music", "act": _open_music},
 		{"label": "End the run" if Speedrun.is_on() else Game.exit_name(), "act": func() -> void: Game.leave_level(get_tree())},
-	], first)
+	]
+	if _can_race():
+		items.insert(4, {"label": "Race my best", "act": func() -> void: Game.play(get_tree(), Game.level, "best")})
+	_list.show_items(items, first)
 	_root.queue_redraw()
+
+
+func _can_race() -> bool:
+	return _room().trial != null and not Speedrun.is_on() and Game.rival != "best" and Records.run_of("best", Game.level) != null
+
+
+func _restart() -> void:
+	close()
+	_room().restart()
+
+
+## The restart key works here too, without going down the list for it.
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and _list.visible and (event.is_action_pressed("reset_room") or HoldRestart.is_button(event)):
+		get_viewport().set_input_as_handled()
+		_restart()
 
 
 func _open_settings() -> void:

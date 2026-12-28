@@ -164,8 +164,7 @@ func _draw() -> void:
 	_reached_for = _reached_for + get_process_delta_time() if active == _reached else 0.0
 	_reached = active
 	for shooter in _shooters:
-		draw_circle(shooter.at, 11.0, Color("3a2f5e"))
-		draw_arc(shooter.at, 11.0, 0, TAU, 24, GOLD, 1.5)
+		ShotSpawner.draw(self, shooter, MOTHS[shooter.element] if shooter.is_moth else null, ORBS[shooter.element], color_of(shooter.element), now)
 	for target in targets:
 		var ready := target.rest <= 0.0
 		var is_active := target == active

@@ -12,7 +12,7 @@ All physical tuning values are draft parameters, not locked. Target: 60 physics 
 | attack | X | X | Tap to shoot. Up to three shots at once |
 | turbo | A | LB | Hold to keep firing small shots, ten a second. Never charges. On a phone, one tap turns it on or off |
 | rebound | S | B | Target and directional launch / elemental absorption |
-| reset_room | R | Back | Restart |
+| reset_room | R | Back, or hold Y (Triangle) for 0.4 s | Restart. It works in the pause menu too, with one press |
 | pause | Esc | Start | Pause |
 
 The layout matches Hollow Knight's defaults, with rebound on S (its focus button, B, on a controller). Keys and controller buttons can be changed in Settings; the stick always moves, and Esc and Start always pause.
@@ -59,7 +59,8 @@ State index 1..5. Initial state 3. Only 2, 3 and 4 are playable. **Flow State (3
   - **Fire:** a flamethrower for 0.8 s with a short reach. It also burns thorns and melts ice walls.
   - **Ice:** a spinning shard that bursts on whatever it hits and sends four pieces out diagonally. The pieces freeze enemies
     for 6 s without hurting them. A frozen enemy cannot attack, and its top is a step to stand on.
-- Only charged Fire burns things, and only shard pieces freeze. Small shots do neither.
+- Only charged Fire burns things. Every ice shot freezes: a small one for 3 s, and it still does its damage; the pieces of a
+  charged one for 6 s.
 - **Wardens** block everything that arrives level, from either side. Ice from a slant gets through.
 - Small shots are free. A charged shot takes all of his ice or fire.
 - **Enemy height:** a drone's middle sits about 28 to 36 px above the ground, so a standing shot always lands, or about 92 px

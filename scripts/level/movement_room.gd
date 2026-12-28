@@ -205,6 +205,12 @@ func look_from(at: Vector2) -> void:
 func _set_up_level() -> void:
 	pause_menu = PauseMenu.new()
 	add_child(pause_menu)
+	var hold := HoldRestart.new()
+	hold.held.connect(restart)
+	var over := CanvasLayer.new()
+	over.layer = 6
+	over.add_child(hold)
+	add_child(over)
 	if Game.is_lab():
 		return
 	# Everyone plays timed levels at the same speed, with no sliders.

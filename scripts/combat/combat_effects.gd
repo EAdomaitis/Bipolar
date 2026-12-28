@@ -464,8 +464,8 @@ func _draw_charge() -> void:
 
 
 ## Which picture of the ice to show: frost creeps on, the block closes, light runs over it, then it cracks.
-static func ice_frame(frozen: float, time: float) -> int:
-	var age := CombatField.FREEZE_TIME - frozen
+static func ice_frame(frozen: float, time: float, froze_for := CombatField.FREEZE_TIME) -> int:
+	var age := froze_for - frozen
 	if age < 0.14:
 		return 0 if age < 0.06 else 1
 	if frozen < THAW_SIGN:
@@ -479,7 +479,7 @@ func _draw_ice(enemy: Enemy) -> void:
 	var at := enemy.position + Vector2(sin(_time * 70.0) * 1.6 * thaw, 0)
 	for i in 3:
 		draw_circle(at, 44.0 - i * 9.0, Color(0.45, 0.80, 1.0, 0.05))
-	_draw_ice_frame(ice_frame(enemy.frozen, _time + enemy.home.x * 0.01), at, enemy.side, Color.WHITE.lerp(Color(4, 4, 4), enemy.flash))
+	_draw_ice_frame(ice_frame(enemy.frozen, _time + enemy.home.x * 0.01, enemy.froze_for), at, enemy.side, Color.WHITE.lerp(Color(4, 4, 4), enemy.flash))
 
 
 func _draw_ice_frame(frame: int, at: Vector2, side: float, tint: Color, size := 1.0) -> void:

@@ -210,6 +210,16 @@ func _test_charges() -> void:
 		await steps(10)
 		check(room.combat.shots[0].element == case[1], "in %s State his shots are %s" % [case[1], case[1]])
 		room.free()
+	for case: Array in [[2, true], [3, false], [4, false]]:
+		room = _room({"enemies": [drone(120, -20)]}, func(s: int) -> String: return "a" if s == 3 else "", case[0])
+		await steps(25)
+		var target: Enemy = room.combat.enemies[0]
+		check((target.frozen > 0.0) == case[1], "at step %d a small shot %s" % [case[0], "freezes" if case[1] else "does not freeze"])
+		if case[1]:
+			check(target.frozen <= CombatField.CHILL_TIME and target.health == target.max_health - 1.0, "for less time than a charged one, and it still hurts")
+			await steps(int(CombatField.CHILL_TIME * 60.0) + 5)
+			check(target.frozen <= 0.0, "and then it thaws")
+		room.free()
 	for case: Array in [[30, 0], [55, 1]]:
 		room = _room({}, func(s: int) -> String: return "a" if s >= 3 and s < case[0] else "")
 		var sent := [0]

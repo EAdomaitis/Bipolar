@@ -12,6 +12,8 @@ const CREATOR_FOLDER := "res://data/records/%s/%s.json"
 static var folder := "user://best_runs"
 static var _loaded := {}
 static var _stamps := {}
+## The player's latest finished run that was not their best, until the next one.
+static var last: GhostRun
 ## Other players' runs that were fetched, by name and version.
 static var _online := {}
 
@@ -40,6 +42,8 @@ static func level_changed(path: String) -> void:
 static func run_of(who: String, info: Dictionary) -> GhostRun:
 	if who == "maker":
 		return _maker_run(info)
+	if who == "last":
+		return last if last != null and last.stamp == stamp_of(info) else null
 	if who.begins_with("online:"):
 		return _online.get(who + stamp_of(info))
 	var is_shipped := (CREATORS.has(who) or BOTS.has(who)) and not Game.is_custom(info)
@@ -146,6 +150,8 @@ static func total(who: String, levels: Array) -> Dictionary:
 static func name_of(who: String) -> String:
 	if who.begins_with("online:"):
 		return who.trim_prefix("online:")
+	if who == "last":
+		return "Your last run"
 	if who == "maker":
 		return Game.level.get("author", "") if Game.level.get("author", "") != "" else "The maker"
 	return "Nobody" if who == "" else CREATORS.get(who, BOTS.get(who, "Your best"))
