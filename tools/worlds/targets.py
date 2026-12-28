@@ -153,8 +153,9 @@ def mirror():
     r.target(700, -120)
     # A sealed box that only a shot can enter.
     r.data["solids"] += [[30, -240, 240, 16], [30, -154, 240, 16], [254, -224, 16, 70], [30, -224, 16, 70]]
-    r.piece("portal", a=[24, -31], a_way="right", b=[62, -190], b_way="right", hue=0.55, small=True)
-    r.line(-179, 140, 200)
+    # A portal turns heights upside down around its middle. This one is as high as his hand, so shots from the floor fly straight.
+    r.piece("portal", a=[24, -20], a_way="right", b=[62, -190], b_way="right", hue=0.55, small=True)
+    r.line(-190, 140, 200)
     r.crystals((330, 0, 26), (600, 0, 34), (820, 0, 30))
     r.write()
 

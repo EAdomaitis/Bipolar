@@ -3,13 +3,24 @@ extends Boss
 ## The last boss: ice and fire in one body, pulling itself apart. One health bar for both halves.
 ## Ice only feels fire, and fire only feels ice. Flow does nothing. Kelvin gets the state he needs by being hit once
 ## by one half, or safely, by launching off one of the big slow orbs. A second hit from the same half is too much.
+## Joined, each side of him hurts and is hurt as its own half does.
+## Before joining or tearing apart he roars, and marks on the floor show where he is going. From the roar until he
+## stands there, nothing hurts him and touching him is harmless.
 ## This is the ice half and the mind of both. ImbalanceHalf is the fire half.
 
 const APART := 240.0
+## Joining and splitting: he draws breath, roars, then slides to his new place, and stands there a moment.
+const BREATH := 0.35
+const ROAR := 1.25
+const SLIDE := 0.6
+const STAND := 0.5
+## If Kelvin is inside him at the end, he waits this much longer for him to get out.
+const PATIENCE := 1.5
 
 var half: ImbalanceHalf
 var is_whole := false
-var is_swapped := false
+## True from the roar until he stands in his new place.
+var is_changing := false
 var _turn_count := 0
 
 
@@ -28,7 +39,8 @@ func _init() -> void:
 func reset() -> void:
 	super()
 	is_whole = false
-	is_swapped = false
+	is_changing = false
+	is_harmful = false
 	side = 1
 
 
@@ -48,26 +60,40 @@ func fall() -> void:
 
 ## Joined, his left side is ice and his right side is fire.
 func takes(element: StringName, _kind: int) -> float:
+	if is_changing:
+		return 0.0
 	if is_whole:
-		var is_ice := (hit_at.x < position.x) != is_swapped
+		var is_ice := hit_at.x < position.x
 		return float(element == (KelvinState.FIRE if is_ice else KelvinState.ICE))
 	return float(element == KelvinState.FIRE)
 
 
 func place(is_ice: bool) -> Vector2:
-	var way := -1.0 if is_ice != is_swapped else 1.0
-	return Vector2(middle() + (0.0 if is_whole else way * APART), ground())
+	return Vector2(middle() + (-1.0 if is_ice else 1.0) * APART * _spread(), ground())
+
+
+## How far apart the halves should be: 0 is joined.
+func _spread() -> float:
+	if is_changing:
+		var part := clampf((t - ROAR) / SLIDE, 0.0, 1.0)
+		return 1.0 - part * part if act == &"join" else 1.0 - pow(1.0 - part, 3.0)
+	return 0.0 if is_whole else 1.0
 
 
 func update(step: float, player: Player, combat: CombatField) -> void:
 	super(step, player, combat)
 	if is_gone:
 		return
-	position = position.move_toward(place(true), 420.0 * step)
+	var speed := 2400.0 if is_changing else 420.0
+	position = position.move_toward(place(true), speed * step)
 	var other := partner()
 	if other != null and is_awake:
 		other.is_awake = true
-		other.position = other.position.move_toward(place(false), 420.0 * step)
+		other.position = other.position.move_toward(place(false), speed * step)
+		# They only hurt once they stand still, so they never run into him.
+		is_harmful = not is_changing and position.distance_to(place(true)) < 2.0
+		other.is_harmful = is_harmful
+		other.is_guarded = is_changing
 		# Both halves share one health.
 		if other.health < other.max_health:
 			health -= other.max_health - other.health
@@ -79,6 +105,7 @@ func update(step: float, player: Player, combat: CombatField) -> void:
 		other.show_pose(3 if is_gone else _stance(false), warning if _stance(false) == 1 else 0.0)
 	side = 1 if player.global_position.x > position.x else -1
 	box = Rect2(-26, -170, 52, 170) if not is_whole else Rect2(-52, -230, 104, 230)
+	touch = KelvinState.FIRE if is_whole and player.global_position.x > position.x else KelvinState.ICE
 
 
 func rest_step(_player: Player) -> void:
@@ -90,27 +117,60 @@ func new_phase() -> void:
 	field.threats.clear()
 
 
-func join(_player: Player) -> void:
-	warning = clampf(t, 0.0, 1.0)
-	if once(0.2):
+## The two are dragged into one. Once they are, it is only a roar with a ring of shots.
+func join(player: Player) -> void:
+	if is_whole and not is_changing:
+		if not warn(0.9) and once(0.9):
+			_burst()
+		if t > 1.6:
+			done()
+		return
+	_change(player)
+	if once(ROAR + SLIDE):
 		is_whole = true
 		partner().is_joined = true
-	if once(0.9):
-		slam(position)
-		field.threats.ring(position + Vector2(0, -90), 14, 140.0, 0.0, KelvinState.ICE)
-	if t > 1.6:
+		_burst()
+
+
+## Torn apart, each to its own side.
+func split(player: Player) -> void:
+	if not is_whole and not is_changing:
 		done()
-
-
-func split(_player: Player) -> void:
-	warning = clampf(t, 0.0, 1.0)
-	if once(0.4):
+		return
+	_change(player)
+	if once(ROAR):
 		is_whole = false
-		is_swapped = true
 		partner().is_joined = false
 		slam(position)
-	if t > 1.4:
+
+
+func _change(player: Player) -> void:
+	if not is_changing:
+		is_changing = true
+		field.threats.clear()
+	warning = clampf(t / BREATH, 0.05, 1.0) if t < ROAR else 0.0
+	if once(BREATH) and field.room != null:
+		field.room.sounds.play(&"boss_wake")
+	if t > BREATH and t < ROAR and field.room != null:
+		field.room.thermal.shake = maxf(field.room.thermal.shake, 0.35)
+	var over := t - ROAR - SLIDE - STAND
+	if over > 0.0 and (over > PATIENCE or not _is_inside(player)):
+		is_changing = false
 		done()
+
+
+func _is_inside(player: Player) -> bool:
+	var kelvin := Rect2(player.global_position - Vector2(8, 40), Vector2(16, 40))
+	return body().intersects(kelvin) or not is_whole and half.body().intersects(kelvin)
+
+
+## Ice flies off his ice side, and fire off his fire side. One shot always comes at Kelvin, so standing still is no answer.
+func _burst() -> void:
+	slam(position)
+	var first := (field.player.chest() - position - Vector2(0, -90)).angle()
+	for i in 12:
+		var way := Vector2.from_angle(first + TAU * i / 12.0)
+		field.threats.throw(position + Vector2(0, -90) + way * 60.0, way * 140.0, KelvinState.ICE if way.x < 0.0 else KelvinState.FIRE, &"star", 5.0)
 
 
 func _hand(is_ice: bool) -> Vector2:
@@ -161,10 +221,9 @@ func waves(_player: Player) -> void:
 		return
 	for i in 1 + int(phase > 1):
 		if once(0.8 + i * 0.9):
-			var ice_way := 1.0 if place(true).x < middle() + 1.0 else -1.0
 			slam(Vector2(middle(), ground()))
-			field.threats.wave(Vector2(middle() - ice_way * (arena.size.x * 0.5 - 30.0), ground()), ice_way * 260.0, KelvinState.ICE, 26.0)
-			field.threats.wave(Vector2(middle() + ice_way * (arena.size.x * 0.5 - 30.0), ground()), -ice_way * 260.0, KelvinState.FIRE, 26.0)
+			field.threats.wave(Vector2(middle() - (arena.size.x * 0.5 - 30.0), ground()), 260.0, KelvinState.ICE, 26.0)
+			field.threats.wave(Vector2(middle() + (arena.size.x * 0.5 - 30.0), ground()), -260.0, KelvinState.FIRE, 26.0)
 	if t > 2.7:
 		done()
 
@@ -180,7 +239,7 @@ func beams(_player: Player) -> void:
 			var is_low := (way > 0) == is_flipped
 			var y := ground() - (18.0 if is_low else 80.0 + (index % 4) * 18.0)
 			if not is_low or index % 5 < 2:
-				field.threats.throw(Vector2(position.x + way * 60.0, y), Vector2(way * 300.0, 0), KelvinState.ICE if (way < 0) != is_swapped else KelvinState.FIRE, &"icicle" if (way < 0) != is_swapped else &"orb", 7.0)
+				field.threats.throw(Vector2(position.x + way * 60.0, y), Vector2(way * 300.0, 0), KelvinState.ICE if way < 0 else KelvinState.FIRE, &"icicle" if way < 0 else &"orb", 7.0)
 	if t > 2.6:
 		done()
 
@@ -246,10 +305,13 @@ func _stance(is_ice: bool) -> int:
 			return 1 if warning > 0.0 else 2 if t < 2.2 else 0
 		&"spiral":
 			return 1 if warning > 0.0 else 2 if t < 3.7 else 0
-		&"join":
-			return 1 if t < 0.9 else 2 if t < 1.4 else 0
-		&"split":
-			return 1 if t < 0.4 else 2 if t < 1.0 else 0
+		&"join", &"split":
+			if not is_changing:
+				return 1 if t < 0.9 else 2 if t < 1.4 else 0
+			# He coils, roars, is dragged across, and lands hard when he has become one.
+			if t < BREATH or t >= ROAR and t < ROAR + SLIDE:
+				return 1
+			return 2 if t < ROAR or act == &"join" and t < ROAR + SLIDE + 0.4 else 0
 	return 0
 
 
@@ -269,14 +331,14 @@ func pictures() -> Array[StringName]:
 func look() -> Dictionary:
 	var frame := _stance(true)
 	var shake := Vector2(sin(clock * 55.0) * 2.0 * warning, 0)
+	if _is_roaring():
+		shake += Vector2(sin(clock * 71.0), sin(clock * 83.0) * 0.5) * 3.0
 	if is_whole:
 		var whole := posed(&"imbalance", frame, 0.10 if frame == 2 else 0.06)
 		# The two breathe against each other, so the body never sits still.
 		whole.size += Vector2(-0.008, 0.013) * sin(clock * 2.0) + Vector2(-0.04, 0.03) * warning
 		if frame == 2:
 			whole.size += Vector2(0.018, 0.012) * sin(clock * 23.0)
-		if is_swapped:
-			whole.size.x *= -1.0
 		whole["at"] = shake
 		whole["turn"] = sin(clock * 1.3) * 0.012
 		return whole
@@ -289,6 +351,8 @@ func look() -> Dictionary:
 func draw_under(canvas: CanvasItem, _time: float) -> void:
 	if not is_awake:
 		return
+	if is_changing:
+		_draw_marks(canvas)
 	if is_whole:
 		_draw_halo(canvas)
 		draw_smear(canvas, Color(1.3, 0.9, 1.7))
@@ -305,8 +369,10 @@ func draw_over(canvas: CanvasItem, _time: float) -> void:
 	var frame := _stance(true)
 	if act == &"join":
 		_draw_joining(canvas)
-	elif act == &"split":
+	elif act == &"split" and is_changing:
 		_draw_split(canvas)
+	if is_changing:
+		_draw_roar(canvas)
 	if act == &"waves":
 		for i in 1 + int(phase > 1):
 			_draw_shock(canvas, since(0.8 + i * 0.9, 0.7))
@@ -380,13 +446,12 @@ func _draw_halo(canvas: CanvasItem) -> void:
 	var at := position + Vector2(0, -148)
 	var frame := _stance(true)
 	var size := 128.0 + 6.0 * sin(clock * 2.0) + 16.0 * float(frame == 2) - 18.0 * warning
-	var flip := -1.0 if is_swapped else 1.0
-	FlowBlast.light(canvas, at + Vector2(-54.0 * flip, 0), 130.0, Color(0.25, 0.65, 1.0, 0.38))
-	FlowBlast.light(canvas, at + Vector2(54.0 * flip, 0), 130.0, Color(1.0, 0.38, 0.08, 0.38))
+	FlowBlast.light(canvas, at + Vector2(-54.0, 0), 130.0, Color(0.25, 0.65, 1.0, 0.38))
+	FlowBlast.light(canvas, at + Vector2(54.0, 0), 130.0, Color(1.0, 0.38, 0.08, 0.38))
 	for i in 28:
 		var way := Vector2.from_angle(TAU * i / 28.0 + clock * 0.45)
 		var root := at + way * size
-		if way.x * flip < 0.0:
+		if way.x < 0.0:
 			# Icicles point outward, each its own length.
 			var long := 15.0 + 9.0 * sin(i * 2.7)
 			var out := way.orthogonal() * 4.0
@@ -416,37 +481,101 @@ func _draw_seam(canvas: CanvasItem, frame: int) -> void:
 		draw_gather(canvas, gem, Color(1.0, 0.75, 1.0), 116.0, 26)
 	elif frame == 2:
 		var part := clampf((clock - _pose_at) / 0.45, 0.0, 1.0)
-		var flip := -1.0 if is_swapped else 1.0
 		if part < 1.0:
 			for i in 3:
-				canvas.draw_arc(gem, 12.0 + (150.0 - 32.0 * i) * sqrt(part), PI * 0.5, PI * 1.5, 40, Color(Color(0.6, 0.9, 1.0) if flip > 0.0 else Color(1.0, 0.6, 0.2), 1.0 - part), 4.5 * (1.0 - part) + 0.5)
-				canvas.draw_arc(gem, 12.0 + (150.0 - 32.0 * i) * sqrt(part), -PI * 0.5, PI * 0.5, 40, Color(Color(1.0, 0.6, 0.2) if flip > 0.0 else Color(0.6, 0.9, 1.0), 1.0 - part), 4.5 * (1.0 - part) + 0.5)
-		FlowBlast.light(canvas, position + Vector2(-125.0 * flip, -168), 34.0 + 5.0 * sin(clock * 21.0), Color(0.5, 0.88, 1.0, 0.9))
-		FlowBlast.light(canvas, position + Vector2(108.0 * flip, -166), 34.0 + 5.0 * sin(clock * 27.0), Color(1.0, 0.55, 0.15, 0.9))
+				canvas.draw_arc(gem, 12.0 + (150.0 - 32.0 * i) * sqrt(part), PI * 0.5, PI * 1.5, 40, Color(0.6, 0.9, 1.0, 1.0 - part), 4.5 * (1.0 - part) + 0.5)
+				canvas.draw_arc(gem, 12.0 + (150.0 - 32.0 * i) * sqrt(part), -PI * 0.5, PI * 0.5, 40, Color(1.0, 0.6, 0.2, 1.0 - part), 4.5 * (1.0 - part) + 0.5)
+		FlowBlast.light(canvas, position + Vector2(-125.0, -168), 34.0 + 5.0 * sin(clock * 21.0), Color(0.5, 0.88, 1.0, 0.9))
+		FlowBlast.light(canvas, position + Vector2(108.0, -166), 34.0 + 5.0 * sin(clock * 27.0), Color(1.0, 0.55, 0.15, 0.9))
 
 
-## They are dragged into one: two streams meet, then everything goes white.
+func _is_roaring() -> bool:
+	return is_changing and t >= BREATH and t < ROAR
+
+
+## Where his mouth is, or both of them.
+func _mouths() -> Array[Vector2]:
+	if is_whole:
+		return [position + Vector2(0, -196)]
+	return [position + Vector2(0, -150), half.position + Vector2(0, -150)]
+
+
+## Rings of sound tear out of his mouth. A shell of light around him shows that nothing hurts now, him or Kelvin.
+func _draw_roar(canvas: CanvasItem) -> void:
+	var mouths := _mouths()
+	for i in mouths.size():
+		var tint := Color("dcb8ff") if is_whole else Color("9be8ff") if i == 0 else Color("ffb066")
+		if _is_roaring():
+			for k in 4:
+				var part := fposmod((t - BREATH) * 1.9 + k * 0.25, 1.0)
+				var ring := PackedVector2Array()
+				for n in 49:
+					var way := Vector2.from_angle(TAU * n / 48.0)
+					ring.append(mouths[i] + way * (14.0 + 190.0 * part + 4.0 * sin(n * 4.0 + clock * 40.0) * (1.0 - part)))
+				canvas.draw_polyline(ring, Color(tint, 0.85 * (1.0 - part)), 5.0 * (1.0 - part) + 0.5)
+			for k in 26:
+				var way := Vector2.from_angle(k * 2.4 + clock * 0.7)
+				var part := fposmod(clock * 3.1 + k * 0.381, 1.0)
+				canvas.draw_line(mouths[i] + way * (26.0 + 120.0 * part), mouths[i] + way * (40.0 + 150.0 * part), Color(1, 1, 1, 0.8 * (1.0 - part)), 1.8)
+			FlowBlast.light(canvas, mouths[i], 60.0 + 12.0 * sin(clock * 47.0), Color(tint, 0.9))
+		var fade := minf(t / BREATH, 1.0) * (0.7 + 0.3 * sin(clock * 16.0))
+		var middle_ := (position if i == 0 else half.position) + Vector2(0, -118 if is_whole else -98)
+		var size := Vector2(112, 136) if is_whole else Vector2(82, 114)
+		canvas.draw_set_transform(middle_, 0.0, size)
+		canvas.draw_circle(Vector2.ZERO, 1.0, Color(tint, 0.10 * fade))
+		canvas.draw_set_transform(Vector2.ZERO)
+		for k in 12:
+			# The shell is made of turning arcs, each its own length.
+			var from := TAU * k / 12.0 + clock * (1.6 if k % 2 == 0 else -1.1)
+			var arc := PackedVector2Array()
+			for n in 7:
+				arc.append(middle_ + Vector2.from_angle(from + n * 0.055 * (1.0 + k % 3 * 0.5)) * size)
+			canvas.draw_polyline(arc, Color(tint.lerp(Color.WHITE, 0.4), fade), 2.4)
+
+
+## Where he will stand, on the floor, from the roar until he does.
+func _draw_marks(canvas: CanvasItem) -> void:
+	var spots := [[middle(), 64.0, Color("dcb8ff")]] if act == &"join" else [[middle() - APART, 48.0, Color("6fd2ff")], [middle() + APART, 48.0, Color("ff8a3a")]]
+	var part := clampf(t / ROAR, 0.0, 1.0)
+	var fade := minf(t / BREATH, 1.0) * (1.0 - clampf((t - ROAR - SLIDE) / 0.3, 0.0, 1.0))
+	for spot: Array in spots:
+		var at := Vector2(spot[0], ground())
+		var wide: float = spot[1]
+		var tint: Color = spot[2]
+		# A curtain of light that fills up until he comes.
+		canvas.draw_polygon(PackedVector2Array([at + Vector2(-wide, 0), at + Vector2(wide, 0), at + Vector2(wide, -190.0), at + Vector2(-wide, -190.0)]),
+				PackedColorArray([Color(tint, 0.42 * fade), Color(tint, 0.42 * fade), Color(tint, 0.0), Color(tint, 0.0)]))
+		canvas.draw_rect(Rect2(at + Vector2(-wide * part, -4.0), Vector2(wide * 2.0 * part, 4.0)), Color(tint.lerp(Color.WHITE, 0.5), fade))
+		for way: float in [-1.0, 1.0]:
+			canvas.draw_line(at + Vector2(way * wide, 0), at + Vector2(way * wide, -70.0), Color(tint, 0.9 * fade), 2.0)
+		for i in 3:
+			var run := fposmod(clock * 1.7 + i / 3.0, 1.0)
+			var tip := at + Vector2(0, -78.0 + 62.0 * run)
+			canvas.draw_polyline(PackedVector2Array([tip + Vector2(-13, -11), tip, tip + Vector2(13, -11)]), Color(tint.lerp(Color.WHITE, 0.35), sin(run * PI) * fade), 3.4)
+
+
+## Two streams meet in the middle while they are dragged together, then everything goes white.
 func _draw_joining(canvas: CanvasItem) -> void:
 	var at := Vector2(middle(), ground() - 145.0)
-	if t < 0.9:
-		var part := t / 0.9
+	if is_changing and t < ROAR + SLIDE:
+		var part := t / (ROAR + SLIDE)
 		FlowBlast.light(canvas, at, 34.0 + 80.0 * part, Color(0.95, 0.6, 1.0, part))
 		for i in 34:
 			var run := fposmod(clock * 1.9 + i * 0.381, 1.0)
 			var way := -1.0 if i % 2 == 0 else 1.0
-			var spot := at + Vector2(way * 220.0 * (1.0 - run), sin(run * 6.0 + i) * 46.0 * (1.0 - run))
+			var spot := at + Vector2(way * APART * _spread() * (1.0 - run), sin(run * 6.0 + i) * 46.0 * (1.0 - run))
 			var tint := Color("8fe4ff") if way < 0.0 else Color("ff9a40")
 			canvas.draw_line(spot, spot + Vector2(way * (10.0 + 24.0 * run), 0), Color(tint, run), 1.0 + 2.0 * run)
-	_draw_flash(canvas, at, since(0.9, 0.6))
+	_draw_flash(canvas, at, since(ROAR + SLIDE if is_changing else 0.9, 0.5))
 
 
-## Torn apart again: a bright rip down the middle, and pieces of both fly.
+## A bright rip opens down his middle while he roars, and pieces of both fly.
 func _draw_split(canvas: CanvasItem) -> void:
 	var at := Vector2(middle(), ground() - 130.0)
-	if t < 0.4:
-		var wide := 9.0 * t / 0.4 + 2.0 * sin(clock * 70.0)
+	if t > BREATH and t < ROAR:
+		var wide := 13.0 * pow((t - BREATH) / (ROAR - BREATH), 2.0) + 2.0 * sin(clock * 70.0)
 		canvas.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -130), at + Vector2(maxf(wide, 1.0), 0), at + Vector2(0, 128), at + Vector2(-maxf(wide, 1.0), 0)]), Color(1, 0.9, 1.0, 0.95))
-	_draw_flash(canvas, at, since(0.4, 0.7))
+	_draw_flash(canvas, at, since(ROAR, 0.7))
 
 
 func _draw_flash(canvas: CanvasItem, at: Vector2, part: float) -> void:
@@ -467,16 +596,24 @@ func _draw_flash(canvas: CanvasItem, at: Vector2, part: float) -> void:
 func _draw_shock(canvas: CanvasItem, part: float) -> void:
 	if part < 0.0 or part >= 1.0:
 		return
-	var ice_way := 1.0 if place(true).x < middle() + 1.0 else -1.0
-	draw_impact(canvas, Vector2(middle() - ice_way * (arena.size.x * 0.5 - 40.0), ground()), part, 70.0, 62.0, Color("4f7fb0"), Color(0.65, 0.93, 1.0), 18)
-	draw_impact(canvas, Vector2(middle() + ice_way * (arena.size.x * 0.5 - 40.0), ground()), part, 70.0, 62.0, Color("6b3a38"), Color(1.0, 0.55, 0.12), 18)
+	draw_impact(canvas, Vector2(middle() - (arena.size.x * 0.5 - 40.0), ground()), part, 70.0, 62.0, Color("4f7fb0"), Color(0.65, 0.93, 1.0), 18)
+	draw_impact(canvas, Vector2(middle() + (arena.size.x * 0.5 - 40.0), ground()), part, 70.0, 62.0, Color("6b3a38"), Color(1.0, 0.55, 0.12), 18)
 	draw_impact(canvas, Vector2(middle(), ground()), part, 80.0, 40.0, Color("5a4a92"), Color(0.95, 0.7, 1.0), 16)
+
+
+## Joined, he fills the middle.
+func bot_launches_away() -> bool:
+	return is_whole
 
 
 func bot_plan(player: Player) -> Dictionary:
 	var state := player.temperature.state()
+	if is_changing: # Away from every mark on the floor.
+		# He joins with the ice on the left, where fire does the most harm.
+		var clear := middle() + (0.0 if act == &"split" and t > ROAR else -130.0)
+		return {"x": clear, "attack": ""}
 	# Joined, only one element hurts the side he is on.
-	var by_ice := (player.global_position.x < position.x) != is_swapped
+	var by_ice := player.global_position.x < position.x
 	var useful := KelvinState.FIRE if by_ice else KelvinState.ICE
 	if state == KelvinState.FLOW:
 		for threat in field.threats.all:
@@ -487,10 +624,9 @@ func bot_plan(player: Player) -> Dictionary:
 		return {"x": middle() + (-110.0 if player.global_position.x < middle() else 110.0), "attack": ""}
 	var wants_ice := state == KelvinState.FIRE
 	var goal := position if wants_ice or is_whole else half.position
-	var way := 1.0 if place(true).x < middle() + 1.0 else -1.0
-	var x := goal.x + (way if wants_ice else -way) * 130.0
+	var x := goal.x + (130.0 if wants_ice else -130.0)
 	if is_whole:
-		x = position.x + (-150.0 if wants_ice != is_swapped else 150.0)
+		x = position.x + (-150.0 if wants_ice else 150.0)
 		if state != useful: # Never through the middle of it.
 			return {"x": position.x + (-150.0 if player.global_position.x < position.x else 150.0), "attack": ""}
 	return {"x": x, "attack": "hold", "face": 1 if goal.x > x else -1, "keep": act not in [&"rain", &"spiral", &"cross"]}

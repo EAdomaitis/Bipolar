@@ -45,7 +45,10 @@ func keys() -> String:
 	_was = boss.position
 	if player.is_aiming_rebound:
 		_aimed += 1
-		return ("l" if player.global_position.x > arena.get_center().x else "r") + ("k" if _aimed < 9 else "")
+		# Toward the middle, unless the boss stands there and says to get away.
+		var is_right := player.global_position.x > arena.get_center().x
+		var is_away: bool = boss.has_method("bot_launches_away") and boss.call("bot_launches_away")
+		return ("l" if is_right != is_away else "r") + ("k" if _aimed < 9 else "")
 	_aimed = 0
 	var plan := _plan()
 	if plan.get("grab", false) and not player.is_on_floor():

@@ -647,6 +647,20 @@ func _test_screens() -> void:
 	await press(KEY_R)
 	check(not paused and not room.pause_menu.visible, "the restart key works from there")
 	await press(KEY_ESCAPE)
+	var pause := room.pause_menu
+	var line := pause._list.items.map(func(i: Dictionary) -> String: return i.label).find("Leaderboard")
+	check(line >= 0, "the pause menu has the leaderboard of the level he is on")
+	pause._list.picked = line
+	pause._list.items[line].act.call()
+	await steps(3)
+	check(pause._board != null and pause._board.info.id == "first_steps" and not pause._list.visible and paused, "it opens over the paused level")
+	var claude := pause._board._list.items.map(func(i: Dictionary) -> String: return i.label).find(Records.name_of("claude"))
+	pause._board._list.items[claude].act.call()
+	check(pause._board._list.items[0].label.begins_with("Race") and pause._board._list.items[1].label.begins_with("Watch"), "and Claude can be raced or watched from there")
+	pause._board._show_board()
+	pause._board._close()
+	await steps(3)
+	check(pause._board == null and pause._list.visible and pause._list.picked == line, "Back leads to the same line of the pause menu")
 	var before := room.trial.ticks
 	await steps(20)
 	check(room.trial.ticks == before, "the clock stops while paused")

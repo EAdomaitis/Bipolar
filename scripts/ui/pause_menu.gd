@@ -6,6 +6,7 @@ var _root := Node2D.new()
 var _list := MenuList.new()
 var _settings: SettingsPage
 var _music_page: MusicPage
+var _board: BoardPage
 var _shade := ColorRect.new()
 
 
@@ -57,12 +58,32 @@ func _show_list(first: int) -> void:
 	]
 	if _can_race():
 		items.insert(4, {"label": "Race my best", "act": func() -> void: Game.play(get_tree(), Game.level, "best")})
+	if _has_board():
+		items.insert(items.size() - 1, {"label": "Leaderboard", "act": _open_board})
 	_list.show_items(items, first)
 	_root.queue_redraw()
 
 
 func _can_race() -> bool:
 	return _room().trial != null and not Speedrun.is_on() and Game.rival != "best" and Records.run_of("best", Game.level) != null
+
+
+func _has_board() -> bool:
+	return _room().trial != null and not Speedrun.is_on() and not Game.is_building and not Game.is_lab()
+
+
+## Everyone's times on this level. Anyone on it can be raced or watched from here.
+func _open_board() -> void:
+	var at := _list.picked
+	_list.visible = false
+	_root.queue_redraw()
+	_board = BoardPage.new()
+	_board.info = Game.level
+	_root.add_child(_board)
+	_board.closed.connect(func() -> void:
+		_board.queue_free()
+		_board = null
+		_show_list(at))
 
 
 func _restart() -> void:

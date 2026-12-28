@@ -36,9 +36,9 @@
   {"kind": "mirror", "at": [700, -260], "lean": "\\", "hangs": true},
   {"kind": "bullseye", "at": [700, -190], "breaks": true},
   {"kind": "bullseye", "at": [700, -120], "breaks": true},
-  {"kind": "portal", "a": [24, -31], "a_way": "right", "b": [62, -190], "b_way": "right", "hue": 0.55, "small": true},
-  {"kind": "bullseye", "at": [140, -179], "breaks": true},
-  {"kind": "bullseye", "at": [200, -179], "breaks": true}
+  {"kind": "portal", "a": [24, -20], "a_way": "right", "b": [62, -190], "b_way": "right", "hue": 0.55, "small": true},
+  {"kind": "bullseye", "at": [140, -190], "breaks": true},
+  {"kind": "bullseye", "at": [200, -190], "breaks": true}
  ],
  "crystals": [
   [330, 0, 26],

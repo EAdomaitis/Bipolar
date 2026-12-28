@@ -4,6 +4,8 @@ extends Enemy
 ## whatever harm it is done.
 
 var is_joined := false
+## While it is dragged to a new place, nothing hurts it.
+var is_guarded := false
 var owner_fell := false
 var _clock := 0.0
 ## The drawing Imbalance wants: 0 rest, 1 wind-up, 2 strike, 3 beaten. The one before it hangs behind for a moment.
@@ -24,6 +26,8 @@ func _init() -> void:
 func reset() -> void:
 	super()
 	is_joined = false
+	is_guarded = false
+	is_harmful = false
 	owner_fell = false
 	is_awake = false
 	_frame = 0
@@ -53,7 +57,7 @@ func meets(area: Rect2, share := 1.0) -> bool:
 
 
 func takes(element: StringName, _kind: int) -> float:
-	return float(element == KelvinState.ICE)
+	return float(element == KelvinState.ICE and not is_guarded)
 
 
 func update(step: float, player: Player, _combat: CombatField) -> void:
