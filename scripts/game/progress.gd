@@ -60,7 +60,7 @@ static func replace(data: Dictionary) -> void:
 
 
 static func finish(info: Dictionary) -> void:
-	if info.has("id") and not info.get("is_lab", false) and not Game.is_custom(info):
+	if info.has("id") and not Game.is_custom(info):
 		_mark("finished", info.id)
 
 

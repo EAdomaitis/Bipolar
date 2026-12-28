@@ -237,8 +237,8 @@
     {"id": "arena_race", "focus": "rules", "name": "Drag Race", "file": "arena_race", "about": "Outrun it, faster than you can", "is_local": true},
     {"id": "arena_sling", "focus": "rules", "name": "Slingshot", "file": "arena_sling", "about": "A launch like never before", "is_local": true},
     {"id": "arena_mind", "focus": "rules", "name": "Change of Mind", "file": "arena_mind", "about": "No one setting will do", "is_local": true},
-    {"id": "arena", "focus": "free", "name": "Everything Room", "file": "arena", "about": "Every slider, no goal", "is_lab": true},
-    {"id": "slides", "focus": "free", "name": "Ice Slides", "file": "slide_room", "about": "Race down, jump at the lip", "is_lab": true}],
+    {"id": "arena", "focus": "free", "name": "Everything Room", "file": "arena", "about": "Play with every slider, then find the gate", "is_lab": true},
+    {"id": "slides", "focus": "free", "name": "Ice Slides", "file": "slide_room", "about": "Three slides down to the gate", "is_lab": true}],
    "after": ["fortress"],
    "arrives": "sea",
    "map_part": {"at": [9, 10], "rows": [".#####.", "=++7++=", ".*###*."]}

@@ -38,6 +38,9 @@ Make Kelvin so satisfying to control that moving around an empty room is fun. Ar
 - 03_Animation: ComfyUI workflows, music video scenes, transparent effects and renders.
 - 04_Builds: distributable playtest builds and patch notes.
 - 05_Brand: SpankyLabs studio-logo drafts and approved brand assets.
+- 06_ProgressUpdatesForSocials: progress clips, post drafts, Reddit posts and SpankyMcCracken's own recordings.
+- 07_MakingOfFootage: photos and films of how the game was made.
+- 08_Marketing: the trailer, the current shorts (Best_Trailers and Shorts) and the campaign notes.
 
 Use this Drive folder for portable reference material and shared asset delivery. Keep the live game-engine project and source code in a version-controlled Git repository, not a simultaneously edited Drive-synced engine workspace. The engine is Godot 4.8 stable (pinned). No MCP server has been configured.
 

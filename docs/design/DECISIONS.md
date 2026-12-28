@@ -8,6 +8,8 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-28 | **The arena's two free-play rooms have a gate at the end.** Walking into it marks the room as done and goes back to the map. No clock. | They could not be finished, and nothing in them led back to the map | SpankyMcCracken (the problem), Claude (the gate) | `scripts/level/way_out.gd` |
+| 2026-12-28 | The old short videos, extra copies and crash recordings were removed from Drive. | They were in a style SpankyMcCracken turned down, or no longer needed | SpankyMcCracken | 547 files, 15.5 GB, in Drive's trash |
 | 2026-12-28 | **The game is ready to be version 1.0.** The docs now describe the finished game. Pickups are left for later. | All worlds, bosses, extra islands and the editor are built and live | SpankyMcCracken (ready for 1.0), Claude (what is left out) | RELEASE_PLAN.md, OPEN_ISSUES R1 and R2 |
 | 2026-12-28 | The code is public on GitHub. | The plan was always to open it | SpankyMcCracken | github.com/EAdomaitis/Bipolar |
 | 2026-12-28 | **The Experimental Arena is seven challenges that ask the player to change the rules:** Moonwalk, Long and Low, Rubber, Flap, Drag Race, Slingshot and Change of Mind. Each gives one to three settings to turn (Tab, BACK on a controller, or the pause menu) and is built so that the usual ones are not enough. The clock stands still while turning them, and a line shows the new jump over the usual one. The old room and the ice slides stay at the end of the map as free play. | The arena was a long walk with no point and no end | SpankyMcCracken (the idea, with floaty jumps as the example), Claude (the seven levels) | `tools/worlds/arena.py`, `dial_panel.gd` |

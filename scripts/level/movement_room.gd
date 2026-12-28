@@ -38,6 +38,8 @@ var trial: TimeTrial
 var pause_menu: PauseMenu
 ## Only in the arena's challenges.
 var dials: DialPanel
+## The gate of a free-play room. Null everywhere else.
+var way_out: WayOut
 var _out_left := 0.0
 
 ## Set both before adding the room to see it without playing it, as the level editor does.
@@ -218,6 +220,11 @@ func _set_up_level() -> void:
 	over.add_child(hold)
 	add_child(over)
 	if Game.is_lab():
+		if level.goal.is_finite():
+			way_out = WayOut.new()
+			way_out.setup(self)
+			add_child(way_out)
+			move_child(way_out, $KelvinArt.get_index())
 		return
 	# Everyone plays timed levels at the same speed, with no sliders.
 	player.tuning.apply_dict(Records.official_tuning())
@@ -334,6 +341,8 @@ func restart() -> void:
 	is_restarting = false
 	if trial != null:
 		trial.reset()
+	if way_out != null:
+		way_out.start_over()
 
 
 func touch_mode() -> TouchControls.Mode:
@@ -400,7 +409,7 @@ func _physics_process(delta: float) -> void:
 	if not player.is_physics_processing():
 		player.set_physics_process(not (Input.is_action_pressed("ui_accept") or Input.is_action_pressed("ui_cancel")))
 		return
-	if trial != null and trial.is_holding():
+	if trial != null and trial.is_holding() or way_out != null and way_out.is_reached:
 		return
 	if player.is_out:
 		_out_left -= delta

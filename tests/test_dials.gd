@@ -83,6 +83,7 @@ func _run() -> void:
 	await _test_moves()
 	await _test_panel()
 	await _test_usual()
+	await _test_free_rooms()
 	Records.erase_best()
 	for path: String in [Records.folder, Progress.path(), Achievements.path(), Options.save_path, MusicSettings.save_path, Online.save_path]:
 		DirAccess.remove_absolute(path)
@@ -197,3 +198,47 @@ func _test_usual() -> void:
 				is_done = is_done or room.trial.phase == TimeTrial.Phase.DONE
 			room.free()
 		check(not is_done, "%s cannot be finished without changing the rules" % info.name)
+
+
+## The free-play rooms can be crossed on the usual settings, and their gate goes back to the map.
+func _test_free_rooms() -> void:
+	for info: Dictionary in Game.built_levels("arena"):
+		if not info.get("is_lab", false):
+			continue
+		var room := open(info)
+		current_scene = room
+		room.player.tuning.apply_dict(Records.official_tuning())
+		check(room.trial == null and room.way_out != null and not Progress.has_finished(info), "%s has a gate and no clock" % info.name)
+		if info.id == "arena":
+			var bot := LevelBot.new(room)
+			room.player.controls = bot
+			await steps(2)
+			await bot.go(1040)
+			await bot.climb(60, 1130)
+			await bot.go(1290)
+			await bot.grab("ru", "rs")
+			await bot.grab("ru", "rs", false)
+			await bot.until(func() -> bool: return bot.room.player.is_on_floor(), "r")
+			await bot.go(1700)
+			await bot.grab("r", "r")
+			await bot.go(2470)
+			await bot.grab("r", "rs", true, 60)
+			await bot.go(3120)
+			await bot.go(3200, "")
+			await bot.grab("r", "r")
+			await bot.go(5020)
+			check(not bot.has_given_up, "%s can be crossed without a fall" % info.name)
+			await wait_for_gate()
+		else:
+			room.player.global_position = room.level.goal
+			await wait_for_gate()
+		check(Progress.has_finished(info), "%s is then marked as done" % info.name)
+		check(current_scene is MapScreen and Game.place == "arena", "and the arena's map opens")
+	Game.level = {}
+
+
+func wait_for_gate() -> void:
+	for i in 150:
+		if current_scene is MapScreen:
+			return
+		await physics_frame

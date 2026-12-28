@@ -257,6 +257,8 @@ func _test_room() -> void:
 			Game.level = info
 	check(not Game.level.is_empty() and Game.is_lab(), "the slide room is in the Experimental Arena")
 	TuningStore.save_path = "user://test_slides_tuning.json"
+	Records.folder = "user://test_slides_%d" % OS.get_process_id()
+	Online.is_on = false
 	var room: MovementRoom = load(Game.LEVEL_SCENE).instantiate()
 	room.load_saved_settings = false
 	root.add_child(room)
@@ -281,5 +283,14 @@ func _test_room() -> void:
 		if flights.size() == 3:
 			break
 	check(flights.size() == 3 and player.temperature.step == ICE, "all three slides in the room can be ridden in a row (%s, now at %s)" % [flights, player.global_position])
+	# Then along the bottom to the gate, which goes back to the map.
+	check(room.way_out != null and not Progress.has_finished(Game.level), "the slide room has a gate")
+	controls.plan = func(_s: int) -> String: return "l"
+	for i in 60 * 15:
+		await physics_frame
+		if room.way_out.is_reached:
+			break
+	check(room.way_out.is_reached and Progress.has_finished(Game.level), "and running on from the last slide reaches it (at %s)" % player.global_position)
 	room.free()
 	Game.level = {}
+	DirAccess.remove_absolute(Progress.path())

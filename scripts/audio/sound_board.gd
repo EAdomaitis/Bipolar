@@ -194,6 +194,8 @@ func follow(room: MovementRoom) -> void:
 			voice.pitch_scale = 1.6 - 0.8 * pieces.targets_left() / maxf(pieces.targets().size(), 1.0))
 	if room.trial != null:
 		room.trial.finished.connect(func(_ticks: int, _best: bool) -> void: play(&"finish", Vector2.INF, 0.0))
+	if room.way_out != null:
+		room.way_out.reached.connect(func() -> void: play(&"finish", Vector2.INF, 0.0))
 
 
 ## A drone's charge rises for exactly as long as its core fills, then its flame roars.
