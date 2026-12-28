@@ -24,9 +24,12 @@ const LAND_AIR := 0.12
 ## them up. The song is mixed by the game, with a long buffer (output_latency.web in the project settings).
 static var how := AudioServer.PLAYBACK_TYPE_SAMPLE if OS.has_feature("web") else AudioServer.PLAYBACK_TYPE_DEFAULT
 
+## Every sound, loaded once and kept until the game closes. The browser makes its own copy of a sound the first time it
+## plays, and never lets go of it. Loading them again for each level filled its memory until the game stopped.
+static var _sounds := {}
+
 ## Counts what was asked for, for tests.
 var played := {}
-var _sounds := {}
 var _voices: Array[AudioStreamPlayer] = []
 var _last := {}
 var _time := 0.0
@@ -47,13 +50,19 @@ static func apply_volume() -> void:
 	AudioServer.set_bus_volume_db(bus, linear_to_db(Options.sounds / 100.0))
 
 
+static func sound_of(sound: StringName) -> AudioStream:
+	if not _sounds.has(sound):
+		_sounds[sound] = load("res://audio/sfx/%s.wav" % sound)
+	return _sounds[sound]
+
+
 ## For menus. The sound outlives the screen it came from.
 static func menu(from: Node, sound: StringName) -> void:
 	if not from.is_inside_tree():
 		return
 	apply_volume()
 	var voice := AudioStreamPlayer.new()
-	voice.stream = load("res://audio/sfx/%s.wav" % sound)
+	voice.stream = sound_of(sound)
 	voice.bus = BUS
 	voice.playback_type = how
 	voice.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -67,7 +76,7 @@ func _ready() -> void:
 	_rng.seed = 5
 	apply_volume()
 	for sound in NAMES:
-		_sounds[sound] = load("res://audio/sfx/%s.wav" % sound)
+		sound_of(sound)
 	for i in VOICES:
 		var voice := AudioStreamPlayer.new()
 		voice.bus = BUS

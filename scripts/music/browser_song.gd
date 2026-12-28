@@ -51,6 +51,8 @@ const CODE := """
 	song.addEventListener('error', () => { if (name) failed = true; });
 	window.bipolarPlayer = {
 		has: (which) => which in songs,
+		// How many pieces of a song are here. A screen that closes early leaves the rest to the next one.
+		count: (which) => (pieces[which] || []).length,
 		add: (which, text) => {
 			const raw = atob(text), bytes = new Uint8Array(raw.length);
 			for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
@@ -58,7 +60,8 @@ const CODE := """
 		},
 		done: (which) => {
 			songs[which] = URL.createObjectURL(new Blob(pieces[which], { type: 'audio/mpeg' }));
-			delete pieces[which];
+			// Another song may have been left halfway. Its pieces would never be thrown away.
+			for (const other in pieces) delete pieces[other];
 		},
 		forget: (which) => { delete pieces[which]; },
 		// `carry`: a new screen, so the same song goes on from where it is.
@@ -143,7 +146,7 @@ func play(from := 0.0) -> void:
 	_at = from
 	playing = true
 	stream_paused = false
-	_given = -1 if _js.has(_name) else 0
+	_given = -1 if _js.has(_name) else int(_js.count(_name)) * PIECE
 	if _given < 0:
 		_begin()
 	while _given >= 0 and is_inside_tree() and not can_process(): # Picked while the game is paused.
@@ -203,6 +206,7 @@ func _process(delta: float) -> void:
 
 func _hand_over() -> void:
 	var data: PackedByteArray = stream.data
+	_given = int(_js.count(_name)) * PIECE # The last screen may still be handing it over too.
 	_js.add(_name, Marshalls.raw_to_base64(data.slice(_given, _given + PIECE)))
 	_given += PIECE
 	if _given >= data.size():

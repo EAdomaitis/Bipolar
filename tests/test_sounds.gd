@@ -49,6 +49,16 @@ func _run() -> void:
 	root.add_child(room)
 	await steps(10)
 	check(room.sounds.played.get(&"to_flow", 0) == 0, "starting a room is quiet")
+	# The browser keeps its own copy of every sound it is given for good, so a second one of any sound is a leak.
+	var held := SoundBoard.sound_of(&"jump")
+	var other := SoundBoard.new()
+	root.add_child(other)
+	check(SoundBoard.sound_of(&"jump") == held and other.play(&"jump").stream == held, "every screen plays the same copy of a sound")
+	other.free()
+	SoundBoard.menu(room, &"menu_move")
+	var blip: AudioStreamPlayer = root.get_child(-1)
+	check(blip.stream == SoundBoard.sound_of(&"menu_move"), "menus play it too")
+	blip.free()
 	var polish: ScenePolish = null
 	for child in room.get_children():
 		if child is ScenePolish:

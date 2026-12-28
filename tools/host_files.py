@@ -24,6 +24,39 @@ async function chooseFiles() {
 
 """
 
+# The game itself is too big for the browser's usual storage, so it was downloaded again on every visit. This keeps it
+# in the storage meant for big files. Only files with their own address are kept, because those never change.
+KEEP = """// The game's big file, from this browser's own storage if it is there. Otherwise it is downloaded and kept.
+async function keptFetch(file) {
+	if (!file.startsWith('ADDRESS') || !file.endsWith('.pck') || !window.caches) {
+		return fetch(file);
+	}
+	let shelf = null;
+	try {
+		shelf = await caches.open('bipolar-game');
+		const kept = await shelf.match(file);
+		if (kept) {
+			return kept;
+		}
+	} catch (err) {
+		return fetch(file);
+	}
+	const answer = await fetch(file);
+	if (answer.ok) {
+		// Keeping it can fail, on a full phone or in a private window. The game starts all the same.
+		shelf.put(file, answer.clone()).then(async () => {
+			for (const older of await shelf.keys()) {
+				if (older.url !== file) {
+					await shelf.delete(older);
+				}
+			}
+		}).catch((err) => console.warn('The game could not be kept for next time.', err));
+	}
+	return answer;
+}
+
+"""
+
 web, out, address = sys.argv[1], sys.argv[2], sys.argv[3].rstrip("/")
 page = open(f"{web}/index.html").read()
 found = re.search(r"const GODOT_CONFIG = (\{.*\});", page)
@@ -60,7 +93,7 @@ for name in sorted(os.listdir(f"{web}/songs")):
 shutil.rmtree(f"{web}/songs")
 page = page.replace(found.group(0), f"window.bipolarSong = {json.dumps(songs)};\nconst GODOT_CONFIG = {json.dumps(config)};")
 for old, new in (
-    ("(function () {\n\tconst statusOverlay", CHOOSE.replace("NEAR", json.dumps(near)) + "(function () {\n\tconst statusOverlay"),
+    ("(function () {\n\tconst statusOverlay", CHOOSE.replace("NEAR", json.dumps(near)) + KEEP.replace("ADDRESS", address) + "(function () {\n\tconst statusOverlay"),
     ("\t\tengine.startGame({\n", "\t\tchooseFiles().then((files) => engine.startGame({\n\t\t\t...files,\n"),
     ("\t\t}).then(() => {\n\t\t\tsetStatusMode('hidden');", "\t\t})).then(() => {\n\t\t\tsetStatusMode('hidden');"),
 ):
@@ -68,4 +101,8 @@ for old, new in (
         sys.exit(f"Godot's page has changed: {old!r}")
     page = page.replace(old, new)
 open(f"{web}/index.html", "w").write(page)
+script = open(f"{web}/index.js").read()
+if script.count("\t\treturn fetch(file).then(") != 1:
+    sys.exit("Godot's index.js has changed: it no longer downloads with fetch(file)")
+open(f"{web}/index.js", "w").write(script.replace("\t\treturn fetch(file).then(", "\t\treturn keptFetch(file).then("))
 print(f"{folder} and {len(songs)} songs are ready in {out}")
