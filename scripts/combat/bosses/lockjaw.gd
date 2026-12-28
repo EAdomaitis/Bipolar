@@ -231,6 +231,7 @@ func bot_plan(player: Player) -> Dictionary:
 		var moths: Array = field.player.rebound_field.targets.filter(func(m: ReboundField.Target) -> bool: return not m.is_shot)
 		# From the wrong side of Flow it takes the other moth first.
 		var wanted := element()
+		moths.sort_custom(func(a: ReboundField.Target, b: ReboundField.Target) -> bool: return absf(a.position.x - player.global_position.x) < absf(b.position.x - player.global_position.x))
 		for one: ReboundField.Target in moths:
 			if wanted == KelvinState.FLOW:
 				wanted = KelvinState.FIRE if player.temperature.state() == KelvinState.ICE else KelvinState.ICE

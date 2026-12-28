@@ -27,6 +27,12 @@
  "checkpoints": [
   [1657, -90]
  ],
+ "targets": [
+  {"type": "float", "at": [1827, -190], "element": "fire", "look": "moth"},
+  {"type": "float", "at": [1952, -190], "element": "ice", "look": "moth"},
+  {"type": "float", "at": [2242, -190], "element": "fire", "look": "moth"},
+  {"type": "float", "at": [2367, -190], "element": "ice", "look": "moth"}
+ ],
  "enemies": [
   {"kind": "astronomer", "at": [2177, -90], "roam": 50, "arena": [1717, -394, 760, 304]}
  ],
@@ -48,6 +54,6 @@
  ],
  "signs": [
   [130, -120, "THE ASTRONOMER"],
-  [1557, -210, "HIS SKY COMES BACK TO HIM"]
+  [1557, -210, "BURN THE COLD. FREEZE THE HOT"]
  ]
 }

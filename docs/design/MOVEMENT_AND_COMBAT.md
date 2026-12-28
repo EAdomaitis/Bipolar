@@ -56,7 +56,7 @@ State index 1..5. Initial state 3. Only 2, 3 and 4 are playable. **Flow State (3
   tapping up close does the most damage.
 - **Hold for 0.55 s, then let go** for a charged attack. It ends his Ice or Fire State:
   - **Flow:** a heavy bolt that goes through every enemy in line. Three damage.
-  - **Fire:** a flamethrower for 0.8 s with a short reach. It also burns thorns and melts ice walls.
+  - **Fire:** a flamethrower for 0.8 s with a short reach (165). All of it hurts four times as much as the Flow bolt, because he has to stand close. It also burns thorns and melts ice walls.
   - **Ice:** a spinning shard that bursts on whatever it hits and sends four pieces out diagonally. The pieces freeze enemies
     for 6 s without hurting them. A frozen enemy cannot attack, and its top is a step to stand on.
 - Only charged Fire burns things. Every ice shot freezes: a small one for 3 s, and it still does its damage; the pieces of a

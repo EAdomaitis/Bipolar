@@ -20,7 +20,7 @@ const FULL_SPEED := 620.0
 const LOOKS := {
 	"": {"main": Color("9a5cff"), "light": Color("d9c2ff"), "pole": Color("8a82b4"), "ends": "orb"},
 	"luminous_wilds": {"main": Color("b04dff"), "light": Color("6ff0e0"), "pole": Color("7f6a9a"), "ends": "leaf"},
-	"ember_sanctum": {"main": Color("ff5a1e"), "light": Color("ffd27a"), "pole": Color("7a5a5e"), "ends": "flame"},
+	"ember_sanctum": {"main": Color("ff5a1e"), "light": Color("ffd27a"), "pole": Color("b0703c"), "ends": "flame"},
 	"frost_citadel": {"main": Color("2f9fff"), "light": Color("d8f6ff"), "pole": Color("8fb4dc"), "ends": "crystal"},
 	"astral_ruins": {"main": Color("ff5a92"), "light": Color("ffe6a8"), "pole": Color("c09a68"), "ends": "star"},
 	"the_equinox": {"main": Color("9a5cff"), "light": Color("f3e2ff"), "pole": Color("a89ab8"), "ends": "crystal"},
@@ -154,6 +154,24 @@ func _draw_post(post: Post, is_current: bool) -> void:
 	if post.pop > 0.0:
 		draw_arc(hub, 16.0 + (1.0 - post.pop) * 50.0, 0, TAU, 44, Color(light, post.pop), 3.0 * post.pop)
 	draw_set_transform(Vector2.ZERO)
+	if _look.ends == "flame" and post.glow > 0.0:
+		for end: float in [-1.0, 1.0]:
+			_draw_fire(post.at + (hub + way * ARM * end).rotated(sway), post, way.orthogonal() * end)
+
+
+## Real fire in a bowl. It stands up when the bar is level, and streams behind when it whirls.
+func _draw_fire(at: Vector2, post: Post, ahead: Vector2) -> void:
+	var fast := clampf(absf(post.spin) / 30.0, 0.0, 1.0)
+	var size := post.glow * (1.0 + 0.5 * post.pop)
+	FlowBlast.light(self, at + Vector2(0, -8), (34.0 + 3.0 * sin(_time * 9.0 + at.x)) * size, Color(1.0, 0.5, 0.15, 0.7 * post.glow))
+	var lift := (Vector2(0, -25.0) - ahead * signf(post.spin) * 26.0 * fast) * size
+	for i in 9:
+		var part := fposmod(_time * 1.9 + i / 9.0, 1.0)
+		var spot := at + Vector2(sin(i * 2.4 + _time * 6.0) * 3.6 * (1.0 - part), -3.0) + lift * part
+		SteamVent.puff(self, i, spot, (9.5 - 6.5 * part) * size, i * 1.3 + _time * 2.0, Color(1.0, lerpf(0.86, 0.22, part), lerpf(0.42, 0.05, part), (1.0 - part * part) * 0.95))
+	for i in 4:
+		var part := fposmod(_time * 0.8 + i * 0.27, 1.0)
+		draw_rect(Rect2(at + Vector2(sin(i * 3.1 + _time * 2.0) * 9.0, -10.0 - 34.0 * part) * size, Vector2.ONE * 1.8), Color(1.0, 0.8, 0.4, 1.0 - part))
 
 
 ## Both ends leave a trail of light. At full speed the trails close into a disc.
@@ -205,10 +223,16 @@ func _draw_end(at: Vector2, way: Vector2, main: Color, light: Color, glow: float
 					star.append(at + way.rotated(TAU * i / 10.0) * ((8.4 if i % 2 == 0 else 3.8) + grow))
 				draw_colored_polygon(star, EDGE if grow > 0.0 else light)
 		"flame":
-			draw_circle(at, 5.8, EDGE)
-			for size: Array in [[1.0, main], [0.6, light]]:
-				var tall: float = (6.0 + 7.0 * glow + 1.6 * sin(_time * 15.0 + at.x)) * size[0]
-				draw_colored_polygon(PackedVector2Array([at + out * 4.6 * size[0], at + Vector2(0, -1).lerp(way, 0.5) * tall, at - out * 4.6 * size[0], at - way * 4.0 * size[0]]), size[1])
+			# A bronze fire bowl with coals in it. The fire itself is drawn later, over everything.
+			for grow: float in [1.7, 0.0]:
+				var bowl := PackedVector2Array()
+				for i in 9:
+					bowl.append(at + Vector2.from_angle(PI * i / 8.0) * (7.6 + grow))
+				draw_colored_polygon(bowl, EDGE if grow > 0.0 else Color("7c4322").lerp(Color("c97a35"), glow))
+			draw_line(at + Vector2(-9.0, 0), at + Vector2(9.0, 0), EDGE, 4.4)
+			draw_line(at + Vector2(-8.2, -0.4), at + Vector2(8.2, -0.4), Color("a3602f").lerp(Color("ffc06a"), glow), 2.2)
+			for i in 3:
+				draw_circle(at + Vector2(-4.0 + 4.0 * i, -2.0), 2.3, Color("3a1418").lerp(Color(1.0, 0.62 + 0.2 * sin(_time * 7.0 + i * 2.0), 0.22), maxf(glow, 0.32 + 0.12 * sin(_time * 2.0 + i))))
 		"leaf":
 			for grow: float in [1.6, 0.0]:
 				draw_colored_polygon(PackedVector2Array([at + way * (12.0 + grow), at + way * 3.0 + out * (5.6 + grow), at - way * (4.0 + grow), at + way * 3.0 - out * (5.6 + grow)]), EDGE if grow > 0.0 else light)

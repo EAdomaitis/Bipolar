@@ -205,7 +205,11 @@ func _hit(feet: Vector2, t: float) -> float:
 		if not enemy.is_gone and enemy.is_harmful and enemy.is_awake:
 			var area := enemy.body()
 			if enemy == boss:
-				area.position += _speed * t
+				# A boss can say where its wind-up leads, as a player learns to read it.
+				if boss.has_method("bot_ahead"):
+					area = boss.call("bot_ahead", t)
+				else:
+					area.position += _speed * t
 			if area.grow(4.0).intersects(body):
 				worst = maxf(worst, _harm(state, enemy.touch))
 	for threat in room.combat.threats.all:

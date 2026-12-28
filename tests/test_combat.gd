@@ -240,7 +240,7 @@ func _test_charges() -> void:
 	check(room.combat.enemies[0].is_gone and room.combat.enemies[1].health == 1.0, "a Flow charge goes through one enemy and hits the next")
 	room.free()
 
-	room = _room({"enemies": [drone(110, -20)], "ice_walls": [[190, 0]], "thorns": [[130, -200, 16, 16]]}, _charge, 4)
+	room = _room({"enemies": [drone(110, -20)], "ice_walls": [[250, 0]], "thorns": [[130, -200, 16, 16]]}, _charge, 4)
 	room.combat.enemies[0].frozen = 9.0
 	await steps(110)
 	check(room.combat.enemies[0].is_gone, "a Fire charge melts through a drone")

@@ -302,7 +302,8 @@ func _draw_gust(canvas: CanvasItem) -> void:
 
 
 func bot_plan(player: Player) -> Dictionary:
-	if not is_open() and player.temperature.state() != KelvinState.FIRE:
+	# A moth also seals his cracks.
+	if (not is_open() or player.is_cracked) and player.temperature.state() != KelvinState.FIRE:
 		for one: ReboundField.Target in field.player.rebound_field.targets:
 			if not one.is_shot and one.element == KelvinState.FIRE and one.rest <= 0.0:
 				return {"x": one.position.x, "touch": one.position, "grab": true, "attack": ""}

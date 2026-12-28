@@ -177,7 +177,9 @@ def astronomer():
     v.ground(240)
     v.fling()
     v.ground(460)
-    v.sign(-160, "HIS SKY COMES BACK TO HIM")
+    v.sign(-160, "BURN THE COLD. FREEZE THE HOT")
+    for f, u, element in ((110, -100, "fire"), (235, -100, "ice"), (525, -100, "fire"), (650, -100, "ice")):
+        v.moth(f, u, element)
     v.arena("astronomer", x=460, doors=True)
     v.finish(320)
 

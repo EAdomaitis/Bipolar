@@ -11,6 +11,8 @@ func build() -> void:
 func step(_delta: float) -> void:
 	if player.global_position.x > _box.position.x and player.global_position.x < _box.end.x and player.global_position.y > _box.position.y + 14.0 and player.global_position.y - BODY.y < _box.end.y:
 		player.temperature.set_step(KelvinState.FROZEN if player.temperature.state() == KelvinState.ICE else KelvinState.OVERHEATED)
+		if room.meter != null:
+			room.meter.word = "LOST IN THE STARS" if room.level.theme in ["astral_ruins", "the_equinox"] else "FELL IN"
 
 
 func _draw() -> void:

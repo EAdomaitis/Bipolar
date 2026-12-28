@@ -8,12 +8,12 @@ const SECONDS := 60
 const ALL := ["gatekeeper", "minotaur", "lockjaw", "rootmother", "bellows", "wyrm", "mirror_knight", "astronomer", "imbalance"]
 const ARENA := [0, 0, 760, 304]
 const LEVELS := {
-	"lockjaw": {"targets": [{"type": "float", "at": [200, 200], "element": "ice", "look": "moth"}, {"type": "float", "at": [560, 200], "element": "fire", "look": "moth"}]},
+	"lockjaw": {"targets": [{"type": "float", "at": [185, 204], "element": "ice", "look": "moth"}, {"type": "float", "at": [65, 204], "element": "fire", "look": "moth"}, {"type": "float", "at": [275, 114], "element": "flow", "look": "moth"}, {"type": "float", "at": [485, 114], "element": "flow", "look": "moth"}, {"type": "float", "at": [575, 204], "element": "fire", "look": "moth"}, {"type": "float", "at": [695, 204], "element": "ice", "look": "moth"}]},
 	"rootmother": {"targets": [{"type": "float", "at": [150, 205], "element": "fire", "look": "moth"}, {"type": "float", "at": [610, 205], "element": "fire", "look": "moth"}]},
 	"bellows": {"pieces": [{"kind": "steam", "at": [60, 304], "reach": 122}, {"kind": "steam", "at": [380, 304], "reach": 122}, {"kind": "steam", "at": [700, 304], "reach": 122}]},
 	"wyrm": {"targets": [{"type": "float", "at": [245, 205], "element": "ice", "look": "moth"}, {"type": "float", "at": [515, 205], "element": "ice", "look": "moth"}]},
 	"mirror_knight": {"pieces": [{"kind": "portal", "a": [6, 270], "a_way": "right", "b": [754, 270], "b_way": "left"}]},
-	"astronomer": {"pieces": [{"kind": "portal", "a": [6, 270], "a_way": "right", "b": [754, 270], "b_way": "left"}]},
+	"astronomer": {"targets": [{"type": "float", "at": [110, 204], "element": "fire", "look": "moth"}, {"type": "float", "at": [235, 204], "element": "ice", "look": "moth"}, {"type": "float", "at": [525, 204], "element": "fire", "look": "moth"}, {"type": "float", "at": [650, 204], "element": "ice", "look": "moth"}], "pieces": [{"kind": "portal", "a": [6, 270], "a_way": "right", "b": [754, 270], "b_way": "left"}]},
 	"imbalance": {"extra": [{"kind": "half", "at": [660, 304]}]},
 	"minotaur": {"pieces": [{"kind": "lantern", "at": [420, 149], "every": 7, "full": true}]},
 }

@@ -54,6 +54,36 @@ def sheet(height, molten):
     return out
 
 
+LAVA = np.array([(26, 6, 14), (48, 10, 18), (80, 16, 20), (118, 24, 18), (158, 36, 16), (198, 56, 16), (230, 84, 20), (248, 120, 32), (255, 160, 56), (255, 200, 98), (255, 234, 160)], float)
+
+
+def lake(height):
+    """Molten rock: thin bright rivers winding between dark skins that drift and tear, under a rolling bright edge."""
+    y, x = np.mgrid[0:height, 0:W].astype(float)
+    down = y * (56 / height)
+    out = Image.new("RGBA", (W * FRAMES, height))
+    for i in range(FRAMES):
+        t = i / FRAMES
+        bent = x + 5 * waves(x, down * 1.4, t, 21, 5)
+        rivers = 1 - np.abs(waves(bent, down * 2.2, t, 22, 6)) * 1.5
+        fine = 1 - np.abs(waves(bent + 11, down * 3.4, t, 23, 8)) * 1.7
+        deep = np.clip(down / 56, 0, 1)
+        heat = 3.6 + np.clip(rivers, 0, 1) ** 2 * 4.6 + np.clip(fine, 0, 1) ** 3 * 1.8 - deep * 4.2
+        top = 2 + np.round(1.5 * waves(x, 0 * y, t, 24, 4))
+        skin = waves(bent * 1.0, 0 * y, t, 25, 4) > 0.75
+        # The edge: one bright line, a hot band under it, and plates of cooled rock riding on it.
+        under = y - top
+        heat = np.where(under < 5, np.maximum(heat, 7.6 - under * 0.6), heat)
+        heat = np.where(skin & (under >= 1) & (under < 4), 1.6, heat)
+        heat = np.where(under < 1, np.where(skin, 6.4, 10), heat)
+        art = np.zeros(heat.shape + (4,), np.uint8)
+        # A checker between two colors keeps the steps soft.
+        art[..., :3] = LAVA[np.clip(np.floor(heat + 0.25 + 0.5 * ((x + y) % 2)), 0, 10).astype(int)]
+        art[..., 3] = (y >= top) * 255
+        out.paste(Image.fromarray(art), (i * W, 0))
+    return out
+
+
 def bubbles(size=16, count=8):
     """One bubble swells, shines and bursts."""
     out = Image.new("RGBA", (size * count, size))
@@ -79,5 +109,6 @@ def bubbles(size=16, count=8):
 
 
 sheet(28, False).save("art/sprites/magma_floor.png")
-sheet(56, True).save("art/sprites/magma_lake.png")
+lake(56).save("art/sprites/magma_lake.png")
+lake(18).save("art/sprites/magma_pool.png")  # For shallow pits: the same colors in less depth.
 bubbles().save("art/sprites/magma_bubble.png")

@@ -22,8 +22,12 @@
   [1010, 0]
  ],
  "targets": [
-  {"type": "float", "at": [1240, -100], "element": "ice", "look": "moth"},
-  {"type": "float", "at": [1660, -100], "element": "fire", "look": "moth"}
+  {"type": "float", "at": [1255, -100], "element": "ice", "look": "moth"},
+  {"type": "float", "at": [1135, -100], "element": "fire", "look": "moth"},
+  {"type": "float", "at": [1345, -190], "element": "flow", "look": "moth"},
+  {"type": "float", "at": [1555, -190], "element": "flow", "look": "moth"},
+  {"type": "float", "at": [1645, -100], "element": "fire", "look": "moth"},
+  {"type": "float", "at": [1765, -100], "element": "ice", "look": "moth"}
  ],
  "enemies": [
   {"kind": "lockjaw", "at": [1450, 0], "roam": 50, "arena": [1070, -304, 760, 304]}

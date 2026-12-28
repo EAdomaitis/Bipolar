@@ -14,6 +14,8 @@ class Threat:
 	var pull := 0.0
 	var life := 6.0
 	var age := 0.0
+	## Portals it has gone through.
+	var passes := 0
 	## It hangs still and harmless for this long first.
 	var delay := 0.0
 	var hits_walls := true

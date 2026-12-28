@@ -29,6 +29,8 @@ class Shot:
 	var was_at := Vector2.INF
 	var way := Vector2.RIGHT
 	var flown := 0.0
+	## Portals it has gone through.
+	var passes := 0
 	var is_over := false
 	## Enemies it has met already and will not hit again.
 	var met: Array[Enemy] = []
@@ -59,11 +61,12 @@ const FREEZE_TIME := 6.0
 const CHILL_TIME := 3.0
 ## The Fire charge: how long it pours, how far, how fast it gets there, and what it does each beat.
 const FLAME_TIME := 0.8
-const FLAME_REACH := 140.0
+const FLAME_REACH := 165.0
 const FLAME_GROW := 560.0
-const FLAME_HALF := 13.0
+const FLAME_HALF := 17.0
 const FLAME_BEAT := 0.1
-const FLAME_DAMAGE := 0.8
+## He has to stand close, so all of it hurts four times as much as a Flow charge.
+const FLAME_DAMAGE := 1.5
 const RETURN_TIME := 3.0
 const BODY := Vector2(16, 40)
 ## The top of a frozen enemy.

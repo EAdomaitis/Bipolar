@@ -312,6 +312,17 @@ func _draw_star(canvas: CanvasItem, at: Vector2, size: float) -> void:
 		canvas.draw_colored_polygon(PackedVector2Array([at + out, at + way * size, at - out]), Color(1, 1, 1, 0.95))
 
 
+## Where he will be after `seconds`: a lunge can be seen coming.
+func bot_ahead(seconds: float) -> Rect2:
+	if act != &"lunge":
+		return body()
+	var then := t + seconds
+	var run := maxf(minf(then, 1.5) - maxf(t, 0.9), 0.0)
+	var x := clampf(position.x + side * 470.0 * run, arena.position.x + 70.0, arena.end.x - 70.0)
+	var is_low := then >= 0.9 and then <= 1.5
+	return Rect2(x - 50.0, position.y - 64.0, 100, 64) if is_low else Rect2(x - 46.0, position.y - 120.0, 92, 120)
+
+
 func bot_plan(player: Player) -> Dictionary:
 	var from := 1.0 if player.global_position.x > position.x else -1.0
 	var x := position.x + from * BOT_FAR

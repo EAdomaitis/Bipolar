@@ -81,7 +81,12 @@ func _init() -> void:
 		add_child(layer)
 
 
+## Shown when something other than the temperature took him.
+var word := ""
+
+
 func set_step(value: int) -> void:
+	word = ""
 	value = clampi(value, KelvinState.FROZEN, KelvinState.OVERHEATED)
 	if value != step:
 		_bump = 1.0
@@ -253,7 +258,7 @@ func _draw_front() -> void:
 		_draw_splits(at, size, state)
 	var label: String = KelvinState.LABELS[state]
 	if dead:
-		label = "FROZEN SOLID" if step == KelvinState.FROZEN else "OVERHEATED"
+		label = word if word != "" else "FROZEN SOLID" if step == KelvinState.FROZEN else "OVERHEATED"
 	var letter := 1.5 + _bump * 0.4
 	var place := Vector2(-PixelLetters.width(label, letter) * 0.5, 66.0)
 	PixelLetters.draw(_front, label, place + Vector2(1, 1), letter, Color("0d0720"))

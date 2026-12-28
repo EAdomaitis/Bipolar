@@ -119,8 +119,9 @@ def lockjaw():
     v.vine(220)
     v.ground(260)
     v.sign(-140, "MATCH ITS COLOR")
-    v.moth(170, -100, "ice")
-    v.moth(590, -100, "fire")
+    # Both kinds on each side, and a way over its heads.
+    for f, u, element in ((185, -100, "ice"), (65, -100, "fire"), (275, -190, "flow"), (485, -190, "flow"), (575, -100, "fire"), (695, -100, "ice")):
+        v.moth(f, u, element)
     v.arena("lockjaw", x=380)
     v.finish(320)
 

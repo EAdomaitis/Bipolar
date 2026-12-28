@@ -329,6 +329,17 @@ func _test_portals() -> void:
 	await open({"pieces": [pair]})
 	var threat := room.combat.threats.throw(Vector2(150, -30), Vector2(200, 0))
 	check(await soon(func() -> bool: return threat.position.x > 600.0, 60), "and theirs")
+	# Two that face each other: a shot goes round once and is gone, so it never uses up the shots he may have out.
+	await open({"pieces": [{"kind": "portal", "a": [-100, -31], "a_way": "right", "b": [100, -31], "b_way": "left"}]})
+	await tap_fire(3)
+	threat = room.combat.threats.throw(Vector2(50, -54), Vector2(200, 0))
+	check(await soon(func() -> bool: return room.combat.shots.is_empty() and threat.is_over, 150), "two facing portals never keep shots flying")
+	var fired := [0]
+	player.attack.fired.connect(func() -> void: fired[0] += 1)
+	await tap_fire(1)
+	check(fired[0] == 1, "so he can always fire again")
+	await open({"theme": "astral_ruins", "pieces": [{"kind": "void", "box": [-100, -20, 200, 60]}]})
+	check(await soon(func() -> bool: return room.meter != null and room.meter.word == "LOST IN THE STARS"), "star mist does not say he overheated")
 	pair = pair.duplicate()
 	pair.small = true
 	await open({"pieces": [pair]})
