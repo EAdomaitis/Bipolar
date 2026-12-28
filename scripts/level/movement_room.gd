@@ -329,7 +329,7 @@ var is_restarting := false
 
 
 func restart() -> void:
-	_respawn_at = Game.start_at if Game.start_at.is_finite() and Game.is_custom() else level.spawn
+	_respawn_at = _start()
 	spinners.start_over()
 	$ReboundField.start_over()
 	vents.start_over()
@@ -354,6 +354,19 @@ func touch_mode() -> TouchControls.Mode:
 ## After a menu, the key that closed it should not also make him jump or rebound.
 func hold_until_release() -> void:
 	player.set_physics_process(false)
+
+
+func _start() -> Vector2:
+	return Game.start_at if Game.start_at.is_finite() and Game.is_custom() else level.spawn
+
+
+## After a fall or a death. Before the first checkpoint nothing is lost by starting over, so the clock does too.
+func _come_back() -> void:
+	if trial != null and _respawn_at == _start():
+		trial.count_fall()
+		restart()
+	else:
+		_send_back()
 
 
 func _send_back() -> void:
@@ -414,10 +427,10 @@ func _physics_process(delta: float) -> void:
 	if player.is_out:
 		_out_left -= delta
 		if _out_left <= 0.0:
-			_send_back()
+			_come_back()
 		return
 	if player.global_position.y > level.bounds.end.y + FALL_MARGIN:
-		_send_back()
+		_come_back()
 	elif player.is_on_floor():
 		var reached := _respawn_at
 		for point in level.checkpoints:

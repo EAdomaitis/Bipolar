@@ -25,7 +25,7 @@ To run it from the code:
 | X | X | Shoot. Three shots at a time, so get close and tap fast. Hold and let go for a charged attack, different in each state |
 | A | Left shoulder | Turbo: hold to keep firing small shots, as fast as quick tapping. On a phone, tap it on and off |
 | Esc | Start | Pause |
-| R | Back | Restart |
+| R | Hold Y, or Back | Restart |
 | M | | Music on or off |
 
 The layout follows Hollow Knight, with rebound on S, or B on a controller. Enter, Space or Z picks things in menus.

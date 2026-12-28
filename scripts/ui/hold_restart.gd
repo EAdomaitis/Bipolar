@@ -11,6 +11,9 @@ const TIME := 0.4
 const QUIET := 0.06
 const SIZE := 15.0
 
+## Whether the player last used a controller. Until they press anything, one that is plugged in counts.
+static var _is_on_pad: Variant = null
+
 var _for := -1.0
 var _flash := 0.0
 
@@ -21,6 +24,22 @@ static func is_button(event: InputEvent) -> bool:
 
 static func _is_free(event: InputEvent) -> bool:
 	return not Options.ACTIONS.keys().any(func(action: String) -> bool: return event.is_action(action))
+
+
+## How to start over, in the words of whatever the player is holding. Empty on a touch screen, which has the pause button.
+static func hint() -> String:
+	if TouchControls.is_on:
+		return ""
+	if _is_on_pad if _is_on_pad != null else not Input.get_connected_joypads().is_empty():
+		return "HOLD %s TO RETRY" % Options.BUTTON_NAMES[BUTTON] if Options.is_free(BUTTON) else "%s TO RETRY" % Options.button_name("reset_room")
+	return "%s TO RETRY" % Options.key_names("reset_room").get_slice(" / ", 0)
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton or event is InputEventJoypadMotion and absf(event.axis_value) > 0.5:
+		_is_on_pad = true
+	elif event is InputEventKey:
+		_is_on_pad = false
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -899,17 +899,44 @@ func _test_clock() -> void:
 	file.close()
 	Records._loaded.clear()
 	check(Records.run_of("best", info) == null, "a time from an older version of a level does not count")
-	# Fall into the gap with the clock running.
+	# Fall into the gap with the clock running, before any checkpoint.
+	room.restart()
+	var fell := [0]
+	room.player.respawned.connect(func() -> void: fell[0] += 1)
 	held.way = 1.0
-	await steps(240)
-	check(room.trial.ticks > 200 and room.trial.phase == TimeTrial.Phase.RUNNING, "falling costs time but does not stop the run")
+	for i in 400:
+		if fell[0] > 0:
+			break
+		await physics_frame
+	held.way = 0.0
+	await steps(5)
+	check(fell[0] == 1 and room.trial.ticks < 15 and room.player.global_position.distance_to(room.level.spawn) < 20.0, "a fall before the first checkpoint starts the clock over (%d)" % room.trial.ticks)
+	room.restart()
+	room._take_out(0.1)
+	held.way = 1.0
+	await steps(3)
+	held.way = 0.0
+	await steps(20)
+	check(room.trial.ticks == 0 and room.trial.phase == TimeTrial.Phase.READY and not room.player.is_out, "and so does a death")
+	held.way = 1.0
+	await steps(200)
+	held.way = 0.0
+	room._respawn_at = room.level.spawn + Vector2(40, 0) # As if a checkpoint had been reached.
+	var before_fall := room.trial.ticks
+	room._come_back()
+	await steps(5)
+	check(room.trial.ticks > before_fall and room.trial.phase == TimeTrial.Phase.RUNNING, "after one, a fall costs time but does not stop the run")
+	for device: Array in [[InputEventJoypadButton.new(), "HOLD Y TO RETRY"], [InputEventKey.new(), "R TO RETRY"]]:
+		Input.parse_input_event(device[0])
+		await steps(2)
+		check(HoldRestart.hint() == device[1], "the start of a level says %s" % device[1])
 	PlayCounts._waiting = {}
 	PlayCounts.is_on = true
 	PlayCounts._sent_at = Time.get_ticks_msec()
 	room._send_back()
 	room.restart()
 	var sums: Dictionary = PlayCounts._waiting.values()[0] if not PlayCounts._waiting.is_empty() else {}
-	check(sums.get("falls") == 1 and sums.get("seconds", 0) >= 3 and sums.get("finishes") == 0, "a fall is counted, a restart is not one (%s)" % sums)
+	check(sums.get("falls") == 1 and sums.get("seconds", 0) >= 1 and sums.get("finishes") == 0, "a fall is counted, a restart is not one (%s)" % sums)
 	PlayCounts._waiting = {}
 	PlayCounts.is_on = false
 	room.free()

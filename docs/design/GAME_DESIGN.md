@@ -79,7 +79,7 @@ Levels do not all have to run left to right. A level can go right to left, climb
 way Kelvin comes from, and the camera should show more of the way ahead. Icefall Bridge is the first that does: down to the right, then down to the left.
 
 ## Time trials and ghosts
-Every level is timed from the first move to the gate at the end. The player's best run is saved on their computer. It can be:
+Every level is timed from the first move to the gate at the end. Falling or dying before the first checkpoint starts the level and its clock over. The player's best run is saved on their computer. It can be:
 - **raced:** a see-through Kelvin runs it beside you
 - **watched:** at normal, slower or faster speed
 

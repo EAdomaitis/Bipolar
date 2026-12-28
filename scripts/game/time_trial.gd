@@ -62,9 +62,14 @@ func setup(room: MovementRoom, level_info: Dictionary, ghost: GhostView) -> void
 	room.combat.killed.connect(func(enemy: Enemy) -> void: _note("kill", room.combat.enemies.find(enemy)))
 	room.pieces.target_broken.connect(func(target: Piece) -> void: _note("target", room.pieces.pieces.find(target)))
 	player.respawned.connect(func() -> void:
-		if phase == Phase.RUNNING and not _room.is_restarting:
-			PlayCounts.add(info, "falls"))
+		if not _room.is_restarting:
+			count_fall())
 	_count_feats()
+
+
+func count_fall() -> void:
+	if phase == Phase.RUNNING:
+		PlayCounts.add(info, "falls")
 
 
 func _count_feats() -> void:

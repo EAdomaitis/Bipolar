@@ -204,7 +204,14 @@ func _draw_face() -> void:
 	elif _trial.phase == TimeTrial.Phase.READY:
 		PixelLetters.draw_shaded(_face, _trial.info.name.to_upper(), Vector2(12 + TouchControls.corner(), 10), 1.5, Color.WHITE)
 		var hint := TouchControls.hint("TAB  BACK TO BUILDING", "PAUSE  BACK TO BUILDING") if Game.is_building else "BREAK EVERY TARGET" if not _trial.goal.visible else "THE CLOCK STARTS WHEN YOU MOVE"
-		PixelLetters.draw_centered(_face, hint, Vector2(middle, hint_y), 1.0, Color(1, 1, 1, 0.6 + 0.4 * sin(_shown * 4.0)))
+		_draw_start_hint(hint, Vector2(middle, hint_y))
+
+
+## The line shown until he moves, with how to start over beside it.
+func _draw_start_hint(text: String, at: Vector2) -> void:
+	var retry := HoldRestart.hint()
+	var line := text + ("        " if text != "" and retry != "" else "") + retry
+	PixelLetters.draw_centered(_face, line, at, 1.0, Color(1, 1, 1, 0.6 + 0.4 * sin(_shown * 4.0)))
 
 
 ## How many targets are left, and which way those off the screen are.
@@ -257,6 +264,7 @@ func _draw_run_clock(view: Vector2) -> void:
 		PixelLetters.draw_shaded(_face, text, Vector2(view.x - 12 - PixelLetters.width(text, 1.0), 42), 1.0, KelvinState.BRIGHT[KelvinState.FIRE] if gap > 0 else KelvinState.BRIGHT[KelvinState.ICE])
 	if _trial.phase == TimeTrial.Phase.READY:
 		PixelLetters.draw_shaded(_face, _trial.info.name.to_upper(), Vector2(12 + TouchControls.corner(), 10 if _award.is_empty() else 50), 1.5, Color.WHITE)
+		_draw_start_hint("", Vector2(view.x * 0.5, 12.0 if (_trial.get_parent() as MovementRoom).level.fits_screen() else view.y - 14.0))
 
 
 func _draw_award(y: float) -> void:

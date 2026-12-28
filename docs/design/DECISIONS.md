@@ -8,6 +8,8 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-28 | **A fall or death before the first checkpoint starts the level over, clock included.** After a checkpoint it still only costs time. In a speedrun the clock for the whole run keeps going. | Restarting by hand every time was a chore | SpankyMcCracken | `MovementRoom._come_back()` |
+| 2026-12-28 | Until he moves, every level says how to start over: "Hold Y to retry" on a controller, or the Restart key. | The shortcut was never shown | SpankyMcCracken | `HoldRestart.hint()` |
 | 2026-12-28 | **The arena's two free-play rooms have a gate at the end.** Walking into it marks the room as done and goes back to the map. No clock. | They could not be finished, and nothing in them led back to the map | SpankyMcCracken (the problem), Claude (the gate) | `scripts/level/way_out.gd` |
 | 2026-12-28 | The old short videos, extra copies and crash recordings were removed from Drive. | They were in a style SpankyMcCracken turned down, or no longer needed | SpankyMcCracken | 547 files, 15.5 GB, in Drive's trash |
 | 2026-12-28 | **The game is ready to be version 1.0.** The docs now describe the finished game. Pickups are left for later. | All worlds, bosses, extra islands and the editor are built and live | SpankyMcCracken (ready for 1.0), Claude (what is left out) | RELEASE_PLAN.md, OPEN_ISSUES R1 and R2 |
