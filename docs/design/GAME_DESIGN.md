@@ -60,7 +60,7 @@ Maps and levels are plain data (`data/worlds.json` and `data/levels/`). The leve
    with totals for each world and for the whole game. The aim is to beat SpankyMcCracken.
 
 All of it is built: 53 timed levels and 9 bosses in the main game, plus three extra islands with 23 more timed levels: Break the
-Targets (7) and One-Room Riddles (9), which rise once the four worlds are beaten, and the Experimental Arena (7).
+Targets (7, after one world is beaten), One-Room Riddles (9, after two) and the Experimental Arena (7, after the fortress).
 
 **Settings > Open everything** opens all of it. Whether players should keep it is still open (OPEN_ISSUES R1).
 Progress is kept apart from best times, so changing a level or erasing times never locks a world again.

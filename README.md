@@ -41,11 +41,11 @@ To use your own music, press **Choose song** in the Everything Room's panel or d
 the window.
 
 ## Break the Targets
-Beat the four worlds, and an island with seven target rooms rises on the world map. Break every target as fast as you can.
+Beat one of the four worlds, and an island with seven target rooms rises on the world map. Break every target as fast as you can.
 Purple targets only break from Flow, blue ones from ice and orange ones from fire.
 
 ## One-Room Riddles
-Nine puzzles, one screen each. The island rises together with Break the Targets.
+Nine puzzles, one screen each. The island rises once you beat two worlds.
 
 ## Build your own levels
 Pick **Build** on the title. Choose a part on the left and click or drag in the level. What you see is the real level.
