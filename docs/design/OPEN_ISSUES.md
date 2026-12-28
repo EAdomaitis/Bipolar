@@ -1,14 +1,22 @@
 # Open issues
 
-Contradictions and gaps found in the v0.1 specs and art on 2026-12-21.
+Questions still open at version 1.0 (2026-12-28).
 "Suggested" entries are proposals, not decisions. Move an item to Resolved once
 SpankyMcCracken decides, log it in DECISIONS.md and update the matching doc.
+
+## Before calling it 1.0 for good
+
+### R1. Settings > Open everything
+It opens every world at once. It was made for testing, and the plan was to remove or hide it before release. Players can use it
+today. Suggested: keep it, but only show it after the game is beaten.
+
+### R2. Fake leaderboard times
+A checker that refuses impossible times is written and tested, but it is not finished or switched on.
 
 ## Design rules
 
 ### D6. Hazards still open
-Pickups near an extreme. Lava has a first version: it ends the try at once. Hot and cold rooms, damage and knockback have a first version to judge by feel. Water and
-falling are settled for now: back to the last checkpoint.
+What a pickup does near an extreme. Pickups are not in 1.0. Lava, hot and cold rooms, damage, water and falling are all in the game.
 Needed before: pickups.
 
 ### D7. Thermal Overdrive no longer fits
@@ -40,7 +48,7 @@ and a spending cap. Decide after seeing how many people use the guide page.
 LICENSE-ASSETS.md is a starting point. SpankyMcCracken and MinkyBoodle should both agree to
 it. AI-generated work may have limited copyright protection, so a license on it may not be
 fully enforceable.
-Needed before: making the repository public.
+The repository became public on 2026-12-28, so this should be confirmed soon.
 
 ## Art
 
@@ -69,10 +77,10 @@ Needed before: hazards.
 ## Setup
 
 - S3. Git LFS is not installed. Needed before: committing large art or audio.
-- S4. Godot export templates are not installed. Needed before: shareable builds.
 
 ## Resolved
 
+- 2026-12-28: S4, export templates. The web version is built with them.
 - 2026-12-24: L5, rights to the Suno songs. SpankyMcCracken is on a paid Suno plan. L4, the tip jar, was dropped.
 - 2026-12-23: N4, drone D is the attacking enemy and moths are only for rebounds. Part of D6, hot and cold rooms.
 - 2026-12-22: S2, MinkyBoodle's track is in 02_Audio/MinkySongs.

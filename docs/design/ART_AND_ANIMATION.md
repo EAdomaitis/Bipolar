@@ -1,5 +1,5 @@
 # Bipolar — Art & Animation Pipeline
-Version 0.1 | 2026-12-21
+Version 1.0 | 2026-12-28
 
 ## Studio brand
 Use SpankyLabs for studio splash screens and shared creative identity; Bipolar remains the game title. Keep the original PawPaw/PseudoGod mascot separate from gameplay assets. See BRAND.md.

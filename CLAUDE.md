@@ -9,15 +9,15 @@ Bipolar is a joint project by SpankyMcCracken (PseudoGod) and MinkyBoodle (PawPa
 Create an original 2D elemental platformer that feels great to move in. Do not reproduce third-party game art, characters, level geometry or exact UI. Prioritize core movement and modular test levels over content volume.
 
 ## Read before coding
-Read GAME_DESIGN.md, MOVEMENT_AND_COMBAT.md, ART_AND_ANIMATION.md, PRODUCTION_ROADMAP.md, DECISIONS.md, OPEN_ISSUES.md, FROST_CITADEL.md, BRAND.md and RELEASE_PLAN.md. In the Git repository they are in docs/design/. Those specs are version 0.1: agreed direction vs proposed mechanics are identified. Ask SpankyMcCracken about unresolved design choices only when they block an implementation; otherwise make tunable reversible assumptions and document them. Do not treat speculative upgrades as committed.
+Read GAME_DESIGN.md, MOVEMENT_AND_COMBAT.md, ART_AND_ANIMATION.md, PRODUCTION_ROADMAP.md, DECISIONS.md, OPEN_ISSUES.md, FROST_CITADEL.md, BRAND.md and RELEASE_PLAN.md. In the Git repository they are in docs/design/. Those specs describe version 1.0: agreed direction vs proposed mechanics are identified. Ask SpankyMcCracken about unresolved design choices only when they block an implementation; otherwise make tunable reversible assumptions and document them. Do not treat speculative upgrades as committed.
 
 ## Current milestone
-M1, the movement room, as defined in PRODUCTION_ROADMAP.md. Preserve input consistency, momentum, jump buffering and coyote time. Test movement and collisions before integrating final art. SpankyMcCracken also asked for the trailer's movement and abilities, then attacks, a drone enemy, hot and cold rooms, a title screen, a world map, time trials with ghosts, charged attacks, and then the complete game: four worlds, the fortress, nine bosses, speedruns, Claude times and achievements. The level editor (Build on the title) followed. All of it is built and needs feel feedback. The game opens on the title; levels are listed in `data/worlds.json`. Pickups are not started.
+Version 1.0 (2026-12-28). SpankyMcCracken called the game ready, and it is live at spankylabs.com/play. Built: Tutorial Island, four worlds, The Equinox, nine bosses, Break the Targets, One-Room Riddles, the Experimental Arena's challenges, speedruns, ghosts, Claude times, online leaderboards, achievements and the level editor. Pickups are not in it. What is still open is in OPEN_ISSUES.md. Fix problems and polish before adding anything new. Preserve input consistency, momentum, jump buffering and coyote time. The game opens on the title; levels are listed in `data/worlds.json`.
 
 ## Work style
-- Use Godot 4.8 stable (pinned). Do not upgrade the engine without SpankyMcCracken's approval. Use small, reviewable commits in a private Git repository. Never write into Drive's live sync folder as the engine project.
+- Use Godot 4.8 stable (pinned). Do not upgrade the engine without SpankyMcCracken's approval. Use small, reviewable commits in the Git repository. It is public since 2026-12-28, so never commit anything private. Never write into Drive's live sync folder as the engine project.
 - Keep movement/controller, temperature rules, abilities, visual state, target/pickup/hazard logic, and level definitions modular.
-- Build for a future level editor: store levels as plain data (tiles, objects and settings) that can never contain or run code. Keep each move, enemy and power-up self-contained so new ones can be added without editing the others.
+- The level editor and the game share one format: store levels as plain data (tiles, objects and settings) that can never contain or run code. Keep each move, enemy and power-up self-contained so new ones can be added without editing the others.
 - Make tuning values configurable rather than hardcoded. Favor deterministic physics and clear names.
 - Add per-mechanic test scenes and regression tests for temperature transitions and collision behavior.
 - Only use approved reusable sprites and HUD art. Keep game physics independent of animation and VFX. Do not generate different player sprite scales per level.
@@ -46,6 +46,3 @@ M1, the movement room, as defined in PRODUCTION_ROADMAP.md. Preserve input consi
 - Changing a level file or the Blazing preset clears every record for it, so say so when it happens.
 - The world map hides worlds until earlier ones are beaten (`"after"` in `data/worlds.json`, rules in `scripts/game/progress.gd`). Settings > Open everything shows them all while building.
 - Kelvin has states, not forms or modes: Ice State, Flow State (purple) and Fire State
-
-## First implementation request
-Create a blank playable side-scrolling test room with runway, jump gap, stair-step platforms, wall-jump shaft and reset. Implement only Flow State (purple) movement initially. Expose tunable parameters and concise controls. Run it, report verification, and wait for SpankyMcCracken's feel feedback before expanding the scope.

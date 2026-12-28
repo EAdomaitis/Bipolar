@@ -1,8 +1,8 @@
 # Enemy design ideas
-Updated: 2026-12-24
+Updated: 2026-12-28
 
-**Status:** the moth and the first drone are built. The table holds Claude's ideas; the sections marked
-decided come from SpankyMcCracken.
+**Status:** every enemy and boss in version 1.0 is built. The table under "First ideas" holds early ideas that were not all used; the
+sections marked decided come from SpankyMcCracken.
 
 **Drone** means a small hovering robot made of ancient stone and metal, with a glowing core.
 See 01_Art/Explorations/drone_designs_v01.png.

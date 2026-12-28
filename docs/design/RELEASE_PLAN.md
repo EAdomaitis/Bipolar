@@ -1,5 +1,5 @@
 # Bipolar — Release plan
-Draft 0.1 | 2026-12-23 | Proposed by Claude. SpankyMcCracken decides.
+Version 1.0 | 2026-12-28 | Proposed by Claude. SpankyMcCracken decides.
 
 ## Where it goes
 | Place | When | Why |
@@ -17,26 +17,21 @@ choice, not the only option.
 - A card payment costs about 30 cents plus 2.9%, so roughly a third of a single $1 is lost. The website plan's
   answer is to load $5 and spend it as five votes.
 
-## The finish line: version 0.1, "Tutorial Island"
-Small, finished and public beats big and unfinished. This version is what already exists, made solid:
-the six Tutorial Island levels, time trials with ghosts, the music page and the Experimental Arena.
-**No new features until it is out.**
+## Version 1.0
+SpankyMcCracken called the game ready on 2026-12-28. The first plan was a small version 0.1 with only Tutorial Island; the
+whole game was built instead.
 
-1. **Playtest.** SpankyMcCracken plays all six levels and says what feels wrong. Then publish SpankyMcCracken's times.
-2. **Web version.** `tools/build_web.sh` builds it into `builds/web`. It works (2026-12-23): it waits for a click,
-   has no Quit button, hears the music, and runs at 120 frames a second in a Chrome-type browser on an M3 Pro Mac.
-   Still to test: Safari, Firefox, an ordinary laptop, and a controller.
-3. **Music rights.** Done (2026-12-24). MinkyBoodle said yes to using "Rebalance 2", and SpankyMcCracken is on a paid
-   Suno plan, which covers the Flow songs and the covers.
-4. **Three to five people who have never seen it** play while someone watches and says nothing. Fix what stops them.
-5. **Open the code.** The website requires it. Both brothers agree to LICENSE-ASSETS.md, then we check the
-   repository for anything private before making it public.
-6. **Release.** Website, itch.io, the trailer and one post, all on the same day.
-
-## After that
-- **0.2 to 0.4:** Ember Sanctum as one finished level, then pickups, lava and more enemies.
-- **0.5: the level editor.** "Make something I can't beat" becomes real. This is the moment for Steam.
-- **1.0:** all four worlds, bosses, and a home for players' levels.
+| Step | Status |
+|---|---|
+| Web version on spankylabs.com/play | Done |
+| Music rights: MinkyBoodle said yes to "Rebalance 2", and SpankyMcCracken's Suno plan is paid | Done |
+| Code public on GitHub | Done 2026-12-28. The history was checked for passwords, keys and private email: none found |
+| Both brothers agree to LICENSE-ASSETS.md | To confirm (OPEN_ISSUES L3) |
+| Decide on "Open everything" (R1) and the fake-times checker (R2) | Open |
+| Tag the code `v1.0` | Once SpankyMcCracken says so |
+| Three to five new players, watched without help | Not recorded |
+| Safari, Firefox, an ordinary laptop and a controller | Not recorded |
+| itch.io page, then Steam | Not started |
 
 ## Hosting
 - **The game is at spankylabs.com/play**, on GitHub Pages, from the SpankyLabs/spankylabs.com repository (`play/game`).

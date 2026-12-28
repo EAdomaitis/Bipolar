@@ -1,5 +1,5 @@
 # SpankyLabs — Studio Identity
-Draft 0.1 | 2026-12-21
+Version 1.0 | 2026-12-28
 
 **Naming:** Bipolar is the game title; Kelvin is the protagonist; SpankyLabs is the studio.
 
@@ -24,7 +24,7 @@ Kelvin's health and his power, and it decides his state. Every trailer shows the
 
 **Story:** SpankyMcCracken is a very good player looking for a deeper challenge. His girlfriend wishes someone
 would make a game he couldn't beat easily, so he is making one, and the players make the challenge. It is free
-and going open source, with guides coming for making levels, art and music with AI. He plays the results on
+and its code is public, with guides coming for making levels, art and music with AI. He plays the results on
 The Spank Bank. The music is by his brother MinkyBoodle.
 
 **Every trailer**
@@ -36,7 +36,7 @@ The Spank Bank. The music is by his brother MinkyBoodle.
   words only for the game's name, the dare and "Subscribe".
 - Real speed, no slow motion. The player camera is small, in the upper right corner, clear of the action.
 - Every shot shows Kelvin doing something with a point. No jumping off ledges for its own sake.
-- Demo scenes may show planned features before they are built, such as the states and the bar. End with "Game in
+- Demo scenes may show planned features before they are built, such as the states and the bar. If a scene shows something planned, end with "Game in
   development", and list what is built and what is planned in the post.
 - Our own pixel lettering: short capital lines in white, with key words in gold, or in blue for ice and orange for fire.
 - Say "Made by SpankyLabs" on the end card.

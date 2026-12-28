@@ -1,8 +1,8 @@
 # Frost Citadel: the ice world
-Updated: 2026-12-24
+Updated: 2026-12-28
 
 The first full world. SpankyMcCracken set its shape: ten levels, a combat mini-boss at 5, harder mixes at 6 to 9, and a
-giant minotaur at 10. **All ten levels are built** (2026-12-24). The details are Claude's and wait for feel feedback.
+giant minotaur at 10. **All ten levels are built** (2026-12-24). The details are Claude's.
 
 **Direction (decided):** this world is about movement and mostly goes **down**: slopes, slides and long launches.
 

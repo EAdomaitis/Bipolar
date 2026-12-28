@@ -1,5 +1,5 @@
 # Bipolar — Production Roadmap
-Version 0.1 | 2026-12-21
+Version 1.0 | 2026-12-28
 
 ## The bar
 Bipolar aims to be the greatest 2D platformer ever made. That is earned through feel, so
@@ -7,59 +7,26 @@ each milestone ends with SpankyMcCracken playing it. If it is not fun yet, we ke
 before adding more.
 
 ## Milestones
+| Milestone | Status |
+|---|---|
+| **M1. Movement room:** run, jump, wall jump, dash, sprint, live tuning | Built. SpankyMcCracken likes how it feels |
+| **M2. Rebound:** launching off targets, moths and shots | Built |
+| **M3. Temperature:** the bar, both deaths, the Ice and Fire dashes, water, ice walls, hot and cold rooms | Built. Pickups were left out of 1.0 |
+| **M4. Combat:** quick and charged shots, enemies that help you move | Built |
+| **M5. One finished level** | Passed by: every world is finished |
+| **M6. Level editor:** build, play and share levels | Built. Levels are shared by code and online. Building by touch is not possible yet |
+| **M7. More levels** | Built: four worlds, The Equinox, nine bosses, three extra islands |
 
-### M1. Movement room (next)
-Kelvin as a plain rectangle in a simple room: run, jump, wall slide and jump, dash, sprint,
-instant reset and live tuning controls.
-**Done when:** moving around an empty room is fun.
+**Version 1.0 (2026-12-28):** SpankyMcCracken called the game ready. It is live at spankylabs.com/play. See RELEASE_PLAN.md.
 
-### M2. Rebound
-Launch off floating targets, then off moving projectiles. Neutral targets first, so the
-launch feels right before temperature is involved.
-**Done when:** chaining rebounds feels great and players can tell what they can grab.
-
-### M3. Temperature
-The five-step meter, both death states, Ice and Fire dashes, pickups, and rebounds that
-absorb an element.
-**Started early** on 2026-12-22 at SpankyMcCracken's request. Built: the bar, both deaths, both dashes, water,
-ice walls, moths, and hot and cold rooms. Still to do: pickups.
-**Done when:** players understand why their temperature changed, and why they died.
-
-### M4. Combat
-Quick shots, and one drone enemy that is also a puzzle tool.
-**Started early** on 2026-12-22 at SpankyMcCracken's request. Built: shots, the flame drone and
-thorn puzzles, and a first set of sounds. Still to do: more enemies.
-**Done when:** enemies are useful for movement as well as worth fighting.
-
-### M5. One finished level
-Ember Sanctum, short and fully polished, with final art, sound and HUD. This is also the
-source for the music video, using MinkyBoodle's track.
-**Done when:** a new player finishes it and wants to play again.
-
-### M6. Level editor
-Build, play and share levels inside the game.
-**Built** on 2026-12-24, waiting for feedback: every ground piece, danger, puzzle, enemy and boss, undo, trying a level
-from any point, and sharing by code. Mouse and keyboard only. Still to do: a place to find other people's levels, and
-building by touch (playing by touch works).
-**Done when:** a new player can make and share a small level without help.
-
-### M7. More levels and community content
-Frost Citadel, Luminous Wilds and Astral Ruins, made with the editor. Then upgrades such as
-the seven-step meter and Overdrive, and community-made enemies, power-ups and art styles.
-
-### Built early at SpankyMcCracken's request (2026-12-23)
-Title screen, world map, Tutorial Island, settings, About the Creator, and time trials with ghosts. Charged attacks, and the first two
-levels of Frost Citadel (FROST_CITADEL.md).
-
-On 2026-12-24 SpankyMcCracken asked for the complete game to test: all four worlds, the fortress, nine bosses, speedruns, Claude times
-and achievements. All of it is built and a bot can finish every level. **Next:** play it, judge the feel, and set creator times.
-Until that is done it is a test version, not v1.0.
-
-See RELEASE_PLAN.md for where and how the game goes public.
+## After 1.0
+Nothing here is promised. Ideas that were left out so far:
+- Pickups, and the seven-step meter with deep ice and inferno states.
+- Building levels by touch, and an AI helper inside the editor (OPEN_ISSUES E2).
+- Enemies, power-ups and art styles made by the community.
 
 ## Later ideas
-- **Break the Targets** (SpankyMcCracken). **Built** on 2026-12-24 with six rooms, waiting for feedback. Next, if it is fun: more
-  rooms, and a picture of its own for the world map. The easel there is drawn by code.
+- **Break the Targets** (SpankyMcCracken). **Built**, now with seven rooms. Next, if it is fun: more rooms.
 
 ## Checkpoints and updates
 | When | Git | Social post |

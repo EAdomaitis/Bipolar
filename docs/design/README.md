@@ -1,5 +1,5 @@
 # Bipolar — Project Hub
-Updated: 2026-12-22
+Updated: 2026-12-28
 
 **Naming:** Bipolar is the game title; Kelvin is the protagonist; SpankyLabs is the studio.
 
@@ -20,6 +20,7 @@ Make Kelvin so satisfying to control that moving around an empty room is fun. Ar
 - OPEN_ISSUES.md — known contradictions, gaps and unanswered questions.
 - ART_REQUESTS.md — the only list of art to make right now.
 - ENEMY_DESIGN.md — enemy and boss rules, ideas and open questions.
+- RELEASE_PLAN.md — where the game is published, hosting and what is left to do.
 - FROST_CITADEL.md — the ice world: its ten levels, enemies, traps and bosses.
 - BRAND.md — studio identity, credits, mascot and usage guidance.
 - CLAUDE.md — concise instructions for coding assistants; copy to the actual repository root.
@@ -38,17 +39,15 @@ Make Kelvin so satisfying to control that moving around an empty room is fun. Ar
 - 04_Builds: distributable playtest builds and patch notes.
 - 05_Brand: SpankyLabs studio-logo drafts and approved brand assets.
 
-Use this Drive folder for portable reference material and shared asset delivery. Keep the live game-engine project and source code in a version-controlled Git repository (recommended: private), not a simultaneously edited Drive-synced engine workspace. Store test builds here. The engine is Godot 4.8 stable (pinned); the local project exists. No MCP server has been configured yet.
+Use this Drive folder for portable reference material and shared asset delivery. Keep the live game-engine project and source code in a version-controlled Git repository, not a simultaneously edited Drive-synced engine workspace. The engine is Godot 4.8 stable (pinned). No MCP server has been configured.
 
-## Current status (2026-12-23)
-- **Playable:** title screen, world map, Tutorial Island with six timed levels, and the Experimental Arena with every slider. Settings and About the Creator work.
-- **Kelvin:** run, jump, wall jump, dash, sprint, rebound and quick shots, in Ice, Flow and Fire State. SpankyMcCracken likes how the movement feels; the newest levels and shots still need their playtest.
-- **Temperature:** the bar, both deaths, both dashes, water, ice walls, thorns, moths, and hot and cold rooms.
-- **Enemies:** one, the flame drone, which is also a puzzle tool.
-- **Time trials:** every level is timed, with ghosts and route lines. No creator times are published yet.
-- **Art:** all four worlds, Kelvin's moves, his three states, the moth and the drone are approved. The richer lighting and reflections are approved too. The new music reaction waits for feedback.
-- **Sound:** a first set of 25 effects, not yet judged by ear.
-- **Built 2026-12-24, waiting for feedback:** all four worlds, the fortress, nine bosses, speedruns, achievements, and the level editor (Build on the title).
-- **Touch controls (built 2026-12-25):** buttons on the screen for phones and tablets, held sideways. SpankyMcCracken tried them on a real phone and says the game plays well.
-- **Not started:** pickups, and a place to browse levels other people made.
-- **Game project:** Godot 4.8, in Git, with a private GitHub repository at github.com/EAdomaitis/Bipolar. SpankyMcCracken opens only the main folder.
+## Current status (2026-12-28): version 1.0
+- **Live:** spankylabs.com/play, free, in the browser, on computers and phones.
+- **The main game:** Tutorial Island, four worlds of ten levels, and The Equinox. 53 timed levels and nine bosses.
+- **Extra islands:** Break the Targets (7 rooms), One-Room Riddles (9) and the Experimental Arena (7 challenges won by changing the rules, and two free-play rooms).
+- **Racing:** every level is timed, with ghosts, Claude's times and speedruns. Online leaderboards cover everything except the arena.
+- **Build:** a level editor, with levels shared by code or online.
+- **Also in:** 32 achievements, 44 sounds, nine songs, touch controls, controller support and Google sign-in to keep progress.
+- **Not in 1.0:** pickups, and building levels by touch.
+- **Code:** Godot 4.8, public at github.com/EAdomaitis/Bipolar since 2026-12-28. SpankyMcCracken opens only the main folder.
+- **Still to decide:** OPEN_ISSUES.md.

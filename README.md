@@ -5,9 +5,12 @@ A free 2D action platformer about speed, momentum and temperature, by **SpankyLa
 You play Kelvin, who shifts between Ice State, Flow State and Fire State. Temperature is his health, his
 power and his way through each puzzle: too cold or too hot, and he's gone.
 
-**Status:** test version. Every world, nine bosses and a level editor are playable, and each level has a timer and ghosts to race.
+**Status:** version 1.0. Five worlds, nine bosses, three mini-game islands and a level editor. Every level has a timer, and ghosts to race.
 
-## Play the prototype
+## Play it
+Play free in your browser at **[spankylabs.com/play](https://spankylabs.com/play)**. Nothing to install.
+
+To run it from the code:
 1. Install [Godot 4.8](https://godotengine.org/download).
 2. Download this repository and open `project.godot` in Godot.
 3. Press **F5**, or **Cmd+B** on a Mac.
@@ -28,17 +31,21 @@ power and his way through each puzzle: too cold or too hot, and he's gone.
 The layout follows Hollow Knight, with rebound on S, or B on a controller. Enter, Space or Z picks things in menus.
 Change the keys and controller buttons in **Settings > Controls**.
 
-The **Experimental Arena**, left of Tutorial Island on the world map, has every slider and more keys: **Tab** shows or
-hides the sliders, **T** changes the look, and **V** changes Kelvin's state.
+Beat The Equinox to open the **Experimental Arena**: seven challenges you win by changing the rules of the game. **Tab** opens
+the settings, even in mid-air. Its last two stops are free play. In the Everything Room, **Tab** shows every slider,
+**T** changes the look, and **V** changes Kelvin's state.
 
 Pick a song under **Music** on the title screen or the pause menu. It shows who made each one.
 
-To use your own music, press **Choose song** in the arena's panel or drop a WAV, MP3 or OGG file onto
+To use your own music, press **Choose song** in the Everything Room's panel or drop a WAV, MP3 or OGG file onto
 the window.
 
 ## Break the Targets
-Beat the game, and an island with six target rooms rises on the world map. Break every target as fast as you can.
+Beat the four worlds, and an island with seven target rooms rises on the world map. Break every target as fast as you can.
 Purple targets only break from Flow, blue ones from ice and orange ones from fire.
+
+## One-Room Riddles
+Nine puzzles, one screen each. The island rises together with Break the Targets.
 
 ## Build your own levels
 Pick **Build** on the title. Choose a part on the left and click or drag in the level. What you see is the real level.

@@ -1,5 +1,5 @@
 # Bipolar — Game Design Document
-Version: 0.1 | 2026-12-21 | Concept / preproduction
+Version: 1.0 | 2026-12-28 | Released on spankylabs.com/play
 
 **Naming:** Bipolar is the game title; Kelvin is the protagonist; SpankyLabs is the studio.
 
@@ -15,7 +15,7 @@ Bipolar is a joint project by SpankyMcCracken (PseudoGod) and MinkyBoodle (PawPa
 - Theme: extremes have real powers and vulnerabilities; adaptive balance is important. This is a metaphor, not a clinical simulation of bipolar disorder.
 
 ## Long-term vision
-Bipolar is free and intended to be open source. It should bring the most interesting moves
+Bipolar is free, and its code is public on GitHub. It should bring the most interesting moves
 in 2D platformers together in one game, each with its own Bipolar twist, name and art. The
 end goal is a level editor that lets the community share maps, then add enemies, power-ups
 and art styles.
@@ -47,7 +47,7 @@ Later thermal capacity upgrade: seven points, with two additional playable state
 ## Screens and maps
 Title screen: Start, Records, Settings, Music, About the Creator, Quit. **Records** holds level times, speedruns and achievements. Start opens the **world map**, where Kelvin walks between worlds. Each
 world opens its own smaller map of levels. Symbols there show what each level is about: platforming, combat, puzzle or boss.
-Maps and levels are plain data (`data/worlds.json` and `data/levels/`), ready for the later editor.
+Maps and levels are plain data (`data/worlds.json` and `data/levels/`). The level editor (Build on the title) uses the same format.
 
 ## The shape of the game (decided by SpankyMcCracken, 2026-12-23)
 1. **Tutorial Island** sits in the middle of the map and comes first. The four worlds around it are hidden in clouds.
@@ -59,9 +59,10 @@ Maps and levels are plain data (`data/worlds.json` and `data/levels/`), ready fo
 5. **The endgame is time.** Beating the game adds **Level times** to Records: every level in one list, your time beside SpankyMcCracken's and Claude's,
    with totals for each world and for the whole game. The aim is to beat SpankyMcCracken.
 
-All of it is built (2026-12-24): 53 timed levels and 9 bosses. It waits for feel feedback.
+All of it is built: 53 timed levels and 9 bosses in the main game, plus three extra islands with 23 more timed levels: Break the
+Targets (7) and One-Room Riddles (9), which rise once the four worlds are beaten, and the Experimental Arena (7).
 
-While the game is being built, **Settings > Open everything** opens all of it. Before release it should go, or be hidden.
+**Settings > Open everything** opens all of it. Whether players should keep it is still open (OPEN_ISSUES R1).
 Progress is kept apart from best times, so changing a level or erasing times never locks a world again.
 
 ### What each world is about
@@ -97,7 +98,7 @@ Records > Speedrun plays one beaten world, or the whole beaten game, back to bac
 - The best run is saved. It stops counting when any of its levels change.
 
 ## Achievements
-Thirty, listed in `data/achievements.json`: worlds and bosses beaten, enemies beaten, moves used, levels finished without a fall or without
+Thirty-two, listed in `data/achievements.json`: worlds and bosses beaten, enemies beaten, moves used, levels finished without a fall or without
 leaving Flow State, SpankyMcCracken's times beaten (1, 5, every level), Claude times beaten (1, 25, every level) and speedruns. They show in the corner
 when won, and erasing times keeps them. "Something We Can't Beat" needs a SpankyMcCracken time on every level, so it cannot be won until they are all set.
 

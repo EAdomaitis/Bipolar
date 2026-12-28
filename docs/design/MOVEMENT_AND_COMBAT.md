@@ -1,5 +1,5 @@
 # Movement and Combat — Prototype Specification
-Version 0.1 | 2026-12-21
+Version 1.0 | 2026-12-28
 All physical tuning values are draft parameters, not locked. Target: 60 physics updates/s, keyboard/controller input abstraction; tune by feel.
 
 ## Input actions
@@ -47,7 +47,7 @@ State index 1..5. Initial state 3. Only 2, 3 and 4 are playable. **Flow State (3
 - The rules above. The bar's marker slides toward Flow while a power is held.
 - Skating holds Kelvin up on water, and for 0.12 s after letting go. Without skating he falls in.
 - Any Fire dash burns ice walls. Everything else is blocked by them.
-- Not built yet: pickups and lava.
+- Not in 1.0: pickups. Lava is built, and ends the try at once.
 
 ## Attacks and damage
 **Built (Thorns and Drones level), adjustable in the arena's "Attacks" sliders:**
