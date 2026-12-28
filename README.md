@@ -1,7 +1,6 @@
 # Bipolar
 
-A free 2D action platformer about speed, momentum and temperature, by **SpankyLabs**
-(SpankyMcCracken and MinkyBoodle).
+A free 2D action platformer about speed, momentum and temperature, by **SpankyLabs**.
 
 You play Kelvin, who shifts between Ice State, Flow State and Fire State. Temperature is his health, his
 power and his way through each puzzle: too cold or too hot, and he's gone.
