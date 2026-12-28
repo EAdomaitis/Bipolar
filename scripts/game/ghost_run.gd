@@ -85,11 +85,20 @@ func pack() -> String:
 	return Marshalls.raw_to_base64(JSON.stringify(data).to_utf8_buffer().compress(FileAccess.COMPRESSION_DEFLATE))
 
 
-## Returns null for anything that is not a sound run.
+## The same without squeezing it, for the leaderboards: their database reads it, to check that it is real.
+func plain() -> String:
+	var data := to_dict()
+	data.path = steps(data.path)
+	return Marshalls.raw_to_base64(JSON.stringify(data).to_utf8_buffer())
+
+
+## Reads both kinds. Returns null for anything that is not a sound run.
 static func unpack(text: String) -> GhostRun:
 	if text.length() % 4 != 0 or RegEx.create_from_string("^[A-Za-z0-9+/]+={0,2}$").search(text) == null:
 		return null
-	var bytes := Marshalls.base64_to_raw(text).decompress_dynamic(2 * 1024 * 1024, FileAccess.COMPRESSION_DEFLATE)
+	var bytes := Marshalls.base64_to_raw(text)
+	if bytes[0] != 123: # Not "{", so it is squeezed.
+		bytes = bytes.decompress_dynamic(2 * 1024 * 1024, FileAccess.COMPRESSION_DEFLATE)
 	var reader := JSON.new()
 	if reader.parse(bytes.get_string_from_utf8()) != OK or not reader.data is Dictionary or not reader.data.get("path") is Array:
 		return null

@@ -134,6 +134,10 @@ func _send_time() -> void:
 	if not Online.has_name():
 		return
 	if Speedrun.is_on():
+		# The leaderboard checks a speedrun against the times on its levels, so those go too.
+		var here := Records.run_of("best", _trial.info)
+		if here != null:
+			Online.send(get_tree(), Online.board_of(_trial.info), Records.stamp_of(_trial.info), here.ticks, here)
 		if Speedrun.is_over():
 			var best := Speedrun.best(Speedrun.world)
 			if not best.is_empty():
@@ -146,7 +150,9 @@ func _send_time() -> void:
 
 
 func _on_board(board: Dictionary) -> void:
-	if not board.has("error") and not board.me.is_empty():
+	if board.get("is_held", false):
+		_standing = Online.HELD
+	elif not board.has("error") and not board.me.is_empty():
 		_standing = "YOUR BEST IS NUMBER %d OF %d IN THE WORLD" % [board.me.rank, board.total]
 
 

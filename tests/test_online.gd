@@ -106,19 +106,23 @@ func _test_packing() -> void:
 	var run := _run_of(80)
 	var back := GhostRun.unpack(run.pack())
 	check(back != null and back.places == run.places and back.looks == run.looks and back.events == run.events and back.ticks == 80, "a run is the same after being packed")
-	for bad: String in ["", "nonsense!", "AAAA", "BIPOLAR1:AAAA"]:
+	back = GhostRun.unpack(run.plain())
+	check(back != null and back.places == run.places and back.looks == run.looks and back.events == run.events and back.ticks == 80, "and after being sent to a leaderboard")
+	check(Marshalls.base64_to_raw(run.plain()).get_string_from_utf8().begins_with("{"), "which can read it, to check it")
+	for bad: String in ["", "nonsense!", "AAAA", "BIPOLAR1:AAAA", Marshalls.utf8_to_base64("{"), Marshalls.utf8_to_base64("{\"path\":3}")]:
 		check(GhostRun.unpack(bad) == null, "a broken packed run is refused: %s" % bad)
 	for who: String in ["spankymccracken", "claude"]:
 		var longest := 0
 		for file in DirAccess.get_files_at("res://data/records/" + who):
-			longest = maxi(longest, GhostRun.from_dict(JSON.parse_string(FileAccess.get_file_as_string("res://data/records/%s/%s" % [who, file]))).pack().length())
-		check(longest < 150000, "the longest run fits the server (%d letters)" % longest)
+			longest = maxi(longest, GhostRun.from_dict(JSON.parse_string(FileAccess.get_file_as_string("res://data/records/%s/%s" % [who, file]))).plain().length())
+		check(longest < 400000, "the longest run fits the server (%d letters)" % longest)
 	check(Online.code_in("abc-def-gh2") == "ABCDEFGH2" and Online.code_in("https://spankylabs.com/play/?level=ABC-DEF-GH2&x=1") == "ABCDEFGH2" and Online.code_in(" ABC DEF GH2\n") == "ABCDEFGH2", "a code is found with dashes, in a link and with spaces")
 	check(Online.code_in("ABCDEFGH") == "" and Online.code_in("ABCDEFGHI") == "" and Online.code_in(MyLevels.CODE + "AAAA") == "", "and nothing else is taken for one")
 	check(Online.pretty("ABCDEFGH2") == "ABC-DEF-GH2", "codes are shown in threes")
 	check(ShareLinks.address("https://x.test/?t={text}&u={link}", "A & B?", "https://a.test/?b=1") == "https://x.test/?t=A%20%26%20B%3F&u=https%3A%2F%2Fa.test%2F%3Fb%3D1", "shared words are made safe for a link")
 	var board := Online.clean_board({"total": 3.0, "me": null, "top": [{"rank": 1.0, "name": "<b>BOB", "ticks": 50.0}, 5, {"rank": 2.0, "name": "X"}, {"rank": 3.0, "name": "EVE", "ticks": -4.0}]})
 	check(board.top.size() == 1 and board.top[0].name == "BBOB", "a broken leaderboard keeps only sound lines")
+	check(not board.is_held and Online.clean_board({"total": 0.0, "held": true, "top": []}).is_held, "it says when a time is waiting to be checked")
 
 
 func _test_names() -> void:
@@ -137,6 +141,14 @@ func _test_names() -> void:
 	check(Online.name_or_blank() == "ANABEE" and Options.maker == "ANABEE", "a free one is kept, and goes on levels too")
 	check(_runs.get("first_steps" + Records.stamp_of(info), {}).has("ANABEE"), "times from before the name are sent in")
 	Online._loaded_from = ""
+	var kept: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Online.save_path))
+	kept.sent = kept.sent_plain
+	kept.erase("sent_plain")
+	var file := FileAccess.open(Online.save_path, FileAccess.WRITE)
+	file.store_string(JSON.stringify(kept))
+	file.close()
+	Online._load()
+	check(Online._sent.is_empty(), "times sent before recordings were checked go once more")
 	check(Online.has_name() and Online.is_key(Online.key_text()), "the name is there next time")
 
 

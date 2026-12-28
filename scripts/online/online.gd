@@ -9,6 +9,7 @@ const BASE := "https://auth.spankylabs.com/rest/v1/rpc/"
 const PUBLIC_KEY := "sb_publishable_24rWjZfrFlM3upbJS6GR3A_EjwPWVGf"
 const SITE := "https://spankylabs.com/play/"
 const LONGEST_NAME := 16
+const HELD := "YOUR NEW TIME IS WAITING FOR THE MAKERS TO CHECK IT"
 const CODE_LETTERS := "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
 const CODE_LENGTH := 9
 ## Seconds until a time that failed is sent again. The wait doubles each time it fails.
@@ -20,6 +21,7 @@ const CATCH_UP := 4.0
 const WHY := {
 	"offline": "No connection right now. Try again later", "taken": "Someone already has that name", "reserved": "That name is kept for the game's makers",
 	"bad": "That did not work", "gone": "It is not there anymore", "nobody": "Pick a name first", "full": "You have shared a lot today. Try again tomorrow",
+	"old": "Reload the page to get the newest version of the game first",
 	"busy": "Too many new players right now. Try again soon",
 }
 
@@ -53,14 +55,15 @@ static func _load() -> void:
 		if is_key(str(data.get("key", ""))):
 			_key = data.key
 			player_name = str(data.get("name", "")).left(LONGEST_NAME)
-		if data.get("sent") is Dictionary:
-			_sent = data.sent
+		# Times sent before the leaderboards checked recordings go once more, in the form they can read.
+		if data.get("sent_plain") is Dictionary:
+			_sent = data.sent_plain
 
 
 static func _save() -> void:
 	var file := FileAccess.open(save_path, FileAccess.WRITE)
 	if file != null:
-		file.store_string(JSON.stringify({"key": _key, "name": player_name, "sent": _sent}))
+		file.store_string(JSON.stringify({"key": _key, "name": player_name, "sent_plain": _sent}))
 	CloudSave.touch()
 
 
@@ -228,7 +231,8 @@ static func speedrun_board(world: String) -> String:
 	return "game" if world == "" else "world:" + world
 
 
-## {"total", "me": null or {"rank", "name", "ticks"}, "top": [{"rank", "name", "ticks", "has_run"}]}, or an error.
+## `is_held`: a time of the asker's looked impossible, and waits for the makers to look at it.
+## {"total", "is_held", "me": null or {"rank", "name", "ticks"}, "top": [{"rank", "name", "ticks", "has_run"}]}, or an error.
 static func get_board(tree: SceneTree, board: String, stamp: String, then: Callable) -> void:
 	_load()
 	if board == "":
@@ -252,7 +256,7 @@ static func _heed_name(board: Dictionary, key: String) -> void:
 static func clean_board(answer: Dictionary) -> Dictionary:
 	if answer.has("error") or not answer.get("top") is Array:
 		return {"error": answer.get("error", "offline")}
-	var board := {"total": int(answer.total) if answer.get("total") is float else 0, "me": _clean_row(answer.get("me")), "top": []}
+	var board := {"total": int(answer.total) if answer.get("total") is float else 0, "me": _clean_row(answer.get("me")), "is_held": answer.get("held") == true, "top": []}
 	for row: Variant in answer.top.slice(0, 50):
 		var kept := _clean_row(row)
 		if not kept.is_empty():
@@ -274,7 +278,7 @@ static func send(tree: SceneTree, board: String, stamp: String, ticks: int, run:
 		if then.is_valid():
 			get_board(tree, board, stamp, then)
 		return
-	_submit(tree, {"board": board, "stamp": stamp, "ticks": ticks, "run": run.pack() if run != null else null}, then)
+	_submit(tree, {"board": board, "stamp": stamp, "ticks": ticks, "run": run.plain() if run != null else null}, then)
 
 
 static func _submit(tree: SceneTree, time: Dictionary, then := Callable()) -> void:
