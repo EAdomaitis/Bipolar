@@ -10,8 +10,15 @@ SpankyMcCracken decides, log it in DECISIONS.md and update the matching doc.
 It opens every world at once. It was made for testing, and the plan was to remove or hide it before release. Players can use it
 today. Suggested: keep it, but only show it after the game is beaten.
 
-### R2. Fake leaderboard times
-A checker that refuses impossible times is written and tested, but it is not finished or switched on.
+### R2. Times held back need a look
+The checker for fake times is on since 2026-12-28. Times that look impossible wait on the website's admin page, unseen by
+other players, until someone lets them in or keeps them off. A very careful fake could still pass. After any level changes
+or is added, run `tools/leaderboard_facts.gd` and run its file on the database, or that level's times are not checked properly.
+
+### R3. How far shots fly depends on the player's screen
+Shots end 80 units past the edge of the screen (`combat.view` in `movement_room.gd`). In the Mirror Knight's room a wide
+window lets plain shots come out of the far portal and hit him; a 16:9 one does not. That is unfair on the leaderboards.
+Suggested: inside a boss room, let shots live anywhere in the room, whatever the window. Check bosses, cheese and levels after.
 
 ## Design rules
 
