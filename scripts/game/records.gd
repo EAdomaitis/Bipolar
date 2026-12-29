@@ -18,6 +18,8 @@ static var _stamps := {}
 static var last: GhostRun
 ## Other players' runs that were fetched, by name and version.
 static var _online := {}
+## Creators' times seen on the leaderboards, by name and version. Their runs may not be fetched yet.
+static var _online_ticks := {}
 
 
 ## Everyone races at the same speed, whatever the arena's sliders say.
@@ -76,6 +78,28 @@ static func _run_of(who: String, info: Dictionary) -> GhostRun:
 
 static func keep_online(name: String, info: Dictionary, run: GhostRun) -> void:
 	_online["online:" + name + stamp_of(info)] = run
+
+
+static func keep_online_ticks(name: String, info: Dictionary, ticks: int) -> void:
+	_online_ticks[name + stamp_of(info)] = ticks
+
+
+## A creator's fastest known time, or 0. Newer than their run when the leaderboard has a time whose run is not here yet.
+static func creator_ticks(who: String, info: Dictionary) -> int:
+	var run := run_of(who, info)
+	var known := run.ticks if run != null else 0
+	var online: int = _online_ticks.get(ONLINE_NAMES.get(who, "") + stamp_of(info), 0)
+	return online if online > 0 and (known == 0 or online < known) else known
+
+
+## The fastest time by any creator, or 0.
+static func fastest_creator_ticks(info: Dictionary) -> int:
+	var fastest := 0
+	for who: String in CREATORS:
+		var ticks := creator_ticks(who, info)
+		if ticks > 0 and (fastest == 0 or ticks < fastest):
+			fastest = ticks
+	return fastest
 
 
 ## The run that came with a level someone else built.
@@ -155,9 +179,10 @@ static func fastest_creator(info: Dictionary) -> String:
 static func total(who: String, levels: Array) -> Dictionary:
 	var sum := {"ticks": 0, "count": 0}
 	for info: Dictionary in levels:
-		var run := run_of(fastest_creator(info) if who == "creator" else who, info)
-		if run != null:
-			sum.ticks += run.ticks
+		var run := run_of(who, info) if who != "creator" else null
+		var ticks := fastest_creator_ticks(info) if who == "creator" else run.ticks if run != null else 0
+		if ticks > 0:
+			sum.ticks += ticks
 			sum.count += 1
 	return sum
 

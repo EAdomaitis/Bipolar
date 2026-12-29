@@ -32,6 +32,7 @@ func _ready() -> void:
 		rows.append({"world": world, "levels": levels})
 		for info: Dictionary in levels:
 			rows.append({"world": world, "level": info})
+	CreatorTimes.refresh(get_tree(), rows.filter(func(row: Dictionary) -> bool: return row.has("level")).map(func(row: Dictionary) -> Dictionary: return row.level))
 
 
 ## A world's finished work: playable and with a clock.
@@ -181,13 +182,13 @@ func _draw_level(info: Dictionary, y: float, is_picked: bool) -> void:
 		draw_rect(Rect2(-WIDE - 6, y - 3, WIDE * 2.0 + 12, ROW - 1), Color(KelvinState.COLORS[KelvinState.FLOW], 0.38 + 0.06 * sin(_time * 5.0)))
 	PixelLetters.draw_shaded(self, info.name.to_upper(), Vector2(-WIDE + 10, y), 1.0, Color.WHITE if is_picked else MenuList.QUIET)
 	var mine := Records.run_of("best", info)
-	var theirs := Records.run_of(Records.fastest_creator(info), info)
+	var theirs := Records.fastest_creator_ticks(info)
 	_right(GhostRun.time_text(mine.ticks) if mine != null else "-", COLUMNS[0], y, 1.0, Color.WHITE)
-	_right(GhostRun.time_text(theirs.ticks) if theirs != null else "UNBEATEN", COLUMNS[1], y, 1.0, KelvinState.BRIGHT[KelvinState.ICE])
+	_right(GhostRun.time_text(theirs) if theirs > 0 else "UNBEATEN", COLUMNS[1], y, 1.0, KelvinState.BRIGHT[KelvinState.ICE])
 	var bots := Records.run_of("claude", info)
 	_right(GhostRun.time_text(bots.ticks) if bots != null else "-", COLUMNS[2], y, 1.0, BOT)
-	if mine != null and theirs != null:
-		_draw_gap(mine.ticks - theirs.ticks, y, 1.0)
+	if mine != null and theirs > 0:
+		_draw_gap(mine.ticks - theirs, y, 1.0)
 
 
 ## Adds up a list of levels. Until every level has a time, the sum is dim and says how many it covers.

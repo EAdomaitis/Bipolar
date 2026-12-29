@@ -38,6 +38,7 @@ func _run() -> void:
 	await _test_speedrun()
 	await _test_achievements()
 	_test_claude_times()
+	await _test_newest_times()
 	Records.erase_best()
 	for path: String in [Records.folder, TuningStore.save_path, MusicSettings.save_path, Options.save_path, Progress.path(), Achievements.path(), Speedrun.path()]:
 		if FileAccess.file_exists(path) or DirAccess.dir_exists_absolute(path):
@@ -828,6 +829,40 @@ func _test_achievements() -> void:
 	DirAccess.remove_absolute(Achievements.path())
 	Achievements._from = ""
 	Achievements.fresh.clear()
+
+
+## The list of all levels gets the creators' newest times by itself, without opening each level.
+func _test_newest_times() -> void:
+	var levels := TimesPage.all_levels()
+	var old := Records.fastest_creator_ticks(levels[0])
+	var others: int = Records.total("creator", levels).ticks - old
+	var asked: Array[String] = []
+	Online.is_on = true
+	Online.stand_in = func(_what: String, with: Dictionary) -> Dictionary:
+		asked.append(with.p_level)
+		var top := [{"rank": 1.0, "name": "SPANKYMCCRACKEN", "ticks": old - 30.0, "has_run": true}, {"rank": 2.0, "name": "CLAUDE", "ticks": 1.0, "has_run": true}]
+		return {"total": 2.0, "me": null, "top": top if with.p_level == levels[0].id else []}
+	CreatorTimes._asked_at.clear()
+	var page := TimesPage.new()
+	root.add_child(page)
+	for i in 200:
+		await process_frame
+	check(asked.size() == page.rows.filter(func(r: Dictionary) -> bool: return r.has("level") and Online.board_of(r.level) != "").size(), "the list asks for every level's newest times, once each (%d)" % asked.size())
+	check(Records.fastest_creator_ticks(levels[0]) == old - 30 and Records.total("creator", levels).ticks == others + old - 30, "a creator's newer time shows in the list and in the total, and nobody else's does")
+	CreatorTimes.refresh(self, levels)
+	await process_frame
+	check(CreatorTimes._waiting.is_empty() and CreatorTimes._busy == 0, "opening it again soon asks for nothing")
+	CreatorTimes._asked_at.clear()
+	Online.stand_in = func(_what: String, _with: Dictionary) -> Dictionary: return {"error": "offline"}
+	CreatorTimes.refresh(self, levels)
+	for i in 10:
+		await process_frame
+	check(CreatorTimes._busy == 0 and CreatorTimes._waiting.is_empty() and Records.fastest_creator_ticks(levels[0]) == old - 30, "without a connection it stops asking and keeps the times it has")
+	page.free()
+	Records._online_ticks.clear()
+	CreatorTimes._asked_at.clear()
+	Online.stand_in = Callable()
+	Online.is_on = false
 
 
 ## Every level ships with a run by the bot, for the level as it is now.

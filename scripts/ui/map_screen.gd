@@ -425,6 +425,7 @@ func choose() -> void:
 
 
 func _show_card(info: Dictionary, first := 0) -> void:
+	CreatorTimes.refresh(get_tree(), [info])
 	var items: Array[Dictionary] = [
 		{"label": "Play", "act": func() -> void: Game.play(get_tree(), info)},
 		{"label": "Race", "act": _open_board.bind(info, "race")},
@@ -927,10 +928,10 @@ func _draw_card(middle: float, info: Dictionary, view: Vector2) -> void:
 	PixelLetters.draw_centered(_face, info.name.to_upper(), Vector2(middle, 82), 2.5, Color.WHITE)
 	var y := 110.0
 	for who: String in ["best"] + Records.CREATORS.keys() + Records.BOTS.keys():
-		var run := Records.run_of(who, info)
+		var ticks := Records.creator_ticks(who, info)
 		var label := "YOU" if who == "best" else Records.name_of(who).to_upper()
-		var time := GhostRun.time_text(run.ticks) if run != null else "NO TIME YET" if who == "best" else "UNBEATEN"
-		var color := Color("8f86b8") if run == null and who == "best" else Color.WHITE if who == "best" else DONE
+		var time := GhostRun.time_text(ticks) if ticks > 0 else "NO TIME YET" if who == "best" else "UNBEATEN"
+		var color := Color("8f86b8") if ticks == 0 and who == "best" else Color.WHITE if who == "best" else DONE
 		PixelLetters.draw_shaded(_face, label, Vector2(middle - 150, y), 1.5, color)
 		PixelLetters.draw_shaded(_face, time, Vector2(middle + 150 - PixelLetters.width(time, 1.5), y), 1.5, color)
 		y += 17.0

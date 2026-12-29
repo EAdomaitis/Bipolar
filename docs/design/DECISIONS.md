@@ -8,6 +8,7 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-28 | **The list of all levels fetches the creators' newest times when it opens** (`creator_times.gd`), four boards at a time and at most once every two minutes. `tools/fetch_creator_times.gd` puts their newest runs into the game before a release; 51 of SpankyMcCracken's were behind. | The list only knew the runs that shipped, so times changed only after opening a level | SpankyMcCracken (found it), Claude (the fix) | |
 | 2026-12-28 | **A fall or death before the first checkpoint starts the level over, clock included.** After a checkpoint it still only costs time. In a speedrun the clock for the whole run keeps going. | Restarting by hand every time was a chore | SpankyMcCracken | `MovementRoom._come_back()` |
 | 2026-12-28 | Until he moves, every level says how to start over: "Hold Y to retry" on a controller, or the Restart key. | The shortcut was never shown | SpankyMcCracken | `HoldRestart.hint()` |
 | 2026-12-28 | **The arena's two free-play rooms have a gate at the end.** Walking into it marks the room as done and goes back to the map. No clock. | They could not be finished, and nothing in them led back to the map | SpankyMcCracken (the problem), Claude (the gate) | `scripts/level/way_out.gd` |
