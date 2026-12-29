@@ -3,12 +3,15 @@ extends Node2D
 ## A list of choices, for keyboard or mouse. Used by every menu.
 ## Items: {"label": text, "act": what Enter does, "value": text shown on the right, "adjust": what
 ## left and right do, called with -1 or 1, "color": its own color, "line": true for a line above it,
+## "flip": true when it only turns on and off, so a click on its name turns it too,
 ## "rank": a place, in a column of its own ("" leaves it empty), "tag": small words after the label, "band": true to shade the row}. "label" and "value" can also be functions that return text.
 
 signal backed
 
 const ROW := 20.0
 const LETTER := 2.0
+## Letters kept for a value that can be changed, so its arrows stay put while the number gets longer or shorter.
+const ROOM := 4
 const QUIET := Color("a89fd0")
 ## Where names start in a list with places, counted from its left side.
 const RANKS := 40.0
@@ -129,13 +132,38 @@ func _point(event: InputEventMouse) -> void:
 		picked = over
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		picked = over
-		if items[over].has("adjust") and not items[over].has("act"):
-			adjust(-1 if at.x < wide * 0.25 else 1)
+		if items[over].has("adjust"):
+			_click_value(items[over], at.x)
 		else:
 			accept()
 		# The click may have left this screen.
 		if is_inside_tree():
 			get_viewport().set_input_as_handled()
+
+
+## Where a value that can be changed sits, arrows included.
+func arrows_at(item: Dictionary) -> Rect2:
+	var across := PixelLetters.width("< %s >" % " ".repeat(maxi(_text(item.value).length(), ROOM)), letter)
+	return Rect2(wide * 0.5 - across, items.find(item) * row, across, 7.0 * letter)
+
+
+## The left half of the value turns it down and the right half turns it up. A click on the name only picks the row.
+func _click_value(item: Dictionary, x: float) -> void:
+	var place := arrows_at(item)
+	if x >= place.position.x - 2.0 * 6.0 * letter:
+		adjust(-1 if x < place.get_center().x else 1)
+	elif item.get("flip", false):
+		adjust(1)
+	elif item.has("act"):
+		accept()
+
+
+func _draw_value(item: Dictionary, value: String, is_picked: bool, color: Color) -> void:
+	var place := arrows_at(item)
+	var arrow := color if is_picked else Color(color, 0.5)
+	PixelLetters.draw_shaded(self, "<", place.position, letter, arrow)
+	PixelLetters.draw_shaded(self, ">", Vector2(place.end.x - PixelLetters.width(">", letter), place.position.y), letter, arrow)
+	PixelLetters.draw_centered(self, value, Vector2(place.get_center().x, place.position.y), letter, color)
 
 
 func _draw() -> void:
@@ -169,6 +197,7 @@ func _draw() -> void:
 		PixelLetters.draw_shaded(self, label, Vector2(left, y), letter, color)
 		if item.has("tag"):
 			PixelLetters.draw_shaded(self, _text(item.tag), Vector2(left + PixelLetters.width(label, letter) + 12.0, y + 7.0 * (letter - 1.0) * 0.5), 1.0, Color(color, 0.75))
-		if is_picked and item.has("adjust"):
-			value = "< %s >" % value
+		if item.has("adjust"):
+			_draw_value(item, value, is_picked, KelvinState.BRIGHT[KelvinState.FIRE] if is_picked else color)
+			continue
 		PixelLetters.draw_shaded(self, value, Vector2(wide * 0.5 - PixelLetters.width(value, letter), y), letter, KelvinState.BRIGHT[KelvinState.FIRE] if is_picked else color)

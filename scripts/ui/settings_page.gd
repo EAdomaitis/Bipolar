@@ -80,7 +80,7 @@ func _amount(label: String, key: String, step: float, unit: String) -> Dictionar
 
 
 func _switch(label: String, key: String, after := Callable()) -> Dictionary:
-	return {"label": label, "value": func() -> String: return "On" if Options.switches[key] else "Off",
+	return {"label": label, "flip": true, "value": func() -> String: return "On" if Options.switches[key] else "Off",
 		"adjust": func(_by: int) -> void:
 			Options.switches[key] = not Options.switches[key]
 			if after.is_valid():

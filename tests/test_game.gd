@@ -31,6 +31,7 @@ func _run() -> void:
 	_test_options()
 	await _test_screens()
 	await _test_mouse()
+	await _test_arrows()
 	await _test_world_end()
 	await _test_targets()
 	await _test_opening()
@@ -137,6 +138,41 @@ func _test_mouse() -> void:
 	await steps(5)
 	Game.place = ""
 	Records.erase_best()
+
+
+## The arrows beside a setting do what they show, wherever the number leaves them.
+func _test_arrows() -> void:
+	var list := MenuList.new()
+	list.wide = 330.0
+	list.letter = 1.5
+	list.position = Vector2(320, 60)
+	root.add_child(list)
+	var level := [50.0]
+	var is_on := [false]
+	list.show_items([
+		{"label": "Sounds", "value": func() -> String: return "%d%%" % level[0], "adjust": func(by: int) -> void: level[0] += by * 5.0},
+		{"label": "Timer", "flip": true, "value": func() -> String: return "On" if is_on[0] else "Off", "adjust": func(_by: int) -> void: is_on[0] = not is_on[0]}])
+	var click_at := func(x: float, line: int) -> void:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = true
+		event.position = list.get_global_transform_with_canvas() * Vector2(x, line * list.row + 5.0)
+		list._point(event)
+	var steady := true
+	for start: float in [5.0, 50.0, 100.0]:
+		level[0] = start
+		var place := list.arrows_at(list.items[0])
+		steady = steady and place == list.arrows_at(list.items[0]) and is_equal_approx(place.size.x, PixelLetters.width("< 100% >", 1.5))
+		click_at.call(place.position.x + 3.0, 0)
+		check(level[0] == start - 5.0, "a click on the left arrow turns %d%% down" % start)
+		click_at.call(place.end.x - 3.0, 0)
+		check(level[0] == start, "and one on the right arrow turns it back up")
+	check(steady, "the arrows stay put while the number changes length")
+	click_at.call(-150.0, 0)
+	check(level[0] == 100.0, "a click on the name leaves a number alone")
+	click_at.call(-150.0, 1)
+	check(is_on[0], "but turns a switch")
+	list.free()
 
 
 func _labels(room: MovementRoom) -> Array:
