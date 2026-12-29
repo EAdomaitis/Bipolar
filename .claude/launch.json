@@ -4,7 +4,11 @@
     {
       "name": "bipolar-web",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "8060", "--bind", "127.0.0.1", "--directory", "builds/web"],
+      "runtimeArgs": [
+        "tools/quiet_server.py",
+        "builds/web",
+        "8060"
+      ],
       "port": 8060
     }
   ]
