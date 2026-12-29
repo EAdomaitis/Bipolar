@@ -3,7 +3,7 @@ extends SceneTree
 ## LEVEL, SONG (its floor lights, silent), OUT (json), SIZE (game units shown before zoom, "432x384"), ZOOM, SKY (same number, for the scenery).
 ## PLAY: "bot" plays it through, "watch:<who>" replays a recorded run, or a name in Actor for a scene played for the camera.
 ## LEVEL_FILE plays a level written out as JSON in place of LEVEL.
-## CAM: "kelvin", "fixed:x:y", "shot" (his newest shot, else him) "boss" (between the two) or "foe" (the first enemy). METER=1 shows the temperature bar.
+## CAM: "kelvin", "fixed:x:y", "shot" (his newest shot, else him) "boss" (between the two), "arena" (all of the boss's room) or "foe" (the first enemy). METER=1 shows the temperature bar.
 var room: MovementRoom
 var log := []
 
@@ -42,6 +42,9 @@ class Eye:
 				var half := get_viewport().get_visible_rect().size.x * 0.5 / zoom
 				want.x = clampf(want.x, him.x - half + 34.0, him.x + half - 34.0)
 				want.y = boss.arena.end.y - float(OS.get_environment("LIFT"))
+		elif mode == "arena": # The whole room of the boss, so that both ends of it show.
+			var boss := room.combat.boss()
+			if boss != null and boss.is_awake: want = Vector2(boss.arena.get_center().x, boss.arena.end.y - float(OS.get_environment("LIFT")))
 		elif mode == "foe": # Stays on the boss, and on the spot where he falls.
 			var foe := room.combat.enemies[0]
 			want = at if foe.is_gone and at != Vector2.INF else Vector2(foe.position.x, foe.arena.end.y - float(OS.get_environment("LIFT")))

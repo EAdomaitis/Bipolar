@@ -16,6 +16,8 @@ CAM = "crop=780:630:3060:1530"  # His camera in the session of 2026-12-28.
 TOP, H, BAND = 110, 680, 210  # Two pictures, 1080 x 680, with a band for the words between them.
 MID, LOW = TOP + H + BAND // 2, TOP + H + BAND
 PRIZE = "TO THE FIRST PERSON\nTO *BEAT MY TIMES*"
+BIG = "*$100*"
+if "NO_PRIZE" in os.environ: BIG, PRIZE = "*YOUR TURN*", "BEAT MY TIMES"  # A set that promises nothing, for when the prize has no written rules yet.
 FILM = {"Vid03FlowV4": "flow_v4", "Vid03FlowV3": "flow_v3", "Rebalance_2": "rebalance"}
 
 def label(name, ticks, done):
@@ -45,12 +47,12 @@ def race(out, level, human, bot, secs, first=0.0, cam=None, wide=False, clocks=T
     os.remove(t + "1.raw"); os.remove(t + "2.raw")
 
 TALK = {"s_win": (0, 3.4), "s_2": (.55, 1.95), "s_3": (.85, 2.35)}  # When he speaks in each piece of his recording.
-def session(out, at, secs, left=300):
+def session(out, at, secs, left=300, part=None):
     """A piece of his own recording: the game above, his camera below, the picture unchanged.
     Only his words are heard: the rest of its sound is the game's own music, which would play over the short's."""
-    a, b = TALK.get(out, (0, 0))
+    a, b = TALK.get(out, (0, 0)); part = part or f"2670:1682:{left}:0"
     run("-ss", f"{at}", "-t", f"{secs + .3}", "-i", SESSION, "-filter_complex",
-        f"[0:v]fps=60,split[g][c];[g]crop=2670:1682:{left}:0,scale=1080:{H}[g1];[c]{CAM},scale=1080:872[c1];color=black:s=1080x1920:r=60[z];[z][g1]overlay=0:{TOP}[z1];[z1][c1]overlay=0:{LOW}[v];[0:a]volume=14dB,alimiter=limit=0.8,volume='clip(min((t-{a}+0.05)/0.05,({b}+0.15-t)/0.15),0,1)*{int(b > 0)}':eval=frame[s]",
+        f"[0:v]fps=60,split[g][c];[g]crop={part},scale=1080:{H}[g1];[c]{CAM},scale=1080:872[c1];color=black:s=1080x1920:r=60[z];[z][g1]overlay=0:{TOP}[z1];[z1][c1]overlay=0:{LOW}[v];[0:a]volume=14dB,alimiter=limit=0.8,volume='clip(min((t-{a}+0.05)/0.05,({b}+0.15-t)/0.15),0,1)*{int(b > 0)}':eval=frame[s]",
         "-map", "[v]", "-map", "[s]", "-t", f"{secs}", *OUT, f"{D}{out}.mp4")
 
 ASK = "A FROZEN BRIDGE WITH\nA DRAGON AT THE END"
@@ -73,6 +75,7 @@ def end_card():
     put(mk.text_image("*PLAY FREE AT*\nSPANKYLABS.COM", 11, 1000), 610); p = mk.pose("pg_wave", 380); im.alpha_composite(p, ((1080 - p.width) // 2, 905))
     put(mk.text_image("REAL MUSIC BY MY BROTHER,\n*MINKYBOODLE*", 5, 1000, 5), 1290); put(mk.text_image("AI MUSIC BY\n*SPANKYMCCRACKEN*", 5, 1000, 5), 1440); return im
 
+CALM = -18  # The loudest a game sound may be, in dB. The song is at about -1.
 M, U = MID, 1400  # Where the words go: between two pictures, or low on an upright one.
 WISH = "\"I WISH SOMEONE COULD\nMAKE A GAME YOU COULDN'T\n*EASILY BEAT*\""
 HOT = ["u_hot", .75, 2.3, [[0, "TOO HOT? *YOU EXPLODE*", U]]]
@@ -81,7 +84,7 @@ FLOW = ["u_temp", 11.3, 3.4, [[0, "FIND BALANCE IN\n*FLOW STATE*", U]]]
 HEALTH = ["u_temp", 1.0, 2.9, [[0, "YOUR *TEMPERATURE*\nIS YOUR HEALTH", U]]]
 MICRO = ["mirror", 0, 2.7, [[0, "*MICRO SPEEDRUNS*", M]]]
 MAKE = ["make", 0, 7.2, [[0, "*INFINITE*\n*CUSTOMIZABILITY*", M], [2.4, "BUILD LEVELS YOURSELF,\nOR *ASK AI*", M]]]
-def hug(words=WISH, at=5.9, secs=5.0): return ["../story/hug", at, secs, [[0, words, 793]]]
+def hug(words=WISH, at=0, secs=5.0): return ["win_hug", at, secs, [[0, words, 793]]]
 NEED = "I BEAT THE AI ON EVERY LEVEL.\nNOW I NEED *REAL COMPETITION*"
 # [film, its start in seconds, seconds, [[seconds in, words, height], ...]]. Empty words clear the picture, so there is time to just look.
 SHORTS = {
@@ -89,21 +92,21 @@ SHORTS = {
    ["TITLE", 0, 4.0, [[0, "SO I'M MAKING THE ULTIMATE\n2D PLATFORMER *OPTIMIZER*", 1440]]], HEALTH, HOT, COLD, FLOW, MICRO, MAKE], last="mirror"),
  "02_pitch_wish_first": dict(song="Vid03FlowV4", at=90.064, shots=[hug(), ["TITLE", 0, 3.0, [[0, "SO I *MADE ONE*", 1440]]], HOT, COLD, FLOW,
    ["bridge", 7.0, 3.6, [[0, "THEN I RACED *THE AI*\nAND WON", M]]]], last="bridge"),
- "03_too_hot_too_cold": dict(song="Vid03FlowV4", at=47.213, shots=[HOT, COLD, hug(at=9.4), ["TITLE", 0, 2.6, [[0, "SO I *MADE ONE*", 1440]]], HEALTH,
+ "03_too_hot_too_cold": dict(song="Vid03FlowV4", at=47.213, shots=[HOT, COLD, hug(), ["TITLE", 0, 2.6, [[0, "SO I *MADE ONE*", 1440]]], HEALTH,
    ["u_temp", 5.0, 2.6, [[0, "FIRE HEATS YOU UP", U]]], ["u_temp", 7.6, 2.6, [[0, "ICE COOLS YOU DOWN", U]]], FLOW], last="u_temp"),
- "04_i_beat_claude": dict(song="Rebalance_2", at=115.2, mus=.42, shots=[["s_win", 0, 4.4, [[0, "\"YES! *I BEAT CLAUDE*\"", M]]], ["s_try", 0, 4.0, [[0, "MY AI KEPT *BEATING ME*\nAT MY OWN GAME", M]]],
+ "04_i_beat_claude": dict(song="Rebalance_2", at=115.2, shots=[["s_win", 0, 4.4, [[0, "\"YES! *I BEAT CLAUDE*\"", M]]], ["a_bot", 0, 4.0, [[0, "MY AI KEPT *BEATING ME*\nAT MY OWN GAME", M]]],
    ["s_1", 0, 2.6, [[0, "*38.51.* I LOST", M]]], ["s_2", 0, 2.6, [[0, "*33.11.* STILL LOST", M]]], ["s_3", 0, 3.0, [[0, "*32.96.* \"I STILL LOST\"", M]]],
-   ["s_last", 0, 5.6, [[0, "ONE MORE TRY", M], [2.2, "", 0]]], ["s_win", .5, 3.9, [[0, "*29.08.* I WON\nBY *1.66 SECONDS*", M]]]], last="s_last"),
+   ["s_last", 0, 2.4, [[0, "ONE MORE TRY", M]]], ["s_win", .5, 3.9, [[0, "*29.08.* I WON\nBY *1.66 SECONDS*", M]]], ["a_since", 0, 5.4, [[0, "SINCE THEN I GOT\n*FASTER*", M], [2.6, "", 0], [3.4, "*25.28*", M]]]], last="a_bot"),
  "05_human_vs_ai": dict(song="Vid03FlowV4", at=90.064, shots=[["bridge", 0, 21.6, [[0, "*HUMAN* VS *AI*", M], [2.2, "", 0], [2.6, "MY GIRLFRIEND WANTED A GAME\nI *COULDN'T EASILY BEAT*", M], [6.6, "", 0], [7.2, "SO I MADE ONE,\nAND *THE AI* PLAYS IT TOO", M], [11.4, "", 0], [15.4, "WHO *WINS?*", M], [17.2, "", 0], [19.0, "I WON BY\n*1.25 SECONDS*", M]]]], last="bridge"),
- "06_who_won": dict(song="Vid03FlowV4", at=90.064, shots=[["outrun", 0, 2.1, [[0, "*WHO WON?*", M]]], ["outrun", 0, 2.1, [[0, "WATCH *AGAIN*", M]]],
+ "06_who_won": dict(sfx=.4, song="Vid03FlowV4", at=90.064, shots=[["outrun", 0, 2.1, [[0, "*WHO WON?*", M]]], ["outrun", 0, 2.1, [[0, "WATCH *AGAIN*", M]]],
    ["crossfire", 9.0, 5.0, [[0, NEED, M]]], ["outrun", 0, 2.1, [[0, "LAST *CHANCE*", M]]], ["outrun_end", 0, 3.4, [[0, "I WON BY\n*0.07 SECONDS*", M]]]], last="outrun_end"),
  "07_one_shot_boss": dict(song="Vid03FlowV4", at=107.205, shots=[["knight", 0, 14.0, [[0, "THE AI *FIGHTS FAIR*", M], [2.4, "", 0], [2.8, "I CHARGE *ONE SHOT*", M], [5.0, "", 0], [6.7, "THROUGH A PORTAL,\n*INTO HIS BACK*", M], [9.6, "", 0], [10.2, "THE AI IS\n*STILL FIGHTING*", M]]], ["knight_end", 0, 5.2, [[0, NEED, M]]]], last="knight_end"),
- "08_final_boss": dict(song="Rebalance_2", at=96.02, shots=[["boss", 0, 24.0, [[0, "FINAL BOSS:\n*HUMAN* VS *AI*", M], [2.6, "", 0], [4.0, "SHE'S *ICE.* HE'S *FIRE*", M], [6.4, "", 0], [8.4, "THEN THEY *MERGE*", M], [10.4, "", 0], [17.7, "I *BEAT THEM*", M], [19.6, "", 0], [20.0, "THE AI NEEDED\n*34 MORE SECONDS*", M]]],
+ "08_final_boss": dict(sfx=.6, song="Rebalance_2", at=96.02, shots=[["boss", 0, 24.0, [[0, "FINAL BOSS:\n*HUMAN* VS *AI*", M], [2.6, "", 0], [4.0, "SHE'S *ICE.* HE'S *FIRE*", M], [6.4, "", 0], [8.4, "THEN THEY *MERGE*", M], [10.4, "", 0], [17.7, "I *BEAT THEM*", M], [19.6, "", 0], [20.0, "THE AI NEEDED\n*34 MORE SECONDS*", M]]],
    ["TITLE", 0, 4.0, [[0, "THINK YOU CAN BEAT\nTHE ONE, THE ONLY *PSEUDOGOD?*", 1440]]]], last="boss"),
  "09_make_a_level": dict(song="Vid03FlowV4", at=55.783, shots=[["make", 0, 10.4, [[0, "MAKE A LEVEL\n*I CAN'T BEAT*", M], [2.6, "", 0], [3.6, "BUILD IT YOURSELF,\nOR *ASK AI*", M], [6.8, "", 0], [7.4, "THEN *PLAY IT*", M]]], ["crossfire", 9.0, 5.0, [[0, NEED, M]]]], last="make"),
- "10_beat_233_seconds": dict(song="Rebalance_2", at=88.026, shots=[["u_mirrorr", 0, 2.6, [[0, "BEAT THIS IN\n*2.33 SECONDS*", 420]]], ["mirrorr", 0, 6.8, [[0, "THE AI *CAN'T*", M], [2.3, "", 0], [2.7, "I'M *DONE*", M], [4.4, "IT TOOK *6.35*", M]]],
+ "10_beat_233_seconds": dict(sfx=.5, song="Rebalance_2", at=88.026, shots=[["u_mirrorr", 0, 2.6, [[0, "BEAT THIS IN\n*2.33 SECONDS*", 420]]], ["mirrorr", 0, 6.8, [[0, "THE AI *CAN'T*", M], [2.3, "", 0], [2.7, "I'M *DONE*", M], [4.4, "IT TOOK *6.35*", M]]],
    ["u_mirrorr", 0, 4.8, [[0, NEED, 420]]]], last="u_mirrorr"),
- "11_god_gamer": dict(song="Vid03FlowV4", at=64.354, shots=[["u_imb", 13.9, 3.0, [[0, "ARE YOU ACTUALLY\n*GOOD AT GAMES?*", U]]], ["u_mino", 5.0, 3.2, [[0, "EVERYONE SAYS THEY ARE.\nLET'S *PROVE IT*", U]]],
+ "11_god_gamer": dict(sfx=.6, song="Vid03FlowV4", at=64.354, shots=[["u_imb", 13.9, 3.0, [[0, "ARE YOU ACTUALLY\n*GOOD AT GAMES?*", U]]], ["u_mino", 5.0, 3.2, [[0, "EVERYONE SAYS THEY ARE.\nLET'S *PROVE IT*", U]]],
    ["u_aval", 6.0, 4.3, [[0, "I'M MAKING THE ULTIMATE\n2D GAME OF *SKILL*", U]]], ["make", 3.2, 4.3, [[0, "IT'S *OPEN SOURCE*, SO WE\nALL DECIDE WHAT GOES IN", M]]],
    ["u_blast", 4.0, 3.8, [[0, "THEN 3D. THEN\n*EVERY KIND OF GAME*", U]]], ["s_board", 0, 4.6, [[0, "YOUR RANK IS YOUR\n*GAMER CRED*", M]]]], last="u_imb"),
 }
@@ -111,9 +114,21 @@ def files():
     """Every stacked picture, made once."""
     B = 2294.15 - 1132 / 60  # His record on Icefall Bridge ends at 2294.15 in the session.
     return dict(bridge=lambda: race("bridge", "frost_bridge", 1132, 1207, 22.5, cam=B), outrun=lambda: race("outrun", "puzzle_outrun_it", 76, 80, 2.3, wide=True, clocks=False), outrun_end=lambda: race("outrun_end", "puzzle_outrun_it", 76, 80, 5, first=1.071, wide=True),
-        crossfire=lambda: race("crossfire", "astral_crossfire", 844, 895, 14.5), knight=lambda: race("knight", "astral_knight", 469, 1647, 14.4, wide=True), knight_end=lambda: race("knight_end", "astral_knight", 469, 1647, 9, first=22.499, wide=True, heard=1),
+        crossfire=lambda: race("crossfire", "astral_crossfire", 844, 895, 14.5), knight=lambda: race("knight", "knightw", 469, 1647, 14.4, wide=True), knight_end=lambda: race("knight_end", "knightw", 469, 1647, 9, first=22.499, wide=True, heard=1),
         boss=lambda: race("boss", "bossr", 1174, 3233, 25, wide=True), mirror=lambda: race("mirror", "targets_mirror", 140, 381, 9, wide=True), mirrorr=lambda: race("mirrorr", "mirrorr", 140, 381, 9, wide=True), make=make_level,
-        s_win=lambda: session("s_win", 979.05, 9), s_try=lambda: session("s_try", 742, 5), s_1=lambda: session("s_1", 755.1, 4), s_2=lambda: session("s_2", 815.3, 4), s_3=lambda: session("s_3", 929.4, 4), s_board=lambda: session("s_board", 330.6, 5.6, 0), s_last=lambda: session("s_last", 972.6, 6.6))
+        s_win=lambda: session("s_win", 979.05, 9), win_hug=win_hug, a_bot=lambda: over_face("a_bot", "astro_claude", 21.5, 742, 5, "CLAUDE'S BOT"), s_1=lambda: session("s_1", 755.1, 4), s_2=lambda: session("s_2", 815.3, 4), s_3=lambda: session("s_3", 929.4, 4), s_board=lambda: session("s_board", 330.6, 5.6, 0), s_last=lambda: session("s_last", 975.75, 3, part="3056:1924:0:0"), a_since=lambda: race("a_since", "astro", 1517, 1845, 9, first=21.6, wide=True))
+
+def win_hug():
+    """The boss he beat on his first try, above, and the moment his girlfriend came over, below. Two recordings, both his own; nobody in them is changed."""
+    run("-ss", "0.6", "-i", S + "story/jelly.mp4", "-ss", "5.9", "-i", S + "story/hug.mp4", "-filter_complex", "[0:v]fps=60,crop=1080:622:0:0[g];[1:v]fps=60[h];[h][g]overlay=0:0:shortest=1[v];anullsrc=r=48000:cl=stereo[s]",
+        "-map", "[v]", "-map", "[s]", "-t", "5.3", *OUT, D + "win_hug.mp4")
+
+def over_face(out, film, at, cam, secs, name):
+    """A run filmed again from its recording, above, and his camera at second `cam` of the session, below. His own recording cannot be used for this: his camera covers a corner of it, and he fights there."""
+    t = mk.text_image(f"*{name}*", 6, 1000, 4); t.save(f"{D}{out}.png")
+    run("-ss", f"{at:.3f}", "-i", f"{D}{film}.mp4", "-ss", f"{cam:.3f}", "-t", f"{secs + 1}", "-i", SESSION, "-i", f"{D}{out}.png", "-filter_complex",
+        f"[0:v]fps=60,scale=1080:608[g];[1:v]fps=60,{CAM},scale=1080:872[c];color=black:s=1080x1920:r=60[z];[z][g]overlay=0:{TOP + 36}[z1];[z1][c]overlay=0:{LOW}[z2];[z2][2:v]overlay=8:{TOP + 40}[v];[0:a]apad[s]",
+        "-map", "[v]", "-map", "[s]", "-t", f"{secs}", *OUT, f"{D}{out}.mp4"); os.remove(f"{D}{out}.png")
 
 def make(name, out, only_check=False):
     d = SHORTS[name]; song = json.load(open(f"{S}songs/{d['song']}.beat.json")); beats = song["beats"]; film = f"{S}title/{FILM[d['song']]}"
@@ -125,7 +140,7 @@ def make(name, out, only_check=False):
         till = cut(secs)
         if c == "TITLE": segs.append([film + ".mp4", bar(now, 6.8), till - now])
         elif c == "PRIZE":
-            f = f"{D}{d['last']}.mp4"; segs.append([f, .6, till - now]); lines = [[now, till, "*$100*", "huge", 720], [now, till, PRIZE, "cap", 1030]]
+            f = f"{D}{d['last']}.mp4"; segs.append([f, .6, till - now]); lines = [[now, till, BIG, "huge", 720], [now, till, PRIZE, "cap", 1030]]
         else:
             if c[:2] not in ("s_", ".."): lit = json.load(open(f"{S}songs/{d['song']}.beat.json"))["beats"]; at = min(lit, key=lambda b: abs(b - at))  # Its floor lights start on the beat.
             segs.append([f"{D}{c}.mp4", at, till - now])
@@ -135,9 +150,11 @@ def make(name, out, only_check=False):
             if w[1]: caps.append([a, b, w[1], "cap", w[2]])
         if not only_check: print(f"  {name} {now:5.2f} {c}")
         now = till
-    end = cut(4.9) - now; segs.append([segs[-1][0], .6, end]); check(name, caps + [[lines[0][0], lines[0][1], "$100 " + PRIZE.replace("\n", " "), ""]])
+    end = cut(4.9) - now; segs.append([segs[-1][0], .6, end]); check(name, caps + [[lines[0][0], lines[0][1], BIG.strip("*") + " " + PRIZE.replace("\n", " "), ""]])
     if only_check: return
-    spec = dict(segs=segs, caps=caps + lines, end=end, end_image=end_card(), name=[film + "_bare.mp4", bar(now, 3)], music=f"{S}songs/{d['song']}.wav", music_at=t0, sfx=1.25, mus=d.get("mus", .7), rate="12M", talk=talk, game_until=lines[0][0], dim=[lines[0][0], lines[0][1]])
+    # The game sits well under the song, so that no burst of effects ever stands out. The film of the title screen has a song of its own: never heard.
+    calm = {i: None if s[0].startswith(film) else CALM for i, s in enumerate(segs) if os.path.basename(s[0])[:-4] not in TALK}
+    spec = dict(segs=segs, caps=caps + lines, end=end, end_image=end_card(), name=[film + "_bare.mp4", bar(now, 3)], music=f"{S}songs/{d['song']}.wav", music_at=t0, sfx=d.get("sfx", 1), calm=calm, level=f"volume={.75 if d['song'] == 'Rebalance_2' else 1},alimiter=limit=0.89:level=0", mus=1, rate="12M", talk=talk, game_until=lines[0][0], dim=[lines[0][0], lines[0][1]])
     os.makedirs(out, exist_ok=True); mk.build(spec, f"{out}/{name}.mp4"); print(name, round(now + end, 1), "s", flush=True)
 if __name__ == "__main__":
     names = [n for n in SHORTS if not sys.argv[2:] or any(n.startswith(a) for a in sys.argv[2:])]
@@ -150,5 +167,5 @@ if __name__ == "__main__":
 # How each film was made: film/film_ad.sh with FOLDER=sh10 and SONG=res://songs/flow_v4.mp3 (rebalance_2.mp3 for names ending in r), from
 # builds/video_library/sho (a copy of the game with film/trailer_view.patch and stretch aspect "keep") or shu (the same with an upright window: viewport 540x960, window 1080x1920).
 #   <level>_spankymccracken and <level>_claude   GAME=sho SIZE=540x350, PLAY=watch:<who>, ZOOM and SKY the same: frost_bridge and astral_crossfire 1.25 kelvin LIFT 34,
-#     puzzle_outrun_it 1.0 kelvin 40, targets_mirror 1.0 kelvin 60, astral_knight 0.82 boss 85, fortress_imbalance 0.95 boss 90
+#     puzzle_outrun_it 1.0 kelvin 40, targets_mirror 1.0 kelvin 60, astral_knight (knightw_*) 0.6 arena 125 with SKY=0.72, astral_astronomer (astro_*) 0.8 boss 105 METER=1, fortress_imbalance 0.95 boss 90
 #   u_*   GAME=shu SIZE=432x768 METER=1: too_hot.json and too_cold.json (WAIT=19) PLAY=too_far, and temperature, ember_blast, frost_avalanche 1.65 kelvin 30; bosses 1.25 boss 110
