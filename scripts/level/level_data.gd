@@ -30,6 +30,7 @@ var solids: Array[Rect2] = []
 var platforms: Array[Rect2] = []
 ## Signs whose advice went out of date. Changing them in the level files would clear every time set there.
 const REWORDED := {
+	"MOVE  {move_left} / {move_right}": "MOVE  {move_left} / {move_right}\nJUMP  {jump}",
 	"THE STORM MAKES YOU COLD\nDASH TO WARM UP": "THE STORM MAKES YOU COLD\nSPRINT TO WARM UP",
 	"THIS ROOM HEATS YOU UP\nDASH IN FIRE STATE TO COOL OFF": "THIS ROOM HEATS YOU UP\nSPRINT TO COOL OFF",
 }
