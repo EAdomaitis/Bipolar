@@ -40,4 +40,5 @@ Godot that opens a window: `sh tools/video/film/quiet.sh <Godot's arguments>`. A
 needed and puts the shorts together. `KEEP=1` uses the films already made, and `NO_PRIZE=1` leaves the date off for after a contest.
 `film/make_lesson_copy.sh` first makes the upright copy of the game they are filmed in: run it again after a change to the game.
 `lesson_specs.py dry [name ...]` plays them without a picture and prints what happens on which step, for finding the right moment.
+The lessons are filmed with the game's song turned off, and `lessons.py` adds Rebalance 2, so only one song ever plays.
 `lessons.py vs <level ...>` puts his best run above ClaudeBot 2.0's.

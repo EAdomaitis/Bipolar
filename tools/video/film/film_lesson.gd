@@ -2,7 +2,7 @@ extends SceneTree
 ## Films a lesson for the How to Play shorts: the real game, played from a tape (tools/claudebot2/tape.gd), upright, with the
 ## buttons of that very tape on a controller and on a strip that shows when each press comes. Slow motion slows both.
 ## SPEC is a JSON file: "level" or "room" (a level written out), "keys" (a packed tape), "state" (his state at the start),
-## "slow" [[from step, to step, speed], ...], "size", "zoom", "lift", "sky", "pad", "meter", "wait", "tail", "song".
+## "slow" [[from step, to step, speed], ...], "size", "zoom", "lift", "sky", "pad", "meter", "wait", "tail".
 ## OUT gets the moments of the film: which frame each step was on, and what he did.
 
 const JUMP := Color("7fd8ff")
@@ -175,12 +175,12 @@ func _go() -> void:
 	Options.switches.show_hitboxes = spec.get("hitboxes", false)
 	Game.rival = ""
 	Game.is_watching = false
-	if spec.has("song"):
-		pass
 	room = load(Game.LEVEL_SCENE).instantiate()
 	room.load_saved_settings = false
 	tape.keys = Tape.unpack(spec.keys)
 	root.add_child(room)
+	# Only the sounds of the game. The song is added when the short is put together, and two at once is noise.
+	room.music.settings.volume = 0.0; room.music.apply_volume()
 	room.player.controls = tape
 	for c in room.get_children():
 		if c is CanvasLayer and c.get_script() != null and c.get_script().get_global_name() in [&"TrialHud", &"BossBar"]: c.visible = false
@@ -213,6 +213,10 @@ func _go() -> void:
 	p.slid_off.connect(func(is_perfect: bool) -> void: note("slid", is_perfect))
 	p.respawned.connect(func() -> void: note("respawn"))
 	room.combat.killed.connect(func(e: Enemy) -> void: note("kill", e.is_boss))
+	room.combat.froze.connect(func(_e: Enemy) -> void: note("froze"))
+	room.pieces.froze.connect(func(_at: Vector2) -> void: note("froze_water"))
+	room.pieces.target_broken.connect(func(_p: Piece) -> void: note("target"))
+	room.pieces.lit.connect(func(_at: Vector2) -> void: note("blast"))
 	room.trial.finished.connect(func(t: int, _b: bool) -> void: note("finish", t))
 	for a in InputMap.get_actions(): InputMap.action_erase_events(a)
 	for i in int(spec.get("wait", 20)): await physics_frame

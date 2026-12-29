@@ -74,10 +74,12 @@ def portals():
     run("-i", D + "knightin.mp4", "-i", D + "knightout.mp4", "-filter_complex", f"[0:v]fps=60,crop=1524:960:60:120,scale=1080:{H}[p];[1:v]fps=60,crop=1524:960:250:120,scale=1080:{H}[q];color=black:s=1080x1920:r=60[z];[z][p]overlay=0:{TOP}[z1];[z1][q]overlay=0:{LOW}[v];[0:a]apad[s]",
         "-map", "[v]", "-map", "[s]", "-t", "8.5", *OUT, D + "portals.mp4")
 
-def end_card():
+def end_card(own=True):
+    """`own` also credits SpankyMcCracken's songs. Leave it out of a video that only has MinkyBoodle's."""
     im = Image.new("RGBA", (1080, 1920), (0, 0, 0, 225))
     def put(t, y): im.alpha_composite(t, ((1080 - t.width) // 2, y)); return y + t.height
     put(mk.text_image("*PLAY FREE AT*\nSPANKYLABS.COM", 11, 1000), 610); p = mk.pose("pg_wave", 380); im.alpha_composite(p, ((1080 - p.width) // 2, 905))
+    if not own: put(mk.text_image("MUSIC BY MY BROTHER,\n*MINKYBOODLE*", 6, 1000, 5), 1330); return im
     put(mk.text_image("REAL MUSIC BY MY BROTHER,\n*MINKYBOODLE*", 5, 1000, 5), 1290); put(mk.text_image("AI MUSIC BY\n*SPANKYMCCRACKEN*", 5, 1000, 5), 1440); return im
 
 CALM = -18  # The loudest a game sound may be, in dB. The song is at about -1.

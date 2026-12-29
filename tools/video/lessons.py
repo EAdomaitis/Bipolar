@@ -12,15 +12,15 @@ TOP, BAR = 330, 520  # Where the words go: in the sky, or lower when the tempera
 MID = 895            # Between the two halves of a race.
 # Two films, their names and times, and the step both start at.
 RACES = {"race": ("race_hold", "HOLD DASH", 293, "race_skate", "SKATE", 224, 0), "slides": ("lip_no", "NO JUMP", 473, "lip_yes", "JUMP AT THE END", 364, 170)}
-FLOW4, FLOW3, REB = ("Vid03FlowV4", 64.354), ("Vid03FlowV4", 90.064), ("Rebalance_2", 96.02)
+REB = ("Rebalance_2", 96.02)  # Every lesson has the same song, so the series is known by it.
 # [film, first step, seconds, [[step or None for the start, words, height], ...]]
 LESSONS = {
- "01_the_buttons": dict(song=FLOW4, name="*THE BUTTONS*", hook=["chain", 60, 2.4], shots=[
+ "01_the_buttons": dict(song=REB, name="*THE BUTTONS*", hook=["chain", 60, 2.4], shots=[
    ["b_move", 4, 1.9, [[None, "*STICK*\nMOVE", TOP]]], ["b_jump", 2, 1.9, [[None, "*A*  JUMP\nHOLD IT TO JUMP HIGHER", TOP]]],
    ["b_dash", 0, 2.9, [[None, "*RIGHT TRIGGER*\nDASH", TOP], [46, "HOLD IT TO *SPRINT*", TOP]]], ["shoot", 28, 2.4, [[None, "*X*  SHOOT\nHOLD IT TO CHARGE", BAR]]],
    ["moth", 56, 4.4, [[None, "*B*  REBOUND OFF\nTHINGS THAT GLOW", TOP]]],
    ["rebound_real", 270, 5.2, [[None, "NOW ALL OF IT\n*TOGETHER*", TOP], [420, "NO CONTROLLER?\n*KEYBOARD WORKS TOO*", TOP]]]]),
- "02_skating": dict(song=FLOW3, name="*SKATING*", hook=["skate_hook", 26, 2.4], shots=[
+ "02_skating": dict(song=REB, name="*SKATING*", hook=["skate_hook", 26, 2.4], shots=[
    ["race", 0, 5.3, [[0, "HOLDING DASH IS\n*NOT* THE FASTEST", MID], [150, "", 0], [226, "SKATING IS\n*1.15 SECONDS* FASTER", MID]]],
    ["skate", 2, 7.6, [[None, "1.  *JUMP*", TOP], [9, "2.  TAP *DASH*", TOP], [19, "3.  *LAND*", TOP], [27, "JUMP. DASH. LAND.\n*REPEAT*", TOP]]],
    ["skate_real", 0, 4.9, [[None, "NOW AT *FULL SPEED*", TOP]]]]),
@@ -29,22 +29,22 @@ LESSONS = {
    ["pond_skate", 34, 6.2, [[None, "A QUICK DASH\nIS *FREE*", BAR], [66, "SO *SKATE*: JUMP, DASH,\nLAND, REPEAT", BAR]]],
    ["pond_skate", 130, 2.6, [[None, "ACROSS, AND STILL\n*FULL OF ICE*", BAR]]],
    ["pond_real", 105, 5.0, [[None, "NOW IN A *REAL LEVEL*", BAR]]]]),
- "04_temperature": dict(song=FLOW4, name="*TEMPERATURE*", hook=["hot", 118, 2.2], shots=[
+ "04_temperature": dict(song=REB, name="*TEMPERATURE*", hook=["hot", 118, 2.2], shots=[
    ["hot", 62, 3.3, [[None, "FIRE HEATS YOU UP", BAR], [122, "TOO HOT?\n*YOU EXPLODE*", BAR]]], ["cold", 62, 3.3, [[None, "ICE COOLS YOU DOWN", BAR], [122, "TOO COLD?\n*YOU FREEZE*", BAR]]],
    ["flow", 62, 3.4, [[None, "ONE OF EACH KEEPS YOU\nIN *FLOW STATE*", BAR]]], ["sprint_off", 50, 2.8, [[None, "OR HOLD DASH AND\n*BURN IT OFF*", BAR]]],
    ["temp_real", 700, 5.0, [[None, "YOUR HEALTH IS ALSO\n*YOUR POWER*", BAR]]]]),
- "05_rebounding": dict(song=FLOW3, name="*REBOUNDING*", hook=["temp_real", 760, 2.4], shots=[
+ "05_rebounding": dict(song=REB, name="*REBOUNDING*", hook=["temp_real", 760, 2.4], shots=[
    ["moth", 50, 6.6, [[None, "GET CLOSE AND\n*HOLD B*", TOP], [80, "AIM WITH\nTHE *STICK*", TOP], [108, "LET GO TO *LAUNCH*", TOP]]],
    ["chain", 60, 3.4, [[None, "CHAIN THEM TO CROSS\n*ANYTHING*", TOP]]], ["rebound_real", 296, 5.4, [[None, "YOU GET YOUR\n*DASH BACK* TOO", TOP]]]]),
  "06_charged_shots": dict(song=REB, name="*CHARGED SHOTS*", hook=["charge_fire", 66, 2.3], shots=[
    ["shoot", 26, 1.5, [[None, "TAPPING IS *FREE*", BAR]]], ["shoot", 72, 2.4, [[None, "HOLD *X* TO CHARGE,\nTHEN LET GO", BAR]]],
    ["charge_ice", 36, 3.9, [[None, "ICE MAKES IT\nAN *ICE BLAST*", BAR], [88, "BUT IT USES\n*ALL YOUR ICE*", BAR]]], ["charge_fire", 36, 3.9, [[None, "FIRE MAKES IT\nA *FIREBALL*", BAR], [88, "AND USES\n*ALL YOUR FIRE*", BAR]]],
    ["charge_real", 505, 5.0, [[None, "PICK YOUR *MOMENT*", BAR]]]]),
- "07_ice_and_fire": dict(song=FLOW4, name="*ICE AND FIRE*", hook=["thorns", 58, 2.4], shots=[
+ "07_ice_and_fire": dict(song=REB, name="*ICE AND FIRE*", hook=["thorns", 58, 2.4], shots=[
    ["wall_flow", 40, 1.5, [[None, "STUCK BEHIND ICE?", TOP]]], ["wall_fire", 40, 3.2, [[None, "DASH IN *FIRE STATE*\nTO BURN THROUGH", BAR]]], ["thorns", 46, 3.2, [[None, "THORNS BURN TOO", BAR]]],
    ["pond_fast", 60, 2.6, [[None, "*ICE STATE* RUNS\nON WATER", BAR]]], ["slide_plain", 100, 2.6, [[None, "AND FLIES DOWN\n*ICE SLIDES*", TOP]]],
    ["power_real", 570, 5.4, [[None, "YOUR STATE DECIDES\n*WHAT YOU CAN DO*", BAR]]]]),
- "08_slide_jump": dict(song=FLOW3, name="*THE SLIDE JUMP*", hook=["slide_jump", 150, 2.4], shots=[
+ "08_slide_jump": dict(song=REB, name="*THE SLIDE JUMP*", hook=["slide_jump", 150, 2.4], shots=[
    ["slides", 0, 5.6, [[0, "ONE PRESS MAKES\nALL THE DIFFERENCE", MID], [150, "", 0], [196, "*1.81 SECONDS* FASTER", MID]]],
    ["slide_jump", 174, 5.9, [[None, "WAIT FOR *THE END*\nOF THE ICE", TOP], [212, "THEN *JUMP*", TOP]]],
    ["slide_early", 170, 2.4, [[None, "TOO EARLY IS WORSE\nTHAN *NO JUMP*", TOP]]], ["slide_real", 62, 5.4, [[None, "NOW AT *FULL SPEED*", TOP]]]]),
@@ -53,11 +53,11 @@ LESSONS = {
    ["shaft_slow", 58, 3.4, [[None, "JUMP *AT* THE WALL,\nTHEN *JUMP AGAIN*", TOP]]], ["shaft", 90, 2.4, [[None, "KEEP GOING.\n*QUICK AND STEADY*", TOP]]],
    ["wall_one", 60, 4.3, [[None, "ONLY ONE WALL?\n*THAT WORKS TOO*", TOP]]],
    ["kiln_real", 225, 5.0, [[None, "NOW IN A *REAL LEVEL*", BAR]]]]),
- "10_cracks": dict(song=FLOW4, name="*CRACKS*", hook=["crack_twice", 120, 2.2], shots=[
+ "10_cracks": dict(song=REB, name="*CRACKS*", hook=["crack_twice", 120, 2.2], shots=[
    ["crack_twice", 30, 2.4, [[None, "ONE PLAIN HIT\n*CRACKS YOU*", BAR]]], ["crack_twice", 116, 2.0, [[None, "ANOTHER ONE\n*SHATTERS YOU*", BAR]]],
    ["crack_seal", 40, 5.4, [[None, "CRACKED?", BAR], [104, "*CHANGE STATE* AND\nTHE CRACKS SEAL", BAR]]],
    ["temp_real", 700, 5.0, [[None, "FIRE OR ICE,\n*BOTH WORK*", BAR]]]]),
- "11_hot_and_cold": dict(song=FLOW3, name="*HOT AND COLD ROOMS*", hook=["hot_room", 150, 2.2], shots=[
+ "11_hot_and_cold": dict(song=REB, name="*HOT AND COLD ROOMS*", hook=["hot_room", 150, 2.2], shots=[
    ["hot_room", 90, 2.8, [[None, "THIS ROOM\n*HEATS YOU UP*", BAR], [178, "WAIT TOO LONG...", BAR]]],
    ["hot_run", 100, 3.4, [[None, "SO *HOLD DASH*\nAND BURN IT OFF", BAR]]],
    ["cold_moth", 100, 3.4, [[None, "TOO COLD?\n*GRAB SOME FIRE*", BAR]]],
@@ -66,9 +66,28 @@ LESSONS = {
    ["doors_real", 14, 3.0, [[None, "GO IN ONE SIDE,\n*COME OUT THE OTHER*", TOP]]],
    ["falling_real", 4, 3.6, [[None, "YOU KEEP YOUR SPEED,\nSO *FALL IN*", TOP]]],
    ["doors_real", 190, 5.4, [[None, "*DASH IN* TO\nFLY OUT", TOP]]]]),
- "13_hitboxes": dict(song=FLOW4, name="*WHAT HITS YOU*", hook=["boxes_blast", 270, 2.3], shots=[
+ "13_hitboxes": dict(song=REB, name="*WHAT HITS YOU*", hook=["boxes_blast", 270, 2.3], shots=[
    ["boxes_keeper", 330, 3.6, [[None, "THE *WHITE BOX* IS YOU.\n*RED* HURTS", TOP]]], ["boxes_keeper", 505, 3.6, [[None, "*GREEN* IS\nYOUR SHOTS", TOP]]],
    ["boxes_blast", 420, 3.0, [[None, "*GOLD* IS WHAT\nYOU CAN REBOUND OFF", TOP]]], ["boxes_knight", 120, 5.0, [[None, "TURN IT ON\nIN *SETTINGS*", TOP]]]]),
+ "14_flow_state": dict(song=REB, name="*FLOW STATE*", hook=["flow_line", 134, 2.4], shots=[
+   ["flow_tap", 16, 1.9, [[None, "NORMAL SHOTS STOP AT\nTHE *FIRST ENEMY*", TOP]]],
+   ["flow_line", 0, 5.6, [[None, "HOLD *X*,\nLET GO", TOP], [72, "IT GOES THROUGH\n*ALL OF THEM*", TOP]]],
+   ["flow_targets", 50, 3.0, [[None, "*TARGETS* TOO", TOP]]],
+   ["flow_sprint", 40, 3.0, [[None, "FLOW SPRINTS *FASTEST*\nAND NEVER RUNS OUT", TOP]]],
+   ["line_bolts", 0, 5.8, [[None, "10 TARGETS,\n*4 CHARGED SHOTS*", TOP]]]]),
+ "15_ice_state": dict(song=REB, name="*ICE STATE*", hook=["ice_fall", 150, 2.4], shots=[
+   ["ice_freeze", 16, 3.4, [[None, "ICE SHOTS\n*FREEZE ENEMIES*", BAR], [104, "NOW *STAND ON THEM*", BAR]]],
+   ["ice_fall", 26, 4.4, [[None, "THEY FREEZE\n*WATERFALLS* TOO", BAR], [104, "THEN YOU CAN\n*CLIMB THEM*", BAR]]],
+   ["pond_hold", 20, 5.6, [[None, "HOLD DASH TO\n*SKATE ON WATER*", BAR], [90, "BUT IT *BURNS YOUR ICE*", BAR], [136, "NO ICE? *YOU SINK*", BAR]]],
+   ["pond_skate", 34, 6.4, [[None, "PRO MOVE:\n*JUMP, TAP DASH, LAND*", BAR], [84, "ACROSS, AND STILL\n*FULL OF ICE*", BAR]]],
+   ["falls_real", 325, 5.0, [[None, "NOW IN A *REAL LEVEL*", BAR]]]]),
+ "16_fire_state": dict(song=REB, name="*FIRE STATE*", hook=["fire_hold", 48, 2.4], shots=[
+   ["thorns", 46, 3.0, [[None, "DASH TO\n*BURN THORNS*", BAR]]],
+   ["fire_blast", 26, 4.2, [[None, "HOT GROUND?\n*HOLD DASH*", BAR], [82, "NOW *JUMP*", BAR]]],
+   ["fire_hold", 34, 3.6, [[None, "HOLD DASH AND MOST\nENEMIES DIE IN *ONE HIT*", BAR]]],
+   ["fire_air", 34, 3.0, [[None, "JUMP, THEN DASH?\n*SAME THING*", BAR]]],
+   ["fire_bonk", 46, 3.4, [[None, "BUT IF YOU\n*LET GO*...", BAR], [88, "*BONK*", BAR]]],
+   ["drones_real", 484, 3.4, [[None, "SO *DON'T LET GO*", BAR]]]]),
 }
 
 _logs = {}
@@ -109,7 +128,7 @@ def make(name, out):
     for a, b, w, *_ in caps:  # Every line stays up long enough to read.
         need = .5 + .2 * len(w.replace("*", "").split()); 
         if b - a < need - .15: print(f"  !! {name} '{w!r}' is up {b - a:.2f} s, needs {need:.2f}")
-    spec = dict(segs=segs, caps=caps + prize, end=end, end_image=formula.end_card(), name=[title + "_bare.mp4", 6.8], music=f"{S}songs/{song}.wav", music_at=t0, sfx=.8, calm={i: formula.CALM for i in range(len(segs))},
+    spec = dict(segs=segs, caps=caps + prize, end=end, end_image=formula.end_card(False), name=[title + "_bare.mp4", 6.8], music=f"{S}songs/{song}.wav", music_at=t0, sfx=.8, calm={i: formula.CALM for i in range(len(segs))},
         level=f"volume={.75 if song == 'Rebalance_2' else 1},alimiter=limit=0.89:level=0", mus=1, rate="12M", game_until=dim[0], dim=dim)
     os.makedirs(out, exist_ok=True); mk.build(spec, f"{out}/{name}.mp4"); return f"{name} {now + end:.1f} s"
 

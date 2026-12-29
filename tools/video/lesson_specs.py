@@ -115,6 +115,29 @@ F["doors_real"] = dict(level="astral_doors", keys=tape("astral_doors"))
 F["falling_real"] = dict(level="astral_falling", keys=tape("astral_falling"))
 # What the rules see.
 for name, level in (("boxes_blast", "ember_blast"), ("boxes_keeper", "frost_gatekeeper"), ("boxes_knight", "astral_knight")): F[name] = dict(level=level, keys=tape(level), hitboxes=True)
+# The three states. Flow: one bolt through everything in line.
+def drone(x, y=-30, roam=1): return dict(kind="drone", at=[x, y], roam=roam)
+LINE = [drone(300 + 45 * i) for i in range(5)]
+AHEAD = dict(zoom=1.25, fixed=[300, -50], sky="1.5")  # Far enough out to see the whole line.
+F["flow_tap"] = dict(AHEAD, room=room(enemies=LINE), keys=Keys(110, 0).hold(R, 0, 6).hold(X, 20, 3).hold(X, 36, 3).hold(X, 52, 3))
+F["flow_line"] = dict(AHEAD, room=room(enemies=LINE), keys=Keys(200, 0).hold(R, 0, 6).hold(X, 20, 50).hold(X, 90, 50), slow=[[68, 90, .4], [138, 165, .3]])
+F["flow_targets"] = dict(AHEAD, room=room(pieces=[dict(kind="bullseye", at=[260 + 45 * i, -20], breaks=True) for i in range(6)]), keys=Keys(140, 0).hold(R, 0, 6).hold(X, 20, 50), slow=[[68, 100, .35]])
+F["flow_sprint"] = dict(room=room(), meter=True, keys=Keys(260, R | DASH))
+# Break the Targets with four bolts: along the floor, right and left from the middle ledge, and along the top.
+F["line_bolts"] = dict(level="targets_line", zoom=1.15, sky="1.5", tail=60, keys=Keys(330, 0).hold(L, 0, 3).hold(R, 5, 30).hold(X, 2, 48).hold(R, 54, 94).hold(X, 54, 145).hold(J, 134, 20).hold(L, 148, 38).hold(J, 158, 20)
+    .hold(R, 188, 5).hold(X, 202, 48).hold(L, 206, 4).hold(X, 256, 50).hold(L, 252, 42).hold(J, 268, 20).hold(R, 298, 5))
+# Ice: freezes enemies and waterfalls.
+F["ice_freeze"] = dict(zoom=1.35, fixed=[270, -89], sky="1.6", room=room(ICY, enemies=[drone(300)]), state="ice", meter=True, keys=Keys(210, 0).hold(R, 0, 6).hold(X, 24, 3).hold(R, 70, 42).hold(J, 84, 14).hold(R, 150, 60).hold(J, 150, 20))
+FALL = dict(deep=300, solids=((-900, 0, 7000, 300), (464, -330, 5000, 330)), pieces=[dict(kind="waterfall", box=[420, -330, 44, 330])])
+F["ice_fall"] = dict(zoom=1.35, fixed=[290, -89], sky="1.6", room=room(ICY, **FALL), state="ice", meter=True, keys=(lambda k: [k.hold(J, a, 18) for a in range(104, 300, 24)] and k)(Keys(360, 0).hold(R, 0, 20).hold(X, 34, 3).hold(R, 60, 300)))
+# Fire: burns, blasts and kills, for as long as dash is held.
+FOES = [drone(420), drone(560), drone(700)]
+F["fire_hold"] = dict(room=room(HOT, enemies=FOES), state="fire", meter=True, keys=Keys(170, 0).hold(R, 0, 170).hold(DASH, 30, 100), slow=[[44, 90, .4]])
+F["fire_bonk"] = dict(room=room(HOT, enemies=FOES), state="fire", meter=True, keys=Keys(170, 0).hold(R, 0, 100).hold(DASH, 30, 32), slow=[[50, 90, .4]])
+F["fire_air"] = dict(room=room(HOT, enemies=[drone(420, -100), drone(560)]), state="fire", meter=True, keys=Keys(170, R).hold(J, 34, 16).hold(DASH, 50, 70), slow=[[46, 90, .4]])
+F["fire_blast"] = dict(room=room(HOT, deep=300, solids=((-900, 0, 7000, 300), (640, -330, 5000, 330)), pieces=[dict(kind="hot", box=[240, 0, 330], height=370)]), state="fire", meter=True, keys=Keys(240, R).hold(DASH, 40, 48).hold(J, 82, 40), slow=[[56, 100, .5]])
+F["falls_real"] = dict(level="wilds_falls", keys=tape("wilds_falls"), meter=True)
+F["drones_real"] = dict(level="drones", keys=tape("drones"), meter=True)
 def write(name):
     os.makedirs(OUT, exist_ok=True); d = dict(F[name])
     if isinstance(d["keys"], Keys): d["keys"] = d["keys"].text()
