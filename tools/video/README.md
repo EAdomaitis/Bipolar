@@ -34,3 +34,10 @@ the fire and ice picture to life using `tools/share_picture.gd` without changing
 
 Every filming script starts Godot through `film/quiet.sh`, a private copy that never takes the keyboard and stays behind other windows. Use it for any
 Godot that opens a window: `sh tools/video/film/quiet.sh <Godot's arguments>`. A covered window stops drawing, so a script must force each frame, as `film_ad.gd` does.
+
+## The How to Play shorts
+`lesson_specs.py` holds every film: a room or a level, and the buttons pressed on each step. `lessons.py <out folder> [01 02 ...]` films what is
+needed and puts the shorts together. `KEEP=1` uses the films already made, and `NO_PRIZE=1` leaves the date off for after a contest.
+`film/make_lesson_copy.sh` first makes the upright copy of the game they are filmed in: run it again after a change to the game.
+`lesson_specs.py dry [name ...]` plays them without a picture and prints what happens on which step, for finding the right moment.
+`lessons.py vs <level ...>` puts his best run above ClaudeBot 2.0's.

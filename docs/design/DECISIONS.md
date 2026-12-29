@@ -8,6 +8,8 @@ are working choices that SpankyMcCracken can overrule at any time.
 
 | Date | Decision | Why | Decided by | Details |
 |---|---|---|---|---|
+| 2026-12-29 | **Every try at a boss starts as calmly as the first.** The Astronomer, the Imbalance, the Magma Wyrm, the Minotaur and the Rootmother kept their shortest rest between attacks after a defeat, so each retry was harder. Saved times stand. | It was a mistake, not a choice, and it was unfair | Claude, found while replaying runs | `scripts/combat/boss.gd` |
+| 2026-12-29 | **Settings can show hitboxes:** white is Kelvin, red hurts, gold can be rebounded off, green is his attacks. Off by default, and it changes nothing about a run. | Players can see that a hit was fair, and it is drawn by code, so it adds nothing to the download | SpankyMcCracken asked for it; the colors are Claude's | `scripts/ui/hitbox_view.gd` |
 | 2026-12-29 | **Jump, dash, land and jump again is called skating.** Harder levels will start to require techniques like it. The timings are in `docs/MOVEMENT_GUIDE.md`. | Players need a word for it, and it is the heart of the game | SpankyMcCracken | `tools/claudebot2/lab.gd` measures it |
 | 2026-12-29 | **The game is made for a controller, and says so first.** The keyboard stays, now with WASD and Space beside the arrows. Touch stays too, but is not promoted. | It feels best on a controller; the first Reddit players could not find jump | SpankyMcCracken (controller first), Claude (the keys) | `ControlsCard`, `Options.MORE_KEYS` |
 | 2026-12-29 | **A new player's Start goes straight into the first level.** The map comes after it. | There were five screens before anyone could move | Claude | `Game.begin()` |

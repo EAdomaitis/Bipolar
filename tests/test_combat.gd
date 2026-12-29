@@ -47,6 +47,7 @@ func _run() -> void:
 	await _test_daze()
 	await _test_cracks()
 	await _test_turbo()
+	await _test_hitboxes()
 	await _test_thorns()
 	await _test_climate()
 	print("%d checks, %d failed" % [_checks, _failures])
@@ -577,6 +578,26 @@ func _test_cracks() -> void:
 	check(safe.player.global_position.x > 110.0 and not safe.player.is_cracked, "and the checkpoint seals him")
 	safe.free()
 	check(not JSON.stringify(Records.official_tuning()).contains("crack"), "cracks are not a tuning value, which would clear every saved time")
+
+
+## Showing the hitboxes only looks: the same buttons must end in the same place with them on.
+func _test_hitboxes() -> void:
+	var ends: Array[Vector2] = []
+	for is_on: bool in [false, true]:
+		Options.switches.show_hitboxes = is_on
+		var room := _room({"enemies": [drone(300, -30)], "targets": [{"type": "float", "at": [180, -70], "element": "fire"}]},
+				func(at: int) -> String: return "r" + ("j" if at > 20 and at < 40 else "") + ("a" if at % 20 < 3 else ""))
+		await steps(120)
+		var view: HitboxView = null
+		for child in room.get_children():
+			if child is HitboxView:
+				view = child
+		check(view != null and view.visible == is_on, "hitboxes are %s when the setting is" % ("shown" if is_on else "hidden"))
+		ends.append(room.player.global_position)
+		room.queue_free()
+		await steps(2)
+	Options.switches.show_hitboxes = false
+	check(ends[0] == ends[1], "and showing them changes nothing about the run")
 
 
 func _test_thorns() -> void:

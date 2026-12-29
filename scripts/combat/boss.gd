@@ -13,6 +13,8 @@ var phase := 1
 var act := &"sleep"
 var t := 0.0
 var pause := 0.7
+## Its rest at the start of a fight. Some get quicker as they weaken, and each new try starts calm again.
+var _calm := 0.0
 var clock := 0.0
 var _turn := 0
 ## The drawing it shows, the one before it, and when it changed.
@@ -38,6 +40,8 @@ func reset() -> void:
 	clock = 0.0
 	_turn = 0
 	_rng.seed = 7
+	if _calm > 0.0:
+		pause = _calm
 
 
 ## Ground level in its arena, and the middle of it.
@@ -56,6 +60,7 @@ func update(step: float, player: Player, combat: CombatField) -> void:
 	if not is_awake:
 		if arena.has_point(player.global_position + Vector2(0, -4)):
 			is_awake = true
+			_calm = pause
 			begin(&"rest")
 			combat.boss_woke.emit(self)
 			woke()

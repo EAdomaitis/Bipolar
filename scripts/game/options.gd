@@ -28,7 +28,7 @@ const BUTTON_NAMES := {
 }
 
 ## Things that are either on or off.
-static var switches := {"fullscreen": false, "show_timer": true, "show_trace": true, "effects": true, "open_all": false, "count_plays": true, "knows_cracks": false, "knows_controls": false}
+static var switches := {"fullscreen": false, "show_timer": true, "show_trace": true, "show_hitboxes": false, "effects": true, "open_all": false, "count_plays": true, "knows_cracks": false, "knows_controls": false}
 ## The name on levels the player builds. "" until they give one.
 static var maker := ""
 static var shake := 100.0

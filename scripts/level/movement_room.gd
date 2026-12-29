@@ -167,6 +167,9 @@ func _ready() -> void:
 	sounds = SoundBoard.new()
 	add_child(sounds)
 	sounds.follow(self)
+	var hitboxes := HitboxView.new()
+	add_child(hitboxes)
+	hitboxes.setup(self)
 	restart()
 	if _carried.get("room", "") == level_path:
 		player.respawn(_carried.at)

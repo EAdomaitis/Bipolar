@@ -45,7 +45,7 @@ func _back() -> void:
 func _show_main(first := 0) -> void:
 	_heading = "SETTINGS"
 	_note = ""
-	_list.row = 16.2
+	_list.row = 15.4
 	_list.letter = 1.5
 	var items: Array[Dictionary] = [
 		_amount("Music", "volume", 5.0, "%"),
@@ -59,6 +59,7 @@ func _show_main(first := 0) -> void:
 		_switch("Rich visuals", "effects"),
 		_switch("Show timer", "show_timer"),
 		_switch("Ghost trail", "show_trace"),
+		_switch("Show hitboxes", "show_hitboxes"),
 		_switch("Open everything", "open_all", func() -> void:
 			if not Options.switches.open_all:
 				Progress.forget_seen()),
@@ -101,7 +102,7 @@ func _show_controls(first := 0) -> void:
 	items.append({"label": "Put them all back", "act": func() -> void:
 		Options.reset_keys()
 		_note = "ALL KEYS AND BUTTONS ARE BACK TO NORMAL"})
-	items.append({"label": "Back", "act": func() -> void: _show_main(10)})
+	items.append({"label": "Back", "act": func() -> void: _show_main(11)})
 	_list.position = Vector2(0, 54)
 	_list.row = 15.6
 	_list.letter = 1.5
@@ -113,10 +114,10 @@ func _show_erase() -> void:
 	_note = "ALL YOUR BEST TIMES AND GHOSTS. THIS CANNOT BE UNDONE."
 	_list.position = Vector2(0, 110)
 	_list.show_items([
-		{"label": "Keep them", "act": func() -> void: _show_main(11)},
+		{"label": "Keep them", "act": func() -> void: _show_main(12)},
 		{"label": "Erase", "act": func() -> void:
 			Records.erase_best()
-			_show_main(11)
+			_show_main(12)
 			_note = "YOUR TIMES ARE GONE"},
 	])
 

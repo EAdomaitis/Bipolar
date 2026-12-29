@@ -64,6 +64,7 @@ func _fight(kind: String) -> void:
 	DirAccess.remove_absolute(path)
 	room.player.tuning.apply_dict(Records.official_tuning())
 	var boss: Enemy = room.combat.enemies[0]
+	var calm: float = boss.get("pause")
 	var log: Array[String] = []
 	var deaths := [0]
 	room.player.respawned.connect(func() -> void: deaths[0] += 1)
@@ -82,4 +83,6 @@ func _fight(kind: String) -> void:
 		await bot.fight(0)
 	print("      ", ", ".join(log))
 	check(boss.is_gone and deaths[0] == tries - 1, "%s is beaten on try %d in %.0f s (health left %.1f)" % [kind, tries, (Engine.get_physics_frames() - start) / 60.0, boss.health])
+	boss.reset()
+	check(boss.get("pause") == calm, "and the next try starts as calmly as the first")
 	room.free()
