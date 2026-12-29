@@ -436,8 +436,14 @@ func _move_shot(shot: Shot, step: float) -> void:
 		end_shot(shot, to - shot.way * 3.0)
 	elif shot.kind == Kind.CHIP:
 		shot.is_over = shot.flown > CHIP_REACH
-	elif view.is_valid() and not view.call().has_point(to):
+	elif view.is_valid() and not view.call().has_point(to) and not _is_in_fight(to):
 		shot.is_over = shot.kind == Kind.PELLET or not shot.seen.has_point(to)
+
+
+## True anywhere in the room of the boss he is fighting. Shots fly all of it, on a wide screen or a narrow one.
+func _is_in_fight(at: Vector2) -> bool:
+	var foe := boss()
+	return foe != null and foe.arena.has_point(at) and foe.arena.has_point(player.global_position + Vector2(0, -4))
 
 
 ## Enemies touched on the way from one point to another, nearest first.

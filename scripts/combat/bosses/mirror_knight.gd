@@ -4,7 +4,9 @@ extends Boss
 ## bring the shot round behind him. He only drops the shield right after a swing.
 
 ## How far off a careful player keeps.
-const BOT_FAR := 220.0
+const BOT_FAR := 200.0
+## The bot stays this far from the ends of the room. Closer, it backs into a portal and comes out beside him.
+const BOT_EDGE := 80.0
 
 var _is_bare := false
 var _lunge := 0.0
@@ -327,7 +329,7 @@ func bot_plan(player: Player) -> Dictionary:
 	var from := 1.0 if player.global_position.x > position.x else -1.0
 	var x := position.x + from * BOT_FAR
 	var away := int(from)
-	if x < arena.position.x + 60.0 or x > arena.end.x - 60.0:
+	if x < arena.position.x + BOT_EDGE or x > arena.end.x - BOT_EDGE:
 		# He is too tall to jump, except when he lunges.
-		x = position.x - from * 170.0 if _lunge > 0.0 else clampf(x, arena.position.x + 60.0, arena.end.x - 60.0)
+		x = position.x - from * 170.0 if _lunge > 0.0 else clampf(x, arena.position.x + BOT_EDGE, arena.end.x - BOT_EDGE)
 	return {"x": x, "attack": "tap", "face": -away if _is_bare else away}

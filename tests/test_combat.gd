@@ -39,6 +39,7 @@ func _run() -> void:
 	_test_data()
 	_test_heights()
 	await _test_shots()
+	await _test_screen_width()
 	await _test_charges()
 	await _test_warden()
 	await _test_running_away()
@@ -195,6 +196,35 @@ func _test_shots() -> void:
 ## Held long enough to charge fully, then let go.
 func _charge(s: int) -> String:
 	return "a" if s >= 3 and s < 55 else ""
+
+
+## The Mirror Knight has to be shot in the back, through the portals at both ends of his room, on any screen.
+func _test_screen_width() -> void:
+	var harm := []
+	for wide: float in [480.0, 640.0, 1000.0]:
+		var room: MovementRoom = load("res://scenes/combat_room.tscn").instantiate()
+		room.level_path = "res://data/levels/astral_knight.json"
+		room.load_saved_settings = false
+		root.add_child(room)
+		room.combat.view = func() -> Rect2: return Rect2(room._camera_target() - Vector2(wide, 360) * 0.5, Vector2(wide, 360)).grow(MovementRoom.SHOT_MARGIN)
+		var knight: Enemy = room.combat.enemies.filter(func(e: Enemy) -> bool: return e.is_boss)[0]
+		var controls := Plan.new()
+		controls.plan = func(s: int) -> String: return "l" if s < 3 else ("a" if s % 8 < 2 else "")
+		room.player.controls = controls
+		room.player.global_position = Vector2(1310, -120)
+		await steps(110)
+		harm.append(knight.max_health - knight.health)
+		room.free()
+	check(harm[0] > 0.0 and harm.min() == harm.max(), "shots through the Mirror Knight's portals hit him on every width of screen %s" % [harm])
+	# Everywhere else a shot still ends a little past the edge of the screen.
+	var room := _room({}, func(s: int) -> String: return "a" if s < 2 else "")
+	var far := [0.0]
+	for i in 200:
+		await physics_frame
+		for shot in room.combat.shots:
+			far[0] = maxf(far[0], shot.position.x)
+	check(far[0] > 100.0 and far[0] < room.combat.view.call().end.x + 30.0 and room.combat.shots.is_empty(), "without a boss, a shot ends past the edge of the screen")
+	room.free()
 
 
 func _test_charges() -> void:

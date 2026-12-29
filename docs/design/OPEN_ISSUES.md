@@ -15,10 +15,9 @@ The checker for fake times is on since 2026-12-28. Times that look impossible wa
 other players, until someone lets them in or keeps them off. A very careful fake could still pass. After any level changes
 or is added, run `tools/leaderboard_facts.gd` and run its file on the database, or that level's times are not checked properly.
 
-### R3. How far shots fly depends on the player's screen
-Shots end 80 units past the edge of the screen (`combat.view` in `movement_room.gd`). In the Mirror Knight's room a wide
-window lets plain shots come out of the far portal and hit him; a 16:9 one does not. That is unfair on the leaderboards.
-Suggested: inside a boss room, let shots live anywhere in the room, whatever the window. Check bosses, cheese and levels after.
+### R3. A wide window still shows more of a level
+Inside a boss room, shots now fly the whole room on every screen. Everywhere else a shot still ends 80 units past the edge of
+the screen, so a wider window lets it reach a little further. No level is known to depend on it.
 
 ## Design rules
 
