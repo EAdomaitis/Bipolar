@@ -25,7 +25,7 @@ LESSONS = {
    ["skate", 2, 7.6, [[None, "1.  *JUMP*", TOP], [9, "2.  TAP *DASH*", TOP], [19, "3.  *LAND*", TOP], [27, "JUMP. DASH. LAND.\n*REPEAT*", TOP]]],
    ["skate_real", 0, 4.9, [[None, "NOW AT *FULL SPEED*", TOP]]]]),
  "03_skate_on_water": dict(song=REB, name="*RUN ON WATER*", hook=["pond_fast", 44, 2.4], shots=[
-   ["pond_hold", 20, 5.0, [[None, "IN *ICE STATE*, HOLD DASH\nTO RUN ON WATER", BAR], [90, "BUT IT *BURNS YOUR ICE*", BAR], [136, "NO ICE? *YOU SINK*", BAR]]],
+   ["pond_hold", 20, 5.6, [[None, "IN *ICE STATE*, HOLD DASH\nTO RUN ON WATER", BAR], [90, "BUT IT *BURNS YOUR ICE*", BAR], [136, "NO ICE? *YOU SINK*", BAR]]],
    ["pond_skate", 34, 6.2, [[None, "A QUICK DASH\nIS *FREE*", BAR], [66, "SO *SKATE*: JUMP, DASH,\nLAND, REPEAT", BAR]]],
    ["pond_skate", 130, 2.6, [[None, "ACROSS, AND STILL\n*FULL OF ICE*", BAR]]],
    ["pond_real", 105, 5.0, [[None, "NOW IN A *REAL LEVEL*", BAR]]]]),
