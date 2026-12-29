@@ -116,9 +116,20 @@ func reset() -> void:
 	has_beaten_world = false
 	hud.reset()
 	_hold_world(true)
+	_race_newest()
 	_ghost.show_at(0.0)
 	if is_watching:
 		_begin()
+
+
+## Racing his own best and beating it makes the new run the one to race from the next try on.
+func _race_newest() -> void:
+	if is_watching or rival == null:
+		return
+	var newest := Records.run_of(Game.rival, info)
+	if newest != null and newest.ticks < rival.ticks:
+		rival = newest
+		_ghost.setup(rival, false)
 
 
 ## True while the room should not send Kelvin anywhere: he is done, or this is a recording.

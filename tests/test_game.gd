@@ -35,6 +35,7 @@ func _run() -> void:
 	await _test_targets()
 	await _test_opening()
 	await _test_clock()
+	await _test_newest_ghost()
 	await _test_speedrun()
 	await _test_achievements()
 	_test_claude_times()
@@ -719,6 +720,40 @@ func _finish_level(after: int) -> void:
 	await steps(after)
 	room.player.global_position = room.level.goal
 	await steps(3)
+
+
+## Beating your own ghost makes the new run the ghost of the next try, without leaving the level.
+func _test_newest_ghost() -> void:
+	Records.erase_best()
+	var info: Dictionary = Game.world("tutorial").levels[1]
+	var old := GhostRun.new()
+	old.add(Vector2(500, 0), 0)
+	old.ticks = 900
+	Records.offer(info, old)
+	Game.level = info
+	Game.rival = "best"
+	Game.is_watching = false
+	var room: MovementRoom = load(Game.LEVEL_SCENE).instantiate()
+	room.load_saved_settings = false
+	root.add_child(room)
+	var held := Held.new()
+	room.player.controls = held
+	await steps(30)
+	check(room.trial.rival == old, "racing my best starts against the best so far")
+	var tries: Array[int] = []
+	for length: int in [40, 80, 20]:
+		held.way = 1.0
+		await steps(length)
+		held.way = 0.0
+		room.trial._finish()
+		tries.append(room.trial.ticks)
+		check(room.trial.hud._list.items.any(func(i: Dictionary) -> bool: return i.label == "Try again"), "a finish offers another try")
+		room.restart()
+		await steps(5)
+		check(room.trial.rival.ticks == tries.min() and room.trial._ghost._run == room.trial.rival, "try %d races the fastest run so far (%d)" % [tries.size() + 1, room.trial.rival.ticks])
+	room.free()
+	Game.rival = ""
+	Records.erase_best()
 
 
 func _test_speedrun() -> void:
