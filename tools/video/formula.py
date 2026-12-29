@@ -69,6 +69,11 @@ def make_level(out="make", secs=11.0):
         f"color=black:s=1080x1920:r=60[z];[z][p]overlay=0:{TOP}[z1];[z1][q]overlay=0:{LOW}[v];[2:a]adelay={int(typing * 1000)}:all=1,apad[s]", "-map", "[v]", "-map", "[s]", "-t", f"{secs}", *OUT, f"{D}{out}.mp4")
     os.remove(D + "type.raw")
 
+def portals():
+    """Both ends of the portal in the Mirror Knight's room, at the same moments of the same run: his shots go in above and come out below."""
+    run("-i", D + "knightin.mp4", "-i", D + "knightout.mp4", "-filter_complex", f"[0:v]fps=60,crop=1524:960:60:120,scale=1080:{H}[p];[1:v]fps=60,crop=1524:960:250:120,scale=1080:{H}[q];color=black:s=1080x1920:r=60[z];[z][p]overlay=0:{TOP}[z1];[z1][q]overlay=0:{LOW}[v];[0:a]apad[s]",
+        "-map", "[v]", "-map", "[s]", "-t", "8.5", *OUT, D + "portals.mp4")
+
 def end_card():
     im = Image.new("RGBA", (1080, 1920), (0, 0, 0, 225))
     def put(t, y): im.alpha_composite(t, ((1080 - t.width) // 2, y)); return y + t.height
@@ -100,21 +105,22 @@ SHORTS = {
  "05_human_vs_ai": dict(song="Vid03FlowV4", at=90.064, shots=[["bridge", 0, 21.6, [[0, "*HUMAN* VS *AI*", M], [2.2, "", 0], [2.6, "MY GIRLFRIEND WANTED A GAME\nI *COULDN'T EASILY BEAT*", M], [6.6, "", 0], [7.2, "SO I MADE ONE,\nAND *THE AI* PLAYS IT TOO", M], [11.4, "", 0], [15.4, "WHO *WINS?*", M], [17.2, "", 0], [19.0, "I WON BY\n*1.25 SECONDS*", M]]]], last="bridge"),
  "06_who_won": dict(sfx=.4, song="Vid03FlowV4", at=90.064, shots=[["outrun", 0, 2.1, [[0, "*WHO WON?*", M]]], ["outrun", 0, 2.1, [[0, "WATCH *AGAIN*", M]]],
    ["crossfire", 9.0, 5.0, [[0, NEED, M]]], ["outrun", 0, 2.1, [[0, "LAST *CHANCE*", M]]], ["outrun_end", 0, 3.4, [[0, "I WON BY\n*0.07 SECONDS*", M]]]], last="outrun_end"),
- "07_one_shot_boss": dict(song="Vid03FlowV4", at=107.205, shots=[["knight", 0, 14.0, [[0, "THE AI *FIGHTS FAIR*", M], [2.4, "", 0], [2.8, "I CHARGE *ONE SHOT*", M], [5.0, "", 0], [6.7, "THROUGH A PORTAL,\n*INTO HIS BACK*", M], [9.6, "", 0], [10.2, "THE AI IS\n*STILL FIGHTING*", M]]], ["knight_end", 0, 5.2, [[0, NEED, M]]]], last="knight_end"),
+ "07_portal_boss": dict(song="Vid03FlowV4", at=107.205, shots=[["knight", 0, 3.2, [[0, "HE BLOCKS EVERY SHOT\n*FROM THE FRONT*", M]]], ["portals", 2.14, 5.8, [[0, "SO I SHOOT *AWAY* FROM HIM", M], [2.7, "", 0], [2.8, "THROUGH A PORTAL,\n*INTO HIS BACK*", M]]],
+   ["knight", 7.5, 5.2, [[0, "DONE IN *7.81 SECONDS*", M], [2.3, "", 0], [2.6, "THE AI IS\n*STILL FIGHTING*", M]]], ["knight_end", 0, 5.2, [[0, NEED, M]]]], last="portals"),
  "08_final_boss": dict(sfx=.6, song="Rebalance_2", at=96.02, shots=[["boss", 0, 24.0, [[0, "FINAL BOSS:\n*HUMAN* VS *AI*", M], [2.6, "", 0], [4.0, "SHE'S *ICE.* HE'S *FIRE*", M], [6.4, "", 0], [8.4, "THEN THEY *MERGE*", M], [10.4, "", 0], [17.7, "I *BEAT THEM*", M], [19.6, "", 0], [20.0, "THE AI NEEDED\n*34 MORE SECONDS*", M]]],
    ["TITLE", 0, 4.0, [[0, "THINK YOU CAN BEAT\nTHE ONE, THE ONLY *PSEUDOGOD?*", 1440]]]], last="boss"),
  "09_make_a_level": dict(song="Vid03FlowV4", at=55.783, shots=[["make", 0, 10.4, [[0, "MAKE A LEVEL\n*I CAN'T BEAT*", M], [2.6, "", 0], [3.6, "BUILD IT YOURSELF,\nOR *ASK AI*", M], [6.8, "", 0], [7.4, "THEN *PLAY IT*", M]]], ["crossfire", 9.0, 5.0, [[0, NEED, M]]]], last="make"),
  "10_beat_233_seconds": dict(sfx=.5, song="Rebalance_2", at=88.026, shots=[["u_mirrorr", 0, 2.6, [[0, "BEAT THIS IN\n*2.33 SECONDS*", 420]]], ["mirrorr", 0, 6.8, [[0, "THE AI *CAN'T*", M], [2.3, "", 0], [2.7, "I'M *DONE*", M], [4.4, "IT TOOK *6.35*", M]]],
    ["u_mirrorr", 0, 4.8, [[0, NEED, 420]]]], last="u_mirrorr"),
  "11_god_gamer": dict(sfx=.6, song="Vid03FlowV4", at=64.354, shots=[["u_imb", 13.9, 3.0, [[0, "ARE YOU ACTUALLY\n*GOOD AT GAMES?*", U]]], ["u_mino", 5.0, 3.2, [[0, "EVERYONE SAYS THEY ARE.\nLET'S *PROVE IT*", U]]],
-   ["u_aval", 6.0, 4.3, [[0, "I'M MAKING THE ULTIMATE\n2D GAME OF *SKILL*", U]]], ["make", 3.2, 4.3, [[0, "IT'S *OPEN SOURCE*, SO WE\nALL DECIDE WHAT GOES IN", M]]],
+   ["u_aval", 6.0, 4.3, [[0, "I'M MAKING THE ULTIMATE\n2D GAME OF *SKILL*", U]]], ["make", 0, 5.4, [[0, "IT'S *OPEN SOURCE*, SO WE\nALL DECIDE WHAT GOES IN", M]]],
    ["u_blast", 4.0, 3.8, [[0, "THEN 3D. THEN\n*EVERY KIND OF GAME*", U]]], ["s_board", 0, 4.6, [[0, "YOUR RANK IS YOUR\n*GAMER CRED*", M]]]], last="u_imb"),
 }
 def files():
     """Every stacked picture, made once."""
     B = 2294.15 - 1132 / 60  # His record on Icefall Bridge ends at 2294.15 in the session.
     return dict(bridge=lambda: race("bridge", "frost_bridge", 1132, 1207, 22.5, cam=B), outrun=lambda: race("outrun", "puzzle_outrun_it", 76, 80, 2.3, wide=True, clocks=False), outrun_end=lambda: race("outrun_end", "puzzle_outrun_it", 76, 80, 5, first=1.071, wide=True),
-        crossfire=lambda: race("crossfire", "astral_crossfire", 844, 895, 14.5), knight=lambda: race("knight", "knightw", 469, 1647, 14.4, wide=True), knight_end=lambda: race("knight_end", "knightw", 469, 1647, 9, first=22.499, wide=True, heard=1),
+        crossfire=lambda: race("crossfire", "astral_crossfire", 844, 895, 14.5), knight=lambda: race("knight", "knightw", 469, 1647, 14.4, wide=True), portals=portals, knight_end=lambda: race("knight_end", "knightw", 469, 1647, 9, first=22.499, wide=True, heard=1),
         boss=lambda: race("boss", "bossr", 1174, 3233, 25, wide=True), mirror=lambda: race("mirror", "targets_mirror", 140, 381, 9, wide=True), mirrorr=lambda: race("mirrorr", "mirrorr", 140, 381, 9, wide=True), make=make_level,
         s_win=lambda: session("s_win", 979.05, 9), win_hug=win_hug, a_bot=lambda: over_face("a_bot", "astro_claude", 21.5, 742, 5, "CLAUDE'S BOT"), s_1=lambda: session("s_1", 755.1, 4), s_2=lambda: session("s_2", 815.3, 4), s_3=lambda: session("s_3", 929.4, 4), s_board=lambda: session("s_board", 330.6, 5.6, 0), s_last=lambda: session("s_last", 975.75, 3, part="3056:1924:0:0"), a_since=lambda: race("a_since", "astro", 1517, 1845, 9, first=21.6, wide=True))
 
@@ -167,5 +173,5 @@ if __name__ == "__main__":
 # How each film was made: film/film_ad.sh with FOLDER=sh10 and SONG=res://songs/flow_v4.mp3 (rebalance_2.mp3 for names ending in r), from
 # builds/video_library/sho (a copy of the game with film/trailer_view.patch and stretch aspect "keep") or shu (the same with an upright window: viewport 540x960, window 1080x1920).
 #   <level>_spankymccracken and <level>_claude   GAME=sho SIZE=540x350, PLAY=watch:<who>, ZOOM and SKY the same: frost_bridge and astral_crossfire 1.25 kelvin LIFT 34,
-#     puzzle_outrun_it 1.0 kelvin 40, targets_mirror 1.0 kelvin 60, astral_knight (knightw_*) 0.6 arena 125 with SKY=0.72, astral_astronomer (astro_*) 0.8 boss 105 METER=1, fortress_imbalance 0.95 boss 90
+#     puzzle_outrun_it 1.0 kelvin 40, targets_mirror 1.0 kelvin 60, astral_knight (knightw_*) 0.6 arena 125 with SKY=0.72, and his run with SCREEN=760 (on a 640 screen his shots end before the far portal; knightin and knightout: 1.35, CAM=fixed:1345:-215 and fixed:1905:-215, 1920x1080), astral_astronomer (astro_*) 0.8 boss 105 METER=1, fortress_imbalance 0.95 boss 90
 #   u_*   GAME=shu SIZE=432x768 METER=1: too_hot.json and too_cold.json (WAIT=19) PLAY=too_far, and temperature, ember_blast, frost_avalanche 1.65 kelvin 30; bosses 1.25 boss 110

@@ -126,9 +126,9 @@ class Actor:
 					return
 			await wait(1)
 
-## What a player's 640 by 360 screen shows, as MovementRoom works it out.
+## What a player's screen shows, as MovementRoom works it out. SCREEN is how wide it is: 640, or more in a wide window. Plain shots end where it does.
 func seen() -> Rect2:
-	var half := Vector2(320, 180)
+	var half := Vector2(320.0 if OS.get_environment("SCREEN") == "" else float(OS.get_environment("SCREEN")) * 0.5, 180)
 	var p := room.player
 	var to := p.shown_at() + Vector2(p.velocity.x * 0.18, -50.0)
 	var bounds := room.level.bounds
@@ -136,7 +136,7 @@ func seen() -> Rect2:
 	if boss != null and boss.arena.has_point(p.global_position + Vector2(0, -4)):
 		bounds = boss.arena.grow_individual(0, 0, 0, 40)
 		if boss.arena.size.x > 640.0: to.x = lerpf(to.x, boss.position.x, 0.25)
-	to.x = clampf(to.x, bounds.position.x + 320.0, maxf(bounds.end.x - 320.0, bounds.position.x + 320.0))
+	to.x = clampf(to.x, bounds.position.x + half.x, maxf(bounds.end.x - half.x, bounds.position.x + half.x))
 	to.y = clampf(to.y, bounds.position.y + 180.0, maxf(bounds.end.y - 180.0, bounds.position.y + 180.0))
 	return Rect2(to - half, half * 2.0).grow(MovementRoom.SHOT_MARGIN)
 
