@@ -24,6 +24,9 @@ stacking the films again). Its films come from `film/film_ad.sh`, which has its 
 touches the player's files. It films in `builds/video_library/mkt`, a copy of the game with `upright_camera.patch` applied except for `movement_room.gd`,
 and `Z` in `scenery_backdrop.gd` read from `SKY`. The commands used are at the end of `ads.py`.
 
+`formula.py` makes shorts on SpankyMcCracken's formula (hook, problem, story, conclusion), with his recorded run stacked over the bot's: `python3 tools/video/formula.py
+<out folder> [name ...]` (`KEEP=1` keeps the stacked pictures). The guide is SHORTS_FORMULA.md, beside the shorts in Drive. The film commands are at the end of the file.
+
 `trailer.py` cuts the wide trailer (1920x1080): `python3 tools/video/trailer.py <out.mp4>` (`KEEP=1` keeps the race and typing scenes from last time). The
 list at the top holds every shot, the moment in it that lands on a beat, and the words. Its opening and end come from `film/film_card.sh`, which brings
 the fire and ice picture to life using `tools/share_picture.gd` without changing it. The map, level builder and Build menu come from

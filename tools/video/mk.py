@@ -136,13 +136,14 @@ def build(spec, out):
     if spec.get("tag"): lay(chip(spec["tag"]), spec.get("tag_x", 65), 1180, 0, stop, False)
     for a, b, name, h, x, y in spec.get("poses", []): p = pose(name, h); lay(p, x if x is not None else (950 - p.width) // 2, y, a, min(b, stop), a > 0, spec.get("bob"))
     if spec.get("title"): t = text_image(spec["title"], 6, 940); lay(t, (1080 - t.width) // 2, 1640 - t.height, 0, stop, False)
+    if spec.get("dim"): lay(Image.new("RGBA", (1080, 1920), (0, 0, 0, 175)), 0, 0, *spec["dim"], False)
     # Words sit low, over a soft shade, as in the trailer. "title" is the big name, "small" is for longer lines.
     for c in spec["caps"]:
-        a, b, text, where = c[:4]; size = {"small": 6, "held": 7, "big": 14}.get(where, 8)
+        a, b, text, where = c[:4]; size = {"small": 6, "held": 7, "big": 14, "huge": 30}.get(where, 8)
         im = text_image(text, size, 960); mid = c[4] if len(c) > 4 else spec.get("text_y", 1430)
         if len(c) < 5: g = shade(im.height + 200); lay(g, 0, mid - g.height // 2, a, min(b, stop), False)
         lay(im, (1080 - im.width) // 2, mid - im.height // 2, a, min(b, stop), False)
-    if spec.get("end", END) > .1: lay(end_card(spec.get("mission"), spec.get("end_pose", "pg_wave"), spec.get("end_line")), 0, 0, stop, total + 1, False)
+    if spec.get("end", END) > .1: lay(spec.get("end_image") or end_card(spec.get("mission"), spec.get("end_pose", "pg_wave"), spec.get("end_line")), 0, 0, stop, total + 1, False)
     if spec.get("name"):  # [film of the title on black, where to start]: black is cut away and the rest sits on the end card.
         inp.extend(["-ss", f"{spec['name'][1]:.3f}", "-t", f"{total - stop + .5:.3f}", "-i", spec["name"][0]])
         fc.append(f"[{n}:v]fps=60,setpts=PTS-STARTPTS+{stop:.3f}/TB,colorkey=0x000000:0.09:0.10[nm];[{last}][nm]overlay=0:-215:enable='gte(t,{stop:.3f})':eof_action=pass[nmd]"); last = "nmd"; n += 1
