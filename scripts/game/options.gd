@@ -11,6 +11,13 @@ const ACTIONS := {
 }
 ## Added later than the rest, so its usual key and button make way for whatever the player had already chosen.
 const YIELDS := "turbo"
+## A second set of keys beside the arrows and Z, X, C, for hands that expect WASD.
+const MORE_KEYS := {
+	"move_left": KEY_A, "move_right": KEY_D, "move_down": KEY_S, "aim_up": KEY_W,
+	"jump": KEY_SPACE, "attack": KEY_J, "dash": KEY_K, "rebound": KEY_L, "turbo": KEY_I,
+}
+## A and S have two jobs. They steer for someone who moves with WASD, and are turbo and rebound for someone on the arrows.
+const SHARED := {KEY_A: ["move_left", "turbo"], KEY_S: ["move_down", "rebound"]}
 ## Triggers are numbered from here, after all the buttons.
 const TRIGGERS := 1000
 const BUTTON_NAMES := {
@@ -21,7 +28,7 @@ const BUTTON_NAMES := {
 }
 
 ## Things that are either on or off.
-static var switches := {"fullscreen": false, "show_timer": true, "show_trace": true, "effects": true, "open_all": false, "count_plays": true, "knows_cracks": false}
+static var switches := {"fullscreen": false, "show_timer": true, "show_trace": true, "effects": true, "open_all": false, "count_plays": true, "knows_cracks": false, "knows_controls": false}
 ## The name on levels the player builds. "" until they give one.
 static var maker := ""
 static var shake := 100.0
@@ -31,6 +38,8 @@ static var sounds := 70.0
 static var keys := {}
 ## Action name to controller button. See button_code().
 static var buttons := {}
+## True while the player steers with WASD. Pressing an arrow key in a level turns it off, and W or D turns it on again.
+static var is_wasd := true
 static var _is_loaded := false
 static var _defaults := {}
 
@@ -41,7 +50,7 @@ static func load_saved(path := save_path) -> void:
 	_is_loaded = true
 	# Phones start with the lighter picture. It can be turned back on in Settings.
 	switches.effects = not TouchControls.is_phone()
-	for action: String in ACTIONS:
+	for action: String in ACTIONS if _defaults.is_empty() else []:
 		_defaults[action] = InputMap.action_get_events(action)
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
 	if data is Dictionary:
@@ -63,8 +72,7 @@ static func load_saved(path := save_path) -> void:
 			for action: Variant in data.buttons:
 				if action in ACTIONS and data.buttons[action] is float and _is_button(data.buttons[action]):
 					buttons[action] = int(data.buttons[action])
-	for action: String in ACTIONS:
-		_apply(action)
+	_apply_all()
 	apply_window()
 
 
@@ -90,8 +98,28 @@ static func set_key(action: String, code: Key) -> String:
 	var taken := _user_of(event, action)
 	if taken == "":
 		keys[action] = int(code)
-		_apply(action)
+		_apply_all()
 	return taken
+
+
+## Watches which hand steers, so A and S do what that hand expects. Returns true when it changed.
+static func watch_keys(event: InputEvent) -> bool:
+	if not event is InputEventKey or not event.pressed or event.is_echo():
+		return false
+	var wasd := is_wasd
+	if event.physical_keycode in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN]:
+		wasd = false
+	elif event.physical_keycode in [KEY_W, KEY_D] and (event.is_action("aim_up") or event.is_action("move_right")):
+		wasd = true
+	if wasd == is_wasd:
+		return false
+	is_wasd = wasd
+	for code: Key in SHARED:
+		if Input.is_physical_key_pressed(code):
+			for action: String in SHARED[code]:
+				Input.action_release(action)
+	_apply_all()
+	return true
 
 
 ## The same for a controller button or trigger, numbered as button_code() does.
@@ -106,17 +134,54 @@ static func set_button(action: String, code: int) -> String:
 static func reset_keys() -> void:
 	keys.clear()
 	buttons.clear()
-	for action: String in ACTIONS:
-		_apply(action)
+	_apply_all()
 
 
 static func _user_of(event: InputEvent, except: String) -> String:
 	for other: String in ACTIONS:
-		if other == YIELDS and not (keys if event is InputEventKey else buttons).has(YIELDS):
+		if other == except:
 			continue
-		if other != except and InputMap.action_has_event(other, event):
+		if event is InputEventKey:
+			# The second set of keys makes way for whatever the player chooses, so only main keys are ever in use.
+			if other == YIELDS and not keys.has(YIELDS):
+				continue
+			if _main_key(other) == event.physical_keycode:
+				return ACTIONS[other]
+		elif not (other == YIELDS and not buttons.has(YIELDS)) and InputMap.action_has_event(other, event):
 			return ACTIONS[other]
 	return ""
+
+
+static func _main_key(action: String) -> int:
+	if keys.has(action):
+		return keys[action]
+	for event: InputEvent in _defaults[action]:
+		if event is InputEventKey:
+			return event.physical_keycode
+	return KEY_NONE
+
+
+static func _apply_all() -> void:
+	for action: String in ACTIONS:
+		_apply(action)
+
+
+## The keys an action has now, the one to show first.
+static func _keys_of(action: String) -> Array[int]:
+	if keys.has(action):
+		return [int(keys[action])]
+	var found: Array[int] = [_main_key(action)]
+	if MORE_KEYS.has(action):
+		found.append(MORE_KEYS[action])
+		if is_wasd:
+			found.reverse()
+	return found.filter(func(code: int) -> bool:
+		if keys.values().any(func(own: Variant) -> bool: return int(own) == code):
+			return false
+		if not SHARED.has(code):
+			return true
+		var steers: String = SHARED[code][0]
+		return (action == steers) == (is_wasd and not keys.has(steers)))
 
 
 ## The usual controls, with the player's own key and button in place of the main ones.
@@ -127,17 +192,18 @@ static func _apply(action: String) -> void:
 
 
 static func _fill(action: String) -> void:
-	var own_key := keys.has(action)
 	var own_button := buttons.has(action)
 	InputMap.action_erase_events(action)
+	for code in _keys_of(action):
+		var event := InputEventKey.new()
+		event.physical_keycode = code as Key
+		# Any keyboard, like the usual keys, so the two can be compared.
+		event.device = -1
+		InputMap.action_add_event(action, event)
 	for event: InputEvent in _defaults[action]:
-		if own_key and event is InputEventKey:
-			event = InputEventKey.new()
-			event.physical_keycode = keys[action] as Key
-			# Any keyboard, like the usual keys, so the two can be compared.
-			event.device = -1
-			own_key = false
-		elif own_button and button_code(event) >= 0:
+		if event is InputEventKey:
+			continue
+		if own_button and button_code(event) >= 0:
 			event = _button_event(buttons[action])
 			own_button = false
 		elif action == YIELDS and _user_of(event, YIELDS) != "":
@@ -190,7 +256,12 @@ static func fill_keys(text: String) -> String:
 	# The first sign about shooting also tells of turbo. The level files stay as they are, or their times would be cleared.
 	if RegEx.create_from_string("^SHOOT +\\{attack\\}$").search(text) != null and (TouchControls.is_on or key_names(YIELDS) != ""):
 		text += "\nTAP {turbo} TO KEEP FIRING" if TouchControls.is_on else "\nHOLD {turbo} TO KEEP FIRING"
+	var on_pad := HoldRestart.is_on_pad() and not TouchControls.is_on
+	if on_pad:
+		text = text.replace("{move_left} / {move_right}", "LEFT STICK")
 	for action: String in ACTIONS:
+		if on_pad and button_name(action) != "":
+			text = text.replace("{%s}" % action, button_name(action))
 		if TouchControls.is_on:
 			# "JUMP  {jump}" would read "JUMP  JUMP".
 			text = RegEx.create_from_string("(?m)^%s +\\{%s\\}" % [TouchControls.NAMES[action], action]).sub(text, TouchControls.NAMES[action] + " BUTTON")

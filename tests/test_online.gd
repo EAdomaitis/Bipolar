@@ -278,7 +278,7 @@ func _test_boards() -> void:
 	check(current_scene.trial.rival != null and current_scene.trial.rival.ticks == 250 and Records.name_of(Game.rival) == "BOB", "and it is their run")
 	page.free()
 	var unbeaten := BoardPage.new()
-	unbeaten.info = Game.world("puzzles").levels.filter(func(i: Dictionary) -> bool: return i.id == "puzzle_last_light")[0]
+	unbeaten.info = Game.world("arena").levels.filter(func(i: Dictionary) -> bool: return i.id == "arena_moonwalk")[0]
 	root.add_child(unbeaten)
 	await frames(4)
 	check(unbeaten._list.items[0].value == "Unbeaten", "a level without SpankyMcCracken's time says so")

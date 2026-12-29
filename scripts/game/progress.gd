@@ -64,6 +64,11 @@ static func finish(info: Dictionary) -> void:
 		_mark("finished", info.id)
 
 
+## Nothing finished yet.
+static func is_new() -> bool:
+	return _load().finished.is_empty()
+
+
 static func has_finished(info: Dictionary) -> bool:
 	return _load().finished.has(info.get("id", ""))
 

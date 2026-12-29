@@ -126,6 +126,17 @@ static func try_out(tree: SceneTree, info: Dictionary, from := Vector2.INF) -> v
 	start_at = from
 
 
+## The first time, Start goes right into the first level. The map can wait until there is somewhere else to go.
+static func begin(tree: SceneTree) -> void:
+	var first: Dictionary = catalog().worlds[0]
+	if Progress.is_new():
+		is_from_times = false
+		place = first.id
+		play(tree, first.levels[0])
+	else:
+		open_map(tree)
+
+
 static func open_map(tree: SceneTree, world_id := "") -> void:
 	MapScreen.came_from = place if world_id == "" else level.get("id", "")
 	level = {}

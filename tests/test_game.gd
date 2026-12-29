@@ -101,9 +101,11 @@ func _test_mouse() -> void:
 	Game.open_title(self)
 	await steps(5)
 	var list: MenuList = (current_scene as TitleScreen)._list
+	Progress._load().finished["first_steps"] = true
 	await click(list, 0)
 	await steps(5)
 	check(current_scene is MapScreen, "a click on Start opens the map")
+	Progress._load().finished.erase("first_steps")
 	Game.place = "tutorial"
 	Game.play(self, Game.world("tutorial").levels[4])
 	await steps(5)
@@ -349,6 +351,19 @@ func _press_map(map: MapScreen, ways: Array) -> void:
 
 
 func _test_opening() -> void:
+	var before := Progress._load().duplicate(true)
+	Progress._load().finished.clear()
+	Game.begin(self)
+	for i in 5:
+		await process_frame
+	check(current_scene is MovementRoom and Game.level.id == "first_steps" and Game.place == "tutorial", "a new player's Start goes right into the first level")
+	check(not Game.next_level().is_empty() and Game.exit_name() == "Map", "with the next level and the map after it")
+	Progress._load().finished["first_steps" if Progress._load().finished is Dictionary else 0] = true
+	Game.begin(self)
+	for i in 5:
+		await process_frame
+	check(current_scene is MapScreen, "anyone else goes to the map")
+	Progress.replace(before)
 	Game.open_map(self)
 	await steps(5)
 	var map: MapScreen = current_scene
@@ -484,22 +499,40 @@ func _test_options() -> void:
 	Options.load_saved("user://no_such_file.json")
 	check(Options.set_key("dash", KEY_X) == "Shoot", "a key in use is refused")
 	check(Options.set_key("dash", KEY_L) == "" and Options.key_names("dash") == "L", "dash can move to another key")
-	check(Options.set_key("jump", KEY_I) == "" and Options.key_names("jump") == "I", "so can jump")
-	check(Options.fill_keys("JUMP {jump} {nope}") == "JUMP I {nope}", "signs show the player's own keys")
+	check(Options.set_key("jump", KEY_U) == "" and Options.key_names("jump") == "U", "so can jump")
+	check(Options.fill_keys("JUMP {jump} {nope}") == "JUMP U {nope}", "signs show the player's own keys")
 	check(InputMap.action_get_events("jump").any(func(e: InputEvent) -> bool: return e is InputEventJoypadButton), "and the controller button stays")
 	check(Options.set_button("dash", JOY_BUTTON_X) == "Shoot", "a controller button in use is refused")
 	check(Options.set_button("dash", JOY_BUTTON_RIGHT_SHOULDER) == "" and Options.button_name("dash") == "RB" and Options.key_names("dash") == "L", "dash can move to another button, and keeps its key")
 	check(Options.set_button("move_left", Options.TRIGGERS + JOY_AXIS_TRIGGER_RIGHT) == "" and Options.button_name("move_left") == "RT", "a freed trigger can be used")
 	check(InputMap.action_get_events("move_left").any(func(e: InputEvent) -> bool: return e is InputEventJoypadMotion and e.axis == JOY_AXIS_LEFT_X), "the stick always moves him")
-	check(Options.key_names("turbo") == "A" and Options.button_name("turbo") == "LB", "turbo has its own key and button")
-	check(Options.set_key("move_left", KEY_A) == "" and Options.key_names("move_left").begins_with("A") and Options.key_names("turbo") == "", "but makes way for someone who moves with A")
+	check(Options.key_names("turbo") == "I" and Options.button_name("turbo") == "LB", "turbo has its own key and button")
+	var press := func(code: Key) -> void:
+		var event := InputEventKey.new()
+		event.physical_keycode = code
+		event.pressed = true
+		Options.watch_keys(event)
+	Options.reset_keys()
+	Options.is_wasd = false
+	press.call(KEY_W)
+	check(Options.key_names("move_left") == "A / LEFT" and Options.key_names("move_down") == "S / DOWN" and Options.key_names("rebound") == "L" and Options.fill_keys("{jump}") == "SPACE", "WASD steers, with the moves under the other hand")
+	press.call(KEY_LEFT)
+	check(Options.key_names("move_left") == "LEFT" and Options.key_names("turbo") == "A / I" and Options.key_names("rebound") == "S / L" and Options.fill_keys("{jump}") == "Z", "on the arrows, A and S are turbo and rebound as before")
+	press.call(KEY_D)
+	check(Options.key_names("move_left") == "A / LEFT", "and D brings WASD back")
+	check(Options.set_key("attack", KEY_K) == "" and Options.key_names("dash") == "C", "the second keys make way for the player's own")
+	Options.reset_keys()
+	Options.set_key("dash", KEY_L)
+	Options.set_key("jump", KEY_U)
+	Options.set_button("dash", JOY_BUTTON_RIGHT_SHOULDER)
+	check(Options.set_key("move_left", KEY_A) == "" and Options.key_names("move_left").begins_with("A") and Options.key_names("turbo") == "I", "but makes way for someone who moves with A")
 	check(Options.set_key("turbo", KEY_Q) == "" and Options.set_key("aim_up", KEY_Q) == "Turbo shots", "until it is given a key of its own")
-	check(Options.fill_keys("SHOOT   {attack}") == "SHOOT   X\nHOLD Q TO KEEP FIRING", "the first sign about shooting tells of it")
+	check(Options.fill_keys("SHOOT   {attack}") == "SHOOT   J\nHOLD Q TO KEEP FIRING", "the first sign about shooting tells of it")
 	var path := "user://test_options_%d.json" % OS.get_process_id()
 	Options.switches.show_timer = false
 	Options.save(path)
 	Options.reset_keys()
-	check(Options.key_names("jump") == "Z" and Options.key_names("dash") == "C" and Options.button_name("dash") == "RT" and Options.button_name("move_left") == "D-PAD LEFT", "all keys can be put back")
+	check(Options.key_names("jump") == "SPACE / Z" and Options.key_names("dash") == "K / C" and Options.button_name("dash") == "RT" and Options.button_name("move_left") == "D-PAD LEFT", "all keys can be put back")
 	Options.switches.show_timer = true
 	Options._is_loaded = false
 	Options.load_saved(path)
@@ -656,11 +689,13 @@ func _test_screens() -> void:
 	check(links == ["SoundCloud", "Suno", "YouTube", ""], "and links to both makers")
 	check(MusicLibrary.artists().all(func(artist: Dictionary) -> bool: return str(artist.get("link", "")).begins_with("https://")), "every artist has a link")
 	await press(KEY_ESCAPE)
+	Progress._load().finished["first_steps"] = true
 	for i in 5:
 		await press(KEY_UP)
 	await press(KEY_ENTER)
 	await steps(5)
 	check(current_scene is MapScreen and Game.place == "", "Start opens the world map")
+	Progress._load().finished.erase("first_steps")
 	await press(KEY_ENTER)
 	await steps(5)
 	check(current_scene is MapScreen and Game.place == "tutorial", "Tutorial Island opens")
@@ -940,7 +975,7 @@ func _test_newest_times() -> void:
 func _test_claude_times() -> void:
 	for info: Dictionary in TimesPage.all_levels() + Game.world("targets").levels + Game.world("puzzles").levels:
 		check(Records.run_of("claude", info) != null, "%s has a Claude time" % info.name)
-	var unbeaten: Array = Game.world("puzzles").levels.filter(func(i: Dictionary) -> bool: return i.id == "puzzle_last_light")
+	var unbeaten: Array = Game.world("arena").levels.filter(func(i: Dictionary) -> bool: return i.id == "arena_moonwalk")
 	check(Records.fastest_creator(unbeaten[0]) == "", "a bot is never counted as a creator")
 
 

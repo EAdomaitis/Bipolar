@@ -89,9 +89,11 @@ func _test_menus() -> void:
 	await tap(Vector2(320, 180))
 	check(TouchControls.is_on and not TitleScreen.needs_click and current_scene is TitleScreen, "the first tap opens the menu and picks nothing")
 	check(controls().mode() == TouchControls.Mode.NONE, "menus have no buttons over them")
+	Progress._load().finished["first_steps"] = true
 	await tap_row((current_scene as TitleScreen)._list, 0)
 	await steps(5)
 	check(current_scene is MapScreen, "a tap on Start opens the map")
+	Progress._load().finished.erase("first_steps")
 
 
 func _test_map() -> void:
@@ -194,7 +196,7 @@ func _test_playing() -> void:
 	Input.parse_input_event(key)
 	await steps(2)
 	check(not TouchControls.is_on and controls().mode() == TouchControls.Mode.NONE, "a key hides the buttons")
-	check(Options.fill_keys("JUMP  {jump}") == "JUMP  Z", "and signs name the keys again")
+	check(Options.fill_keys("JUMP  {jump}") == "JUMP  SPACE", "and signs name the keys again")
 	Game.play(self, Game.world("tutorial").levels[0], "claude", true)
 	await steps(5)
 	await finger(Vector2(320, 180))

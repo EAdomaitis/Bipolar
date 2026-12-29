@@ -4,6 +4,8 @@ extends Node2D
 ## a slip of the thumb does nothing. If the player gave that button another job, it keeps that one.
 
 signal held
+## The player took up a controller or put it down, or moved their hand between WASD and the arrows.
+signal hands_changed
 
 const BUTTON := JOY_BUTTON_Y
 const TIME := 0.4
@@ -26,20 +28,30 @@ static func _is_free(event: InputEvent) -> bool:
 	return not Options.ACTIONS.keys().any(func(action: String) -> bool: return event.is_action(action))
 
 
+## Whether the player is holding a controller, as far as anyone can tell.
+static func is_on_pad() -> bool:
+	if _is_on_pad == null:
+		return DisplayServer.get_name() != "headless" and not Input.get_connected_joypads().is_empty()
+	return _is_on_pad
+
+
 ## How to start over, in the words of whatever the player is holding. Empty on a touch screen, which has the pause button.
 static func hint() -> String:
 	if TouchControls.is_on:
 		return ""
-	if _is_on_pad if _is_on_pad != null else not Input.get_connected_joypads().is_empty():
+	if is_on_pad():
 		return "HOLD %s TO RETRY" % Options.BUTTON_NAMES[BUTTON] if Options.is_free(BUTTON) else "%s TO RETRY" % Options.button_name("reset_room")
 	return "%s TO RETRY" % Options.key_names("reset_room").get_slice(" / ", 0)
 
 
 func _input(event: InputEvent) -> void:
+	var before := is_on_pad()
 	if event is InputEventJoypadButton or event is InputEventJoypadMotion and absf(event.axis_value) > 0.5:
 		_is_on_pad = true
 	elif event is InputEventKey:
 		_is_on_pad = false
+	if Options.watch_keys(event) or is_on_pad() != before:
+		hands_changed.emit()
 
 
 func _unhandled_input(event: InputEvent) -> void:

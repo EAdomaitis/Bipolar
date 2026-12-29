@@ -215,6 +215,7 @@ func _set_up_level() -> void:
 	add_child(pause_menu)
 	var hold := HoldRestart.new()
 	hold.held.connect(restart)
+	hold.hands_changed.connect(func() -> void: $Level.queue_redraw())
 	var over := CanvasLayer.new()
 	over.layer = 6
 	over.add_child(hold)

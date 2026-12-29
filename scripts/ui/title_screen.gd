@@ -15,6 +15,8 @@ class Standing extends KelvinSprites:
 
 ## Browsers stay silent until the first click or key, so the browser version waits for one.
 static var needs_click := OS.has_feature("web")
+## Elsewhere the first screen waits only once, to show the controls. Tests and tools go straight to the menu.
+static var shows_controls := DisplayServer.get_name() != "headless" and OS.has_feature("template")
 
 ## The level to point at when leaving a level opened from the list of times.
 static var times_at := ""
@@ -40,6 +42,7 @@ static var link_code := _code_from_link()
 static var pasted_level := _level_from_page()
 var _kelvin := Standing.new()
 var _hero := Node2D.new()
+var _card: ControlsCard
 ## Most of the fire burns behind the name, so it stays easy to read.
 var _back_fire := Flames.new()
 var _fire := Flames.new()
@@ -77,7 +80,13 @@ func _ready() -> void:
 	_list.wide = 200.0
 	add_child(_list)
 	_show_list()
+	if shows_controls and not Options.switches.knows_controls:
+		needs_click = true
 	_list.visible = not needs_click
+	if needs_click:
+		_card = ControlsCard.new()
+		_card.position = Vector2(_middle, 246)
+		add_child(_card)
 	if times_at != "":
 		_open_times()
 		_times.pick_level(times_at)
@@ -95,7 +104,7 @@ func _ready() -> void:
 func _find_middle() -> void:
 	var by := get_viewport_rect().size.x * 0.5 - _middle
 	_middle += by
-	for node: Variant in [_hero, _list, _settings, _about, _music_page, _times, _awards, _build, _name_page, _board]:
+	for node: Variant in [_hero, _card, _list, _settings, _about, _music_page, _times, _awards, _build, _name_page, _board]:
 		if is_instance_valid(node):
 			node.position.x += by
 	_shade.queue_redraw()
@@ -114,7 +123,7 @@ func _show_list(first := "Start") -> void:
 		node.visible = true
 	_list.position = Vector2(_middle, 264)
 	var items: Array[Dictionary] = [
-		{"label": "Start", "act": func() -> void: Game.open_map(get_tree())},
+		{"label": "Start", "act": func() -> void: Game.begin(get_tree())},
 		{"label": "Build", "act": _open_build},
 		{"label": "Records", "act": _show_records},
 		{"label": "Settings", "act": _open_settings},
@@ -254,6 +263,12 @@ func _open_awards() -> void:
 func _input(event: InputEvent) -> void:
 	if needs_click and event.is_pressed() and (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton):
 		needs_click = false
+		if _card != null:
+			_card.queue_free()
+			_card = null
+		if not Options.switches.knows_controls:
+			Options.switches.knows_controls = true
+			Options.save()
 		get_viewport().set_input_as_handled()
 		_show_list()
 		if pasted_level != "":
@@ -346,4 +361,4 @@ func _draw_front() -> void:
 		PixelLetters.draw(_front, NAME[i], spot + Vector2(0, -2), LETTER, Color(color.lightened(0.55), 0.35))
 	PixelLetters.draw_centered(_front, "A GAME BY SPANKYLABS", Vector2(_middle, NAME_Y + 76), 1.0, Color(1, 1, 1, 0.8))
 	if needs_click:
-		PixelLetters.draw_centered(_front, TouchControls.hint("CLICK OR PRESS ANY KEY", "TAP TO START"), Vector2(_middle, 290), 2.0, Color(1, 1, 1, 0.65 + 0.35 * sin(_clock * 4.0)))
+		PixelLetters.draw_centered(_front, TouchControls.hint("CLICK OR PRESS ANY KEY", "TAP TO START"), Vector2(_middle, 324), 2.0, Color(1, 1, 1, 0.65 + 0.35 * sin(_clock * 4.0)))

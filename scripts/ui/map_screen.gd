@@ -893,7 +893,7 @@ func _draw_words(view: Vector2) -> void:
 		PixelLetters.draw_centered(_face, _summary(here), Vector2(middle, bar + 26), 1.0, KelvinState.BRIGHT[KelvinState.ICE])
 	if is_level_map():
 		_draw_legend(middle)
-	PixelLetters.draw_centered(_face, TouchControls.hint("ARROWS OR CLICK  WALK     ENTER OR Z  OPEN     ESC  BACK", "TAP WHERE YOU WANT TO GO"), Vector2(middle, view.y - 13), 1.0, Color("8f86b8"))
+	PixelLetters.draw_centered(_face, TouchControls.hint("WASD, ARROWS OR CLICK  WALK     SPACE  OPEN     ESC  BACK", "TAP WHERE YOU WANT TO GO"), Vector2(middle, view.y - 13), 1.0, Color("8f86b8"))
 
 
 ## What the symbols on this map mean.
