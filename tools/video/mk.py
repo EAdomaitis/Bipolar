@@ -110,7 +110,7 @@ def build(spec, out):
         inp += ["-ss", f"{s[1]:.3f}", "-t", f"{s[2]:.3f}", "-i", s[0]]
         crop = f",scale={int(1080*z/2)*2}:{int(1920*z/2)*2},crop=1080:1920:(iw-1080)/2:(ih-1920)*0.6" if z != 1 else ",scale=-2:1920,crop=1080:1920" if "/wide/" in s[0] else ",scale=1080:1920"
         fc.append(f"[{i}:v]setpts=(PTS-STARTPTS)/{sp},fps=60,tpad=stop_mode=clone:stop_duration=1,trim=end_frame={cut[i+1]-cut[i]},setpts=PTS-STARTPTS{crop},setsar=1,format=yuv420p[v{i}]")
-        fc.append(f"[{i}:a]asetpts=PTS-STARTPTS,atempo={min(max(sp,0.5),2)},aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:{(cut[i+1]-cut[i])/60:.5f}[a{i}]")
+        fc.append(f"[{i}:a]asetpts=PTS-STARTPTS,atempo={min(max(sp,0.5),2)},aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:{(cut[i+1]-cut[i])/60:.5f},afade=t=in:d=0.02,afade=t=out:st={(cut[i+1]-cut[i])/60-.03:.5f}:d=0.03[a{i}]")
     n = len(segs); inp += ["-ss", f"{spec.get('music_at', 0):.3f}", "-t", f"{total:.3f}", "-i", spec["music"]]
     fc.append("".join(f"[v{i}][a{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=1[cat][game]"); n += 1
     fc.append("[cat]null[base]")  # The picture never zooms or shakes to the beat: only the cuts follow the song.
@@ -147,7 +147,10 @@ def build(spec, out):
     if spec.get("name"):  # [film of the title on black, where to start]: black is cut away and the rest sits on the end card.
         inp.extend(["-ss", f"{spec['name'][1]:.3f}", "-t", f"{total - stop + .5:.3f}", "-i", spec["name"][0]])
         fc.append(f"[{n}:v]fps=60,setpts=PTS-STARTPTS+{stop:.3f}/TB,colorkey=0x000000:0.09:0.10[nm];[{last}][nm]overlay=0:-215:enable='gte(t,{stop:.3f})':eof_action=pass[nmd]"); last = "nmd"; n += 1
-    fc.append(f"[game]volume={spec.get('sfx', 0.9)},apad,atrim=0:{total:.3f}[g];[{len(segs)}:a]aresample=48000,aformat=channel_layouts=stereo,volume={spec.get('mus', 0.85)},afade=t=out:st={total-0.7:.3f}:d=0.7,apad,atrim=0:{total:.3f}[m]")
+    # One clear sound at a time: the song dips while somebody talks ("talk": [[from, to], ...]), and the game goes silent from "game_until".
+    hush = "1"
+    for a, b in spec.get("talk", []): hush += f"*(1-0.9*clip(min((t-{a:.3f}+0.15)/0.15,({b:.3f}+0.3-t)/0.3),0,1))"
+    fc.append(f"[game]volume={spec.get('sfx', 0.9)},volume=0:enable='gte(t,{spec.get('game_until', total + 1):.3f})',apad,atrim=0:{total:.3f}[g];[{len(segs)}:a]aresample=48000,aformat=channel_layouts=stereo,volume={spec.get('mus', 0.85)},volume='{hush}':eval=frame,afade=t=out:st={total-0.7:.3f}:d=0.7,apad,atrim=0:{total:.3f}[m]")
     fc.append(f"[g][m]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-12:TP=-1.0:LRA=7,aresample=48000[aud]")
     if spec.get("crop"): fc.append(f"[{last}]crop={spec['crop']}[crp]"); last = "crp"
     cmd = [FF, "-hide_banner", "-loglevel", "error", "-y"] + inp + ["-filter_complex", ";".join(fc), "-map", f"[{last}]", "-map", "[aud]", "-t", f"{total:.3f}", "-threads", "4", "-r", str(spec.get("fps", 60)), "-c:v", "h264_videotoolbox", "-profile:v", "high", "-b:v", spec.get("rate", "9M"), "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out]

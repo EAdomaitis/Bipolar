@@ -29,8 +29,8 @@ def clock_file(path, name, ticks, first, frames, shown=True):
             now = first + i * 2; pic = Image.new("RGBA", size); pic.alpha_composite(mk.text_image(label(name, min(now, ticks) if shown else None, now >= ticks), 6, 1000, 4)); o.write(pic.tobytes())
     return size
 
-def race(out, level, human, bot, secs, first=0.0, cam=None, wide=False, clocks=True):
-    """`first`: seconds into both runs. `cam`: the second of the session at which his run began, to show him playing that very run."""
+def race(out, level, human, bot, secs, first=0.0, cam=None, wide=False, clocks=True, heard=0):
+    """Only one of the two is heard: 0 is him, 1 the bot. `first`: seconds into both runs. `cam`: the second of the session at which his run began, to show him playing that very run."""
     n = round(secs * 60); f = round(first * 60); t = D + out; a = clock_file(t + "1.raw", "HUMAN", human, f, n, clocks); b = clock_file(t + "2.raw", "CLAUDE'S BOT", bot, f, n, clocks)
     fit = f"scale=1080:-2,crop=1080:608,pad=1080:{H}:0:36:black" if wide else f"scale=-2:{H},crop=1080:{H}"
     ins = ["-ss", f"{min(first, human / 60 + 2):.3f}", "-i", f"{D}{level}_spankymccracken.mp4", "-ss", f"{first:.3f}", "-i", f"{D}{level}_claude.mp4"]
@@ -40,14 +40,17 @@ def race(out, level, human, bot, secs, first=0.0, cam=None, wide=False, clocks=T
         ins += ["-ss", f"{cam + first:.3f}", "-t", f"{secs + 1}", "-i", SESSION]
         fc += f"[4:v]fps=60,{CAM},scale=280:226,pad=290:236:5:5:white[c];[z4][c]overlay=774:{TOP + 16}[v];"
     else: fc += "[z4]null[v];"
-    fc += "[0:a]apad[x];[1:a]volume=0.3,apad[y];[x][y]amix=inputs=2:normalize=0[s]"
+    fc += f"[{heard}:a]apad[s]"
     run(*ins, "-filter_complex", fc, "-map", "[v]", "-map", "[s]", "-t", f"{secs}", *OUT, t + ".mp4")
     os.remove(t + "1.raw"); os.remove(t + "2.raw")
 
-def session(out, at, secs, gain=14, left=300):
-    """A piece of his own recording: the game above, his camera below, nothing in it changed. `gain` lifts his voice, in dB."""
+TALK = {"s_win": (0, 3.4), "s_2": (.55, 1.95), "s_3": (.85, 2.35)}  # When he speaks in each piece of his recording.
+def session(out, at, secs, left=300):
+    """A piece of his own recording: the game above, his camera below, the picture unchanged.
+    Only his words are heard: the rest of its sound is the game's own music, which would play over the short's."""
+    a, b = TALK.get(out, (0, 0))
     run("-ss", f"{at}", "-t", f"{secs + .3}", "-i", SESSION, "-filter_complex",
-        f"[0:v]fps=60,split[g][c];[g]crop=2670:1682:{left}:0,scale=1080:{H}[g1];[c]{CAM},scale=1080:872[c1];color=black:s=1080x1920:r=60[z];[z][g1]overlay=0:{TOP}[z1];[z1][c1]overlay=0:{LOW}[v];[0:a]volume={gain}dB,alimiter=limit=0.8[s]",
+        f"[0:v]fps=60,split[g][c];[g]crop=2670:1682:{left}:0,scale=1080:{H}[g1];[c]{CAM},scale=1080:872[c1];color=black:s=1080x1920:r=60[z];[z][g1]overlay=0:{TOP}[z1];[z1][c1]overlay=0:{LOW}[v];[0:a]volume=14dB,alimiter=limit=0.8,volume='clip(min((t-{a}+0.05)/0.05,({b}+0.15-t)/0.15),0,1)*{int(b > 0)}':eval=frame[s]",
         "-map", "[v]", "-map", "[s]", "-t", f"{secs}", *OUT, f"{D}{out}.mp4")
 
 ASK = "A FROZEN BRIDGE WITH\nA DRAGON AT THE END"
@@ -98,7 +101,7 @@ SHORTS = {
  "08_final_boss": dict(song="Rebalance_2", at=96.02, shots=[["boss", 0, 24.0, [[0, "FINAL BOSS:\n*HUMAN* VS *AI*", M], [2.6, "", 0], [4.0, "SHE'S *ICE.* HE'S *FIRE*", M], [6.4, "", 0], [8.4, "THEN THEY *MERGE*", M], [10.4, "", 0], [17.7, "I *BEAT THEM*", M], [19.6, "", 0], [20.0, "THE AI NEEDED\n*34 MORE SECONDS*", M]]],
    ["TITLE", 0, 4.0, [[0, "THINK YOU CAN BEAT\nTHE ONE, THE ONLY *PSEUDOGOD?*", 1440]]]], last="boss"),
  "09_make_a_level": dict(song="Vid03FlowV4", at=55.783, shots=[["make", 0, 10.4, [[0, "MAKE A LEVEL\n*I CAN'T BEAT*", M], [2.6, "", 0], [3.6, "BUILD IT YOURSELF,\nOR *ASK AI*", M], [6.8, "", 0], [7.4, "THEN *PLAY IT*", M]]], ["crossfire", 9.0, 5.0, [[0, NEED, M]]]], last="make"),
- "10_beat_233_seconds": dict(song="Rebalance_2", at=140.824, shots=[["u_mirrorr", 0, 2.6, [[0, "BEAT THIS IN\n*2.33 SECONDS*", 420]]], ["mirrorr", 0, 6.8, [[0, "THE AI *CAN'T*", M], [2.3, "", 0], [2.7, "I'M *DONE*", M], [4.4, "IT TOOK *6.35*", M]]],
+ "10_beat_233_seconds": dict(song="Rebalance_2", at=88.026, shots=[["u_mirrorr", 0, 2.6, [[0, "BEAT THIS IN\n*2.33 SECONDS*", 420]]], ["mirrorr", 0, 6.8, [[0, "THE AI *CAN'T*", M], [2.3, "", 0], [2.7, "I'M *DONE*", M], [4.4, "IT TOOK *6.35*", M]]],
    ["u_mirrorr", 0, 4.8, [[0, NEED, 420]]]], last="u_mirrorr"),
  "11_god_gamer": dict(song="Vid03FlowV4", at=64.354, shots=[["u_imb", 13.9, 3.0, [[0, "ARE YOU ACTUALLY\n*GOOD AT GAMES?*", U]]], ["u_mino", 5.0, 3.2, [[0, "EVERYONE SAYS THEY ARE.\nLET'S *PROVE IT*", U]]],
    ["u_aval", 6.0, 4.3, [[0, "I'M MAKING THE ULTIMATE\n2D GAME OF *SKILL*", U]]], ["make", 3.2, 4.3, [[0, "IT'S *OPEN SOURCE*, SO WE\nALL DECIDE WHAT GOES IN", M]]],
@@ -108,15 +111,15 @@ def files():
     """Every stacked picture, made once."""
     B = 2294.15 - 1132 / 60  # His record on Icefall Bridge ends at 2294.15 in the session.
     return dict(bridge=lambda: race("bridge", "frost_bridge", 1132, 1207, 22.5, cam=B), outrun=lambda: race("outrun", "puzzle_outrun_it", 76, 80, 2.3, wide=True, clocks=False), outrun_end=lambda: race("outrun_end", "puzzle_outrun_it", 76, 80, 5, first=1.071, wide=True),
-        crossfire=lambda: race("crossfire", "astral_crossfire", 844, 895, 14.5), knight=lambda: race("knight", "astral_knight", 469, 1647, 14.4, wide=True), knight_end=lambda: race("knight_end", "astral_knight", 469, 1647, 9, first=22.499, wide=True),
+        crossfire=lambda: race("crossfire", "astral_crossfire", 844, 895, 14.5), knight=lambda: race("knight", "astral_knight", 469, 1647, 14.4, wide=True), knight_end=lambda: race("knight_end", "astral_knight", 469, 1647, 9, first=22.499, wide=True, heard=1),
         boss=lambda: race("boss", "bossr", 1174, 3233, 25, wide=True), mirror=lambda: race("mirror", "targets_mirror", 140, 381, 9, wide=True), mirrorr=lambda: race("mirrorr", "mirrorr", 140, 381, 9, wide=True), make=make_level,
-        s_win=lambda: session("s_win", 979.05, 9), s_try=lambda: session("s_try", 742, 5, 8), s_1=lambda: session("s_1", 755.1, 4), s_2=lambda: session("s_2", 815.3, 4), s_3=lambda: session("s_3", 929.4, 4), s_board=lambda: session("s_board", 330.6, 5.6, -60, 0), s_last=lambda: session("s_last", 972.6, 6.6, 8))
+        s_win=lambda: session("s_win", 979.05, 9), s_try=lambda: session("s_try", 742, 5), s_1=lambda: session("s_1", 755.1, 4), s_2=lambda: session("s_2", 815.3, 4), s_3=lambda: session("s_3", 929.4, 4), s_board=lambda: session("s_board", 330.6, 5.6, 0), s_last=lambda: session("s_last", 972.6, 6.6))
 
 def make(name, out, only_check=False):
     d = SHORTS[name]; song = json.load(open(f"{S}songs/{d['song']}.beat.json")); beats = song["beats"]; film = f"{S}title/{FILM[d['song']]}"
     first = min(range(len(beats)), key=lambda i: abs(beats[i] - d["at"])); t0 = beats[first]; bs = [b - t0 for b in beats[first:]]
     def bar(now, near): k = first + min(range(len(bs)), key=lambda i: abs(bs[i] - now)); return min((b for i, b in enumerate(beats) if i % 4 == k % 4 and b < 12), key=lambda b: abs(b - near))
-    now, segs, caps = 0.0, [], []
+    now, segs, caps, talk = 0.0, [], [], []
     def cut(secs): return min(bs, key=lambda b: abs(b - (now + secs)))
     for c, at, secs, words in d["shots"] + [["PRIZE", 0, 3.9, []]]:
         till = cut(secs)
@@ -126,6 +129,7 @@ def make(name, out, only_check=False):
         else:
             if c[:2] not in ("s_", ".."): lit = json.load(open(f"{S}songs/{d['song']}.beat.json"))["beats"]; at = min(lit, key=lambda b: abs(b - at))  # Its floor lights start on the beat.
             segs.append([f"{D}{c}.mp4", at, till - now])
+            if c in TALK: talk.append([max(now, now + TALK[c][0] - at), min(till, now + TALK[c][1] - at)])
         for i, w in enumerate(words):
             a = now + w[0]; b = now + words[i + 1][0] if i + 1 < len(words) else till
             if w[1]: caps.append([a, b, w[1], "cap", w[2]])
@@ -133,7 +137,7 @@ def make(name, out, only_check=False):
         now = till
     end = cut(4.9) - now; segs.append([segs[-1][0], .6, end]); check(name, caps + [[lines[0][0], lines[0][1], "$100 " + PRIZE.replace("\n", " "), ""]])
     if only_check: return
-    spec = dict(segs=segs, caps=caps + lines, end=end, end_image=end_card(), name=[film + "_bare.mp4", bar(now, 3)], music=f"{S}songs/{d['song']}.wav", music_at=t0, sfx=1.25, mus=d.get("mus", .7), rate="12M", dim=[lines[0][0], lines[0][1]])
+    spec = dict(segs=segs, caps=caps + lines, end=end, end_image=end_card(), name=[film + "_bare.mp4", bar(now, 3)], music=f"{S}songs/{d['song']}.wav", music_at=t0, sfx=1.25, mus=d.get("mus", .7), rate="12M", talk=talk, game_until=lines[0][0], dim=[lines[0][0], lines[0][1]])
     os.makedirs(out, exist_ok=True); mk.build(spec, f"{out}/{name}.mp4"); print(name, round(now + end, 1), "s", flush=True)
 if __name__ == "__main__":
     names = [n for n in SHORTS if not sys.argv[2:] or any(n.startswith(a) for a in sys.argv[2:])]
