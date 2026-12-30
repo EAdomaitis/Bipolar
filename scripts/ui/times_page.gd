@@ -1,19 +1,17 @@
 class_name TimesPage
 extends Node2D
 ## Every level with its times, for hunting the creators' records.
-## Up and down pick a level, the attack button switches between the two bots, the dash button changes who the gap is measured to, left and right jump between worlds, and Enter opens its leaderboard.
+## Up and down pick a level, the dash button picks who to compare with, left and right jump between worlds, and Enter opens its leaderboard.
 
 signal closed
 
 const ROW := 15.0
 const TOP := 76.0
 const SHOWN := 15
-## Right edges of the four columns of times. The second is a creator's, or a pinned player's. The third is a bot's, and switches between the two.
+## Right edges of the four columns of times. The second is a creator's, or a pinned player's. The third is a bot's.
 const COLUMNS := [-18.0, 78.0, 204.0, 268.0]
-## Where a click switches the bot.
-const SWITCH := Rect2(84, 56, 126, 18)
-## Where a click pins the next one.
-const COMPARE := Rect2(214, 56, 58, 18)
+## Where a click opens the choice of who to compare with: the names over the times.
+const COMPARE := Rect2(-14, 54, 288, 19)
 const WIDE := 270.0
 const BOT := Color("d9b3ff")
 const BEST_BOT := Color("ff9de2")
@@ -28,9 +26,19 @@ var _pulled := 0.0
 ## The leaderboard of the picked level, while it is open.
 var _board: BoardPage
 var _time := 0.0
+## The choice of who to compare with, while it is open.
+var _choice := MenuList.new()
+var _seen := 0
 
 
 func _ready() -> void:
+	_choice.visible = false
+	_choice.wide = 356.0
+	_choice.row = 18.0
+	_choice.letter = 1.5
+	_choice.position = Vector2(0, 98)
+	_choice.backed.connect(_close_choice)
+	add_child(_choice)
 	for world: Dictionary in Game.catalog().worlds:
 		var levels := timed_levels(world)
 		if levels.is_empty() or not Progress.is_unlocked(world):
@@ -94,7 +102,7 @@ func open_board() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or rows.is_empty() or _board != null:
+	if not is_visible_in_tree() or rows.is_empty() or _board != null or _choice.visible:
 		return
 	var way := MenuList.direction_of(event)
 	if way.y != 0:
@@ -104,10 +112,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed:
 		if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			move(-1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
-		elif event.button_index == MOUSE_BUTTON_LEFT and SWITCH.has_point(get_global_transform_with_canvas().affine_inverse() * event.position):
-			Records.switch_bot()
 		elif event.button_index == MOUSE_BUTTON_LEFT and COMPARE.has_point(get_global_transform_with_canvas().affine_inverse() * event.position):
-			Records.pin_next()
+			_open_choice()
 		elif event.button_index == MOUSE_BUTTON_LEFT and _row_under(event) >= 0:
 			# A finger may be about to slide, so its first tap only picks.
 			var is_new := _row_under(event) != picked
@@ -123,10 +129,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _row_under(event) >= 0:
 			picked = _row_under(event)
 		return
-	elif event.is_action_pressed("attack"):
-		Records.switch_bot()
-	elif event.is_action_pressed("dash"):
-		Records.pin_next()
+	elif Options.is_press(event, "dash"):
+		_open_choice()
 	elif event.is_action_pressed("ui_accept"):
 		get_viewport().set_input_as_handled()
 		SoundBoard.menu(self, &"menu_pick")
@@ -140,6 +144,33 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	SoundBoard.menu(self, &"menu_move")
 	get_viewport().set_input_as_handled()
+
+
+## Everyone he can measure himself against, with their times on the whole game.
+func _open_choice() -> void:
+	_choice.show_items(_choices(), maxi(_choices().find_custom(func(item: Dictionary) -> bool: return item.has("tag")), 0), 0.15)
+
+
+func _choices() -> Array[Dictionary]:
+	_seen = Records._players.size()
+	var levels := all_levels()
+	var items: Array[Dictionary] = []
+	for one in Records.pin_choices(levels):
+		var sum: Dictionary = one.total
+		var item := {"label": Records.name_of(one.who), "value": GhostRun.time_text(sum.ticks) if sum.count == levels.size() else "%d of %d" % [sum.count, levels.size()],
+			"act": func() -> void:
+				Records.pin(one.who)
+				_close_choice()}
+		if one.who == Records.pinned() or Records.pinned() == "creator" and Records.CREATORS.has(one.who):
+			item.tag = "Now"
+			item.color = GAP
+		items.append(item)
+	items.append({"label": "Back", "act": _close_choice})
+	return items
+
+
+func _close_choice() -> void:
+	_choice.visible = false
 
 
 ## Slides the list under a finger, and stops at its ends.
@@ -165,11 +196,22 @@ func _row_under(event: InputEventMouse) -> int:
 func _process(delta: float) -> void:
 	_time += delta
 	_scroll = lerpf(_scroll, _wanted_scroll(), 1.0 - exp(-14.0 * delta))
+	# Players are found while the leaderboards come in.
+	if _choice.visible and _seen != Records._players.size():
+		var at := _choice.picked
+		_choice.items = _choices()
+		_choice.picked = mini(at, _choice.items.size() - 1)
 	queue_redraw()
 
 
 func _draw() -> void:
 	if _board != null:
+		return
+	if _choice.visible:
+		draw_rect(Rect2(-202, 40, 404, 286), Color(0.05, 0.03, 0.12, 0.92))
+		draw_rect(Rect2(-202, 40, 404, 286), Color(KelvinState.COLORS[KelvinState.FLOW], 0.6), false, 1.0)
+		PixelLetters.draw_centered(self, "COMPARE MY TIMES WITH", Vector2(0, 52), 2.0, Color.WHITE)
+		PixelLetters.draw_centered(self, "THEIR TIMES AND THE GAP SHOW EVERYWHERE", Vector2(0, 74), 1.0, MenuList.QUIET)
 		return
 	draw_rect(Rect2(-WIDE - 14, 6, WIDE * 2.0 + 28, 346), Color(0.05, 0.03, 0.12, 0.84))
 	PixelLetters.draw_shaded(self, "LEADERBOARDS", Vector2(-WIDE, 14), 2.5, Color.WHITE)
@@ -182,7 +224,7 @@ func _draw() -> void:
 	draw_rect(Rect2(left, 57, COLUMNS[column] + 7.0 - left, 1), Color(GAP, 0.8))
 	_right("GAP TO " + Records.name_of(Records.pinned()).to_upper(), COLUMNS[3], 20, 1.0, GAP)
 	for i in 4:
-		_right(["YOU", Records.name_of(_person()).to_upper(), "< CLAUDE OPTIMIZED >" if fast else "< CLAUDE >", "GAP >"][i], COLUMNS[i], 62, 1.0, _bot_color() if i == 2 else GAP if i == 3 else MenuList.QUIET)
+		_right(["YOU", Records.name_of(_person()).to_upper(), "CLAUDE OPTIMIZED" if fast else "CLAUDE", "GAP"][i], COLUMNS[i], 62, 1.0, _bot_color() if i == 2 else GAP if i == 3 else MenuList.QUIET)
 	for i in rows.size():
 		var y := TOP + (i - _scroll) * ROW
 		if y < TOP - 4.0 or y > TOP + (SHOWN - 0.6) * ROW:
@@ -194,7 +236,8 @@ func _draw() -> void:
 			draw_rect(Rect2(-WIDE, y + 10, WIDE * 2.0, 1), Color(color, 0.5))
 			PixelLetters.draw_shaded(self, rows[i].world.name.to_upper(), Vector2(-WIDE, y), 1.0, color)
 			_draw_totals(rows[i].levels, y, 1.0)
-	PixelLetters.draw_centered(self, TouchControls.hint(Options.fill_keys("{attack}").to_upper() + "  SWITCH CLAUDE    " + Options.fill_keys("{dash}").to_upper() + "  COMPARE    ENTER  EVERYONE'S TIMES    < >  WORLD    ESC  BACK", "TAP CLAUDE OR GAP TO SWITCH     TAP A LEVEL TWICE FOR EVERYONE'S TIMES"), Vector2(0, 340), 1.0, MenuList.QUIET)
+	var on_pad := HoldRestart.is_on_pad()
+	PixelLetters.draw_centered(self, TouchControls.hint("%s  COMPARE WITH...     %s  EVERYONE'S TIMES     < >  WORLD     %s  BACK" % [Options.fill_keys("{dash}").to_upper(), "A" if on_pad else "ENTER", "B" if on_pad else "ESC"], "TAP A NAME ABOVE TO COMPARE     TAP A LEVEL TWICE FOR EVERYONE'S TIMES"), Vector2(0, 340), 1.0, MenuList.QUIET)
 
 
 ## Whose times stand beside the player's: the creators', or those of a pinned player.

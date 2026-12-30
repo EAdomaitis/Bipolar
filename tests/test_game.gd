@@ -445,44 +445,55 @@ func _test_opening() -> void:
 		if not page.rows[page.picked].has("level"):
 			check(false, "a heading is never picked")
 	page.pick_level("rebound")
-	var attack := InputEventAction.new()
-	attack.action = "attack"
-	attack.pressed = true
-	page._unhandled_input(attack)
-	check(Records.shown_bot() == "claude_optimized" and page.rows[page.picked].level.id == "rebound", "the attack button switches the list to Claude Optimized")
+	Options.pinned = ""
+	check(Records.pinned() == "creator", "the gap is measured to the creator until someone is pinned")
+	# A trigger tells of every bit it moves, over many frames.
+	for i in 12:
+		_squeeze(0.4 + i * 0.05)
+		if i % 3 == 0:
+			await process_frame
+	await steps(3)
+	check(Options.pinned == "" and page._choice.visible, "one squeeze of the trigger opens the choice, and picks nobody")
+	check(page._choice.items.map(func(i: Dictionary) -> String: return i.label) == ["SpankyMcCracken", "Claude (a bot)", "Claude Optimized (a bot)", "Back"] and page._choice.items[0].get("tag") == "Now", "it lists everyone by name, and marks who it is now")
+	page._close_choice()
+	for i in 6:
+		_squeeze(1.0 - i * 0.02)
+		await process_frame
+	check(not page._choice.visible, "holding on does not open it again")
+	_squeeze(0.0)
+	await steps(3)
+	_squeeze(1.0)
+	await steps(12)
+	check(page._choice.visible, "a new squeeze does")
+	_squeeze(0.0)
+	await press(KEY_DOWN)
+	await press(KEY_DOWN)
+	await press(KEY_ENTER)
+	check(Options.pinned == "claude_optimized" and Records.shown_bot() == "claude_optimized" and not page._choice.visible and page._board == null, "picking Claude Optimized pins it and closes the choice (%s)" % Options.pinned)
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
-	click.position = page.get_global_transform_with_canvas() * TimesPage.SWITCH.get_center()
-	page._unhandled_input(click)
-	check(Records.shown_bot() == "claude" and page._board == null, "and a click on its name switches back")
-	Options.pinned = ""
-	check(Records.pinned() == "creator", "the gap is measured to the creator until someone is pinned")
-	var dash := InputEventAction.new()
-	dash.action = "dash"
-	dash.pressed = true
-	page._unhandled_input(dash)
-	page._unhandled_input(dash)
-	check(Options.pinned == "claude_optimized" and Records.shown_bot() == "claude_optimized", "the dash button pins the next one, up to Claude Optimized (%s)" % Options.pinned)
-	page._unhandled_input(attack)
-	check(Options.pinned == "claude", "switching the bot takes the pin along")
 	click.position = page.get_global_transform_with_canvas() * TimesPage.COMPARE.get_center()
 	page._unhandled_input(click)
-	page._unhandled_input(click)
-	check(Options.pinned == "spankymccracken" and page._board == null, "a click on GAP does the same, and goes around")
-	Records.pin("online:BOB")
-	Records.keep_board(Records.stamp_of(page.rows[page.picked].level), {"top": [{"name": "BOB", "ticks": 321}]})
+	check(page._choice.visible and page._choice.picked == 2, "a click on the names opens it too, at who it is now")
+	Records.keep_board(Records.stamp_of(page.rows[page.picked].level), {"top": [{"name": "BOB", "ticks": 321}, {"name": "SPANKYMCCRACKEN", "ticks": 9999}]})
+	await steps(12)
+	check(page._choice.items.size() == 5 and page._choice.items[3].label == "BOB" and page._choice.items[3].value.begins_with("1 of"), "players join the list as leaderboards come in, and a creator is there once")
+	page._choice.items[3].act.call()
 	check(page._person() == "online:BOB" and Records.ticks_of("online:BOB", page.rows[page.picked].level) == 321 and Records.name_of(Records.pinned()) == "BOB", "a pinned player's times stand beside yours")
-	Records.pin_next()
-	Records.pin_next()
-	Records.pin_next()
-	Records.pin_next()
-	check(Options.pinned == "online:BOB", "and going through the choices comes back to them (%s)" % Options.pinned)
+	page._open_choice()
+	await steps(12)
+	await press(KEY_ESCAPE)
+	check(not page._choice.visible and page.is_visible_in_tree() and Options.pinned == "online:BOB", "Esc closes only the choice")
+	var own := Online.player_name
+	Online.player_name = "SPANKYMCCRACKEN"
+	check(not Records.pin_choices(TimesPage.all_levels()).any(func(one: Dictionary) -> bool: return one.who == "spankymccracken"), "nobody is offered themselves")
+	Online.player_name = own
 	check(Records.clean_pin("online:SPANKYMCCRACKEN") == "spankymccracken" and Records.clean_pin("nonsense") == "" and Records.clean_pin("online:") == "", "a pin always means someone")
 	check(Records.goals(["maker", "claude"]) == ["online:BOB", "maker", "claude"], "the pinned one leads the times to beat")
 	Records.pin("claude")
 	Records.pin("")
-	Records.pinned_player = ""
+	Records._players.clear()
 	Records._online_ticks.clear()
 	await steps(2)
 	await press(KEY_ENTER)
@@ -1038,6 +1049,13 @@ func _test_claude_times() -> void:
 		check(fastest != null and usual != null and fastest.ticks < usual.ticks, "%s has a faster Claude Optimized time" % info.name)
 	var unbeaten: Array = Game.world("arena").levels.filter(func(i: Dictionary) -> bool: return i.id == "arena_moonwalk")
 	check(Records.fastest_creator(unbeaten[0]) == "", "a bot is never counted as a creator")
+
+
+func _squeeze(far: float) -> void:
+	var event := InputEventJoypadMotion.new()
+	event.axis = JOY_AXIS_TRIGGER_RIGHT
+	event.axis_value = far
+	Input.parse_input_event(event)
 
 
 func _key_down(key: Key) -> InputEventKey:

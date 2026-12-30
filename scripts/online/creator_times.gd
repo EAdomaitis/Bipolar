@@ -6,7 +6,7 @@ extends RefCounted
 ## Boards asked for at the same time, so a long list does not flood the server or a phone.
 const AT_ONCE := 4
 ## Seconds a time counts as new. Opening a list again before that asks for nothing.
-const FRESH := 120.0
+const FRESH := 60.0
 
 static var _asked_at := {}
 static var _waiting: Array[Dictionary] = []

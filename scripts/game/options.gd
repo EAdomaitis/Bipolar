@@ -44,6 +44,8 @@ static var buttons := {}
 static var is_wasd := true
 static var _is_loaded := false
 static var _defaults := {}
+## Actions whose trigger is still squeezed.
+static var _held := {}
 
 
 static func load_saved(path := save_path) -> void:
@@ -221,6 +223,30 @@ static func button_code(event: InputEvent) -> int:
 	if event is InputEventJoypadMotion and event.axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]:
 		return TRIGGERS + event.axis
 	return -1
+
+
+## Whether this event is a new press of an action. A trigger sends a stream of events while it is squeezed, and only the first counts.
+static func is_press(event: InputEvent, action: String) -> bool:
+	if not event.is_action_pressed(action):
+		return false
+	if not event is InputEventJoypadMotion:
+		return true
+	if _held.has(action):
+		return false
+	_held[action] = true
+	var tree: SceneTree = Engine.get_main_loop()
+	if not tree.process_frame.is_connected(_watch_held):
+		tree.process_frame.connect(_watch_held)
+	return true
+
+
+## Lets go of each trigger once the player does, whichever menu is open by then.
+static func _watch_held() -> void:
+	for action: String in _held.keys():
+		if not Input.is_action_pressed(action):
+			_held.erase(action)
+	if _held.is_empty():
+		(Engine.get_main_loop() as SceneTree).process_frame.disconnect(_watch_held)
 
 
 static func _is_button(code: float) -> bool:

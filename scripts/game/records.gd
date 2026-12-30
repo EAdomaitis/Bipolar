@@ -21,8 +21,8 @@ static var last: GhostRun
 static var _online := {}
 ## Creators' times seen on the leaderboards, by name and version. Their runs may not be fetched yet.
 static var _online_ticks := {}
-## The last player who was pinned, so going through the choices can come back to them.
-static var pinned_player := ""
+## Everyone seen on a leaderboard, by name.
+static var _players := {}
 
 
 ## Everyone races at the same speed, whatever the arena's sliders say.
@@ -91,6 +91,7 @@ static func keep_online_ticks(name: String, info: Dictionary, ticks: int) -> voi
 static func keep_board(stamp: String, board: Dictionary) -> void:
 	for row: Dictionary in board.get("top", []):
 		_online_ticks[row.name + stamp] = row.ticks
+		_players[row.name] = true
 
 
 ## Anyone's fastest known time on a level, or 0. `who` "creator" takes the fastest of the creators.
@@ -119,20 +120,28 @@ static func pin(who: String) -> void:
 	Options.pinned = clean_pin(who)
 	if BOTS.has(Options.pinned):
 		Options.switches.fast_bot = Options.pinned == "claude_optimized"
-	if Options.pinned.begins_with("online:"):
-		pinned_player = Options.pinned
 	Options.save()
 
 
-## The next one to compare with: the creators, each bot, and the last player who was pinned.
-static func pin_next() -> void:
-	var all: Array = CREATORS.keys() + BOTS.keys()
-	if Options.pinned.begins_with("online:"):
-		pinned_player = Options.pinned
-	if pinned_player != "":
-		all.append(pinned_player)
-	var now := all.find(CREATORS.keys()[0] if pinned() == "creator" else pinned())
-	pin(all[posmod(now + 1, all.size())])
+## Everyone who can be compared with: the creators, the bots, and players seen on the leaderboards. Never the player themselves.
+static func pin_choices(levels: Array, most_players := 7) -> Array[Dictionary]:
+	var own := Online.name_or_blank()
+	var found: Array[Dictionary] = []
+	for who: String in CREATORS.keys() + BOTS.keys():
+		if own == "" or ONLINE_NAMES.get(who, "") != own:
+			found.append({"who": who, "total": total(who, levels)})
+	var players: Array[Dictionary] = []
+	for name: String in _players:
+		var who := clean_pin("online:" + name)
+		if who.begins_with("online:") and name != own:
+			players.append({"who": who, "total": total(who, levels)})
+	players = players.filter(func(p: Dictionary) -> bool: return p.total.count > 0 or p.who == Options.pinned)
+	players.sort_custom(func(one: Dictionary, two: Dictionary) -> bool:
+		if (one.who == Options.pinned) != (two.who == Options.pinned):
+			return one.who == Options.pinned
+		return one.total.count > two.total.count or one.total.count == two.total.count and one.total.ticks < two.total.ticks)
+	found.append_array(players.slice(0, most_players))
+	return found
 
 
 ## A list of who to beat, with the pinned one first.

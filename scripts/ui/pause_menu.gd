@@ -97,7 +97,7 @@ func _restart() -> void:
 
 ## The restart key works here too, without going down the list for it.
 func _unhandled_input(event: InputEvent) -> void:
-	if visible and _list.visible and (event.is_action_pressed("reset_room") or HoldRestart.is_button(event)):
+	if visible and _list.visible and (Options.is_press(event, "reset_room") or HoldRestart.is_button(event)):
 		get_viewport().set_input_as_handled()
 		_restart()
 
