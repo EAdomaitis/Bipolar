@@ -17,6 +17,7 @@
  "worlds": [
   {
    "id": "tutorial",
+   "color": "8fe39a",
    "name": "Tutorial Island",
    "theme": "luminous_wilds",
    "about": "Learn every move",
@@ -47,6 +48,7 @@
   },
   {
    "id": "wilds",
+   "color": "5fe0d0",
    "name": "Luminous Wilds",
    "theme": "luminous_wilds",
    "about": "Puzzles in a glowing jungle",
@@ -80,6 +82,7 @@
   },
   {
    "id": "ember",
+   "color": "ff8f52",
    "name": "Ember Sanctum",
    "theme": "ember_sanctum",
    "about": "Climb the volcano",
@@ -113,6 +116,7 @@
   },
   {
    "id": "frost",
+   "color": "86d3ff",
    "name": "Frost Citadel",
    "theme": "frost_citadel",
    "about": "Race down the mountain",
@@ -146,6 +150,7 @@
   },
   {
    "id": "astral",
+   "color": "f59bd6",
    "name": "Astral Ruins",
    "theme": "astral_ruins",
    "about": "Fight through the portals",
@@ -179,6 +184,7 @@
   },
   {
    "id": "fortress",
+   "color": "ffd36e",
    "name": "The Equinox",
    "theme": "the_equinox",
    "about": "Every world at once",
@@ -245,6 +251,7 @@
   },
   {
    "id": "targets",
+   "color": "ff7b8c",
    "is_mini_game": true,
    "name": "Break the Targets",
    "theme": "luminous_wilds",
@@ -280,6 +287,7 @@
   },
   {
    "id": "puzzles",
+   "color": "c3b4ff",
    "is_mini_game": true,
    "name": "One-Room Riddles",
    "theme": "astral_ruins",
