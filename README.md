@@ -8,7 +8,7 @@ power and his way through each puzzle: too cold or too hot, and he's gone.
 **Status:** version 1.0. Five worlds, nine bosses, three mini-game islands and a level editor. Every level has a timer, and ghosts to race.
 
 ## Play it
-Play free in your browser at **[spankylabs.com/play](https://spankylabs.com/play)**. Nothing to install.
+Play free in your browser at **[spankylabs.com/play](https://spankylabs.com/play)**.
 
 To run it from the code:
 1. Install [Godot 4.8](https://godotengine.org/download).

@@ -423,6 +423,18 @@ func _test_opening() -> void:
 			break
 	check(not map.is_arriving() and Progress.has_seen("fortress"), "then it is remembered")
 	check(map._land.get_pixel(12, 11).r > 0.9 and not map._is_land(map._spots[5]), "the arena is land, and the fortress floats")
+	# What everyone else gets: no trace of a world that is still being made.
+	var open_worlds: Array = Game.catalog().worlds.filter(func(w: Dictionary) -> bool: return not w.get("in_progress", false)).map(func(w: Dictionary) -> String: return w.id)
+	Game.shows_unfinished = false
+	Game.open_map(self)
+	await steps(5)
+	map = current_scene
+	check(Game.world("next").is_empty() and map._places.map(func(w: Dictionary) -> String: return w.id) == open_worlds and open_worlds.size() == Game.catalog().worlds.size(), "a released game leaves out unfinished worlds, even with everything open")
+	check(TimesPage.all_levels().all(func(info: Dictionary) -> bool: return info.id != "portal_climb"), "and their levels are in no list")
+	Game.shows_unfinished = true
+	Game.open_map(self)
+	await steps(5)
+	map = current_scene
 	Game.open_map(self)
 	await steps(5)
 	check(not (current_scene as MapScreen).is_arriving(), "and not shown again")

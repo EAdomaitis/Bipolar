@@ -4,7 +4,7 @@ Version: 1.0 | 2026-12-28 | Released on spankylabs.com/play
 **Naming:** Bipolar is the game title; Kelvin is the protagonist; SpankyLabs is the studio.
 
 ## Studio and credits
-Bipolar is a joint project by SpankyMcCracken (PseudoGod) and MinkyBoodle (PawPaw), released under the studio name SpankyLabs. MinkyBoodle's original music motivates the initial gameplay/music-video concept. Credit both collaborators; do not infer legal ownership, equity, or formal roles.
+Bipolar is a game by SpankyMcCracken (PseudoGod), released under the studio name SpankyLabs. The music is by MinkyBoodle (PawPaw), whose original music motivated the first gameplay/music-video concept. Always credit it that way: game by SpankyMcCracken, music by MinkyBoodle, never a joint project. Do not infer legal ownership, equity, or formal roles.
 
 ## Vision and pillars
 - Original 2D side-scrolling action platformer inspired by the responsiveness of classic action platformers and graceful traversal games, without copying any existing assets or levels.

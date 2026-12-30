@@ -23,11 +23,18 @@ static var is_building := false
 ## Where to begin when trying out only part of a level. INF for its start. Such a run is never saved.
 static var start_at := Vector2.INF
 static var _catalog := {}
+## Worlds marked "in_progress" are only in the makers' own copy, played from the project. No released game has them.
+static var shows_unfinished := not OS.has_feature("template"):
+	set(value):
+		shows_unfinished = value
+		_catalog = {}
 
 
 static func catalog() -> Dictionary:
 	if _catalog.is_empty():
 		_catalog = JSON.parse_string(FileAccess.get_file_as_string(CATALOG))
+		if not shows_unfinished:
+			_catalog.worlds = _catalog.worlds.filter(func(entry: Dictionary) -> bool: return not entry.get("in_progress", false))
 	return _catalog
 
 

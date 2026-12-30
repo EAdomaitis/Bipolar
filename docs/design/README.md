@@ -6,7 +6,7 @@ Updated: 2026-12-28
 Bipolar is an original fast-paced 2D pixel-art elemental platformer built around movement, thermal balance, combat, and environmental puzzles. MinkyBoodle's original Mega Man X-inspired track is the intended starting point for the music-driven concept video. The original game itself uses distinct characters, environments, UI and assets.
 
 ## Studio and credits
-Bipolar is a joint project by SpankyMcCracken (PseudoGod) and MinkyBoodle (PawPaw), released under the studio name SpankyLabs. MinkyBoodle's original music motivates the initial gameplay/music-video concept. Credit both collaborators; do not infer legal ownership, equity, or formal roles.
+Bipolar is a game by SpankyMcCracken (PseudoGod), released under the studio name SpankyLabs. The music is by MinkyBoodle (PawPaw), whose original music motivated the first gameplay/music-video concept. Always credit it that way: game by SpankyMcCracken, music by MinkyBoodle, never a joint project. Do not infer legal ownership, equity, or formal roles.
 
 ## North star
 Make Kelvin so satisfying to control that moving around an empty room is fun. Art and content build upon a foundation of responsive platforming.

@@ -328,6 +328,7 @@
    "theme": "astral_ruins",
    "about": "New tricks, still being built",
    "is_extra": true,
+   "in_progress": true,
    "map": [
     "..........................",
     "..........................",

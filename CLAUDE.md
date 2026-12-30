@@ -3,7 +3,7 @@
 **Naming:** Bipolar is the game title; Kelvin is the protagonist; SpankyLabs is the studio.
 
 ## Studio and credits
-Bipolar is a joint project by SpankyMcCracken (PseudoGod) and MinkyBoodle (PawPaw), released under the studio name SpankyLabs. MinkyBoodle's original music motivates the initial gameplay/music-video concept. Credit both collaborators; do not infer legal ownership, equity, or formal roles.
+Bipolar is a game by SpankyMcCracken (PseudoGod), released under the studio name SpankyLabs. The music is by MinkyBoodle (PawPaw), whose original music motivated the first gameplay/music-video concept. Always credit it that way: game by SpankyMcCracken, music by MinkyBoodle, never a joint project. Do not infer legal ownership, equity, or formal roles.
 
 ## Mission
 Create an original 2D elemental platformer that feels great to move in. Do not reproduce third-party game art, characters, level geometry or exact UI. Prioritize core movement and modular test levels over content volume.
@@ -37,7 +37,7 @@ Version 1.0 (2026-12-28). SpankyMcCracken called the game ready, and it is live 
 - Claude Optimized's runs are made by `tools/claudebot2` (see its README). After a level changes, make that run again too, or `tests/test_game.gd` fails.
 - One-screen puzzle rooms are made by `tools/worlds/puzzles.py`. The bot solves them in `tools/level_bot.gd`.
 - The arena's challenges are made by `tools/worlds/arena.py`. Run `tests/test_dials.gd` after any change to them, to the dials, or to `MovementTuning.EXPERIMENTS`: a quick bot must not finish any of them on the usual settings. New settings go in `EXPERIMENTS`, never in `SPECS`, which would clear every saved time.
-- Version 2.0 tries live on The Far Side (`next` in `data/worlds.json`), made by `tools/worlds/climb.py`. Its levels are `is_local` until they are finished.
+- Version 2.0 tries live on The Far Side (`next` in `data/worlds.json`), made by `tools/worlds/climb.py`. Its levels are `is_local` until they are finished. A world marked `"in_progress": true` there shows only when the game is run from the project, never in a released build. Every unfinished world needs it.
 - Target rooms are made by `tools/worlds/targets.py`, and the bot's way through them is in `tools/level_bot.gd`.
 - A new piece or enemy also needs an entry in `scripts/editor/level_parts.gd`, so players can build with it. `tests/test_editor.gd` fails without one.
 - An enemy or piece lists every sheet it can show in `pictures()`, so it loads before the level starts. `tests/test_levels.gd` fails when one loads during play.

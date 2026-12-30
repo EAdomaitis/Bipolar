@@ -4,7 +4,7 @@ Version 1.0 | 2026-12-28
 **Naming:** Bipolar is the game title; Kelvin is the protagonist; SpankyLabs is the studio.
 
 ## Core identity
-SpankyLabs is the studio name on everything public. It is SpankyMcCracken's company name, and it replaced SpankyMcBoodle on 2026-12-23. Bipolar is made by brothers SpankyMcCracken (PseudoGod) and MinkyBoodle (PawPaw). It is their first game project and retains its own title and visual identity. MinkyBoodle's original music inspires the gameplay concept video.
+SpankyLabs is the studio name on everything public. It is SpankyMcCracken's company name, and it replaced SpankyMcBoodle on 2026-12-23. Bipolar is a game by SpankyMcCracken (PseudoGod), with music by his brother MinkyBoodle (PawPaw). It is SpankyMcCracken's first game project and retains its own title and visual identity. MinkyBoodle's original music inspires the gameplay concept video.
 
 ## Mascot direction
 Original anthropomorphic pawpaw fruit (green rind, custard-gold flesh and dark seeds), with PseudoGod's iconic black dress shirt, white tie, white trousers and a golden halo. Playful, confident and approachable. Black/white with golden green and limited iridescent purple accents. Do not duplicate the artwork printed on the reference shirt.
