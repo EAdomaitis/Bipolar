@@ -1,7 +1,7 @@
 extends SceneTree
 ## The movement lab: tries every timing of a move in the real game and keeps the numbers.
 ##   PART=ground godot --headless --fixed-fps 1 --path . --audio-driver Dummy -s tools/claudebot2/lab.gd
-## Parts: ground, climb_narrow, climb_middle, climb_wide, climb_one, slide, steam_ice, steam_flow, steam_fire, rebound, small, skate_ground, skate_water. Each writes builds/claudebot2/lab_<part>.json.
+## Parts: ground, climb_narrow, climb_middle, climb_wide, climb_one, slide, steam_ice, steam_flow, steam_fire, rebound, small, skate_ground, skate_water, portal. Each writes builds/claudebot2/lab_<part>.json.
 
 const T := preload("res://tools/claudebot2/tape.gd")
 var rooms: RunRoom
@@ -400,3 +400,37 @@ func _skates(gap: int, tap: int, held: int, every: int) -> PackedInt32Array:
 		hold(keys, at, held, T.JUMP)
 		hold(keys, at + gap, mini(tap, every - 1), T.DASH)
 	return keys
+
+
+## A dash jump into a portal: it keeps his rise for a moment, so he comes out climbing. How high, and where he comes down.
+func portal() -> void:
+	room({"solids": [[-16, -3000, 16, 3400], [0, 0, 720, 96], [700, -200, 24, 200], [1976, -200, 24, 296], [2000, 0, 6000, 96]],
+		"pieces": [{"kind": "portal", "a": [693, -31], "a_way": "left", "b": [2031, -31], "b_way": "right"}]})
+	var states: Array = [StringName(OS.get_environment("STATE"))] if OS.has_environment("STATE") else [KelvinState.FLOW, KelvinState.ICE, KelvinState.FIRE]
+	for element: StringName in states:
+		var rows := []
+		for how: String in ["tap", "hold", "none"]:
+			for dash in range(90, 170, 4) if how != "none" else [0]:
+				for jump in range(2, 38, 4) if how != "none" else range(140, 200, 4):
+					var keys := tape(420, T.R)
+					hold(keys, dash, {"tap": 4, "hold": 400, "none": 0}[how], T.DASH)
+					hold(keys, dash + jump, 40, T.JUMP)
+					var seen := {"top": 0.0, "x": 0.0, "in": Vector2.ZERO, "is_through": false, "last": Vector2.ZERO}
+					var end := await time_to(keys, func() -> bool:
+						var at := player.global_position
+						if not seen.is_through:
+							if at.x > 1900.0:
+								seen.is_through = true
+								seen.in = player.velocity
+						elif at.y < seen.top:
+							seen.top = at.y
+							seen.x = at.x
+						return seen.is_through and (player.is_on_floor() or at.y > seen.top + 8.0), 420, element)
+					if end[0] < 9999:
+						rows.append([-roundi(seen.top), roundi(seen.x - 2031), roundi(end[2].x - 2031), roundi(seen.in.x), roundi(seen.in.y), how, dash, jump])
+		rows.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+		out[element] = rows.slice(0, 40)
+		print(element, " height, across at the top, where it stopped, speed out, up out, dash, dash at, jump after")
+		for how: String in ["tap", "hold", "none"]:
+			var of := rows.filter(func(r: Array) -> bool: return r[5] == how)
+			print("  ", of.slice(0, 4), " of ", of.size(), ", over 200: ", of.filter(func(r: Array) -> bool: return r[0] > 200).size())

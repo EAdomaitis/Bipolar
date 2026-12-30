@@ -3,8 +3,9 @@ extends SceneTree
 ## the change when he gets there sooner and still finishes. Several copies can work on one level: they share the best tape.
 ##   LEVELS=magma SECONDS=50 SEED=1 godot --headless --fixed-fps 1 --path . --audio-driver Dummy -s tools/claudebot2/improve.gd
 
-const FROM := "res://builds/claudebot2/tapes"
-const TO := "res://builds/claudebot2/best"
+## FROM and TO name other folders in builds/claudebot2, for example to see how far it gets from the basic bot alone.
+var FROM := "res://builds/claudebot2/" + (OS.get_environment("FROM") if OS.has_environment("FROM") else "tapes")
+var TO := "res://builds/claudebot2/" + (OS.get_environment("TO") if OS.has_environment("TO") else "best")
 
 var rooms: RunRoom
 var tracer: Tracer

@@ -91,6 +91,11 @@ All timed levels use the Blazing speed.
 raced and watched like any ghost. The bot plays to finish, not to be fast, but it never hesitates, so it is hard to
 beat. After changing a level, make its run again: `RECORD=1 LEVELS=<ids>` with `tests/test_levels.gd`.
 
+**Claude Optimized:** a second run on every level except the arena's, as fast as we know how to be, for showing speed tricks. Claude
+and Claude Optimized take turns in one place: the attack button or a click on the name switches the list of levels, and left and
+right switch it on a level's own leaderboard. The choice is remembered, and the map and the finish screen follow it.
+Achievements about Claude's times mean the usual Claude.
+
 ## Speedruns
 Records > Speedrun plays one beaten world, or the whole beaten game, back to back.
 - One clock counts all play, with falls and restarts. It waits at the start of each level until Kelvin moves.

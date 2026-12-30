@@ -230,6 +230,9 @@ func _test_pages() -> void:
 	var row := title._times.get_global_transform_with_canvas() * Vector2(0, TimesPage.TOP + 3.5 * TimesPage.ROW)
 	await tap(row)
 	check(current_scene == title and title._times.picked == 3, "the first tap on a level time only picks it")
+	await tap(title._times.get_global_transform_with_canvas() * TimesPage.SWITCH.get_center())
+	check(Records.shown_bot() == "claude_optimized" and title._times.picked == 3, "a tap on Claude switches to the optimized one")
+	await tap(title._times.get_global_transform_with_canvas() * TimesPage.SWITCH.get_center())
 	for i in 40:
 		title._times._pull(_pull_of(60.0))
 	check(title._times.rows[title._times.picked].has("level") and title._times.picked == 1, "pulling past the top stops there")

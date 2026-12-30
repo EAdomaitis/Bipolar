@@ -34,8 +34,10 @@ Version 1.0 (2026-12-28). SpankyMcCracken called the game ready, and it is live 
 - The bot must never flip left and right. `tests/test_levels.gd` prints how many flips it held back in each level: a high number means two of its rules are fighting, so fix the rule. `TURN_COST=90` or `120` tries a steadier fighter when a boss time gets slower, and `25` a quicker one. The Astronomer, The Imbalance and the Magma Wyrm are recorded with 25, and Storm Front and the Rootmother with 90. The Astronomer needs it: with the usual 45 the bot loses.
 - The Minotaur's ice pillars are drawn by `tools/build_ledges.py`; a new pillar size needs a picture there and in `BriefBlocks.SIZES`.
 - Kelvin's cracks, his frozen death and his shattering are made by `tools/build_breaks.py`. Run it again after any change to his sprite sheets, or the cracks will not fit him.
+- Claude Optimized's runs are made by `tools/claudebot2` (see its README). After a level changes, make that run again too, or `tests/test_game.gd` fails.
 - One-screen puzzle rooms are made by `tools/worlds/puzzles.py`. The bot solves them in `tools/level_bot.gd`.
 - The arena's challenges are made by `tools/worlds/arena.py`. Run `tests/test_dials.gd` after any change to them, to the dials, or to `MovementTuning.EXPERIMENTS`: a quick bot must not finish any of them on the usual settings. New settings go in `EXPERIMENTS`, never in `SPECS`, which would clear every saved time.
+- Version 2.0 tries live on The Far Side (`next` in `data/worlds.json`), made by `tools/worlds/climb.py`. Its levels are `is_local` until they are finished.
 - Target rooms are made by `tools/worlds/targets.py`, and the bot's way through them is in `tools/level_bot.gd`.
 - A new piece or enemy also needs an entry in `scripts/editor/level_parts.gd`, so players can build with it. `tests/test_editor.gd` fails without one.
 - An enemy or piece lists every sheet it can show in `pictures()`, so it loads before the level starts. `tests/test_levels.gd` fails when one loads during play.

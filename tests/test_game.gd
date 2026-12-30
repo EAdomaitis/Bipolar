@@ -367,7 +367,7 @@ func _test_opening() -> void:
 	Game.open_map(self)
 	await steps(5)
 	var map: MapScreen = current_scene
-	check(not map.is_arriving() and map._spots.count(MapScreen.NOWHERE) == 4, "a new player sees neither the fortress nor the mini-games")
+	check(not map.is_arriving() and map._spots.count(MapScreen.NOWHERE) == 5, "a new player sees neither the fortress nor the mini-games")
 	map._last_spot.erase("")
 	map._at = map._spots[3]
 	map._from = map._at
@@ -412,12 +412,12 @@ func _test_opening() -> void:
 	await steps(5)
 	map = current_scene
 	var order := map._arriving.map(func(i: int) -> String: return map._places[i].id)
-	check(order == ["wilds", "ember", "frost", "astral", "fortress", "arena", "targets", "puzzles"], "everything that has opened arrives (%s)" % [order])
+	check(order == ["wilds", "ember", "frost", "astral", "fortress", "arena", "targets", "puzzles", "next"], "everything that has opened arrives (%s)" % [order])
 	check(map._coming().size() == 4, "the four clouds lift together")
 	map._process(0.0)
 	await press(KEY_ENTER)
 	check(current_scene == map, "keys wait until it is over")
-	for i in 60 * 22:
+	for i in 60 * 28:
 		await physics_frame
 		if not map.is_arriving():
 			break
@@ -435,7 +435,7 @@ func _test_opening() -> void:
 	await press(KEY_ENTER)
 	var page := (current_scene as TitleScreen)._times
 	check(page != null and page.is_visible_in_tree(), "Leaderboards opens from the title")
-	check(page.rows.filter(func(r: Dictionary) -> bool: return r.has("level")).size() == TimesPage.all_levels().size() + Game.world("targets").levels.size() + Game.world("puzzles").levels.size() + TimesPage.timed_levels(Game.world("arena")).size() and not TimesPage.all_levels().any(func(l: Dictionary) -> bool: return l.get("is_lab", false)), "it lists every timed level")
+	check(page.rows.filter(func(r: Dictionary) -> bool: return r.has("level")).size() == TimesPage.all_levels().size() + Game.world("targets").levels.size() + Game.world("puzzles").levels.size() + TimesPage.timed_levels(Game.world("arena")).size() + Game.world("next").levels.size() and not TimesPage.all_levels().any(func(l: Dictionary) -> bool: return l.get("is_lab", false)), "it lists every timed level")
 	await press(KEY_RIGHT)
 	check(page.rows[page.picked].world.id == "wilds" and page.rows[page.picked].has("level"), "right jumps to the next world")
 	await press(KEY_LEFT)
@@ -445,11 +445,33 @@ func _test_opening() -> void:
 		if not page.rows[page.picked].has("level"):
 			check(false, "a heading is never picked")
 	page.pick_level("rebound")
+	var attack := InputEventAction.new()
+	attack.action = "attack"
+	attack.pressed = true
+	page._unhandled_input(attack)
+	check(Records.shown_bot() == "claude_optimized" and page.rows[page.picked].level.id == "rebound", "the attack button switches the list to Claude Optimized")
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = page.get_global_transform_with_canvas() * TimesPage.SWITCH.get_center()
+	page._unhandled_input(click)
+	check(Records.shown_bot() == "claude" and page._board == null, "and a click on its name switches back")
 	await press(KEY_ENTER)
 	await steps(12)
 	var board := page._board
 	var labels: Array = board._list.items.map(func(i: Dictionary) -> String: return i.label)
 	check(labels.slice(0, 2) == ["SpankyMcCracken", "Claude (a bot)"], "Enter opens the level's leaderboard, with the times to beat on top")
+	await press(KEY_DOWN)
+	await press(KEY_RIGHT)
+	check(board._list.items[1].label == "Claude Optimized (a bot)" and board._list.picked == 1, "right on Claude's row switches to the optimized one")
+	board._list.items[1].act.call()
+	check(board._list.items[1].label == "Watch Claude Optimized (a bot)", "which can be raced or watched")
+	board._show_board(1)
+	await steps(12)
+	await press(KEY_LEFT)
+	check(board._list.items[1].label == "Claude (a bot)", "and left goes back")
+	await steps(12)
+	await press(KEY_UP)
 	await press(KEY_ENTER)
 	await steps(12)
 	check(board._list.items[0].label == "Race SpankyMcCracken" and board._list.items[1].label == "Watch SpankyMcCracken", "someone picked there can be raced or watched")
@@ -551,7 +573,7 @@ func _test_credits() -> void:
 	check(MusicLibrary.credit(MusicLibrary.artist("spanky_mc")) == "Spanky M C Cracken (Produced by Suno)", "AI songs name the tool")
 	check(MusicLibrary.is_real(MusicLibrary.artist("minkyboodle")), "MinkyBoodle is a real artist")
 	check(MusicLibrary.credit_of({"artist": "minkyboodle", "cover_by": "Suno"}) == "MinkyBoodle (Cover made with Suno)" and MusicLibrary.is_ai({"artist": "minkyboodle", "cover_by": "Suno"}) and not MusicLibrary.is_ai({"artist": "minkyboodle"}), "an AI cover of his song never passes for his own recording")
-	check(Records.CREATORS.keys() == ["spankymccracken"] and Records.BOTS.keys() == ["claude"], "the only times to watch are SpankyMcCracken's and Claude's")
+	check(Records.CREATORS.keys() == ["spankymccracken"] and Records.BOTS.keys() == ["claude", "claude_optimized"], "the only times to watch are SpankyMcCracken's and the two bots'")
 	check(MusicLibrary.path_of({"file": "../../secret.mp3"}) == "res://songs/secret.mp3", "a song cannot point outside the songs folder")
 
 
@@ -890,7 +912,7 @@ func _test_achievements() -> void:
 		var ways := ["count", "levels", "beat", "world", "bosses"].filter(func(way: String) -> bool: return award.has(way))
 		check(ways.size() == 1 and award.name != "" and award.about != "" and Achievements.goal_of(award) > 0, "%s can be counted" % award.name)
 	check(ids.size() == Achievements.all().size(), "no two achievements share a name")
-	check(Game.catalog().worlds.all(func(w: Dictionary) -> bool: return w.id == "arena" or Achievements.all().any(func(a: Dictionary) -> bool: return a.get("world") == w.id)), "every world has one")
+	check(Game.catalog().worlds.all(func(w: Dictionary) -> bool: return w.id in ["arena", "next"] or Achievements.all().any(func(a: Dictionary) -> bool: return a.get("world") == w.id)), "every world has one")
 	var bosses := TimesPage.all_levels().filter(func(l: Dictionary) -> bool: return l.focus == "boss").size()
 	check(Achievements.all().any(func(a: Dictionary) -> bool: return a.has("bosses") and int(a.goal) == bosses), "one is for all %d bosses" % bosses)
 	for i in 9:
@@ -974,7 +996,10 @@ func _test_newest_times() -> void:
 ## Every level ships with a run by the bot, for the level as it is now.
 func _test_claude_times() -> void:
 	for info: Dictionary in TimesPage.all_levels() + Game.world("targets").levels + Game.world("puzzles").levels:
-		check(Records.run_of("claude", info) != null, "%s has a Claude time" % info.name)
+		var usual := Records.run_of("claude", info)
+		var fastest := Records.run_of("claude_optimized", info)
+		check(usual != null, "%s has a Claude time" % info.name)
+		check(fastest != null and usual != null and fastest.ticks < usual.ticks, "%s has a faster Claude Optimized time" % info.name)
 	var unbeaten: Array = Game.world("arena").levels.filter(func(i: Dictionary) -> bool: return i.id == "arena_moonwalk")
 	check(Records.fastest_creator(unbeaten[0]) == "", "a bot is never counted as a creator")
 

@@ -150,22 +150,32 @@ func _goals() -> Array[Dictionary]:
 	var items: Array[Dictionary] = []
 	if is_speedrun:
 		var theirs := _online_row("spankymccracken")
-		var bots := Records.total("claude", Speedrun.levels_of(speedrun))
 		items.append({"rank": "", "label": "SpankyMcCracken", "value": GhostRun.time_text(theirs.ticks) if not theirs.is_empty() else "Unbeaten", "color": GOAL,
 			"act": func() -> void: _note = "UNBEATEN BY SPANKYMCCRACKEN" if theirs.is_empty() else "A WHOLE RUN CANNOT BE WATCHED YET, ONLY SINGLE LEVELS"})
-		items.append({"rank": "", "label": Records.name_of("claude"), "value": GhostRun.time_text(bots.ticks), "color": GOAL, "act": func() -> void: _note = "ITS LEVEL TIMES ADDED UP"})
+		var levels := Speedrun.levels_of(speedrun)
+		var bot := Records.total(Records.shown_bot(), levels)
+		items.append({"rank": "", "label": Records.name_of(Records.shown_bot()), "value": GhostRun.time_text(bot.ticks), "color": GOAL, "adjust": _switch_bot, "act": func() -> void: _note = "ITS LEVEL TIMES ADDED UP"})
 		return items
 	if info.get("has_run", false):
 		var theirs := Records.run_of("maker", info)
 		items.append({"rank": "", "label": "%s, who made it" % (info.author if info.author != "" else "The maker"), "value": GhostRun.time_text(theirs.ticks) if theirs != null else "-", "color": GOAL, "act": _pick.bind("maker", theirs != null)})
 	if Game.is_custom(info):
 		return items
-	for who: String in Records.CREATORS.keys() + Records.BOTS.keys():
+	for who: String in Records.CREATORS.keys() + Records.bot_on(info):
 		var run := Records.run_of(who, info)
 		var name := Records.name_of(who)
 		items.append({"rank": "", "label": name, "value": GhostRun.time_text(run.ticks) if run != null else "Unbeaten", "color": GOAL,
 			"act": _pick.bind(who, true) if run != null else func() -> void: _note = "UNBEATEN BY %s. YOU CAN BE FIRST" % name.to_upper()})
+		if Records.BOTS.has(who) and Records.BOTS.keys().all(func(bot: String) -> bool: return Records.run_of(bot, info) != null):
+			items[-1].adjust = _switch_bot
 	return items
+
+
+## Left and right on Claude's row: the usual bot or the optimized one.
+func _switch_bot(_by: int) -> void:
+	Records.switch_bot()
+	_note = "AS FAST AS WE KNOW HOW TO GO" if Options.switches.fast_bot else "PLAYS LIKE AN AVERAGE PLAYER"
+	_show_board(_list.picked)
 
 
 func _my_ticks() -> int:

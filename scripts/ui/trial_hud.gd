@@ -306,7 +306,7 @@ func _draw_finish(view: Vector2, middle: float) -> void:
 		if _old_best > 0:
 			_line(middle, y, "YOUR BEST BEFORE", _old_best)
 			y += 14.0
-		for who: String in ["maker"] + Records.CREATORS.keys() + Records.BOTS.keys():
+		for who: String in ["maker"] + Records.CREATORS.keys() + Records.bot_on(_trial.info):
 			var run := Records.run_of(who, _trial.info)
 			if run != null:
 				_line(middle, y, Records.name_of(who).to_upper(), run.ticks)
@@ -330,9 +330,9 @@ func _draw_split(middle: float) -> void:
 	if not Speedrun.rival.is_empty():
 		_line(middle, y, "YOUR BEST RUN", int(Speedrun.rival.splits[Speedrun.splits.size() - 1]), Speedrun.ticks)
 		y += 14.0
-	var bots := Records.total("claude", Speedrun.levels.slice(0, Speedrun.splits.size()))
-	if bots.count == Speedrun.splits.size():
-		_line(middle, y, Records.name_of("claude").to_upper(), bots.ticks, Speedrun.ticks)
+	var bot := Records.total(Records.shown_bot(), Speedrun.levels.slice(0, Speedrun.splits.size()))
+	if bot.count == Speedrun.splits.size():
+		_line(middle, y, Records.name_of(Records.shown_bot()).to_upper(), bot.ticks, Speedrun.ticks)
 	PixelLetters.draw_centered(_face, _standing, Vector2(middle, 148), 1.0, FLASH)
 	_list.position = Vector2(middle, 168.0)
 

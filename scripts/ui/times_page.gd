@@ -1,17 +1,20 @@
 class_name TimesPage
 extends Node2D
 ## Every level with its times, for hunting the creators' records.
-## Up and down pick a level, left and right jump between worlds, and Enter opens its leaderboard.
+## Up and down pick a level, the attack button switches between the two bots, left and right jump between worlds, and Enter opens its leaderboard.
 
 signal closed
 
 const ROW := 15.0
 const TOP := 76.0
 const SHOWN := 15
-## Right edges of the four columns of times.
-const COLUMNS := [22.0, 114.0, 204.0, 268.0]
+## Right edges of the four columns of times. The third is a bot's, and switches between the two.
+const COLUMNS := [-18.0, 78.0, 204.0, 268.0]
+## Where a click switches the bot.
+const SWITCH := Rect2(84, 56, 126, 18)
 const WIDE := 270.0
 const BOT := Color("d9b3ff")
+const BEST_BOT := Color("ff9de2")
 
 ## Rows from top to bottom: {"world"} for a heading or {"world", "level"}.
 var rows: Array[Dictionary] = []
@@ -98,6 +101,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed:
 		if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			move(-1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
+		elif event.button_index == MOUSE_BUTTON_LEFT and SWITCH.has_point(get_global_transform_with_canvas().affine_inverse() * event.position):
+			Records.switch_bot()
 		elif event.button_index == MOUSE_BUTTON_LEFT and _row_under(event) >= 0:
 			# A finger may be about to slide, so its first tap only picks.
 			var is_new := _row_under(event) != picked
@@ -113,6 +118,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _row_under(event) >= 0:
 			picked = _row_under(event)
 		return
+	elif event.is_action_pressed("attack"):
+		Records.switch_bot()
 	elif event.is_action_pressed("ui_accept"):
 		get_viewport().set_input_as_handled()
 		SoundBoard.menu(self, &"menu_pick")
@@ -161,8 +168,9 @@ func _draw() -> void:
 	PixelLetters.draw_shaded(self, "LEADERBOARDS", Vector2(-WIDE, 14), 2.5, Color.WHITE)
 	PixelLetters.draw_shaded(self, "WHOLE GAME", Vector2(-WIDE, 42), 1.5, MapScreen.DONE)
 	_draw_totals(all_levels(), 42, 1.5)
+	var fast: bool = Options.switches.fast_bot
 	for i in 4:
-		_right(["YOU", "SPANKYMCCRACKEN", "CLAUDE (BOT)", "GAP"][i], COLUMNS[i], 62, 1.0, MenuList.QUIET)
+		_right(["YOU", "SPANKYMCCRACKEN", "< CLAUDE OPTIMIZED >" if fast else "< CLAUDE >", "GAP"][i], COLUMNS[i], 62, 1.0, _bot_color() if i == 2 else MenuList.QUIET)
 	for i in rows.size():
 		var y := TOP + (i - _scroll) * ROW
 		if y < TOP - 4.0 or y > TOP + (SHOWN - 0.6) * ROW:
@@ -174,7 +182,11 @@ func _draw() -> void:
 			draw_rect(Rect2(-WIDE, y + 10, WIDE * 2.0, 1), Color(color, 0.5))
 			PixelLetters.draw_shaded(self, rows[i].world.name.to_upper(), Vector2(-WIDE, y), 1.0, color)
 			_draw_totals(rows[i].levels, y, 1.0)
-	PixelLetters.draw_centered(self, TouchControls.hint("ENTER  EVERYONE'S TIMES     LEFT AND RIGHT  NEXT WORLD     ESC  BACK", "SLIDE TO LOOK THROUGH     TAP A LEVEL TWICE FOR EVERYONE'S TIMES"), Vector2(0, 340), 1.0, MenuList.QUIET)
+	PixelLetters.draw_centered(self, TouchControls.hint(Options.fill_keys("{attack}").to_upper() + "  SWITCH CLAUDE     ENTER  EVERYONE'S TIMES     LEFT AND RIGHT  NEXT WORLD     ESC  BACK", "TAP CLAUDE TO SWITCH     TAP A LEVEL TWICE FOR EVERYONE'S TIMES"), Vector2(0, 340), 1.0, MenuList.QUIET)
+
+
+func _bot_color() -> Color:
+	return BEST_BOT if Options.switches.fast_bot else BOT
 
 
 func _draw_level(info: Dictionary, y: float, is_picked: bool) -> void:
@@ -185,8 +197,8 @@ func _draw_level(info: Dictionary, y: float, is_picked: bool) -> void:
 	var theirs := Records.fastest_creator_ticks(info)
 	_right(GhostRun.time_text(mine.ticks) if mine != null else "-", COLUMNS[0], y, 1.0, Color.WHITE)
 	_right(GhostRun.time_text(theirs) if theirs > 0 else "UNBEATEN", COLUMNS[1], y, 1.0, KelvinState.BRIGHT[KelvinState.ICE])
-	var bots := Records.run_of("claude", info)
-	_right(GhostRun.time_text(bots.ticks) if bots != null else "-", COLUMNS[2], y, 1.0, BOT)
+	var bot := Records.run_of(Records.shown_bot(), info)
+	_right(GhostRun.time_text(bot.ticks) if bot != null else "-", COLUMNS[2], y, 1.0, _bot_color())
 	if mine != null and theirs > 0:
 		_draw_gap(mine.ticks - theirs, y, 1.0)
 
@@ -195,9 +207,9 @@ func _draw_level(info: Dictionary, y: float, is_picked: bool) -> void:
 func _draw_totals(levels: Array, y: float, size: float) -> void:
 	var mine := Records.total("best", levels)
 	var theirs := Records.total("creator", levels)
-	var colors := [Color.WHITE, KelvinState.BRIGHT[KelvinState.ICE], BOT]
+	var colors := [Color.WHITE, KelvinState.BRIGHT[KelvinState.ICE], _bot_color()]
 	for i in 3:
-		var sum: Dictionary = [mine, theirs, Records.total("claude", levels)][i]
+		var sum: Dictionary = [mine, theirs, Records.total(Records.shown_bot(), levels)][i]
 		var is_whole: bool = sum.count == levels.size()
 		var text := GhostRun.time_text(sum.ticks) if sum.count > 0 else "-"
 		_right(text if is_whole else "%s  %d/%d" % [text, sum.count, levels.size()], COLUMNS[i], y, size if is_whole else 1.0, colors[i] if is_whole else Color(colors[i], 0.55))

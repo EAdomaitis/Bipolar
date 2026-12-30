@@ -6,8 +6,9 @@ extends RefCounted
 const CREATORS := {"spankymccracken": "SpankyMcCracken"}
 ## The names creators play under online. The server keeps these for them, so nobody else can take one.
 const ONLINE_NAMES := {"spankymccracken": "SPANKYMCCRACKEN"}
-## Runs the test bot made by playing. Not a person, so never counted as a creator.
-const BOTS := {"claude": "Claude (a bot)"}
+## Runs made by bots. Not people, so never counted as creators. "claude" plays like an average player, and proves every
+## level can be finished. "claude_optimized" is as fast as we know how to be: tools/claudebot2 makes its runs.
+const BOTS := {"claude": "Claude (a bot)", "claude_optimized": "Claude Optimized (a bot)"}
 const CREATOR_FOLDER := "res://data/records/%s/%s.json"
 
 ## Tests point this somewhere else, so they never touch real times.
@@ -195,6 +196,21 @@ static func name_of(who: String) -> String:
 	if who == "maker":
 		return Game.level.get("author", "") if Game.level.get("author", "") != "" else "The maker"
 	return "Nobody" if who == "" else CREATORS.get(who, BOTS.get(who, "Your best"))
+
+
+## The bot whose times are shown everywhere. The leaderboards switch between the two, and it is remembered.
+static func shown_bot() -> String:
+	return "claude_optimized" if Options.switches.fast_bot else "claude"
+
+
+static func switch_bot() -> void:
+	Options.switches.fast_bot = not Options.switches.fast_bot
+	Options.save()
+
+
+## The shown bot, or the other one on a level only that one has played. Empty when neither has.
+static func bot_on(info: Dictionary) -> Array:
+	return ([shown_bot()] + BOTS.keys()).filter(func(who: String) -> bool: return run_of(who, info) != null).slice(0, 1)
 
 
 ## Everyone who has a run on this level, the player first.

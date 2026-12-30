@@ -927,7 +927,7 @@ func _draw_card(middle: float, info: Dictionary, view: Vector2) -> void:
 	_face.draw_rect(box, KelvinState.COLORS[KelvinState.FLOW], false, 1.5)
 	PixelLetters.draw_centered(_face, info.name.to_upper(), Vector2(middle, 82), 2.5, Color.WHITE)
 	var y := 110.0
-	for who: String in ["best"] + Records.CREATORS.keys() + Records.BOTS.keys():
+	for who: String in ["best"] + Records.CREATORS.keys() + Records.bot_on(info):
 		var ticks := Records.creator_ticks(who, info)
 		var label := "YOU" if who == "best" else Records.name_of(who).to_upper()
 		var time := GhostRun.time_text(ticks) if ticks > 0 else "NO TIME YET" if who == "best" else "UNBEATEN"

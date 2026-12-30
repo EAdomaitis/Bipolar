@@ -441,6 +441,17 @@ func follow(steps: Array) -> void:
 					keys = step[1]
 					if not await _step():
 						return
+			"fly":
+				# A dash jump into a portal, timed so that he is still rising when he goes in.
+				var way: String = step[1]
+				var last := room.player.global_position
+				while not has_given_up and room.player.global_position.distance_to(last) < 60.0:
+					last = room.player.global_position
+					var left := absf(float(step[2]) - x())
+					keys = way + ("s" if left < 130.0 else "") + ("j" if left < 40.0 else "")
+					if not await _step():
+						return
+				await until(func() -> bool: return room.player.is_on_floor(), way + "j")
 			"over":
 				# A jump over something low, holding on until he is past it.
 				await wait(2, step[2])

@@ -39,3 +39,9 @@ Dash the moment you turn. It saves a quarter of a second over 300 pixels.
 
 ## Not measured yet
 Steam vents (the lab's own test room is wrong), rebound chains, and fights.
+
+## The portal launch
+Dash at a portal and jump just before it. Leaving a sideways portal at 300 or faster keeps his speed and direction for a third of a second, so he comes out climbing.
+- At best about 240 up and 260 across. A plain jump is about 72 up, and walking in with a jump gives 66.
+- The later the jump, the higher: jump about 2 to 5 steps before the portal. Each step earlier loses about 16.
+- It is the same in Flow, Ice and Fire State.
