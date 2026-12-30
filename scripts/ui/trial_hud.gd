@@ -34,6 +34,9 @@ func setup(trial: TimeTrial) -> void:
 	_prompt.visible = false
 	_face.add_child(_prompt)
 	trial.finished.connect(_on_finished)
+	# A pinned player's time comes from the leaderboard.
+	if Options.pinned.begins_with("online:") and Records.ticks_of(Options.pinned, trial.info) == 0 and Online.board_of(trial.info) != "":
+		Online.get_board(get_tree(), Online.board_of(trial.info), Records.stamp_of(trial.info), func(_board: Dictionary) -> void: pass)
 
 
 func reset() -> void:
@@ -203,6 +206,9 @@ func _draw_face() -> void:
 		var who := Records.name_of(Game.rival).to_upper()
 		var line := "%s %s" % [who, GhostRun.time_text(_trial.rival.ticks)]
 		PixelLetters.draw_shaded(_face, line, Vector2(view.x - 12 - PixelLetters.width(line, 1.0), 30), 1.0, KelvinState.BRIGHT[KelvinState.ICE])
+	elif Options.pinned != "" and Options.switches.show_timer and Records.ticks_of(Options.pinned, _trial.info) > 0:
+		var line := "%s %s" % [Records.name_of(Options.pinned).to_upper(), GhostRun.time_text(Records.ticks_of(Options.pinned, _trial.info))]
+		PixelLetters.draw_shaded(_face, line, Vector2(view.x - 12 - PixelLetters.width(line, 1.0), 30), 1.0, TimesPage.GAP)
 	_draw_targets(view)
 	var hint_y := 12.0 if (_trial.get_parent() as MovementRoom).level.fits_screen() else view.y - 14.0
 	if _trial.is_watching:
@@ -306,10 +312,10 @@ func _draw_finish(view: Vector2, middle: float) -> void:
 		if _old_best > 0:
 			_line(middle, y, "YOUR BEST BEFORE", _old_best)
 			y += 14.0
-		for who: String in ["maker"] + Records.CREATORS.keys() + Records.bot_on(_trial.info):
-			var run := Records.run_of(who, _trial.info)
-			if run != null:
-				_line(middle, y, Records.name_of(who).to_upper(), run.ticks)
+		for who: String in Records.goals(["maker"] + Records.CREATORS.keys() + Records.bot_on(_trial.info)):
+			var ticks := Records.ticks_of(who, _trial.info)
+			if ticks > 0:
+				_line(middle, y, Records.name_of(who).to_upper(), ticks)
 				y += 14.0
 	if not _trial.is_watching and not Game.is_custom() and Game.next_level().is_empty() and not Progress.is_beaten(Game.world(Game.place)):
 		var left: int = Game.built_levels(Game.place).filter(func(info: Dictionary) -> bool: return not Progress.has_finished(info)).size()
@@ -330,9 +336,11 @@ func _draw_split(middle: float) -> void:
 	if not Speedrun.rival.is_empty():
 		_line(middle, y, "YOUR BEST RUN", int(Speedrun.rival.splits[Speedrun.splits.size() - 1]), Speedrun.ticks)
 		y += 14.0
-	var bot := Records.total(Records.shown_bot(), Speedrun.levels.slice(0, Speedrun.splits.size()))
-	if bot.count == Speedrun.splits.size():
-		_line(middle, y, Records.name_of(Records.shown_bot()).to_upper(), bot.ticks, Speedrun.ticks)
+	for who: String in Records.goals([Records.shown_bot()]):
+		var sum := Records.total(who, Speedrun.levels.slice(0, Speedrun.splits.size()))
+		if sum.count == Speedrun.splits.size():
+			_line(middle, y, Records.name_of(who).to_upper(), sum.ticks, Speedrun.ticks)
+			break
 	PixelLetters.draw_centered(_face, _standing, Vector2(middle, 148), 1.0, FLASH)
 	_list.position = Vector2(middle, 168.0)
 

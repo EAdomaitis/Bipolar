@@ -31,6 +31,8 @@ const BUTTON_NAMES := {
 static var switches := {"fullscreen": false, "show_timer": true, "show_trace": true, "show_hitboxes": false, "effects": true, "open_all": false, "count_plays": true, "knows_cracks": false, "knows_controls": false, "fast_bot": false}
 ## The name on levels the player builds. "" until they give one.
 static var maker := ""
+## Whose times the player compares theirs with: a creator, a bot or "online:<name>". "" until they pin someone.
+static var pinned := ""
 static var shake := 100.0
 ## Volume of the sound effects. Music has its own.
 static var sounds := 70.0
@@ -61,6 +63,7 @@ static func load_saved(path := save_path) -> void:
 		if value is float and is_finite(value):
 			shake = clampf(value, 0.0, 100.0)
 		maker = MyLevels.clean_name(str(data.get("maker", "")))
+		pinned = Records.clean_pin(str(data.get("pinned", "")))
 		value = data.get("sounds")
 		if value is float and is_finite(value):
 			sounds = clampf(value, 0.0, 100.0)
@@ -79,7 +82,7 @@ static func load_saved(path := save_path) -> void:
 static func save(path := save_path) -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file != null:
-		file.store_string(JSON.stringify(switches.merged({"maker": maker, "shake": shake, "sounds": sounds, "keys": keys, "buttons": buttons}), "\t"))
+		file.store_string(JSON.stringify(switches.merged({"maker": maker, "pinned": pinned, "shake": shake, "sounds": sounds, "keys": keys, "buttons": buttons}), "\t"))
 
 
 static func apply_window() -> void:

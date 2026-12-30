@@ -25,10 +25,10 @@ static func use_scratch() -> void:
 
 
 static func clean_scratch() -> void:
+	Records.erase_best()
 	for path in [Progress.path(), Achievements.path()]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)
-	Records.erase_best()
 	if DirAccess.dir_exists_absolute(Records.folder):
 		DirAccess.remove_absolute(Records.folder)
 

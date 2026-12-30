@@ -544,7 +544,7 @@ func _draw_world(index: int) -> void:
 		var shown := smoothstep(0.15, 0.85, up)
 		var size := LANDMARK * LANDMARK_SIZE
 		_face.draw_texture_rect_region(LANDMARKS, Rect2(foot - Vector2(size.x * 0.5, size.y * shown), Vector2(size.x, size.y * shown)),
-				Rect2(LANDMARK.x * LANDMARK_OF[_places[index].id], 0, LANDMARK.x, LANDMARK.y * shown))
+				Rect2(LANDMARK.x * LANDMARK_OF.get(_places[index].id, 0), 0, LANDMARK.x, LANDMARK.y * shown))
 		return
 	# It jumps up as its clouds burst, and settles.
 	var pop := clampf((up - MapClouds.BURST) / 0.40, 0.0, 1.0)
@@ -927,8 +927,8 @@ func _draw_card(middle: float, info: Dictionary, view: Vector2) -> void:
 	_face.draw_rect(box, KelvinState.COLORS[KelvinState.FLOW], false, 1.5)
 	PixelLetters.draw_centered(_face, info.name.to_upper(), Vector2(middle, 82), 2.5, Color.WHITE)
 	var y := 110.0
-	for who: String in ["best"] + Records.CREATORS.keys() + Records.bot_on(info):
-		var ticks := Records.creator_ticks(who, info)
+	for who: String in ["best"] + Records.goals(Records.CREATORS.keys() + Records.bot_on(info)):
+		var ticks := Records.ticks_of(who, info)
 		var label := "YOU" if who == "best" else Records.name_of(who).to_upper()
 		var time := GhostRun.time_text(ticks) if ticks > 0 else "NO TIME YET" if who == "best" else "UNBEATEN"
 		var color := Color("8f86b8") if ticks == 0 and who == "best" else Color.WHITE if who == "best" else DONE

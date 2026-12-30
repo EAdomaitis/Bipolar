@@ -21,6 +21,8 @@ static var last: GhostRun
 static var _online := {}
 ## Creators' times seen on the leaderboards, by name and version. Their runs may not be fetched yet.
 static var _online_ticks := {}
+## The last player who was pinned, so going through the choices can come back to them.
+static var pinned_player := ""
 
 
 ## Everyone races at the same speed, whatever the arena's sliders say.
@@ -83,6 +85,68 @@ static func keep_online(name: String, info: Dictionary, run: GhostRun) -> void:
 
 static func keep_online_ticks(name: String, info: Dictionary, ticks: int) -> void:
 	_online_ticks[name + stamp_of(info)] = ticks
+
+
+## Remembers everyone's time on a leaderboard that was just read, so any of them can be compared with.
+static func keep_board(stamp: String, board: Dictionary) -> void:
+	for row: Dictionary in board.get("top", []):
+		_online_ticks[row.name + stamp] = row.ticks
+
+
+## Anyone's fastest known time on a level, or 0. `who` "creator" takes the fastest of the creators.
+static func ticks_of(who: String, info: Dictionary) -> int:
+	if who == "creator":
+		return fastest_creator_ticks(info)
+	if CREATORS.has(who):
+		return creator_ticks(who, info)
+	if who.begins_with("online:"):
+		return _online_ticks.get(who.trim_prefix("online:") + stamp_of(info), 0)
+	var run := run_of(who, info)
+	return run.ticks if run != null else 0
+
+
+# Pinning: one person or bot whose times stand next to the player's own everywhere.
+
+## Whose times are compared with. Until someone is pinned, that is the creators, or a bot for a creator, who would only meet themselves.
+static func pinned() -> String:
+	if Options.pinned != "":
+		return Options.pinned
+	return shown_bot() if Online.name_or_blank() in ONLINE_NAMES.values() else "creator"
+
+
+## Pins someone, or lets go of them with "".
+static func pin(who: String) -> void:
+	Options.pinned = clean_pin(who)
+	if BOTS.has(Options.pinned):
+		Options.switches.fast_bot = Options.pinned == "claude_optimized"
+	if Options.pinned.begins_with("online:"):
+		pinned_player = Options.pinned
+	Options.save()
+
+
+## The next one to compare with: the creators, each bot, and the last player who was pinned.
+static func pin_next() -> void:
+	var all: Array = CREATORS.keys() + BOTS.keys()
+	if Options.pinned.begins_with("online:"):
+		pinned_player = Options.pinned
+	if pinned_player != "":
+		all.append(pinned_player)
+	var now := all.find(CREATORS.keys()[0] if pinned() == "creator" else pinned())
+	pin(all[posmod(now + 1, all.size())])
+
+
+## A list of who to beat, with the pinned one first.
+static func goals(usual: Array) -> Array:
+	return usual if Options.pinned == "" else [Options.pinned] + usual.filter(func(who: String) -> bool: return who != Options.pinned)
+
+
+## A saved pin that still means someone, or "". A creator is the same person under their online name.
+static func clean_pin(who: String) -> String:
+	if CREATORS.has(who) or BOTS.has(who):
+		return who
+	var name := Online.clean_name(who.trim_prefix("online:")) if who.begins_with("online:") else ""
+	var creator: Variant = ONLINE_NAMES.find_key(name)
+	return creator if creator != null else "online:" + name if name != "" else ""
 
 
 ## A creator's fastest known time, or 0. Newer than their run when the leaderboard has a time whose run is not here yet.
@@ -180,8 +244,7 @@ static func fastest_creator(info: Dictionary) -> String:
 static func total(who: String, levels: Array) -> Dictionary:
 	var sum := {"ticks": 0, "count": 0}
 	for info: Dictionary in levels:
-		var run := run_of(who, info) if who != "creator" else null
-		var ticks := fastest_creator_ticks(info) if who == "creator" else run.ticks if run != null else 0
+		var ticks := ticks_of(who, info)
 		if ticks > 0:
 			sum.ticks += ticks
 			sum.count += 1
@@ -195,6 +258,8 @@ static func name_of(who: String) -> String:
 		return "Your last run"
 	if who == "maker":
 		return Game.level.get("author", "") if Game.level.get("author", "") != "" else "The maker"
+	if who == "creator":
+		return CREATORS.values()[0]
 	return "Nobody" if who == "" else CREATORS.get(who, BOTS.get(who, "Your best"))
 
 
@@ -205,6 +270,8 @@ static func shown_bot() -> String:
 
 static func switch_bot() -> void:
 	Options.switches.fast_bot = not Options.switches.fast_bot
+	if BOTS.has(Options.pinned):
+		Options.pinned = shown_bot()
 	Options.save()
 
 

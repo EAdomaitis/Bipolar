@@ -39,9 +39,7 @@ static func _on_board(board: Dictionary, tree: SceneTree, info: Dictionary) -> v
 		_asked_at.erase(_id(info))
 		_waiting.clear()
 		return
-	for row: Dictionary in board.top:
-		if row.name in Records.ONLINE_NAMES.values():
-			Records.keep_online_ticks(row.name, info, row.ticks)
+	Records.keep_board(Records.stamp_of(info), board)
 	_next(tree)
 
 

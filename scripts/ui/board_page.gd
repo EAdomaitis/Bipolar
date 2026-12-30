@@ -131,6 +131,9 @@ func _show_board(first := 0) -> void:
 		if is_record:
 			line.tag = "World record"
 			line.color = GOAL
+		if Options.pinned == Records.clean_pin("online:" + row.name):
+			line.tag = "World record, pinned" if is_record else "Pinned"
+			line.color = TimesPage.GAP
 		if row.rank == _page * PER_PAGE + 1:
 			line.line = true
 		items.append(line)
@@ -201,15 +204,22 @@ func _pick(who: String, has_run: bool) -> void:
 		_go(who, wants)
 	else:
 		var name := Records.name_of(who) if who != "maker" else str(info.author)
+		var at := _list.picked
 		var items: Array[Dictionary] = [
 			{"label": "Race " + name, "act": _go.bind(who, "race")},
 			{"label": "Watch " + name, "act": _go.bind(who, "watch")},
 		]
+		var pin := Records.clean_pin(who)
+		if pin != "":
+			var is_pinned := pin == Options.pinned
+			items.append({"label": "Stop comparing" if is_pinned else "Compare my times", "act": func() -> void:
+				Records.pin("" if is_pinned else pin)
+				_note = "YOUR TIMES ARE NO LONGER COMPARED WITH THEIRS" if is_pinned else "THEIR TIMES NOW SHOW NEXT TO YOURS EVERYWHERE"
+				_show_board(at)})
 		if who.begins_with("online:"):
 			items.append({"label": "Report this name", "act": func() -> void:
 				Online.report(get_tree(), "name", who.trim_prefix("online:"), func(answer: Dictionary) -> void:
 					_note = Online.why(answer).to_upper() if answer.has("error") else "THANKS. SOMEONE WILL LOOK AT IT")})
-		var at := _list.picked
 		_show(items, _show_board.bind(at))
 
 
@@ -247,3 +257,17 @@ func _draw() -> void:
 	PixelLetters.draw_centered(self, HEADINGS[wants] if not is_speedrun else "SPEEDRUN", Vector2(0, 14), 1.0, KelvinState.BRIGHT[KelvinState.ICE])
 	PixelLetters.draw_centered(self, _title.to_upper(), Vector2(0, 27), minf(2.5, WIDE / PixelLetters.width(_title, 1.0)), Color.WHITE)
 	PixelLetters.draw_centered(self, _note, Vector2(0, 54), 1.0, MenuList.QUIET)
+	var gap := _gap_text()
+	if gap != "" and _back == _close:
+		PixelLetters.draw_centered(self, gap, Vector2(0, 65), 1.0, TimesPage.GAP)
+
+
+## How far the player is from whoever they pinned.
+func _gap_text() -> String:
+	if is_speedrun or Options.pinned == "" or _my_ticks() == 0:
+		return ""
+	var theirs := Records.ticks_of(Options.pinned, info)
+	if theirs == 0:
+		return ""
+	var gap := _my_ticks() - theirs
+	return "YOU ARE %s %s %s" % [GhostRun.time_text(absi(gap)), "BEHIND" if gap > 0 else "AHEAD OF", Records.name_of(Options.pinned).to_upper()]

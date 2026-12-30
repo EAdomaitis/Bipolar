@@ -242,6 +242,7 @@ static func get_board(tree: SceneTree, board: String, stamp: String, then: Calla
 	ask(tree, "game_board", {"p_level": board, "p_stamp": stamp, "p_key": _key if player_name != "" else null}, func(answer: Dictionary) -> void:
 		var clean := clean_board(answer)
 		_heed_name(clean, key)
+		Records.keep_board(stamp, clean)
 		_answer(then, clean))
 
 
