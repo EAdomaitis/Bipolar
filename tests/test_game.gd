@@ -466,7 +466,7 @@ func _test_opening() -> void:
 			await process_frame
 	await steps(3)
 	check(Options.pinned == "" and page._choice.visible, "one squeeze of the trigger opens the choice, and picks nobody")
-	check(page._choice.items.map(func(i: Dictionary) -> String: return i.label) == ["SpankyMcCracken", "Claude (a bot)", "Claude Optimized (a bot)", "Back"] and page._choice.items[0].get("tag") == "Now", "it lists everyone by name, and marks who it is now")
+	check(page._choice.items.map(func(i: Dictionary) -> String: return i.label) .slice(0, 3) == ["SpankyMcCracken", "Claude (a bot)", "Claude Optimized (a bot)"] and page._choice.items.size() == 11 and page._choice.items[3].label.ends_with(" (a bot)") and page._choice.items[-2].label == "Find a player by name" and page._choice.items[0].get("tag") == "Now", "it lists everyone by name, and marks who it is now")
 	page._close_choice()
 	for i in 6:
 		_squeeze(1.0 - i * 0.02)
@@ -490,7 +490,7 @@ func _test_opening() -> void:
 	check(page._choice.visible and page._choice.picked == 2, "a click on the names opens it too, at who it is now")
 	Records.keep_board(Records.stamp_of(page.rows[page.picked].level), {"top": [{"name": "BOB", "ticks": 321}, {"name": "SPANKYMCCRACKEN", "ticks": 9999}]})
 	await steps(12)
-	check(page._choice.items.size() == 5 and page._choice.items[3].label == "BOB" and page._choice.items[3].value.begins_with("1 of"), "players join the list as leaderboards come in, and a creator is there once")
+	check(page._choice.items.size() == 11 and page._choice.items[3].label == "BOB" and page._choice.items[3].value.begins_with("1 of"), "players join the list as leaderboards come in, and a creator is there once")
 	page._choice.items[3].act.call()
 	check(page._person() == "online:BOB" and Records.ticks_of("online:BOB", page.rows[page.picked].level) == 321 and Records.name_of(Records.pinned()) == "BOB", "a pinned player's times stand beside yours")
 	page._open_choice()
@@ -525,6 +525,30 @@ func _test_opening() -> void:
 	check(board._list.items[2].label == "Stop comparing", "where it can be let go")
 	board._list.items[2].act.call()
 	check(Options.pinned == "", "and then nobody is pinned")
+	# Bots fill the places nobody has taken, and every real player takes one of their rows.
+	var bots: Array = board._list.items.filter(func(i: Dictionary) -> bool: return i.get("tag", "").begins_with("Bot"))
+	check(bots.size() == 8 and bots.all(func(i: Dictionary) -> bool: return i.rank == "" and i.label in Records.RIVALS.values()), "rivals are marked as bots and have no place")
+	var rows := func(players: int) -> Array:
+		var top := []
+		for i in players:
+			top.append({"rank": i + 1, "name": "P%d" % i, "ticks": 200 + i * 150, "has_run": false})
+		board._board = {"total": players, "me": {}, "is_held": false, "top": top}
+		board._page = 0
+		board._show_board()
+		return board._list.items.filter(func(i: Dictionary) -> bool: return i.has("rank") and i.rank != "" or i.get("tag", "") == "Bot")
+	var mixed: Array = rows.call(3)
+	check(mixed.size() == 8 and mixed.filter(func(i: Dictionary) -> bool: return i.rank != "").map(func(i: Dictionary) -> String: return i.rank) == ["1", "2", "3"], "three players take three of their rows, and keep their own places")
+	var in_order: Array = mixed.map(func(i: Dictionary) -> float: return float(i.value.replace(":", "")))
+	var sorted_rows := in_order.duplicate()
+	sorted_rows.sort()
+	check(in_order == sorted_rows, "everyone stands in order of time (%s)" % [in_order])
+	check(rows.call(8).all(func(i: Dictionary) -> bool: return not i.has("tag") or i.tag != "Bot") and rows.call(20).all(func(i: Dictionary) -> bool: return not i.has("tag") or i.tag != "Bot"), "with eight players there are no rivals left")
+	board._board = {}
+	var near := Records.rivals_on([board.info], 6, Records.ticks_of("near_miss", board.info))
+	check(near.size() == 2 and near[0].who == "near_miss", "the ones nearest to the player stay the longest")
+	Records.pin("slow_thaw")
+	check(Options.pinned == "slow_thaw" and page._person() == "slow_thaw" and Records.ticks_of("slow_thaw", board.info) > 0, "a rival can be compared with too")
+	Records.pin("")
 	board._show_board(1)
 	await steps(12)
 	await press(KEY_LEFT)
@@ -632,7 +656,8 @@ func _test_credits() -> void:
 	check(MusicLibrary.credit(MusicLibrary.artist("spanky_mc")) == "Spanky M C Cracken (Produced by Suno)", "AI songs name the tool")
 	check(MusicLibrary.is_real(MusicLibrary.artist("minkyboodle")), "MinkyBoodle is a real artist")
 	check(MusicLibrary.credit_of({"artist": "minkyboodle", "cover_by": "Suno"}) == "MinkyBoodle (Cover made with Suno)" and MusicLibrary.is_ai({"artist": "minkyboodle", "cover_by": "Suno"}) and not MusicLibrary.is_ai({"artist": "minkyboodle"}), "an AI cover of his song never passes for his own recording")
-	check(Records.CREATORS.keys() == ["spankymccracken"] and Records.BOTS.keys() == ["claude", "claude_optimized"], "the only times to watch are SpankyMcCracken's and the two bots'")
+	check(Records.CREATORS.keys() == ["spankymccracken"] and Records.BOTS.keys() == ["claude", "claude_optimized"], "SpankyMcCracken is the only person whose times come with the game")
+	check(Records.RIVALS.keys().all(func(who: String) -> bool: return Records.is_bot(who) and Records.name_of(who).ends_with(" (a bot)")), "and every rival is called a bot")
 	check(MusicLibrary.path_of({"file": "../../secret.mp3"}) == "res://songs/secret.mp3", "a song cannot point outside the songs folder")
 
 
@@ -1054,11 +1079,23 @@ func _test_newest_times() -> void:
 
 ## Every level ships with a run by the bot, for the level as it is now.
 func _test_claude_times() -> void:
+	var rivals_missing: Array[String] = []
 	for info: Dictionary in TimesPage.all_levels() + Game.world("targets").levels + Game.world("puzzles").levels:
 		var usual := Records.run_of("claude", info)
 		var fastest := Records.run_of("claude_optimized", info)
+		if Online.board_of(info) != "":
+			for who: String in Records.RIVALS:
+				var rival := Records.run_of(who, info)
+				if rival == null or rival.ticks != Records.ticks_of(who, info) or rival.places.size() < rival.ticks / GhostRun.EVERY - 2:
+					rivals_missing.append("%s on %s" % [who, info.id])
 		check(usual != null, "%s has a Claude time" % info.name)
 		check(fastest != null and usual != null and fastest.ticks < usual.ticks, "%s has a faster Claude Optimized time" % info.name)
+	check(rivals_missing.is_empty(), "every rival has a whole run on every level (missing: %s)" % [rivals_missing])
+	var sums: Array = Records.RIVALS.keys().map(func(who: String) -> int: return Records.total(who, TimesPage.all_levels()).ticks)
+	var slower_first := sums.duplicate()
+	slower_first.sort()
+	slower_first.reverse()
+	check(sums == slower_first and sums[-1] > Records.total("spankymccracken", TimesPage.all_levels()).ticks, "they go from slow to almost as fast as SpankyMcCracken")
 	var unbeaten: Array = Game.world("arena").levels.filter(func(i: Dictionary) -> bool: return i.id == "arena_moonwalk")
 	check(Records.fastest_creator(unbeaten[0]) == "", "a bot is never counted as a creator")
 

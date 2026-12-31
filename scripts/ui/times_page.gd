@@ -29,6 +29,11 @@ var _time := 0.0
 ## The choice of who to compare with, while it is open.
 var _choice := MenuList.new()
 var _seen := 0
+## Finding any player by name: what was asked, and who fits.
+var _prompt := TextPrompt.new()
+var _found: Array = []
+var _is_finding := false
+var _choice_note := ""
 
 
 func _ready() -> void:
@@ -39,6 +44,12 @@ func _ready() -> void:
 	_choice.position = Vector2(0, 98)
 	_choice.backed.connect(_close_choice)
 	add_child(_choice)
+	_prompt.position = Vector2(0, 180)
+	_prompt.visible = false
+	_prompt.answered.connect(_on_typed)
+	add_child(_prompt)
+	if Options.pinned.begins_with("online:"):
+		Online.get_times(get_tree(), Records.name_of(Options.pinned))
 	for world: Dictionary in Game.catalog().worlds:
 		var levels := timed_levels(world)
 		if levels.is_empty() or not Progress.is_unlocked(world):
@@ -148,6 +159,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Everyone he can measure himself against, with their times on the whole game.
 func _open_choice() -> void:
+	_is_finding = false
+	_choice_note = "THEIR TIMES AND THE GAP SHOW EVERYWHERE"
 	_choice.show_items(_choices(), maxi(_choices().find_custom(func(item: Dictionary) -> bool: return item.has("tag")), 0), 0.15)
 
 
@@ -155,18 +168,53 @@ func _choices() -> Array[Dictionary]:
 	_seen = Records._players.size()
 	var levels := all_levels()
 	var items: Array[Dictionary] = []
-	for one in Records.pin_choices(levels):
+	var shown := _found if _is_finding else Records.pin_choices(levels)
+	for one: Dictionary in shown:
+		if _is_finding:
+			one.total = Records.total(one.who, levels)
 		var sum: Dictionary = one.total
 		var item := {"label": Records.name_of(one.who), "value": GhostRun.time_text(sum.ticks) if sum.count == levels.size() else "%d of %d" % [sum.count, levels.size()],
-			"act": func() -> void:
-				Records.pin(one.who)
-				_close_choice()}
+			"act": _choose.bind(one.who)}
 		if one.who == Records.pinned() or Records.pinned() == "creator" and Records.CREATORS.has(one.who):
 			item.tag = "Now"
 			item.color = GAP
 		items.append(item)
-	items.append({"label": "Back", "act": _close_choice})
+	items.append({"label": "Find another player" if _is_finding else "Find a player by name", "color": KelvinState.BRIGHT[KelvinState.ICE], "act": func() -> void: _prompt.ask("Whose times?", "", Online.LONGEST_NAME)})
+	items.append({"label": "Back", "act": _open_choice if _is_finding else _close_choice})
 	return items
+
+
+func _choose(who: String) -> void:
+	Records.pin(who)
+	if who.begins_with("online:"):
+		Online.get_times(get_tree(), Records.name_of(who))
+	_close_choice()
+
+
+func _on_typed(text: String) -> void:
+	var name := Online.clean_name(text)
+	if name == "":
+		return
+	_choice_note = "LOOKING FOR %s" % name
+	Online.find_players(get_tree(), name, func(answer: Dictionary) -> void: _on_found(name, answer))
+
+
+## Players come from the leaderboards, and the bots are found by name too.
+func _on_found(name: String, answer: Dictionary) -> void:
+	var names: Array = answer.get("names", Records._players.keys().filter(func(one: String) -> bool: return name in one))
+	var who: Array = names.map(func(one: String) -> String: return Records.clean_pin("online:" + one))
+	who.append_array((Records.BOTS.keys() + Records.RIVALS.keys()).filter(func(bot: String) -> bool: return name in Records.name_of(bot).to_upper()))
+	who = who.filter(func(one: String) -> bool: return one != "" and one != "online:" + Online.name_or_blank())
+	if who.is_empty():
+		_choice_note = Online.why(answer).to_upper() if answer.has("error") else "NOBODY CALLED %s HAS A TIME YET" % name
+		return
+	_found = who.slice(0, 10).map(func(one: String) -> Dictionary: return {"who": one})
+	_is_finding = true
+	_choice_note = "PLAYERS CALLED %s" % name
+	for one: Dictionary in _found:
+		if one.who.begins_with("online:"):
+			Online.get_times(get_tree(), Records.name_of(one.who), func(_answer: Dictionary) -> void: _seen = -1)
+	_choice.show_items(_choices(), 0, 0.15)
 
 
 func _close_choice() -> void:
@@ -211,7 +259,7 @@ func _draw() -> void:
 		draw_rect(Rect2(-202, 40, 404, 286), Color(0.05, 0.03, 0.12, 0.92))
 		draw_rect(Rect2(-202, 40, 404, 286), Color(KelvinState.COLORS[KelvinState.FLOW], 0.6), false, 1.0)
 		PixelLetters.draw_centered(self, "COMPARE MY TIMES WITH", Vector2(0, 52), 2.0, Color.WHITE)
-		PixelLetters.draw_centered(self, "THEIR TIMES AND THE GAP SHOW EVERYWHERE", Vector2(0, 74), 1.0, MenuList.QUIET)
+		PixelLetters.draw_centered(self, _choice_note, Vector2(0, 74), 1.0, MenuList.QUIET)
 		return
 	draw_rect(Rect2(-WIDE - 14, 6, WIDE * 2.0 + 28, 346), Color(0.05, 0.03, 0.12, 0.84))
 	PixelLetters.draw_shaded(self, "LEADERBOARDS", Vector2(-WIDE, 14), 2.5, Color.WHITE)
@@ -224,7 +272,7 @@ func _draw() -> void:
 	draw_rect(Rect2(left, 57, COLUMNS[column] + 7.0 - left, 1), Color(GAP, 0.8))
 	_right("GAP TO " + Records.name_of(Records.pinned()).to_upper(), COLUMNS[3], 20, 1.0, GAP)
 	for i in 4:
-		_right(["YOU", Records.name_of(_person()).to_upper(), "CLAUDE OPTIMIZED" if fast else "CLAUDE", "GAP"][i], COLUMNS[i], 62, 1.0, _bot_color() if i == 2 else GAP if i == 3 else MenuList.QUIET)
+		_right(["YOU", Records.RIVALS.get(_person(), Records.name_of(_person())).to_upper(), "CLAUDE OPTIMIZED" if fast else "CLAUDE", "GAP"][i], COLUMNS[i], 62, 1.0, _bot_color() if i == 2 else GAP if i == 3 else BOT if i == 1 and Records.RIVALS.has(_person()) else MenuList.QUIET)
 	for i in rows.size():
 		var y := TOP + (i - _scroll) * ROW
 		if y < TOP - 4.0 or y > TOP + (SHOWN - 0.6) * ROW:
@@ -240,9 +288,13 @@ func _draw() -> void:
 	PixelLetters.draw_centered(self, TouchControls.hint("%s  COMPARE WITH...     %s  EVERYONE'S TIMES     < >  WORLD     %s  BACK" % [Options.fill_keys("{dash}").to_upper(), "A" if on_pad else "ENTER", "B" if on_pad else "ESC"], "TAP A NAME ABOVE TO COMPARE     TAP A LEVEL TWICE FOR EVERYONE'S TIMES"), Vector2(0, 340), 1.0, MenuList.QUIET)
 
 
-## Whose times stand beside the player's: the creators', or those of a pinned player.
+## Whose times stand beside the player's: the creators', or those of a pinned player or rival.
 func _person() -> String:
-	return Records.pinned() if Records.pinned().begins_with("online:") else "creator"
+	return Records.pinned() if Records.pinned().begins_with("online:") or Records.RIVALS.has(Records.pinned()) else "creator"
+
+
+func _person_color() -> Color:
+	return BOT if Records.RIVALS.has(_person()) else KelvinState.BRIGHT[KelvinState.ICE]
 
 
 func _bot_color() -> Color:
@@ -257,7 +309,7 @@ func _draw_level(info: Dictionary, y: float, is_picked: bool) -> void:
 	var theirs := Records.ticks_of(_person(), info)
 	var goal := Records.ticks_of(Records.pinned(), info)
 	_right(GhostRun.time_text(mine.ticks) if mine != null else "-", COLUMNS[0], y, 1.0, Color.WHITE)
-	_right(GhostRun.time_text(theirs) if theirs > 0 else "UNBEATEN" if _person() == "creator" else "-", COLUMNS[1], y, 1.0, KelvinState.BRIGHT[KelvinState.ICE])
+	_right(GhostRun.time_text(theirs) if theirs > 0 else "UNBEATEN" if _person() == "creator" else "-", COLUMNS[1], y, 1.0, _person_color())
 	var bot := Records.run_of(Records.shown_bot(), info)
 	_right(GhostRun.time_text(bot.ticks) if bot != null else "-", COLUMNS[2], y, 1.0, _bot_color())
 	if mine != null and goal > 0:
@@ -269,7 +321,7 @@ func _draw_totals(levels: Array, y: float, size: float) -> void:
 	var mine := Records.total("best", levels)
 	var theirs := Records.total(_person(), levels)
 	var goal := Records.total(Records.pinned(), levels)
-	var colors := [Color.WHITE, KelvinState.BRIGHT[KelvinState.ICE], _bot_color()]
+	var colors := [Color.WHITE, _person_color(), _bot_color()]
 	for i in 3:
 		var sum: Dictionary = [mine, theirs, Records.total(Records.shown_bot(), levels)][i]
 		var is_whole: bool = sum.count == levels.size()

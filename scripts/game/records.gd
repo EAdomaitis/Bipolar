@@ -9,6 +9,15 @@ const ONLINE_NAMES := {"spankymccracken": "SPANKYMCCRACKEN"}
 ## Runs made by bots. Not people, so never counted as creators. "claude" plays like an average player, and proves every
 ## level can be finished. "claude_optimized" is as fast as we know how to be: tools/claudebot2 makes its runs.
 const BOTS := {"claude": "Claude (a bot)", "claude_optimized": "Claude Optimized (a bot)"}
+## Bots to chase on the way up, from "just finished the game" to "almost SpankyMcCracken", each with real runs to race and
+## watch. Always marked as bots, never given a place, and gone from a leaderboard once enough players are on it.
+const RIVALS := {"cold_feet": "Cold Feet", "slow_thaw": "Slow Thaw", "lukewarm": "Lukewarm", "second_wind": "Second Wind",
+	"snap_freeze": "Snap Freeze", "hot_streak": "Hot Streak", "flow_chaser": "Flow Chaser", "near_miss": "Near Miss"}
+## Their times on every level: {level: {"stamp", "ticks": {rival: ticks}}}. The runs are in one file for each level.
+const RIVAL_TIMES := "res://data/records/rivals/times.json"
+const RIVAL_RUNS := "res://data/records/rivals/%s.json"
+## Players and rivals on a leaderboard's first page. Every real player takes a rival's row.
+const BOARD_ROWS := 8
 const CREATOR_FOLDER := "res://data/records/%s/%s.json"
 
 ## Tests point this somewhere else, so they never touch real times.
@@ -23,6 +32,7 @@ static var _online := {}
 static var _online_ticks := {}
 ## Everyone seen on a leaderboard, by name.
 static var _players := {}
+static var _rival_times: Variant
 
 
 ## Everyone races at the same speed, whatever the arena's sliders say.
@@ -66,6 +76,8 @@ static func _run_of(who: String, info: Dictionary) -> GhostRun:
 		return last if last != null and last.stamp == stamp_of(info) else null
 	if who.begins_with("online:"):
 		return _online.get(who + stamp_of(info))
+	if RIVALS.has(who):
+		return _rival_run(who, info)
 	var is_shipped := (CREATORS.has(who) or BOTS.has(who)) and not Game.is_custom(info)
 	if not is_shipped and who != "best":
 		return null
@@ -77,6 +89,44 @@ static func _run_of(who: String, info: Dictionary) -> GhostRun:
 		_loaded[path] = run
 	var found: GhostRun = _loaded[path]
 	return found if found != null and found.stamp == stamp_of(info) else null
+
+
+static func is_bot(who: String) -> bool:
+	return BOTS.has(who) or RIVALS.has(who)
+
+
+static func _rival_ticks(who: String, info: Dictionary) -> int:
+	if _rival_times == null:
+		_rival_times = JSON.parse_string(FileAccess.get_file_as_string(RIVAL_TIMES)) if FileAccess.file_exists(RIVAL_TIMES) else {}
+	var level: Dictionary = _rival_times.get(info.get("id", ""), {}) if not Game.is_custom(info) else {}
+	return int(level.ticks.get(who, 0)) if level.get("stamp", "") == stamp_of(info) else 0
+
+
+static func _rival_run(who: String, info: Dictionary) -> GhostRun:
+	if _rival_ticks(who, info) == 0:
+		return null
+	var path := RIVAL_RUNS % info.id
+	if not _loaded.has(path):
+		_loaded[path] = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var key := path + who
+	if not _loaded.has(key):
+		_loaded[key] = GhostRun.unpack(_loaded[path].get(who, ""))
+	return _loaded[key]
+
+
+## The rivals that fill a leaderboard's open rows, fastest first: [{"who", "ticks"}]. Those nearest to the player stay the longest.
+static func rivals_on(levels: Array, players: int, mine := 0) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	for who: String in RIVALS:
+		var sum := total(who, levels)
+		if sum.count == levels.size() and sum.count > 0:
+			found.append({"who": who, "ticks": sum.ticks})
+	# Without a time of their own, the player meets the slowest ones first.
+	found.sort_custom(func(one: Dictionary, two: Dictionary) -> bool:
+		return absi(one.ticks - mine) < absi(two.ticks - mine) if mine > 0 else one.ticks > two.ticks)
+	found = found.slice(0, maxi(BOARD_ROWS - players, 0))
+	found.sort_custom(func(one: Dictionary, two: Dictionary) -> bool: return one.ticks < two.ticks)
+	return found
 
 
 static func keep_online(name: String, info: Dictionary, run: GhostRun) -> void:
@@ -102,8 +152,19 @@ static func ticks_of(who: String, info: Dictionary) -> int:
 		return creator_ticks(who, info)
 	if who.begins_with("online:"):
 		return _online_ticks.get(who.trim_prefix("online:") + stamp_of(info), 0)
+	if RIVALS.has(who):
+		return _rival_ticks(who, info)
 	var run := run_of(who, info)
 	return run.ticks if run != null else 0
+
+
+## All of one player's times at once, by "level:version".
+static func keep_times(name: String, times: Dictionary) -> void:
+	_players[name] = true
+	for key: String in times:
+		var at := key.rfind(":")
+		if at > 0 and times[key] is float and times[key] >= 1.0:
+			_online_ticks[name + key.substr(at + 1)] = int(times[key])
 
 
 # Pinning: one person or bot whose times stand next to the player's own everywhere.
@@ -123,25 +184,38 @@ static func pin(who: String) -> void:
 	Options.save()
 
 
-## Everyone who can be compared with: the creators, the bots, and players seen on the leaderboards. Never the player themselves.
-static func pin_choices(levels: Array, most_players := 7) -> Array[Dictionary]:
+## Who to compare with: the creators, the bots, then the players nearest to the player, those just ahead first, and then rivals.
+## Anyone else is found by name. Never the player themselves.
+static func pin_choices(levels: Array, most := 6) -> Array[Dictionary]:
 	var own := Online.name_or_blank()
 	var found: Array[Dictionary] = []
 	for who: String in CREATORS.keys() + BOTS.keys():
 		if own == "" or ONLINE_NAMES.get(who, "") != own:
 			found.append({"who": who, "total": total(who, levels)})
-	var players: Array[Dictionary] = []
+	var others: Array[Dictionary] = []
 	for name: String in _players:
 		var who := clean_pin("online:" + name)
 		if who.begins_with("online:") and name != own:
-			players.append({"who": who, "total": total(who, levels)})
-	players = players.filter(func(p: Dictionary) -> bool: return p.total.count > 0 or p.who == Options.pinned)
-	players.sort_custom(func(one: Dictionary, two: Dictionary) -> bool:
-		if (one.who == Options.pinned) != (two.who == Options.pinned):
-			return one.who == Options.pinned
-		return one.total.count > two.total.count or one.total.count == two.total.count and one.total.ticks < two.total.ticks)
-	found.append_array(players.slice(0, most_players))
+			others.append({"who": who, "total": total(who, levels)})
+	others.append_array(RIVALS.keys().map(func(who: String) -> Dictionary: return {"who": who, "total": total(who, levels)}))
+	others = others.filter(func(p: Dictionary) -> bool: return p.total.count > 0 or p.who == Options.pinned)
+	var mine := total("best", levels)
+	for one in others:
+		one.far = _how_far(one.total, mine, levels.size())
+		# Every real player takes a bot's row.
+		one.order = 0 if one.who == Options.pinned else 2 if RIVALS.has(one.who) else 1
+	others.sort_custom(func(one: Dictionary, two: Dictionary) -> bool: return one.order < two.order or one.order == two.order and one.far < two.far)
+	found.append_array(others.slice(0, most))
 	return found
+
+
+## Smaller is a better match: just ahead, then just behind, then further away. Someone with half the levels says less than someone with all of them.
+static func _how_far(theirs: Dictionary, mine: Dictionary, levels: int) -> float:
+	var missing := float(levels - theirs.count) * 100000.0
+	if mine.count == 0:
+		return missing - theirs.ticks
+	var gap: float = theirs.ticks / float(maxi(theirs.count, 1)) - mine.ticks / float(mine.count)
+	return missing + (absf(gap) if gap <= 0.0 else gap * 3.0)
 
 
 ## A list of who to beat, with the pinned one first.
@@ -151,7 +225,7 @@ static func goals(usual: Array) -> Array:
 
 ## A saved pin that still means someone, or "". A creator is the same person under their online name.
 static func clean_pin(who: String) -> String:
-	if CREATORS.has(who) or BOTS.has(who):
+	if CREATORS.has(who) or is_bot(who):
 		return who
 	var name := Online.clean_name(who.trim_prefix("online:")) if who.begins_with("online:") else ""
 	var creator: Variant = ONLINE_NAMES.find_key(name)
@@ -269,6 +343,8 @@ static func name_of(who: String) -> String:
 		return Game.level.get("author", "") if Game.level.get("author", "") != "" else "The maker"
 	if who == "creator":
 		return CREATORS.values()[0]
+	if RIVALS.has(who):
+		return RIVALS[who] + " (a bot)"
 	return "Nobody" if who == "" else CREATORS.get(who, BOTS.get(who, "Your best"))
 
 

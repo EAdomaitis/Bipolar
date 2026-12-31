@@ -53,6 +53,14 @@ func _reply(what: String, with: Dictionary) -> Dictionary:
 			var top := order.map(func(n: String) -> Dictionary: return {"rank": order.find(n) + 1, "name": n, "ticks": board[n].ticks, "has_run": board[n].run != null})
 			var mine := top.filter(func(r: Dictionary) -> bool: return r.name == me)
 			return {"total": top.size(), "top": top, "me": mine[0] if not mine.is_empty() else null}
+		"game_find":
+			return {"names": _names.values().filter(func(n: String) -> bool: return with.p_text in n)}
+		"game_times":
+			var times := {}
+			for id: String in _runs:
+				if _runs[id].has(with.p_name):
+					times[id.left(-12) + ":" + id.right(12)] = _runs[id][with.p_name].ticks
+			return {"name": with.p_name, "times": times} if with.p_name in _names.values() else {"error": "gone"}
 		"game_run":
 			var found: Dictionary = _runs.get(with.p_level + with.p_stamp, {}).get(with.p_name, {})
 			return {"error": "gone"} if found.is_empty() else {"ticks": found.ticks, "run": found.run}
@@ -277,6 +285,14 @@ func _test_boards() -> void:
 	check(current_scene is MovementRoom and Game.rival == "online:BOB" and not Game.is_watching, "picking the record holder races their ghost")
 	check(current_scene.trial.rival != null and current_scene.trial.rival.ticks == 250 and Records.name_of(Game.rival) == "BOB", "and it is their run")
 	page.free()
+	Game.play(self, info, "hot_streak")
+	await frames(5)
+	check(current_scene.trial.rival != null and current_scene.trial.rival.ticks == Records.ticks_of("hot_streak", info), "a rival can be raced")
+	Game.play(self, info, "hot_streak", true)
+	await frames(5)
+	check(Game.is_watching and current_scene.trial.rival != null, "and watched")
+	Game.is_watching = false
+	Game.rival = ""
 	var unbeaten := BoardPage.new()
 	unbeaten.info = Game.world("arena").levels.filter(func(i: Dictionary) -> bool: return i.id == "arena_moonwalk")[0]
 	root.add_child(unbeaten)
@@ -286,6 +302,7 @@ func _test_boards() -> void:
 	check(unbeaten._note.begins_with("UNBEATEN BY SPANKYMCCRACKEN"), "in full when picked")
 	unbeaten.free()
 	await _test_creator_online(info, stamp)
+	await _test_finding(info)
 	_is_down = true
 	var down := BoardPage.new()
 	down.info = info
@@ -294,6 +311,39 @@ func _test_boards() -> void:
 	check(down._note.begins_with("NO CONNECTION") and down._list.items.size() >= 4, "without a connection your own times still show")
 	down.free()
 	_is_down = false
+
+
+## Anyone can be compared with, however many players there are.
+func _test_finding(info: Dictionary) -> void:
+	for i in 60:
+		_names["key%d" % i] = "CROWD %d" % i
+		_runs[info.id + Records.stamp_of(info)]["CROWD %d" % i] = {"ticks": 900 + i, "run": null}
+	var page := TimesPage.new()
+	root.add_child(page)
+	await frames(4)
+	page._open_choice()
+	check(page._choice.items.size() <= 11, "the list stays short with a crowd (%d)" % page._choice.items.size())
+	page._choice.items[-2].act.call()
+	check(page._prompt.visible, "and anyone else is found by name")
+	page._prompt.visible = false
+	page._on_typed("crowd 59")
+	await frames(6)
+	check(page._choice.items.map(func(i: Dictionary) -> String: return i.label) == ["CROWD 59", "Find another player", "Back"], "typing a name finds them")
+	page._choice.items[0].act.call()
+	await frames(4)
+	check(Options.pinned == "online:CROWD 59" and Records.ticks_of("online:CROWD 59", info) == 959 and page._person() == "online:CROWD 59", "and their times come in, far outside the first fifty")
+	page._open_choice()
+	page._on_typed("zzz")
+	await frames(6)
+	check(page._choice_note.begins_with("NOBODY CALLED ZZZ") and page._choice.items.size() > 3, "it says when there is nobody")
+	page._on_typed("near")
+	await frames(6)
+	check(page._choice.items[0].label == "Near Miss (a bot)", "bots are found too, and called bots")
+	Records.pin("")
+	page.free()
+	for i in 60:
+		_names.erase("key%d" % i)
+		_runs[info.id + Records.stamp_of(info)].erase("CROWD %d" % i)
 
 
 func _test_levels() -> void:

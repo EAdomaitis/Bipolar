@@ -246,6 +246,25 @@ static func get_board(tree: SceneTree, board: String, stamp: String, then: Calla
 		_answer(then, clean))
 
 
+## Players whose names fit what was typed. `then` gets {"names"}.
+static func find_players(tree: SceneTree, text: String, then: Callable) -> void:
+	ask(tree, "game_find", {"p_text": clean_name(text)}, func(answer: Dictionary) -> void:
+		if not answer.get("names") is Array:
+			_answer(then, {"error": answer.get("error", "offline")})
+			return
+		var names: Array = answer.names.slice(0, 8).map(func(name: Variant) -> String: return clean_name(str(name)))
+		_answer(then, {"names": names.filter(func(name: String) -> bool: return name != "")}))
+
+
+## Everything one player has a time on, so they can be compared with on every level.
+static func get_times(tree: SceneTree, name: String, then := Callable()) -> void:
+	ask(tree, "game_times", {"p_name": name}, func(answer: Dictionary) -> void:
+		var is_good: bool = answer.get("times") is Dictionary
+		if is_good:
+			Records.keep_times(name, answer.times)
+		_answer(then, {"ok": true} if is_good else {"error": answer.get("error", "offline")}))
+
+
 ## The makers can change a player's name, and every leaderboard says what it is now.
 static func _heed_name(board: Dictionary, key: String) -> void:
 	var name: String = board.get("me", {}).get("name", "")

@@ -21,10 +21,10 @@ func _initialize() -> void:
 
 func _level(info: Dictionary) -> Dictionary:
 	var bots := {}
-	for who: String in Records.BOTS:
-		var run := Records.run_of(who, info)
-		if run != null:
-			bots[who] = run.ticks
+	for who: String in Records.BOTS.keys() + Records.RIVALS.keys():
+		var ticks := Records.ticks_of(who, info)
+		if ticks > 0:
+			bots[who] = ticks
 	return {"id": Online.board_of(info), "stamp": Records.stamp_of(info), "name": info.name, "bots": bots}
 
 

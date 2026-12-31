@@ -35,6 +35,7 @@ Version 1.0 (2026-12-28). SpankyMcCracken called the game ready, and it is live 
 - The Minotaur's ice pillars are drawn by `tools/build_ledges.py`; a new pillar size needs a picture there and in `BriefBlocks.SIZES`.
 - Kelvin's cracks, his frozen death and his shattering are made by `tools/build_breaks.py`. Run it again after any change to his sprite sheets, or the cracks will not fit him.
 - Claude Optimized's runs are made by `tools/claudebot2` (see its README). After a level changes, make that run again too, or `tests/test_game.gd` fails.
+- The bot rivals (`Records.RIVALS`) are made by `LEVELS=<ids> tools/claudebot2/rivals.gd`, then `tools/pack_rivals.gd`. After a level changes, make its runs again. They are always marked as bots, get no place, and never go to the online leaderboards.
 - One-screen puzzle rooms are made by `tools/worlds/puzzles.py`. The bot solves them in `tools/level_bot.gd`.
 - The arena's challenges are made by `tools/worlds/arena.py`. Run `tests/test_dials.gd` after any change to them, to the dials, or to `MovementTuning.EXPERIMENTS`: a quick bot must not finish any of them on the usual settings. New settings go in `EXPERIMENTS`, never in `SPECS`, which would clear every saved time.
 - Version 2.0 tries live on The Far Side (`next` in `data/worlds.json`), made by `tools/worlds/climb.py`. Its levels are `is_local` until they are finished. A world marked `"in_progress": true` there shows only when the game is run from the project, never in a released build. Every unfinished world needs it.

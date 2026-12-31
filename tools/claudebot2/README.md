@@ -13,6 +13,10 @@ fight never repeats exactly. Its tapes go to `builds/claudebot2/finished`: copy 
 
 `WHO=spankymccracken LEVELS=<id> $G tools/claudebot2/rebuild.gd` starts from a person's recorded run instead of step 1.
 
+## The rivals
+`LEVELS=<id> SECONDS=40 $G tools/claudebot2/rivals.gd` makes the easier runs of the eight bot rivals. It starts from every finished run in
+`builds/claudebot2`, adds the stops a less practiced player makes, and keeps what still finishes. `tools/pack_rivals.gd` puts them in the game.
+
 ## Where it stands (2026-12-30)
 - 68 of the 70 runs began as SpankyMcCracken's own and were improved. Break the Targets' Tipping Point and The Portal Climb began with the usual bot alone.
 - Alone, it is much better than the usual bot but not as fast as a good person: it polishes a route and rarely finds a new one.

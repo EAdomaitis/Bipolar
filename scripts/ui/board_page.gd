@@ -1,6 +1,6 @@
 class_name BoardPage
 extends Node2D
-## Everyone's times on one level, or for one speedrun. The times to beat are always on top: SpankyMcCracken's and Claude's.
+## Everyone's times on one level, or for one speedrun. The times to beat are always on top: SpankyMcCracken's and Claude's. Other bots, marked as bots, fill places nobody has taken.
 ## What picking someone does depends on `wants`: "race" runs against their ghost, "watch" shows their run, "" asks which.
 
 signal closed
@@ -124,17 +124,14 @@ func _show_board(first := 0) -> void:
 		"act": _pick.bind("best", mine > 0)})
 	var top: Array = _board.get("top", [])
 	_page = clampi(_page, 0, maxi(top.size() - 1, 0) / PER_PAGE)
-	for row: Dictionary in top.slice(_page * PER_PAGE, (_page + 1) * PER_PAGE):
-		var is_record: bool = row.rank == 1 and row.ticks <= _creator_ticks()
-		var line := {"rank": str(row.rank), "label": row.name, "value": GhostRun.time_text(row.ticks), "band": row.rank % 2 == 1,
-			"act": _pick.bind("best" if row.name == Online.name_or_blank() and mine > 0 else "online:" + row.name, row.has_run)}
-		if is_record:
-			line.tag = "World record"
-			line.color = GOAL
-		if Options.pinned == Records.clean_pin("online:" + row.name):
-			line.tag = "World record, pinned" if is_record else "Pinned"
-			line.color = TimesPage.GAP
-		if row.rank == _page * PER_PAGE + 1:
+	var rows := top.slice(_page * PER_PAGE, (_page + 1) * PER_PAGE)
+	# Bots fill the places nobody has taken yet.
+	for bot in _rivals(top.size(), mine):
+		var at := rows.find_custom(func(row: Dictionary) -> bool: return row.ticks > bot.ticks)
+		rows.insert(at if at >= 0 else rows.size(), bot)
+	for i in rows.size():
+		var line := _rival_line(rows[i]) if rows[i].has("who") else _player_line(rows[i], mine)
+		if i == 0:
 			line.line = true
 		items.append(line)
 	if top.size() > PER_PAGE:
@@ -146,6 +143,31 @@ func _show_board(first := 0) -> void:
 	if not Online.has_name():
 		items.append({"label": "Pick a name to join", "act": _ask_name})
 	_show(items, _close, first)
+
+
+func _player_line(row: Dictionary, mine: int) -> Dictionary:
+	var is_record: bool = row.rank == 1 and row.ticks <= _creator_ticks()
+	var line := {"rank": str(row.rank), "label": row.name, "value": GhostRun.time_text(row.ticks), "band": row.rank % 2 == 1,
+		"act": _pick.bind("best" if row.name == Online.name_or_blank() and mine > 0 else "online:" + row.name, row.has_run)}
+	if is_record:
+		line.tag = "World record"
+		line.color = GOAL
+	if Options.pinned == Records.clean_pin("online:" + row.name):
+		line.tag = "World record, pinned" if is_record else "Pinned"
+		line.color = TimesPage.GAP
+	return line
+
+
+func _rival_line(bot: Dictionary) -> Dictionary:
+	var is_pinned: bool = Options.pinned == bot.who
+	return {"rank": "", "label": Records.RIVALS[bot.who], "tag": "Bot, pinned" if is_pinned else "Bot", "value": GhostRun.time_text(bot.ticks), "color": TimesPage.GAP if is_pinned else TimesPage.BOT,
+		"act": _pick.bind(bot.who, true)}
+
+
+func _rivals(players: int, mine: int) -> Array[Dictionary]:
+	if not is_speedrun and Game.is_custom(info):
+		return []
+	return Records.rivals_on(Speedrun.levels_of(speedrun) if is_speedrun else [info], players, mine)
 
 
 ## The times everyone is up against.
@@ -197,7 +219,7 @@ func _creator_ticks() -> int:
 
 func _pick(who: String, has_run: bool) -> void:
 	if is_speedrun:
-		_note = "A WHOLE RUN CANNOT BE WATCHED YET, ONLY SINGLE LEVELS" if who != "best" else "YOUR OWN BEST RUN"
+		_note = "ITS LEVEL TIMES ADDED UP" if Records.is_bot(who) else "A WHOLE RUN CANNOT BE WATCHED YET, ONLY SINGLE LEVELS" if who != "best" else "YOUR OWN BEST RUN"
 	elif not has_run:
 		_note = "BEAT THE LEVEL FIRST" if who == "best" else "ONLY THE FASTEST HUNDRED KEEP THEIR RUN"
 	elif wants != "":
