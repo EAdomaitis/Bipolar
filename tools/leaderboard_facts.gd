@@ -3,8 +3,8 @@ extends SceneTree
 ## its checkpoints, portals and walls. Run it after any level changes or is added, then run the file on the database.
 ##   Godot --headless --path . --audio-driver Dummy -s tools/leaderboard_facts.gd -- <website>/supabase/015_game_facts.sql
 
-## A new level's shortest possible time, as a share of the fastest there is.
-const LEAST := 0.45
+## A time shorter than this share of the fastest there is waits for the makers to look at it.
+const LEAST := 0.3
 
 
 func _initialize() -> void:
@@ -16,6 +16,8 @@ func _initialize() -> void:
 	var rows: Array[String] = []
 	var boards: Array[String] = []
 	for world: Dictionary in Game.catalog().worlds:
+		if world.get("in_progress", false):
+			continue
 		for info: Dictionary in TimesPage.timed_levels(world):
 			rows.append(_row(info.id, Records.stamp_of(info), facts_of(info)))
 			var best := _best(info)
@@ -25,7 +27,7 @@ func _initialize() -> void:
 			rows.append(_run_row(world.id))
 	rows.append(_run_row(""))
 	var text := "-- Made by Bipolar's tools/leaderboard_facts.gd. Do not change it by hand. Safe to run again. Needs 014.\n\n"
-	text += "-- New levels only. The others keep the shortest time they have.\ninsert into public.game_boards (level, least) values\n%s\non conflict (level) do nothing;\n\n" % ",\n".join(boards)
+	text += "-- A limit only ever goes down, so a time that was let in stays possible.\ninsert into public.game_boards (level, least) values\n%s\non conflict (level) do update set least = least(game_boards.least, excluded.least);\n\n" % ",\n".join(boards)
 	text += "delete from public.game_facts;\ninsert into public.game_facts (level, stamp, facts) values\n%s;\n" % ",\n".join(rows)
 	var file := FileAccess.open(to[0], FileAccess.WRITE)
 	file.store_string(text)
