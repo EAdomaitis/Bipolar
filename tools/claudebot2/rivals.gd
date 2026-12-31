@@ -1,13 +1,14 @@
 extends SceneTree
-## Makes the runs of the bot rivals: easier times than SpankyMcCracken's, so there is always someone just ahead to beat.
+## Makes the runs of the bot rivals: times that new players can beat, so there is always someone just ahead.
 ## It starts from Claude's runs and adds the stops a less practiced player makes, steers back onto the path, and keeps
 ## every run that still finishes. Each rival gets the one nearest to the time that fits their skill.
 ##   LEVELS=magma SECONDS=45 godot --headless --fixed-fps 1 --path . --audio-driver Dummy -s tools/claudebot2/rivals.gd
 ## Runs go to builds/claudebot2/rivals/<rival>/<level>.json. tools/pack_rivals.gd puts them in the game.
 
 const FOLDER := "res://builds/claudebot2/rivals"
-## How far from Claude Optimized (0) to Claude (1). Above 1 is that many times Claude's own time.
-const SKILL := {"near_miss": 0.16, "flow_chaser": 0.32, "hot_streak": 0.54, "snap_freeze": 0.77, "second_wind": 1.16, "lukewarm": 1.39, "slow_thaw": 1.68, "cold_feet": 2.08}
+## How many times Claude's own time, which is an average player's without a mistake. The whole game comes to 20 to 40 minutes,
+## like people who have not put many hours in.
+const SKILL := {"near_miss": 1.18, "flow_chaser": 1.27, "hot_streak": 1.38, "snap_freeze": 1.5, "second_wind": 1.66, "lukewarm": 1.85, "slow_thaw": 2.05, "cold_feet": 2.3}
 const CLOSE := 0.03
 ## Where the bot never stops thinking when it pauses.
 const STUCK := ["targets_all"]
@@ -29,6 +30,8 @@ class Unsure:
 	var _left := 0
 
 	func poll() -> void:
+		if not is_instance_valid(bot.room):
+			return
 		var body := bot.room.player
 		if _left <= 0 and body.is_on_floor() and body.ride == null and randf() < chance and not (bot.keys.contains("j") or bot.keys.contains("k")):
 			_left = randi_range(8, longest)
@@ -56,16 +59,15 @@ func _run() -> void:
 		var info := RunRoom.find(id)
 		rooms.info = info
 		pool = []
-		var fastest := Records.run_of("claude_optimized", info).ticks
 		var usual := Records.run_of("claude", info).ticks
-		var creator := Records.run_of("spankymccracken", info)
-		var least := roundi((creator.ticks if creator != null else fastest) * 1.03) + 12
+		var least := roundi(usual * 1.02)
 		var goals := {}
 		for who: String in SKILL:
 			var skill: float = SKILL[who]
-			var goal := fastest + (usual - fastest) * skill * randf_range(0.75, 1.25) if skill < 1.0 else usual * (1.0 + (skill - 1.0) * randf_range(0.75, 1.25))
+			# Everyone has levels they are good at, and levels they are not.
+			var goal := usual * (1.0 + (skill - 1.0) * randf_range(0.6, 1.4))
 			goals[who] = maxi(roundi(goal), least + 9 * goals.size())
-		# Every finished run there is, from the usual bot's own to the best: they are the steps between slow and fast.
+		# Every finished run there is, to add stops to. Nobody is given one faster than `least`.
 		is_fresh = true
 		for folder in TAPES:
 			var file := "res://builds/claudebot2/%s/%s.txt" % [folder, id]
@@ -90,7 +92,7 @@ func _run() -> void:
 			if under.is_empty():
 				under = pool.duplicate()
 			if id not in STUCK and (goal > usual and randf() < 0.3 or info.get("focus") == "boss" and randf() < 0.5):
-				await _ask_bot(id, randf_range(0.002, 0.03), randi_range(20, 80))
+				await _ask_bot(id, randf_range(0.004, 0.05), randi_range(20, 110))
 				continue
 			under.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.ticks > b.ticks)
 			await _stop(under[mini(int(absf(randfn(0.0, 4.0))), under.size() - 1)], goal)
@@ -101,12 +103,12 @@ func _run() -> void:
 			DirAccess.make_dir_recursive_absolute("%s/%s" % [FOLDER, who])
 			FileAccess.open("%s/%s/%s.json" % [FOLDER, who, id], FileAccess.WRITE).store_string(JSON.stringify(given[i].run.to_dict()))
 			line.append("%.1f/%.1f" % [given[i].ticks / 60.0, goals[who] / 60.0])
-		print("%s: creator %.2f, claude %.2f | %s | %d tries, %d runs, %.0f s" % [id, least / 60.0, usual / 60.0, " ".join(line), tries, pool.size(), (Time.get_ticks_msec() - began) / 1000.0])
+		print("%s: least %.2f, claude %.2f | %s | %d tries, %d runs, %.0f s" % [id, least / 60.0, usual / 60.0, " ".join(line), tries, pool.size(), (Time.get_ticks_msec() - began) / 1000.0])
 	RunRoom.clean_scratch()
 	quit()
 
 
-## One run for each rival, the better rival always with the faster one. Nobody is faster than SpankyMcCracken, and
+## One run for each rival, the better rival always with the faster one. Nobody is faster than Claude, and
 ## nobody shares a run unless there are too few.
 func _give(goals: Dictionary, least: int) -> Array:
 	var left := pool.filter(func(run: Dictionary) -> bool: return run.ticks >= least)
@@ -166,8 +168,10 @@ func _stop(base: Dictionary, goal: int) -> void:
 	var spots := range(4, base.ticks - 20).filter(func(at: int) -> bool: return GhostRun.pose_of(run.look_at(at)) in [&"idle", &"run"])
 	if spots.is_empty():
 		return
-	var from: int = spots.pick_random()
-	var many := mini(randi_range(6, 130), maxi(goal - base.ticks, 6))
+	# Now and then he takes a good look at the level before he goes.
+	var is_looking := randf() < 0.2
+	var from: int = spots[randi_range(0, mini(5, spots.size() - 1))] if is_looking else spots.pick_random()
+	var many := mini(randi_range(6, 200 if is_looking else 130), maxi(goal - base.ticks, 6))
 	var forced := {}
 	for i in many:
 		forced[from + i] = 0

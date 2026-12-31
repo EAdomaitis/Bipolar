@@ -9,7 +9,7 @@ const ONLINE_NAMES := {"spankymccracken": "SPANKYMCCRACKEN"}
 ## Runs made by bots. Not people, so never counted as creators. "claude" plays like an average player, and proves every
 ## level can be finished. "claude_optimized" is as fast as we know how to be: tools/claudebot2 makes its runs.
 const BOTS := {"claude": "Claude (a bot)", "claude_optimized": "Claude Optimized (a bot)"}
-## Bots to chase on the way up, from "just finished the game" to "almost SpankyMcCracken", each with real runs to race and
+## Bots to chase on the way up, at the speed of people who have not played for many hours, each with real runs to race and
 ## watch. Always marked as bots, never given a place, and gone from a leaderboard once enough players are on it.
 const RIVALS := {"cold_feet": "Cold Feet", "slow_thaw": "Slow Thaw", "lukewarm": "Lukewarm", "second_wind": "Second Wind",
 	"snap_freeze": "Snap Freeze", "hot_streak": "Hot Streak", "flow_chaser": "Flow Chaser", "near_miss": "Near Miss"}
